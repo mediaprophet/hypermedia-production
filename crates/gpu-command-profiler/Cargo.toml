@@ -68,7 +68,7 @@ optional = true
 package = "etalon"
 version = "=0.0.2"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "27a3f2a68a847bc4c3dcb811a19019ba361920bf"
+rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 default-features = false
 
 [dev-dependencies.futures-lite]
@@ -87,7 +87,7 @@ version = "0.18"
 package = "etalon"
 version = "=0.0.2"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "27a3f2a68a847bc4c3dcb811a19019ba361920bf"
+rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 default-features = true
 
 [dev-dependencies.winit]
