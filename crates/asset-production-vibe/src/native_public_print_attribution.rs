@@ -1,8 +1,8 @@
 //! Explicit, machine-independent attribution profile for a fixed synthetic coupon.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::{fields, record, required, text, Args, AssetHost, Value};
 use provenance_stego_physical::{decode_anchor, encode_anchor, CreationTreeAnchor, CODEWORD_BYTES};
 use qualia_core_db::{

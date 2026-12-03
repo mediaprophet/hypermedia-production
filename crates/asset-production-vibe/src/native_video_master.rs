@@ -3,7 +3,7 @@
 
 use std::io::Cursor;
 
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use color_transforms::{Transfer, linear_to_srgb, to_linear};
 use media_isobmff::{

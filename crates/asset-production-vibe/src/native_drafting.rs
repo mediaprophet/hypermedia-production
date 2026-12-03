@@ -1,7 +1,7 @@
 //! Typed profiles from retained planar DXF and native CAD constructions.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use drafting_geometry::{Arc, Circle, DxfEntity, Vec2, parse_dxf, region::boundary_at};
 

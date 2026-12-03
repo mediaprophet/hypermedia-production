@@ -23,7 +23,10 @@ use qualia_core_db::{
         AffordanceBinaryRecord, SectionType, TypedFieldRecord, TypedPayloadResolver,
         MANIFOLD_IDENTITY_V2_MAX_FIELDS, MAX_AFFORDANCES_PER_SECTION,
     },
-    crypto::network::signing_profile::verify_ed25519_raw_strict,
+    crypto::network::{
+        qecp::{verify_signed_bundle87, QECP_BUNDLE87_WIRE_LEN},
+        signing_profile::verify_ed25519_raw_strict,
+    },
     identifier::parse_did_q42,
     identity::{did_qi::parse_did_qi_uri, webizen_did::parse_did_webizen},
     modalities::logic::shacl_extensions::{credential_gates_target, CredentialGate},
@@ -40,8 +43,8 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     fields, kinetics_marine_vehicle::bundle_bytes,
-    qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph,
-    qualia_containers_governance_poet_ops::encoded_resource, record, required, text, Args,
+    qualia_symbolic_and_network_ops::ReceiptGraph,
+    hmc_pack_and_diff::encoded_resource, record, required, text, Args,
     AssetHost, Value,
 };
 
@@ -78,7 +81,24 @@ struct Grant {
     action: u64,
     capability: u64,
     aura: [u8; 32],
-    signature: [u8; 64],
+    signature: Vec<u8>,
+}
+
+fn read_sig_bytes(args: &Args, key: &str) -> Result<Vec<u8>, String> {
+    let raw = text(required(args, key)?)?;
+    if raw.len() != 128 && raw.len() != QECP_BUNDLE87_WIRE_LEN * 2 {
+        return Err(UNAUTHORIZED_GRANT.into());
+    }
+    let mut out = Vec::with_capacity(raw.len() / 2);
+    let bytes = raw.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let s = std::str::from_utf8(&bytes[i..i + 2]).map_err(|_| UNAUTHORIZED_GRANT)?;
+        let b = u8::from_str_radix(s, 16).map_err(|_| UNAUTHORIZED_GRANT)?;
+        out.push(b);
+        i += 2;
+    }
+    Ok(out)
 }
 
 impl Grant {
@@ -113,7 +133,7 @@ impl Grant {
             action: hash_field(event, "eont_action_id")?,
             capability: hash_field(event, "required_capability_hash")?,
             aura: read_hex(event, "aura_graph_digest")?,
-            signature: read_hex(event, "signature_hex")?,
+            signature: read_sig_bytes(event, "signature_hex")?,
         };
         if grant.actor == 0 || grant.action == 0 || grant.capability == 0 {
             return Err(UNAUTHORIZED_GRANT.into());
@@ -162,7 +182,11 @@ impl AssetHost<'_> {
             read_hex::<32>(args, "trusted_authority_key_digest").map_err(|_| UNAUTHORIZED_GRANT)?;
         let key =
             read_hex::<32>(args, "authority_ed25519_public_key").map_err(|_| UNAUTHORIZED_GRANT)?;
-        if grant.root != root_pin || sha256(&key) != key_pin {
+        if grant.root != root_pin {
+            return Err(UNAUTHORIZED_GRANT.into());
+        }
+        let is_qecp = grant.signature.len() == QECP_BUNDLE87_WIRE_LEN;
+        if !is_qecp && sha256(&key) != key_pin {
             return Err(UNAUTHORIZED_GRANT.into());
         }
         let aura = required(event, "aura_predicates_q42").map_err(|_| UNAUTHORIZED_GRANT)?;
@@ -180,8 +204,25 @@ impl AssetHost<'_> {
             SCRATCH_BYTES,
         )?;
         let digest = grant.digest();
-        verify_ed25519_raw_strict(&key, &digest, &grant.signature)
+        if is_qecp {
+            let verified_pk = verify_signed_bundle87(
+                &grant.signature,
+                &digest,
+                b"poet.event_grant.v1",
+                Some(&key_pin),
+            )
             .map_err(|_| UNAUTHORIZED_GRANT)?;
+            if verified_pk.ed25519_pk != key {
+                return Err(UNAUTHORIZED_GRANT.into());
+            }
+        } else {
+            let sig64: [u8; 64] = grant
+                .signature
+                .as_slice()
+                .try_into()
+                .map_err(|_| UNAUTHORIZED_GRANT)?;
+            verify_ed25519_raw_strict(&key, &digest, &sig64).map_err(|_| UNAUTHORIZED_GRANT)?;
+        }
         let (bound, query_work) = verify_binding(self, bundle, asset_key, aura, &grant, &key_pin)
             .map_err(|_| UNAUTHORIZED_GRANT)?;
         self.charge(query_work, 0)?;

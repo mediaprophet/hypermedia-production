@@ -14,8 +14,8 @@ use qualia_core_db::render::compile_10d::{
 use qualia_core_db::specialized_libs::computational_geometry::authoring::uv_sphere;
 use sha2::{Digest, Sha256};
 
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::{fields, record, required, text, Args, AssetHost, Value};
 
 const REGISTERED_PROFILE: &str = "public_synthetic_sphere_sdfb_rs_v1";

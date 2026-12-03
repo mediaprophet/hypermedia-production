@@ -18,7 +18,7 @@ use qualia_core_db::{
 
 use crate::{artifact::{AnimClip, AttributedMesh}, count, fields, integer, list, num, record, required, text, vector,
     Args, AssetHost, TypedArtifact, Value};
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use ten::skeletal_section::{encode_skeletal_section_into, ClipRecord, Counts, SkeletalData,
     SkeletalSectionPayload, SKL2_MAGIC, SKL2_NONE_INDEX};
 

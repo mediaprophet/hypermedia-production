@@ -106,7 +106,7 @@ fn cutaway_source<'a>(
         }
         _ => {}
     }
-    let resource = crate::qualia_containers_governance_poet_ops::encoded_resource(host, value)?;
+    let resource = crate::hmc_pack_and_diff::encoded_resource(host, value)?;
     Ok((&resource.kind, &resource.bytes))
 }
 

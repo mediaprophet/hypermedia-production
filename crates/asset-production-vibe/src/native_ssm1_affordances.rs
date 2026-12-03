@@ -26,7 +26,7 @@ use qualia_core_db::{
 
 use crate::{
     artifact::FieldLattice, count, fields, integer, list, num, number,
-    qualia_containers_governance_poet_ops::encoded_resource, record, required, text, vector, Args,
+    hmc_pack_and_diff::encoded_resource, record, required, text, vector, Args,
     AssetHost, TypedArtifact, Value,
 };
 

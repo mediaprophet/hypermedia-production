@@ -811,53 +811,53 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `test_fspm_vascular_grow_botany` | 0 | `crates/asset-production-vibe/src/manifold_fields_sdf/mod.rs:616` | - |  |
 | `impl AssetHost<'_>::manifold_sdf_brick_to_mesh` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/sdf_botany.rs:16` | computational geometry |  |
 | `impl AssetHost<'_>::manifold_fspm_vascular_grow` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/sdf_botany.rs:278` | - |  |
-| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:17` | - |  |
-| `impl AssetHost<'_>::manifold_boolean_3d` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:41` | - |  |
-| `impl AssetHost<'_>::manifold_simplify` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:127` | - |  |
-| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:156` | computational geometry |  |
-| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:169` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:209` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:253` | - |  |
-| `impl AssetHost<'_>::manifold_import_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:287` | computational geometry |  |
-| `impl AssetHost<'_>::manifold_project_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:355` | - |  |
-| `impl AssetHost<'_>::manifold_parse_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:465` | - |  |
-| `impl AssetHost<'_>::manifold_loft` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:496` | - |  |
-| `impl AssetHost<'_>::manifold_compile_10d_pbr` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:595` | - |  |
-| `validate_imported_glb_features` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:996` | - |  |
-| `validate_imported_glb_extensions` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1050` | - |  |
-| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1083` | - |  |
-| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1097` | 3d |  |
-| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1115` | 3d |  |
-| `loft_points3` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1139` | - |  |
-| `catmull_rom_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops.rs:1156` | - |  |
-| `catmull_rom_point3` | 5 | `crates/asset-production-vibe/src/manifold_ops.rs:1165` | - |  |
-| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1173` | - |  |
-| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1213` | 3d |  |
-| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1253` | graph |  |
-| `densify_loft_rings_cubic` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1275` | numerics | Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after. |
-| `densify_loft_rings_nurbs` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1309` | - | NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights). |
-| `parse_ascii_dxf` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1353` | - |  |
-| `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1495` | - |  |
-| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1509` | 3d |  |
-| `loft_caps_close_with_opposite_edge_winding_for_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1514` | graph, numerics |  |
-| `imported_frames_and_uv_survive_pbr_compile` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1543` | - |  |
-| `static_import_refuses_unpreserved_extensions_and_duplicate_documents` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1569` | - |  |
-| `glb` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1570` | - |  |
-| `authored_graph_and_maps_bind_to_material_and_dependencies` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1606` | graph |  |
-| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1631` | computational geometry |  |
-| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops.rs:1663` | - |  |
-| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1695` | - |  |
-| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1705` | numerics |  |
-| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1780` | - |  |
-| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1832` | computational geometry |  |
-| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1880` | computational geometry |  |
-| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1906` | computational geometry |  |
-| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1930` | - |  |
-| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1966` | computational geometry |  |
-| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2021` | graph |  |
-| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2072` | - |  |
-| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2102` | - |  |
-| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2163` | numerics |  |
+| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:17` | - |  |
+| `impl AssetHost<'_>::manifold_boolean_3d` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:41` | - |  |
+| `impl AssetHost<'_>::manifold_simplify` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:127` | - |  |
+| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:156` | computational geometry |  |
+| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:169` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:209` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:253` | - |  |
+| `impl AssetHost<'_>::manifold_import_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:287` | computational geometry |  |
+| `impl AssetHost<'_>::manifold_project_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:355` | - |  |
+| `impl AssetHost<'_>::manifold_parse_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:465` | - |  |
+| `impl AssetHost<'_>::manifold_loft` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:496` | - |  |
+| `impl AssetHost<'_>::manifold_compile_10d_pbr` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:595` | - |  |
+| `validate_imported_glb_features` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:996` | - |  |
+| `validate_imported_glb_extensions` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1050` | - |  |
+| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1083` | - |  |
+| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1097` | 3d |  |
+| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1115` | 3d |  |
+| `loft_points3` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1139` | - |  |
+| `catmull_rom_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1156` | - |  |
+| `catmull_rom_point3` | 5 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1165` | - |  |
+| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1173` | - |  |
+| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1213` | 3d |  |
+| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1253` | graph |  |
+| `densify_loft_rings_cubic` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1275` | numerics | Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after. |
+| `densify_loft_rings_nurbs` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1309` | - | NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights). |
+| `parse_ascii_dxf` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1353` | - |  |
+| `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1495` | - |  |
+| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1509` | 3d |  |
+| `loft_caps_close_with_opposite_edge_winding_for_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1514` | graph, numerics |  |
+| `imported_frames_and_uv_survive_pbr_compile` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1543` | - |  |
+| `static_import_refuses_unpreserved_extensions_and_duplicate_documents` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1569` | - |  |
+| `glb` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1570` | - |  |
+| `authored_graph_and_maps_bind_to_material_and_dependencies` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1606` | graph |  |
+| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1631` | computational geometry |  |
+| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1663` | - |  |
+| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1695` | - |  |
+| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1705` | numerics |  |
+| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1780` | - |  |
+| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1832` | computational geometry |  |
+| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1880` | computational geometry |  |
+| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1906` | computational geometry |  |
+| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1930` | - |  |
+| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1966` | computational geometry |  |
+| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2021` | graph |  |
+| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2072` | - |  |
+| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2102` | - |  |
+| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2163` | numerics |  |
 | `v_add` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:17` | - |  |
 | `v_sub` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:22` | - |  |
 | `v_scale` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:27` | - |  |

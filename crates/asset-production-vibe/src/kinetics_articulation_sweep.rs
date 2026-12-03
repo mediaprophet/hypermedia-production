@@ -211,7 +211,7 @@ fn sealed_hmc<'a>(host: &'a AssetHost<'_>, value: &Value) -> Result<&'a [u8], St
             HmcWorkspaceView::Staged(_) => Err("Articulation requires a sealed HMC".into()),
         };
     }
-    let source = crate::qualia_containers_governance_poet_ops::encoded_resource(host, value)?;
+    let source = crate::hmc_pack_and_diff::encoded_resource(host, value)?;
     (source.kind == "hmc")
         .then_some(source.bytes.as_slice())
         .ok_or_else(|| "Articulation requires a sealed HMC".into())

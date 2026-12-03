@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     artifact::FieldLattice, fields, integer, list, num, required, text, Args, AssetHost,
-    TypedArtifact, Value, qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph,
+    TypedArtifact, Value, qualia_symbolic_and_network_ops::ReceiptGraph,
 };
 
 const MAX_POINTS: usize = 16;

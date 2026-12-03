@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
 use crate::*;
 use chronicle_tabular_engine::{CellRef, Value as CellValue, Workbook};
 use qualia_core_db::domains::geospatial::geodesy::ephemeris_orbit::{

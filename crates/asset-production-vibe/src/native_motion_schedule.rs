@@ -1,7 +1,7 @@
 //! Production adapters for planar and vector motion, block diagrams, and CPM.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use kinetics_motion_compositor::{
     GrayImage, ImagePyramid, TextAnimator, detect_shi_tomasi_corners, eval_layer_transform,

@@ -366,7 +366,7 @@ impl AssetHost<'_> {
                 f64::from(u32::from_be_bytes([word[0], word[1], word[2], word[3]])),
             ));
         }
-        let receipt = crate::swarm_render::receipt(
+        let receipt = crate::wave_optics_and_npr_render::receipt(
             self,
             "lambertian-replay-environment-fit",
             &fitted,

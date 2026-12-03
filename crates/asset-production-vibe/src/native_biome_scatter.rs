@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 use crate::{
     artifact::FieldLattice, count, fields, geodesy_ops::parse_heightfield, list, num, number,
-    qualia_containers_governance_poet_ops::encoded_resource, record, required, text, vector, Args,
+    hmc_pack_and_diff::encoded_resource, record, required, text, vector, Args,
     AssetHost, TypedArtifact, Value,
 };
 

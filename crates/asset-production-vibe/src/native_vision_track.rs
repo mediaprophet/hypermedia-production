@@ -2,7 +2,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::graphics::Rgba;
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
 use crate::*;
 use kinetics_motion_compositor::{
     GrayImage, ImagePyramid, detect_shi_tomasi_corners, track_klt_point,

@@ -660,29 +660,34 @@ macro_rules! morphism_func {
 }
 
 
-mod morphisms_01;
-mod morphisms_02;
-mod morphisms_03;
-mod morphisms_04;
-mod morphisms_05;
-mod morphisms_06;
-mod morphisms_07;
-mod morphisms_08;
-mod morphisms_09;
-mod morphisms_10;
-mod morphisms_11;
-mod morphisms_12;
-mod morphisms_21;
-mod morphisms_22;
-mod morphisms_23;
-mod morphisms_24;
-mod morphisms_25;
-mod morphisms_26;
-mod morphisms_29;
-mod morphisms_32;
-mod morphisms_33;
-mod morphisms_34;
-mod morphisms_swarm;
+mod base_locus_manifold_radiance_acoustics;
+mod base_vector_rgba_surface_glyph;
+mod base_layout_color_photo_csg;
+mod base_pbr_emf_geodesy_kinetics_chronicle;
+mod base_discourse_generative_locus_topology;
+mod base_sdf_botany_uv_gi_bidi;
+mod base_diegetic_xpbd_bus_vox0_continuum;
+mod base_anatomy_sketch_bim_materialx;
+mod base_hdr_foliation_fem_garment_clinical;
+mod expansion_holographic_skl2_and_qualia_bridges;
+mod expansion_cutaway_vehicle_dca_surfels;
+mod expansion_studio_media_navmesh_vbd_rights;
+mod expansion_multiphase_gtop_p64_ethogram;
+mod expansion_instruments_coop_cardiac_qdnf;
+mod expansion_passivity_ddg_bioacoustics_cof;
+mod expansion_broadcast_csi_hydrology_office_roto;
+mod expansion_category_kan;
+mod expansion_scientific_qudt;
+mod expansion_tactile_braille;
+mod expansion_laban_choreography;
+mod expansion_p64_and_datacube;
+mod expansion_semantic_metrology_and_working_set;
+mod expansion_continuum_acoustics_and_codecs;
+mod expansion_anatomy_botany_and_cosmos;
+mod expansion_cad_fabrication_and_infrastructure;
+mod expansion_optics_geoscience_and_provenance;
+mod expansion_clinical_biosphere_and_neuro;
+mod expansion_stego_immunology_and_sar;
 mod nquins;
 mod vibe_descriptors;
 
@@ -693,39 +698,49 @@ pub use nquins::ONTOLOGY_NQUINS;
 pub use vibe_descriptors::{HypermediaOntologyProvider, HYPERMEDIA_PROVIDER_DESCRIPTOR};
 
 pub(crate) const EXPANSION: &[AgenticMorphismSpec] = &concat_morphisms::<{
-    morphisms_10::BATCH.len()
-        + morphisms_21::BATCH.len()
-        + morphisms_22::BATCH.len()
-        + morphisms_23::BATCH.len()
-        + morphisms_11::BATCH.len()
-        + morphisms_24::BATCH.len()
-        + morphisms_12::BATCH.len()
-        + morphisms_26::BATCH.len()
-        + morphisms_32::BATCH.len()
-        + morphisms_33::BATCH.len()
-        + morphisms_25::BATCH.len()
-        + morphisms_29::BATCH.len()
-        + morphisms_swarm::BATCH.len()
-        + morphisms_34::BATCH.len()
+    expansion_holographic_skl2_and_qualia_bridges::BATCH.len()
+        + expansion_multiphase_gtop_p64_ethogram::BATCH.len()
+        + expansion_instruments_coop_cardiac_qdnf::BATCH.len()
+        + expansion_passivity_ddg_bioacoustics_cof::BATCH.len()
+        + expansion_cutaway_vehicle_dca_surfels::BATCH.len()
+        + expansion_broadcast_csi_hydrology_office_roto::BATCH.len()
+        + expansion_studio_media_navmesh_vbd_rights::BATCH.len()
+        + expansion_scientific_qudt::BATCH.len()
+        + expansion_laban_choreography::BATCH.len()
+        + expansion_p64_and_datacube::BATCH.len()
+        + expansion_category_kan::BATCH.len()
+        + expansion_tactile_braille::BATCH.len()
+        + expansion_continuum_acoustics_and_codecs::BATCH.len()
+        + expansion_anatomy_botany_and_cosmos::BATCH.len()
+        + expansion_cad_fabrication_and_infrastructure::BATCH.len()
+        + expansion_optics_geoscience_and_provenance::BATCH.len()
+        + expansion_clinical_biosphere_and_neuro::BATCH.len()
+        + expansion_stego_immunology_and_sar::BATCH.len()
+        + expansion_semantic_metrology_and_working_set::BATCH.len()
 }>(&[
-    morphisms_10::BATCH,
-    morphisms_21::BATCH,
-    morphisms_22::BATCH,
-    morphisms_23::BATCH,
-    morphisms_11::BATCH,
-    morphisms_24::BATCH,
-    morphisms_12::BATCH,
-    morphisms_26::BATCH,
-    morphisms_32::BATCH,
-    morphisms_33::BATCH,
-    morphisms_25::BATCH,
-    morphisms_29::BATCH,
-    morphisms_swarm::BATCH,
-    morphisms_34::BATCH,
+    expansion_holographic_skl2_and_qualia_bridges::BATCH,
+    expansion_multiphase_gtop_p64_ethogram::BATCH,
+    expansion_instruments_coop_cardiac_qdnf::BATCH,
+    expansion_passivity_ddg_bioacoustics_cof::BATCH,
+    expansion_cutaway_vehicle_dca_surfels::BATCH,
+    expansion_broadcast_csi_hydrology_office_roto::BATCH,
+    expansion_studio_media_navmesh_vbd_rights::BATCH,
+    expansion_scientific_qudt::BATCH,
+    expansion_laban_choreography::BATCH,
+    expansion_p64_and_datacube::BATCH,
+    expansion_category_kan::BATCH,
+    expansion_tactile_braille::BATCH,
+    expansion_continuum_acoustics_and_codecs::BATCH,
+    expansion_anatomy_botany_and_cosmos::BATCH,
+    expansion_cad_fabrication_and_infrastructure::BATCH,
+    expansion_optics_geoscience_and_provenance::BATCH,
+    expansion_clinical_biosphere_and_neuro::BATCH,
+    expansion_stego_immunology_and_sar::BATCH,
+    expansion_semantic_metrology_and_working_set::BATCH,
 ]);
 
 const fn concat_morphisms<const N: usize>(batches: &[&[AgenticMorphismSpec]]) -> [AgenticMorphismSpec; N] {
-    let mut out = [morphisms_01::BATCH[0]; N];
+    let mut out = [base_locus_manifold_radiance_acoustics::BATCH[0]; N];
     let mut offset = 0;
     let mut batch = 0;
     while batch < batches.len() {
@@ -743,17 +758,17 @@ const fn concat_morphisms<const N: usize>(batches: &[&[AgenticMorphismSpec]]) ->
 
 const BASE_MORPHISM_COUNT: usize = 150;
 const ALL_MORPHISMS: [AgenticMorphismSpec; BASE_MORPHISM_COUNT + EXPANSION.len()] = {
-    let mut out = [morphisms_01::BATCH[0]; BASE_MORPHISM_COUNT + EXPANSION.len()];
+    let mut out = [base_locus_manifold_radiance_acoustics::BATCH[0]; BASE_MORPHISM_COUNT + EXPANSION.len()];
     let batches: [&[AgenticMorphismSpec]; 10] = [
-        morphisms_01::BATCH,
-        morphisms_02::BATCH,
-        morphisms_03::BATCH,
-        morphisms_04::BATCH,
-        morphisms_05::BATCH,
-        morphisms_06::BATCH,
-        morphisms_07::BATCH,
-        morphisms_08::BATCH,
-        morphisms_09::BATCH,
+        base_locus_manifold_radiance_acoustics::BATCH,
+        base_vector_rgba_surface_glyph::BATCH,
+        base_layout_color_photo_csg::BATCH,
+        base_pbr_emf_geodesy_kinetics_chronicle::BATCH,
+        base_discourse_generative_locus_topology::BATCH,
+        base_sdf_botany_uv_gi_bidi::BATCH,
+        base_diegetic_xpbd_bus_vox0_continuum::BATCH,
+        base_anatomy_sketch_bim_materialx::BATCH,
+        base_hdr_foliation_fem_garment_clinical::BATCH,
         EXPANSION,
     ];
     let mut idx = 0;

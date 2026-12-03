@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 use crate::artifact::{LatticeSamples, RadianceLattice};
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use color_transforms::{Transfer, to_linear};
 use radiance_camera_raw::{

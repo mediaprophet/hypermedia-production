@@ -4,7 +4,7 @@
 use std::{borrow::Cow, sync::Arc};
 
 use crate::layout_ops::label_outline::sfnt_outline;
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use kurbo::Shape;
 use parley::{

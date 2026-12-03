@@ -3,8 +3,9 @@
 //!
 //! The trusted native operator supplies an absolute local file path via
 //! `SYNTH_MPC_COHORT_VERIFICATION_INPUT`, the lowercase SHA-256 pin of the
-//! authority's raw Ed25519 public key via `SYNTH_MPC_COHORT_AUTHORITY_SHA256`,
-//! and the lowercase release digest via `SYNTH_MPC_COHORT_RELEASE_SHA256`.
+//! authority's raw Ed25519 public key (or QECP 32-byte fingerprint for V2) via
+//! `SYNTH_MPC_COHORT_AUTHORITY_SHA256`, and the lowercase release digest via
+//! `SYNTH_MPC_COHORT_RELEASE_SHA256`.
 //! These settings are outside Vibe and the HMC retained-input archive.
 //! Keep the packet and its parent directories under the trusted operator's
 //! control, outside `SYNTH_INPUT_ROOT`, `SYNTH_OUTPUT_ROOT`, and every
@@ -18,26 +19,10 @@
 //! epoch digest (32), anonymity floor (u64 LE), commitment salt (32),
 //! Ed25519 policy signature (64), party 0, party 1, then each party's
 //! detached authority signature (64 bytes, party 0 followed by party 1).
-//! Each party is `role:u8 || alpha_share:u64 LE || row_count:u64 LE || rows`.
-//! Each row is `tag:[u8;32] || value_share:u64 LE || mac_share:u64 LE`.
-//! Rows must be strictly sorted by tag in each table. All field elements
-//! use their canonical unsigned representative in `[0, 2^61-1)`.
 //!
-//! All digests are SHA-256 over the following exact concatenations. Domain
-//! strings shown in this list have no terminator. The `party` bytes include
-//! the role, alpha share, row count and complete row array.
-//!
-//! - Commitment = `Q42-MPC-COHORT-MAC-COMMITMENT-V1 || epoch || salt || alpha_0 LE || alpha_1 LE`.
-//! - Policy = `Q42-MPC-COHORT-POLICY-V1 || epoch || floor LE || Commitment`.
-//! - Party[i] = `Q42-MPC-COHORT-PARTY-V1 || Policy || party[i]`.
-//! - Release = `Q42-MPC-COHORT-RELEASE-V1 || Policy || Party[0] || Party[1]`.
-//! - Role message[i] = `Q42-MPC-COHORT-ROLE-SIGNATURE-V1 || Release || role_byte || Party[i]`.
-//!
-//! The host authority signs the 32-byte Policy and both 32-byte role messages
-//! with strict Ed25519. It attests that tags were prepared in the required
-//! `Q42-COHORT-TAG-V1` epoch domain and authorizes this exact ordered pair.
-//! The verifier sees both tables and key shares. It checks a detached local
-//! aggregate, with no distributed preprocessing or private PSI protocol.
+//! V2 QECP wire layout (`b"Q42-MPC-COHORT-VERIFICATION-QECP-V2\0"`): replaces the
+//! three 64-byte classical signatures with `7,321`-byte `QECP\x01\x87`
+//! (`Ed25519 + ML-DSA-87`) self-describing bundles verified against `authority_pin`.
 
 use crate::{Args, AssetHost, Value};
 
@@ -65,15 +50,19 @@ mod native {
         path::{Path, PathBuf},
     };
 
-    use qualia_core_db::crypto::network::signing_profile::verify_ed25519_raw_strict;
+    use qualia_core_db::crypto::network::{
+        qecp::{verify_signed_bundle87, QECP_BUNDLE87_WIRE_LEN},
+        signing_profile::verify_ed25519_raw_strict,
+    };
     use sha2::{Digest, Sha256};
 
     use crate::{
-        fields, qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph, required, text,
-        Args, AssetHost, Value,
+        fields, qualia_symbolic_and_network_ops::ReceiptGraph, required, text, Args, AssetHost,
+        Value,
     };
 
     const MAGIC: &[u8] = b"Q42-MPC-COHORT-VERIFICATION-V1\0";
+    const MAGIC_QECP_V2: &[u8] = b"Q42-MPC-COHORT-VERIFICATION-QECP-V2\0";
     const MAC_DOMAIN: &[u8] = b"Q42-MPC-COHORT-MAC-COMMITMENT-V1";
     const POLICY_DOMAIN: &[u8] = b"Q42-MPC-COHORT-POLICY-V1";
     const PARTY_DOMAIN: &[u8] = b"Q42-MPC-COHORT-PARTY-V1";
@@ -84,7 +73,14 @@ mod native {
     const ROW_BYTES: usize = 48;
     const PARTY_HEADER_BYTES: usize = 17;
     const FIXED_BYTES: usize = MAGIC.len() + 32 + 32 + 8 + 32 + 64 + 2 * (PARTY_HEADER_BYTES + 64);
-    const MAX_BYTES: usize = FIXED_BYTES + 2 * MAX_ROWS * ROW_BYTES;
+    const FIXED_BYTES_QECP: usize = MAGIC_QECP_V2.len()
+        + 32
+        + 32
+        + 8
+        + 32
+        + QECP_BUNDLE87_WIRE_LEN
+        + 2 * (PARTY_HEADER_BYTES + QECP_BUNDLE87_WIRE_LEN);
+    const MAX_BYTES: usize = FIXED_BYTES_QECP + 2 * MAX_ROWS * ROW_BYTES;
     const HOST_UNAVAILABLE: &str = "cohort_verification_host_unavailable";
     const REJECTED: &str = "cohort_authentication_failed";
     const BELOW_FLOOR: &str = "cohort_below_k_anonymity_floor";
@@ -96,14 +92,24 @@ mod native {
         rows: &'a [u8],
     }
 
+    enum PacketAuth<'a> {
+        Ed25519 {
+            policy_signature: &'a [u8; 64],
+            role_signatures: [&'a [u8; 64]; 2],
+        },
+        Qecp87 {
+            policy_bundle: &'a [u8; QECP_BUNDLE87_WIRE_LEN],
+            role_bundles: [&'a [u8; QECP_BUNDLE87_WIRE_LEN]; 2],
+        },
+    }
+
     struct Packet<'a> {
         authority: &'a [u8; 32],
         epoch: &'a [u8; 32],
         floor: u64,
         salt: &'a [u8; 32],
-        policy_signature: &'a [u8; 64],
         parties: [Party<'a>; 2],
-        role_signatures: [&'a [u8; 64]; 2],
+        auth: PacketAuth<'a>,
     }
 
     struct Row<'a> {
@@ -182,6 +188,29 @@ mod native {
 
     impl<'a> Packet<'a> {
         fn parse(bytes: &'a [u8]) -> Option<Self> {
+            if let Some(mut rest) = bytes.strip_prefix(MAGIC_QECP_V2) {
+                let authority = take_array(&mut rest)?;
+                let epoch = take_array(&mut rest)?;
+                let floor = take_u64(&mut rest)?;
+                let salt = take_array(&mut rest)?;
+                let policy_bundle = take_array(&mut rest)?;
+                if !(2..=MAX_ROWS as u64).contains(&floor) || *salt == [0; 32] {
+                    return None;
+                }
+                let parties = [Party::parse(&mut rest, 0)?, Party::parse(&mut rest, 1)?];
+                let role_bundles = [take_array(&mut rest)?, take_array(&mut rest)?];
+                return rest.is_empty().then_some(Self {
+                    authority,
+                    epoch,
+                    floor,
+                    salt,
+                    parties,
+                    auth: PacketAuth::Qecp87 {
+                        policy_bundle,
+                        role_bundles,
+                    },
+                });
+            }
             let mut rest = bytes.strip_prefix(MAGIC)?;
             let authority = take_array(&mut rest)?;
             let epoch = take_array(&mut rest)?;
@@ -198,17 +227,15 @@ mod native {
                 epoch,
                 floor,
                 salt,
-                policy_signature,
                 parties,
-                role_signatures,
+                auth: PacketAuth::Ed25519 {
+                    policy_signature,
+                    role_signatures,
+                },
             })
         }
 
         fn authenticate(&self, authority_pin: &[u8; 32], release_pin: &[u8; 32]) -> bool {
-            let key_digest: [u8; 32] = Sha256::digest(self.authority).into();
-            if &key_digest != authority_pin {
-                return false;
-            }
             let mac_commitment = hash(|hash| {
                 hash.update(MAC_DOMAIN);
                 hash.update(self.epoch);
@@ -223,9 +250,6 @@ mod native {
                 hash.update(self.floor.to_le_bytes());
                 hash.update(mac_commitment);
             });
-            if verify_ed25519_raw_strict(self.authority, &policy, self.policy_signature).is_err() {
-                return false;
-            }
             let party_digests = self.parties.each_ref().map(|party| {
                 hash(|hash| {
                     hash.update(PARTY_DOMAIN);
@@ -242,19 +266,69 @@ mod native {
             if &release != release_pin {
                 return false;
             }
-            self.parties
-                .iter()
-                .zip(party_digests)
-                .zip(self.role_signatures)
-                .all(|((party, digest), signature)| {
-                    let message = hash(|hash| {
-                        hash.update(ROLE_SIGNATURE_DOMAIN);
-                        hash.update(release);
-                        hash.update([party.role]);
-                        hash.update(digest);
-                    });
-                    verify_ed25519_raw_strict(self.authority, &message, signature).is_ok()
-                })
+            match &self.auth {
+                PacketAuth::Ed25519 {
+                    policy_signature,
+                    role_signatures,
+                } => {
+                    let key_digest: [u8; 32] = Sha256::digest(self.authority).into();
+                    if &key_digest != authority_pin {
+                        return false;
+                    }
+                    if verify_ed25519_raw_strict(self.authority, &policy, policy_signature).is_err()
+                    {
+                        return false;
+                    }
+                    self.parties
+                        .iter()
+                        .zip(party_digests)
+                        .zip(role_signatures)
+                        .all(|((party, digest), signature)| {
+                            let message = hash(|hash| {
+                                hash.update(ROLE_SIGNATURE_DOMAIN);
+                                hash.update(release);
+                                hash.update([party.role]);
+                                hash.update(digest);
+                            });
+                            verify_ed25519_raw_strict(self.authority, &message, signature).is_ok()
+                        })
+                }
+                PacketAuth::Qecp87 {
+                    policy_bundle,
+                    role_bundles,
+                } => {
+                    let Ok(verified_pk) = verify_signed_bundle87(
+                        *policy_bundle,
+                        &policy,
+                        b"mpc.cohort.policy.v2",
+                        Some(authority_pin),
+                    ) else {
+                        return false;
+                    };
+                    if &verified_pk.ed25519_pk != self.authority {
+                        return false;
+                    }
+                    self.parties
+                        .iter()
+                        .zip(party_digests)
+                        .zip(role_bundles)
+                        .all(|((party, digest), bundle)| {
+                            let message = hash(|hash| {
+                                hash.update(ROLE_SIGNATURE_DOMAIN);
+                                hash.update(release);
+                                hash.update([party.role]);
+                                hash.update(digest);
+                            });
+                            verify_signed_bundle87(
+                                *bundle,
+                                &message,
+                                b"mpc.cohort.role.v2",
+                                Some(authority_pin),
+                            )
+                            .is_ok_and(|pk| pk == verified_pk)
+                        })
+                }
+            }
         }
 
         fn checked_aggregate(&self) -> Result<(u64, u64), ()> {

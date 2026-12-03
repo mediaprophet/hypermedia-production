@@ -192,7 +192,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Vec2::angle_to` | 2 | `crates/drafting-geometry/src/vec.rs:46` | 2d |  |
 | `angles_normalize` | 0 | `crates/drafting-geometry/src/tests.rs:8` | - |  |
 | `impl GeodesicRuler::angular_distance_degrees` | 2 | `crates/drafting-geometry/src/geodesic_ruler.rs:301` | - |  |
-| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1173` | - |  |
+| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1173` | - |  |
 | `ankle_joint` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/species_spec_tests.rs:304` | - |  |
 | `annexb_nals` | 1 | `crates/bitstream-codec/src/lib.rs:282` | - | Split an Annex-B byte stream (start codes `00 00 01` / `00 00 00 01`) into NAL units (escaped payloads). |
 | `annexb_split` | 0 | `crates/bitstream-codec/src/lib.rs:389` | - |  |
@@ -467,7 +467,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl AssetHost<'_>::audit_tex_pdf_ua_matlang` | 2 | `crates/asset-production-vibe/src/discourse_chronicle_fiduciary.rs:15` | - | 142: `hypermedia.discourse.audit_tex_pdf_ua_matlang` |
 | `audit_tex_pdf_ua_matlang_emits_tagged_pdf_ua_object` | 0 | `crates/asset-production-vibe/src/discourse_docs/mod.rs:944` | - |  |
 | `audit_trail_integrity_and_verification` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:181` | - |  |
-| `authored_graph_and_maps_bind_to_material_and_dependencies` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1606` | graph |  |
+| `authored_graph_and_maps_bind_to_material_and_dependencies` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1606` | graph |  |
 | `authored_mesh_skin_is_sealed_and_checked` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/mod.rs:368` | computational geometry |  |
 | `authored_normals_use_full_world_inverse_transpose_and_uvs_survive` | 0 | `crates/profile-authoring/provenance/original-spatial-tests.rs:112` | - |  |
 | `authored_normals_use_full_world_inverse_transpose_and_uvs_survive` | 0 | `crates/profile-authoring/src/tests.rs:213` | - |  |
@@ -896,8 +896,8 @@ Every function/method found in the codebase, alphabetical.
 | `impl Rule::category` | 1 | `crates/discourse-pdf-compliance/src/a11y/rules.rs:115` | - |  |
 | `catmull_rom` | 3 | `crates/vector-locus-pathops/src/effects/util.rs:75` | - | Smooth subpath through points using Catmull-Rom tangents. |
 | `catmull_rom_axis` | 5 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:624` | - |  |
-| `catmull_rom_point3` | 5 | `crates/asset-production-vibe/src/manifold_ops.rs:1165` | - |  |
-| `catmull_rom_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops.rs:1156` | - |  |
+| `catmull_rom_point3` | 5 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1165` | - |  |
+| `catmull_rom_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1156` | - |  |
 | `cb` | 3 | `crates/video-prores-codec/src/tables.rs:12` | - |  |
 | `impl SliceDecoder<'_>::cbf_chroma_ac_cond` | 5 | `crates/video-h264-codec/src/cabac_mb.rs:367` | - |  |
 | `impl SliceDecoder<'_>::cbf_dc_cond` | 4 | `crates/video-h264-codec/src/cabac_mb.rs:358` | - |  |
@@ -1730,7 +1730,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl SliceDecoder<'_>::decode_skip_flag` | 2 | `crates/video-h264-codec/src/cabac_mb.rs:68` | - |  |
 | `decode_slice` | 2 | `crates/video-h264-codec/src/decoder.rs:571` | - |  |
 | `decode_slice` | 8 | `crates/video-prores-codec/src/decode.rs:251` | - |  |
-| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1097` | 3d |  |
+| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1097` | 3d |  |
 | `decode_spectral` | 3 | `crates/audio-aac-codec/src/huffman.rs:126` | - | Decode one codeword of codebook `cb` (1..=11) into `out[..dim]`, including sign bits and escapes. |
 | `decode_stroke` | 1 | `crates/locus-parametric-solver/src/typography/stroke.rs:127` | 2d |  |
 | `impl SliceDecoder<'_>::decode_sub_mb_type` | 2 | `crates/video-h264-codec/src/cabac_mb.rs:148` | - |  |
@@ -2009,8 +2009,8 @@ Every function/method found in the codebase, alphabetical.
 | `denormalize_c` | 3 | `crates/radiance-color-grading/src/matrix.rs:208` | - | Normalized Cb/Cr float (-0.5..0.5 nominal) -> integer sample clamped to range. |
 | `denormalize_y` | 3 | `crates/radiance-color-grading/src/matrix.rs:192` | - | Normalized Y float (0..1 nominal) -> integer sample clamped to range. |
 | `densify_axis_cubic` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:638` | - |  |
-| `densify_loft_rings_cubic` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1275` | numerics | Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after. |
-| `densify_loft_rings_nurbs` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1309` | - | NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights). |
+| `densify_loft_rings_cubic` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1275` | numerics | Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after. |
+| `densify_loft_rings_nurbs` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1309` | - | NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights). |
 | `densify_print` | 1 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:118` | - |  |
 | `denv` | 4 | `crates/discourse-academic-tex/src/catalog.rs:88` | - |  |
 | `dep` | 3 | `crates/discourse-academic-tex/src/texparse/graph.rs:221` | - |  |
@@ -3417,7 +3417,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Ttf::gid` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:131` | - | Unicode scalar -> glyph ID (0 = .notdef). |
 | `impl WebGlRenderer::gl_context` | 1 | `crates/vector-hybrid-renderer/src/render/webgl/mod.rs:712` | - | Get a reference to the underlying WebGL context. |
 | `impl MaterialPreset::glass` | 3 | `crates/surface-pbr-studio/src/material.rs:116` | - |  |
-| `glb` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1570` | - |  |
+| `glb` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1570` | - |  |
 | `global_snippets_path` | 0 | `crates/discourse-academic-tex/src/review/snippets.rs:52` | - | Global snippets path: `$ACADEMIC_TEX_HOME/snippets.json`, else `~/.academic-tex/snippets.json`. |
 | `glyph` | 1 | `crates/locus-parametric-solver/src/typography/stroke.rs:14` | - |  |
 | `glyph_advance` | 1 | `crates/asset-production-vibe/src/glyph/mod.rs:56` | - | Proportional advance width in normalized em units (1.0 = em height). |
@@ -3667,7 +3667,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl AssetHost<'_>::import_psd` | 2 | `crates/asset-production-vibe/src/radiance_photo/psd_codec.rs:193` | - |  |
 | `impl AssetHost<'_>::import_rgba` | 2 | `crates/asset-production-vibe/src/graphics.rs:177` | - |  |
 | `import_xfdf` | 2 | `crates/discourse-pdf-compliance/src/forms/xfdf.rs:32` | - | Import field values from an XML XFDF document into an AcroForm. |
-| `imported_frames_and_uv_survive_pbr_compile` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1543` | - |  |
+| `imported_frames_and_uv_survive_pbr_compile` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1543` | - |  |
 | `imported_gradient_keeps_more_than_8bit_precision_through_grade_transfer_and_png_reload` | 0 | `crates/asset-production-vibe/src/radiance_precision.rs:146` | - |  |
 | `in_bool` | 2 | `crates/kinetics-block-simulation/src/signal.rs:138` | - |  |
 | `in_circle` | 4 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:37` | - | In-circle test: positive if p is inside the circumcircle of counter-clockwise (p0, p1, p2). |
@@ -4295,8 +4295,8 @@ Every function/method found in the codebase, alphabetical.
 | `impl AssetHost<'_>::locus_trim` | 2 | `crates/asset-production-vibe/src/locus_generative/fillet_resample_trim.rs:459` | numerics | Extract a sub-curve from normalized arc length [start, end] with exact linear interpolation. |
 | `locus_warp_live_corners_90deg_setback_not_l_vs_c` | 0 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:768` | - |  |
 | `locus_warp_print_density_svg_path_roundtrip` | 0 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:703` | - |  |
-| `loft_caps_close_with_opposite_edge_winding_for_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1514` | graph, numerics |  |
-| `loft_points3` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1139` | - |  |
+| `loft_caps_close_with_opposite_edge_winding_for_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1514` | graph, numerics |  |
+| `loft_points3` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1139` | - |  |
 | `trait Block::log` | 3 | `crates/kinetics-block-simulation/src/block.rs:69` | - |  |
 | `impl Block for Scope::log` | 3 | `crates/kinetics-block-simulation/src/blocks/sinks.rs:54` | - |  |
 | `impl Block for ToWorkspace::log` | 3 | `crates/kinetics-block-simulation/src/blocks/sinks.rs:101` | - |  |
@@ -4409,7 +4409,7 @@ Every function/method found in the codebase, alphabetical.
 | `make_test_host` | 3 | `crates/asset-production-vibe/src/locus_generative/mod.rs:44` | - |  |
 | `make_test_host` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:720` | - |  |
 | `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_fields_sdf/mod.rs:361` | - |  |
-| `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1495` | - |  |
+| `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1495` | - |  |
 | `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:183` | - |  |
 | `make_test_host` | 3 | `crates/asset-production-vibe/src/surface_bsdf_uv/mod.rs:373` | - |  |
 | `malformed_files_are_empty_not_fatal` | 0 | `crates/discourse-academic-tex/src/review/snippets.rs:220` | - |  |
@@ -4423,26 +4423,26 @@ Every function/method found in the codebase, alphabetical.
 | `manifest_dir` | 0 | `crates/vector-compute-shaders/src/compile/mod.rs:289` | - |  |
 | `impl AssetHost<'_>::manifold_bevel` | 2 | `crates/asset-production-vibe/src/manifold_topology/radial_bevel_inset.rs:452` | - |  |
 | `impl AssetHost<'_>::manifold_bisect_plane` | 2 | `crates/asset-production-vibe/src/manifold_topology/solidify_bisect_subdivide.rs:83` | - |  |
-| `impl AssetHost<'_>::manifold_boolean_3d` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:41` | - |  |
-| `impl AssetHost<'_>::manifold_compile_10d_pbr` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:595` | - |  |
+| `impl AssetHost<'_>::manifold_boolean_3d` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:41` | - |  |
+| `impl AssetHost<'_>::manifold_compile_10d_pbr` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:595` | - |  |
 | `impl AssetHost<'_>::manifold_evaluate_field` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:12` | - |  |
-| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:17` | - |  |
+| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:17` | - |  |
 | `impl AssetHost<'_>::manifold_fields_sdf_op` | 3 | `crates/asset-production-vibe/src/manifold_fields_sdf/mod.rs:166` | - | Dispatch entrypoint for Wave 7 Manifold Lazy Fields, SDF Bricks, Instancing & Botany. |
 | `impl AssetHost<'_>::manifold_fspm_vascular_grow` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/sdf_botany.rs:278` | - |  |
-| `impl AssetHost<'_>::manifold_import_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:287` | computational geometry |  |
+| `impl AssetHost<'_>::manifold_import_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:287` | computational geometry |  |
 | `impl AssetHost<'_>::manifold_inset` | 2 | `crates/asset-production-vibe/src/manifold_topology/radial_bevel_inset.rs:597` | - |  |
 | `impl AssetHost<'_>::manifold_instance_on_points` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:422` | - |  |
-| `impl AssetHost<'_>::manifold_loft` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:496` | - |  |
+| `impl AssetHost<'_>::manifold_loft` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:496` | - |  |
 | `impl AssetHost<'_>::manifold_mesh_to_sdf_brick` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/mod.rs:237` | computational geometry |  |
-| `impl AssetHost<'_>::manifold_parse_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:465` | - |  |
-| `impl AssetHost<'_>::manifold_project_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:355` | - |  |
+| `impl AssetHost<'_>::manifold_parse_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:465` | - |  |
+| `impl AssetHost<'_>::manifold_project_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:355` | - |  |
 | `impl AssetHost<'_>::manifold_radial_euler` | 2 | `crates/asset-production-vibe/src/manifold_topology/radial_bevel_inset.rs:98` | physics |  |
 | `impl AssetHost<'_>::manifold_realize_instances` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:553` | - |  |
 | `impl AssetHost<'_>::manifold_sdf_brick_to_mesh` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/sdf_botany.rs:16` | computational geometry |  |
-| `impl AssetHost<'_>::manifold_simplify` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:127` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:253` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:169` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:209` | - |  |
+| `impl AssetHost<'_>::manifold_simplify` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:127` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:253` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:169` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:209` | - |  |
 | `impl AssetHost<'_>::manifold_solidify` | 2 | `crates/asset-production-vibe/src/manifold_topology/solidify_bisect_subdivide.rs:13` | - |  |
 | `impl AssetHost<'_>::manifold_subdivide_catmull_clark` | 2 | `crates/asset-production-vibe/src/manifold_topology/solidify_bisect_subdivide.rs:296` | - |  |
 | `impl AssetHost<'_>::manifold_topology_op` | 3 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:139` | - | Dispatch manifold topology morphisms. |
@@ -4534,7 +4534,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Bin::mean` | 1 | `crates/vector-radiance-trace/src/quantize.rs:149` | - |  |
 | `impl Body::mean_radius_m` | 1 | `crates/geodesy-spatial-analysis/src/geodesy.rs:145` | - |  |
 | `mean_size` | 1 | `crates/vector-locus-pathops/src/effects/util.rs:44` | 2d |  |
-| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1253` | graph |  |
+| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1253` | graph |  |
 | `impl LightTreeNode::measure` | 1 | `crates/asset-production-vibe/src/radiance_compositor_gi/sdfgi_light_tree.rs:157` | - |  |
 | `measure_cell_text` | 2 | `crates/layout-paged-typesetter/src/table_layout/measure.rs:112` | - |  |
 | `measure_table_columns` | 2 | `crates/layout-paged-typesetter/src/table_layout/measure.rs:54` | - | Measures the (min_width, max_width) for each column in points. |
@@ -4556,7 +4556,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl AssetHost<'_>::mesh` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:94` | computational geometry | Retrieve a reference to a `Mesh` artifact from a production handle. |
 | `mesh` | 2 | `crates/profile-authoring/src/geometry.rs:52` | computational geometry |  |
 | `impl AssetHost<'_>::mesh_budget` | 3 | `crates/asset-production-vibe/src/geometry.rs:320` | computational geometry |  |
-| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1906` | computational geometry |  |
+| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1906` | computational geometry |  |
 | `impl SigVal::meta` | 1 | `crates/kinetics-block-simulation/src/signal.rs:122` | - |  |
 | `metadata_cost` | 4 | `crates/asset-production-vibe/src/electromagnetics_v3.rs:12` | graph | Walk borrowed input first. Account strings/keys at worst-case JSON escaping, |
 | `metadata_json` | 1 | `crates/asset-production-vibe/src/electromagnetics_v3.rs:31` | - |  |
@@ -5679,7 +5679,7 @@ Every function/method found in the codebase, alphabetical.
 | `parse_and_roundtrip_tags` | 0 | `crates/vector-glyph-shaping/src/features.rs:127` | - |  |
 | `impl Parser::parse_arg` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:152` | - |  |
 | `parse_asc` | 1 | `crates/media-isobmff/src/codec.rs:583` | - | Decode (audio object type, sampling frequency, channel configuration) from an AudioSpecificConfig. |
-| `parse_ascii_dxf` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1353` | - |  |
+| `parse_ascii_dxf` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1353` | - |  |
 | `parse_ase` | 1 | `crates/color-transforms/src/palette/ase.rs:60` | - |  |
 | `parse_attrs` | 2 | `crates/chronicle-timeline-interchange/src/xml.rs:274` | - |  |
 | `parse_bib` | 1 | `crates/discourse-academic-tex/src/texparse/bib.rs:48` | - | Parse a `.bib` source string. Always returns a file object; problems land in `issues`. |
@@ -5936,7 +5936,7 @@ Every function/method found in the codebase, alphabetical.
 | `pegtop_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:310` | - | HDRI Pegtop Soft Light approximation. |
 | `pegtop_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:379` | - |  |
 | `pending_status` | 2 | `crates/multimodal-synthesis-schema/src/job_feed.rs:48` | - | Computes estimated progress percentage (0..=99) and a human-readable remaining time label. |
-| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1213` | 3d |  |
+| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1213` | 3d |  |
 | `percent_decode` | 1 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:28` | - |  |
 | `perfect_cube_scaled_jacobian_is_one` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:93` | - |  |
 | `impl Vec2::perp` | 1 | `crates/drafting-geometry/src/vec.rs:55` | 2d | Rotated 90° counter-clockwise. |
@@ -6503,7 +6503,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl WkbReader<'a>::read_u8` | 1 | `crates/locus-geospatial-codecs/src/wkb.rs:23` | - |  |
 | `impl BitReader<'a>::read_ue` | 1 | `crates/bitstream-codec/src/lib.rs:121` | - | Unsigned Exp-Golomb `ue(v)`. |
 | `read_ue_plus` | 2 | `crates/video-h264-codec/src/params.rs:7` | - |  |
-| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1083` | - |  |
+| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1083` | - |  |
 | `read_varint` | 2 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:164` | - | Decodes varint from byte stream. |
 | `read_vint` | 1 | `crates/chronicle-broadcast-containers/src/matroska/ebml.rs:29` | - | Decode an unsigned VINT. Returns `(value, length, all_ones)`. |
 | `read_work_bound` | 3 | `crates/asset-production-vibe/src/electromagnetics_current/document.rs:33` | graph | Conservative logical cold budget, not a measured cycle or monetary estimate. |
@@ -7314,7 +7314,7 @@ Every function/method found in the codebase, alphabetical.
 | `simplify` | 2 | `crates/vector-locus-pathops/src/pathops/edit.rs:33` | - | Simplify with default corner threshold (30°). |
 | `simplify_freehand` | 2 | `crates/vector-locus-geometry/src/recognize.rs:91` | - | Alias for [`simplify`] for freehand strokes. |
 | `simplify_freehand_test` | 0 | `crates/vector-locus-geometry/src/recognize.rs:374` | - |  |
-| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:156` | computational geometry |  |
+| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:156` | computational geometry |  |
 | `simplify_with` | 2 | `crates/vector-locus-pathops/src/pathops/edit.rs:85` | - | Least-squares Bézier refit keeping corners sharper than the threshold. |
 | `simplify_with` | 2 | `crates/vector-radiance-trace/src/fit.rs:297` | - |  |
 | `impl AssetHost<'_>::simulate_causal_block_diagram` | 2 | `crates/asset-production-vibe/src/kinetics_fem_garment_blocks.rs:209` | physics | 137: `hypermedia.kinetics.simulate_causal_block_diagram` (`kinetics-block-simulation` + `kinetics-motion-compositor`) |
@@ -7498,7 +7498,7 @@ Every function/method found in the codebase, alphabetical.
 | `square` | 2 | `crates/raster-selection-morphology/src/tests.rs:6` | - |  |
 | `square` | 0 | `crates/vector-locus-geometry/src/path.rs:514` | - |  |
 | `square_bounds_and_area` | 0 | `crates/vector-locus-geometry/src/path.rs:532` | - |  |
-| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1695` | - |  |
+| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1695` | - |  |
 | `square_ring` | 2 | `crates/asset-production-vibe/src/operations_catalog.rs:326` | - |  |
 | `square_to` | 2 | `crates/vector-locus-geometry/src/corners.rs:118` | 2d | The unit direction square to unit `a`, on `b`'s side. |
 | `impl Oscillator::square_wave` | 1 | `crates/audio-device-cpal/examples/synth_tones.rs:71` | - |  |
@@ -7532,7 +7532,7 @@ Every function/method found in the codebase, alphabetical.
 | `start_tangent` | 1 | `crates/vector-radiance-trace/src/fit.rs:407` | 2d |  |
 | `impl Decoder::stat` | 2 | `crates/video-h264-codec/src/decoder.rs:273` | - |  |
 | `impl Parser::statement` | 1 | `crates/discourse-scientific-matlang/src/interpreter/parser.rs:46` | - |  |
-| `static_import_refuses_unpreserved_extensions_and_duplicate_documents` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1569` | - |  |
+| `static_import_refuses_unpreserved_extensions_and_duplicate_documents` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1569` | - |  |
 | `impl VibeNamespaceProvider for HypermediaOntologyProvider::static_ontology_nquins` | 1 | `crates/asset-production-vibe/src/ontology/vibe_descriptors.rs:412` | semantics |  |
 | `impl Encoder::stats` | 1 | `crates/audio-aac-codec/src/encoder/mod.rs:256` | - |  |
 | `impl Decoder::stats` | 1 | `crates/video-h264-codec/src/decoder.rs:269` | - | Statistics accumulated so far (macroblock counts include finished pictures only). |
@@ -7984,17 +7984,17 @@ Every function/method found in the codebase, alphabetical.
 | `test_m_code_evaluation` | 0 | `crates/discourse-scientific-matlang/src/lib.rs:89` | - |  |
 | `test_manifold_bevel` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:525` | - |  |
 | `test_manifold_bisect_plane` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:591` | - |  |
-| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1780` | - |  |
-| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2102` | - |  |
+| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1780` | - |  |
+| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2102` | - |  |
 | `test_manifold_compile_bim_ifc4_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:859` | - |  |
 | `test_manifold_inset` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:547` | - |  |
-| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1705` | numerics |  |
-| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2163` | numerics |  |
-| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1832` | computational geometry |  |
-| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2072` | - |  |
-| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:2021` | graph |  |
-| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1930` | - |  |
-| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops.rs:1966` | computational geometry |  |
+| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1705` | numerics |  |
+| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2163` | numerics |  |
+| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1832` | computational geometry |  |
+| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2072` | - |  |
+| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:2021` | graph |  |
+| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1930` | - |  |
+| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1966` | computational geometry |  |
 | `test_manifold_solidify` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:569` | - |  |
 | `test_manifold_subdivide_catmull_clark` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:622` | - |  |
 | `test_manifold_subdivide_catmull_clark_produce_safe_and_rounds` | 0 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:653` | - |  |
@@ -8376,7 +8376,7 @@ Every function/method found in the codebase, alphabetical.
 | `tracks` | 2 | `crates/vector-surface-brush/src/track.rs:155` | - | Flatten `bp` into tracks (one per subpath) with `tol` accuracy. |
 | `impl AssetHost<'_>::transcode_geospatial_vector` | 2 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:483` | - | 122: `hypermedia.locus.transcode_geospatial_vector` (`locus-geospatial-codecs`) |
 | `transfer_name` | 1 | `crates/asset-production-vibe/src/radiance_precision.rs:109` | - |  |
-| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1115` | 3d |  |
+| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1115` | 3d |  |
 | `impl AssetHost<'_>::transfer_rgba16` | 2 | `crates/asset-production-vibe/src/radiance_precision.rs:89` | - |  |
 | `transfer_roundtrips` | 0 | `crates/color-transforms/src/lib.rs:345` | - |  |
 | `impl DrawGlyphs<'a>::transform` | 2 | `crates/vector-compute-renderer/src/scene.rs:506` | numerics | Sets the global transform. This is applied to all glyphs after the offset |
@@ -8398,7 +8398,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Mat3::translate` | 1 | `crates/drafting-geometry/src/mat.rs:25` | 2d |  |
 | `translate` | 1 | `crates/vector-compute-shaders/src/compile/msl.rs:8` | 3d |  |
 | `impl Anchor::translate` | 2 | `crates/vector-locus-geometry/src/path.rs:136` | 2d |  |
-| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops.rs:1663` | - |  |
+| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1663` | - |  |
 | `transport_position_snapshot` | 0 | `crates/audio-timebase/src/transport.rs:250` | - |  |
 | `transpose` | 1 | `crates/audio-opus-codec/src/celt/tables.rs:41` | - |  |
 | `impl Matrix::transpose` | 1 | `crates/discourse-scientific-matlang/src/matrix.rs:180` | - |  |
@@ -8525,8 +8525,8 @@ Every function/method found in the codebase, alphabetical.
 | `unit_2d` | 1 | `crates/manifold-bim-csg/src/parametric.rs:36` | - |  |
 | `impl ArticulatedVertebrateSegment::unit_axis` | 1 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge/rig_metamer.rs:89` | - | Unit axis from proximal to distal joint. |
 | `impl BotanicalMetamerSegment::unit_axis` | 1 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge/rig_metamer.rs:247` | - |  |
-| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1631` | computational geometry |  |
-| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:1880` | computational geometry |  |
+| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1631` | computational geometry |  |
+| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1880` | computational geometry |  |
 | `unit_named` | 0 | `crates/vector-locus-geometry/src/units.rs:218` | - |  |
 | `unite_all` | 1 | `crates/vector-locus-pathops/src/pathops/boolean.rs:537` | - | Execute N-ary union of all input paths. |
 | `unpack4x8unorm` | 1 | `crates/vector-compute-shaders/src/cpu/fine.rs:34` | - |  |
@@ -8633,8 +8633,8 @@ Every function/method found in the codebase, alphabetical.
 | `validate_dipoles` | 1 | `crates/asset-production-vibe/src/electromagnetics_current/compile_host.rs:3` | - |  |
 | `validate_field` | 2 | `crates/discourse-pdf-compliance/src/forms/validation.rs:86` | - |  |
 | `impl DomainRegistry for EmfV4AnatomyRegistry::validate_grid_frame` | 3 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge/emf_v4_producer.rs:64` | - |  |
-| `validate_imported_glb_extensions` | 2 | `crates/asset-production-vibe/src/manifold_ops.rs:1050` | - |  |
-| `validate_imported_glb_features` | 1 | `crates/asset-production-vibe/src/manifold_ops.rs:996` | - |  |
+| `validate_imported_glb_extensions` | 2 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1050` | - |  |
+| `validate_imported_glb_features` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:996` | - |  |
 | `validate_line_soup` | 1 | `crates/vector-compute-renderer/src/debug/validate.rs:47` | - |  |
 | `validate_offsets` | 3 | `crates/video-h264-preview/src/lib.rs:347` | - |  |
 | `validate_picture_headers` | 4 | `crates/video-h264-preview/src/lib.rs:432` | - | Match the codec's own primary-picture boundary test before it can create |
@@ -8671,7 +8671,7 @@ Every function/method found in the codebase, alphabetical.
 | `vdb` | 1 | `crates/chronicle-tabular-engine/src/functions/financial.rs:442` | - |  |
 | `vec` | 3 | `crates/kinetics-block-simulation/src/blocks/params.rs:25` | - |  |
 | `vec3` | 3 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:733` | 3d |  |
-| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_ops.rs:1509` | 3d |  |
+| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:1509` | 3d |  |
 | `vec3` | 3 | `crates/asset-production-vibe/src/operations_catalog.rs:322` | 3d |  |
 | `vec_len` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:84` | - |  |
 | `vec_sub` | 2 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:80` | - |  |

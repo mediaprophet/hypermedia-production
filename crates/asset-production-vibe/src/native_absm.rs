@@ -16,7 +16,7 @@ use qualia_core_db::{
     },
 };
 
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::{
     Args, AssetHost, TypedArtifact, Value, artifact::AnimClip, boolean, fields, integer, list, num,
     record, required,

@@ -286,7 +286,7 @@ pub(super) fn bundle_bytes<'a>(host: &'a AssetHost<'_>, value: &Value) -> Result
             HmcWorkspaceView::Staged(_) => Err("Marine simulation requires a sealed HMC".into()),
         };
     }
-    let resource = crate::qualia_containers_governance_poet_ops::encoded_resource(host, value)?;
+    let resource = crate::hmc_pack_and_diff::encoded_resource(host, value)?;
     if resource.kind != "hmc" {
         return Err("Marine simulation requires an HMC resource".into());
     }

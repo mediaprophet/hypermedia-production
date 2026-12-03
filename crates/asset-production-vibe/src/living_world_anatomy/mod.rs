@@ -36,7 +36,7 @@ pub mod portable_scaffold;
 mod rig_ontology_continuum_frustum;
 pub mod corpus_values;
 pub mod joint_rom;
-mod morphogenesis_and_wave09;
+mod leaf_assembly_sealer;
 pub mod rule_pack;
 pub mod species_spec;
 #[cfg(test)]

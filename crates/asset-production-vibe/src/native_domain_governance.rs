@@ -28,7 +28,7 @@ use qualia_core_db::{
 use sha2::{Digest, Sha256};
 
 use crate::{fields, list, record, required, text, Args, AssetHost, Resource, Value};
-use crate::qualia_cas_stats_modalities_geospatial_network_ops::ReceiptGraph;
+use crate::qualia_symbolic_and_network_ops::ReceiptGraph;
 
 const SENTINEL: usize = 42 * 1024 * 1024;
 const SCRATCH_BYTES: usize = 8 * 1024 * 1024;

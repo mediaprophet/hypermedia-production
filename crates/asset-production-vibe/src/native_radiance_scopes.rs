@@ -1,7 +1,7 @@
 //! Color-managed image ingest and scopes.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use crate::qualia_containers_governance_poet_ops::encoded_resource;
+use crate::hmc_pack_and_diff::encoded_resource;
 use crate::*;
 use color_transforms::Transfer;
 use color_transforms::icc::{Builtin, ColorSpace, Curve, Intent, Profile, Transform, math, srgb};

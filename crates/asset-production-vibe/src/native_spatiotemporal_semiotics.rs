@@ -17,7 +17,7 @@ use qualia_core_db::{
 use sha2::{Digest, Sha256};
 
 use crate::{
-    fields, qualia_containers_governance_poet_ops::encoded_resource, required, text, vector, Args,
+    fields, hmc_pack_and_diff::encoded_resource, required, text, vector, Args,
     AssetHost, Value,
 };
 

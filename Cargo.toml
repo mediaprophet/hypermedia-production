@@ -29,3 +29,52 @@ incremental = false
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
 vibescript-abi = { path = "../qualiaDB/crates/vibescript-abi" }
+
+[patch."https://github.com/mediaprophet/qualiaDB.git"]
+qualia-core-db = { path = "../qualiaDB/crates/qualia-core-db" }
+qualia-mcp = { path = "../qualiaDB/crates/qualia-mcp" }
+qualia-cooperative-core = { path = "../qualiaDB/crates/qualia-cooperative-core" }
+qualia-inference-kernel = { path = "../qualiaDB/crates/qualia-inference-kernel" }
+qualia-sim = { path = "../qualiaDB/crates/qualia-sim" }
+qualia-geospatial = { path = "../qualiaDB/crates/qualia-geospatial" }
+qualia-vision = { path = "../qualiaDB/crates/qualia-vision" }
+qualia-audio = { path = "../qualiaDB/crates/qualia-audio" }
+qualia-seal-10d = { path = "../qualiaDB/crates/qualia-seal-10d" }
+wellfare-core = { path = "../qualiaDB/crates/wellfare-core" }
+work-graph = { path = "../qualiaDB/crates/work-graph" }
+vibe = { path = "../qualiaDB/crates/vibe" }
+vibescript-abi = { path = "../qualiaDB/crates/vibescript-abi" }
+webizen-render = { path = "../qualiaDB/crates/webizen-render" }
+
+[patch."https://github.com/mediaprophet/etalon.git"]
+naga = { path = "../etalon/naga" }
+naga-types = { path = "../etalon/naga-types" }
+etalon = { path = "../etalon/etalon" }
+etalon-hal = { path = "../etalon/etalon-hal" }
+etalon-core = { path = "../etalon/etalon-core" }
+etalon-types = { path = "../etalon/etalon-types" }
+etalon-sync = { path = "../etalon/etalon-sync" }
+etalon-naga-bridge = { path = "../etalon/etalon-naga-bridge" }
+etalon-core-deps-apple = { path = "../etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "../etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "../etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "../etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "../etalon/etalon-core/platform-deps/windows" }
+etalon-diagnostics = { path = "../etalon/crates/etalon-diagnostics" }
+etalon-agent = { path = "../etalon/crates/etalon-agent" }
+etalon-wgsl-forge = { path = "../etalon/crates/etalon-wgsl-forge" }
+etalon-nquin = { path = "../etalon/crates/etalon-nquin" }
+etalon-tensor = { path = "../etalon/crates/etalon-tensor" }
+etalon-render = { path = "../etalon/crates/etalon-render" }
+etalon-sim = { path = "../etalon/crates/etalon-sim" }
+etalon-signal = { path = "../etalon/crates/etalon-signal" }
+etalon-wasm = { path = "../etalon/crates/etalon-wasm" }
+etalon-model = { path = "../etalon/crates/etalon-model" }
+etalon-resources = { path = "../etalon/crates/etalon-resources" }
+etalon-inference-kernel = { path = "../etalon/crates/etalon-inference-kernel" }
+etalon-inference = { path = "../etalon/crates/etalon-inference" }
+etalon-inference-contract = { path = "../etalon/crates/etalon-inference-contract" }
+etalon-model-io = { path = "../etalon/crates/etalon-model-io" }
+etalon-inference-lab = { path = "../etalon/crates/etalon-inference-lab" }
+etalon-vibe = { path = "../etalon/crates/etalon-vibe" }
+etalon-sense-core = { path = "../etalon/crates/etalon-sense-core" }
