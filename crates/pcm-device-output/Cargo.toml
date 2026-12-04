@@ -7,4 +7,4 @@ description = "Bounded source-bound PCM output through the controlled native CPA
 
 [dependencies]
 cpal = { path = "../audio-device-cpal" }
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "d12d43b18760ccbd317b2a886e26b6532aca7790", default-features = false }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "00cdd3bdfce8e7eb2c80c9b44a509a0a9958d507", default-features = false }

@@ -8699,6 +8699,10 @@ dependencies = [
 ]
 
 [[patch.unused]]
+name = "webizen-render"
+version = "0.0.41"
+
+[[patch.unused]]
 name = "qualia-mcp"
 version = "0.0.41"
 
@@ -8708,8 +8712,4 @@ version = "0.0.41"
 
 [[patch.unused]]
 name = "qualia-vision"
-version = "0.0.41"
-
-[[patch.unused]]
-name = "webizen-render"
 version = "0.0.41"
