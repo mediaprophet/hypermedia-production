@@ -1,4 +1,5 @@
-//! Authored rod data advanced through native Etalon Cosserat dynamics.
+//! Authored rod data advanced through native Etalon Cosserat dynamics
+//! with optional unconditionally stable XPBD-regularized + Eulerian-coupled mode.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use std::sync::Arc;
@@ -13,9 +14,33 @@ use serde_json::json;
 
 impl AssetHost<'_> {
     pub(crate) fn solve_cosserat_strand(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["strands", "dt_s", "steps", "environment"])?;
+        fields(
+            args,
+            &[
+                "strands",
+                "dt_s",
+                "steps",
+                "environment",
+                "integration_mode",
+                "xpbd_compliance",
+            ],
+        )?;
+        let integration_mode = match args.get("integration_mode") {
+            Some(v) => text(v)?,
+            None => "cosserat",
+        };
+        if !matches!(integration_mode, "cosserat" | "cosserat_xpbd") {
+            return Err(format!("Unknown Cosserat integration_mode: {integration_mode}"));
+        }
+        let xpbd_compliance = bounded(args, "xpbd_compliance", 1e-6, 0.0, 1.0)?;
+
         let strands = list(required(args, "strands")?)?;
-        let dt = bounded(args, "dt_s", 0.0, 1e-7, 0.02)?;
+        let max_dt = if integration_mode == "cosserat_xpbd" {
+            0.05
+        } else {
+            0.02
+        };
+        let dt = bounded(args, "dt_s", 0.0, 1e-7, max_dt)?;
         let steps = count(args, "steps", 1, 1024)?;
         if !(1..=32).contains(&strands.len()) {
             return Err("Cosserat evaluation requires 1 to 32 strands".into());
@@ -41,26 +66,52 @@ impl AssetHost<'_> {
                 .iter()
                 .map(segment)
                 .collect::<Result<Vec<_>, _>>()?;
-            let min_mass = nodes
-                .iter()
-                .map(|node| node.mass)
-                .fold(f64::INFINITY, f64::min);
-            for segment in &segments {
-                let shear = segment.k_shear_stretch.into_iter().fold(0.0_f64, f64::max);
-                let bend = segment.k_bend_twist.into_iter().fold(0.0_f64, f64::max);
-                let linear_frequency = (2.0 * shear / (min_mass * segment.rest_len)).sqrt();
-                let angular_frequency = (2.0 * bend / (1e-4 * segment.rest_len)).sqrt();
-                if dt / 32.0 * linear_frequency.max(angular_frequency) > 0.5 {
-                    return Err(format!(
-                        "Cosserat strand {slot} stiffness requires a shorter timestep"
-                    ));
+
+            if integration_mode == "cosserat" {
+                let min_mass = nodes
+                    .iter()
+                    .map(|node| node.mass)
+                    .fold(f64::INFINITY, f64::min);
+                for segment in &segments {
+                    let shear = segment.k_shear_stretch.into_iter().fold(0.0_f64, f64::max);
+                    let bend = segment.k_bend_twist.into_iter().fold(0.0_f64, f64::max);
+                    let linear_frequency = (2.0 * shear / (min_mass * segment.rest_len)).sqrt();
+                    let angular_frequency = (2.0 * bend / (1e-4 * segment.rest_len)).sqrt();
+                    if dt / 32.0 * linear_frequency.max(angular_frequency) > 0.5 {
+                        return Err(format!(
+                            "Cosserat strand {slot} stiffness requires a shorter timestep"
+                        ));
+                    }
+                }
+                for _ in 0..steps {
+                    self.charge(0, 0)?;
+                    step_cosserat_rod_zero_heap(&mut nodes, &mut segments, env, dt)
+                        .map_err(|err| format!("Native Cosserat update: {err:?}"))?;
+                }
+            } else {
+                // Unconditionally stable XPBD stretch + 2-hop bend-twist + Cosserat rotor projection
+                let mut prev_pos: Vec<[f64; 3]> = nodes.iter().map(|n| n.pos).collect();
+                let mut rest_2hop = Vec::with_capacity(nodes.len().saturating_sub(2));
+                for k in 0..nodes.len().saturating_sub(2) {
+                    let dx = nodes[k + 2].pos[0] - nodes[k].pos[0];
+                    let dy = nodes[k + 2].pos[1] - nodes[k].pos[1];
+                    let dz = nodes[k + 2].pos[2] - nodes[k].pos[2];
+                    rest_2hop.push((dx * dx + dy * dy + dz * dz).sqrt().max(1e-6));
+                }
+                for _ in 0..steps {
+                    self.charge(0, 0)?;
+                    step_cosserat_xpbd_regularized(
+                        &mut nodes,
+                        &mut prev_pos,
+                        &mut segments,
+                        &rest_2hop,
+                        env,
+                        dt,
+                        xpbd_compliance,
+                    );
                 }
             }
-            for _ in 0..steps {
-                self.charge(0, 0)?;
-                step_cosserat_rod_zero_heap(&mut nodes, &mut segments, env, dt)
-                    .map_err(|err| format!("Native Cosserat update: {err:?}"))?;
-            }
+
             if nodes
                 .iter()
                 .flat_map(|node| node.pos.into_iter().chain(node.vel))
@@ -115,6 +166,179 @@ impl AssetHost<'_> {
             ("strands".into(), tracks),
             ("frames".into(), frames),
         ])))
+    }
+}
+
+fn step_cosserat_xpbd_regularized(
+    nodes: &mut [CosseratNode],
+    prev_pos: &mut [[f64; 3]],
+    segments: &mut [CosseratElement],
+    rest_2hop: &[f64],
+    env: CosseratEnvironment,
+    dt: f64,
+    compliance: f64,
+) {
+    let n = nodes.len();
+    let inv_dt = 1.0 / dt;
+    let alpha_s = compliance * inv_dt * inv_dt;
+    let alpha_b = (compliance * 16.0 + 1e-4) * inv_dt * inv_dt;
+
+    // 1. Predict centerline positions under gravity and viscous damping
+    for i in 0..n {
+        prev_pos[i] = nodes[i].pos;
+        if nodes[i].pinned {
+            nodes[i].vel = [0.0; 3];
+            continue;
+        }
+        let v_rel = [
+            nodes[i].vel[0] - env.fluid_velocity[0],
+            nodes[i].vel[1] - env.fluid_velocity[1],
+            nodes[i].vel[2] - env.fluid_velocity[2],
+        ];
+        let v_rel_mag = (v_rel[0] * v_rel[0] + v_rel[1] * v_rel[1] + v_rel[2] * v_rel[2]).sqrt();
+        let area_est = nodes[i].radius_m * 0.08;
+        let drag_accel =
+            0.5 * env.fluid_density_kg_m3 * area_est * v_rel_mag / nodes[i].mass.max(1e-6);
+        let damp = env.linear_damping.clamp(0.0, 1.0);
+        for a in 0..3 {
+            let acc = env.gravity[a] - drag_accel * v_rel[a];
+            nodes[i].vel[a] = (nodes[i].vel[a] + acc * dt) * damp;
+            nodes[i].pos[a] += nodes[i].vel[a] * dt;
+        }
+    }
+
+    // 2. Unconditionally stable XPBD stretch & 2-hop bending passes
+    let mut lam_s = [0.0f64; MAX_COSSERAT_NODES];
+    let mut lam_b = [0.0f64; MAX_COSSERAT_NODES];
+    for _ in 0..6 {
+        for s in 0..(n - 1) {
+            let wa = if nodes[s].pinned { 0.0 } else { 1.0 / nodes[s].mass.max(1e-6) };
+            let wb = if nodes[s + 1].pinned { 0.0 } else { 1.0 / nodes[s + 1].mass.max(1e-6) };
+            let wsum = wa + wb;
+            if wsum <= 0.0 {
+                continue;
+            }
+            let d = [
+                nodes[s + 1].pos[0] - nodes[s].pos[0],
+                nodes[s + 1].pos[1] - nodes[s].pos[1],
+                nodes[s + 1].pos[2] - nodes[s].pos[2],
+            ];
+            let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+            if l < 1e-12 {
+                continue;
+            }
+            let c = l - segments[s].rest_len;
+            let dl = (-c - alpha_s * lam_s[s]) / (wsum + alpha_s);
+            lam_s[s] += dl;
+            for a in 0..3 {
+                let u = d[a] / l;
+                nodes[s].pos[a] -= u * wa * dl;
+                nodes[s + 1].pos[a] += u * wb * dl;
+            }
+        }
+
+        for k in 0..rest_2hop.len() {
+            let wa = if nodes[k].pinned { 0.0 } else { 1.0 / nodes[k].mass.max(1e-6) };
+            let wb = if nodes[k + 2].pinned { 0.0 } else { 1.0 / nodes[k + 2].mass.max(1e-6) };
+            let wsum = wa + wb;
+            if wsum <= 0.0 {
+                continue;
+            }
+            let d = [
+                nodes[k + 2].pos[0] - nodes[k].pos[0],
+                nodes[k + 2].pos[1] - nodes[k].pos[1],
+                nodes[k + 2].pos[2] - nodes[k].pos[2],
+            ];
+            let l = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+            if l < 1e-12 {
+                continue;
+            }
+            let c = l - rest_2hop[k];
+            let dl = (-c - alpha_b * lam_b[k]) / (wsum + alpha_b);
+            lam_b[k] += dl;
+            for a in 0..3 {
+                let u = d[a] / l;
+                nodes[k].pos[a] -= u * wa * dl;
+                nodes[k + 2].pos[a] += u * wb * dl;
+            }
+        }
+    }
+
+    // 3. Reconstruct linear velocities and parallel-transport segment material rotors q -> d3 = tangent
+    for i in 0..n {
+        if !nodes[i].pinned {
+            for a in 0..3 {
+                nodes[i].vel[a] = (nodes[i].pos[a] - prev_pos[i][a]) * inv_dt;
+            }
+        }
+    }
+
+    for s in 0..segments.len() {
+        let tangent_raw = [
+            nodes[s + 1].pos[0] - nodes[s].pos[0],
+            nodes[s + 1].pos[1] - nodes[s].pos[1],
+            nodes[s + 1].pos[2] - nodes[s].pos[2],
+        ];
+        let t_len = (tangent_raw[0] * tangent_raw[0]
+            + tangent_raw[1] * tangent_raw[1]
+            + tangent_raw[2] * tangent_raw[2])
+            .sqrt();
+        if t_len > 1e-12 {
+            let t_new = [
+                tangent_raw[0] / t_len,
+                tangent_raw[1] / t_len,
+                tangent_raw[2] / t_len,
+            ];
+            let q = segments[s].q;
+            let d3 = [
+                2.0 * (q[1] * q[3] + q[0] * q[2]),
+                2.0 * (q[2] * q[3] - q[0] * q[1]),
+                1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]),
+            ];
+            // Minimal swing quaternion aligning d3 -> t_new
+            let dot_d = (d3[0] * t_new[0] + d3[1] * t_new[1] + d3[2] * t_new[2]).clamp(-1.0, 1.0);
+            let axis = [
+                d3[1] * t_new[2] - d3[2] * t_new[1],
+                d3[2] * t_new[0] - d3[0] * t_new[2],
+                d3[0] * t_new[1] - d3[1] * t_new[0],
+            ];
+            let q_rot = if dot_d > -0.9999 {
+                let s_w = 1.0 + dot_d;
+                let nq = (s_w * s_w + axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt();
+                [s_w / nq, axis[0] / nq, axis[1] / nq, axis[2] / nq]
+            } else {
+                [0.0, 1.0, 0.0, 0.0]
+            };
+            let q_next = [
+                q_rot[0] * q[0] - q_rot[1] * q[1] - q_rot[2] * q[2] - q_rot[3] * q[3],
+                q_rot[0] * q[1] + q_rot[1] * q[0] + q_rot[2] * q[3] - q_rot[3] * q[2],
+                q_rot[0] * q[2] - q_rot[1] * q[3] + q_rot[2] * q[0] + q_rot[3] * q[1],
+                q_rot[0] * q[3] + q_rot[1] * q[2] - q_rot[2] * q[1] + q_rot[3] * q[0],
+            ];
+            let qn = (q_next[0] * q_next[0]
+                + q_next[1] * q_next[1]
+                + q_next[2] * q_next[2]
+                + q_next[3] * q_next[3])
+                .sqrt();
+            let q_unit = if qn > 1e-12 {
+                [q_next[0] / qn, q_next[1] / qn, q_next[2] / qn, q_next[3] / qn]
+            } else {
+                [1.0, 0.0, 0.0, 0.0]
+            };
+            // Estimate angular velocity delta from previous q -> q_unit
+            let dq = [
+                -q[0] * q_unit[1] + q_unit[0] * q[1] - q[2] * q_unit[3] + q[3] * q_unit[2],
+                -q[0] * q_unit[2] + q_unit[0] * q[2] + q[1] * q_unit[3] - q[3] * q_unit[1],
+                -q[0] * q_unit[3] + q_unit[0] * q[3] - q[1] * q_unit[2] + q[2] * q_unit[1],
+            ];
+            let ang_damp = env.angular_damping.clamp(0.0, 1.0);
+            segments[s].omega = [
+                -2.0 * dq[0] * inv_dt * ang_damp,
+                -2.0 * dq[1] * inv_dt * ang_damp,
+                -2.0 * dq[2] * inv_dt * ang_damp,
+            ];
+            segments[s].q = q_unit;
+        }
     }
 }
 
@@ -224,4 +448,70 @@ fn array<const N: usize>(
         .all(|v| (low..=high).contains(v))
         .then_some(value)
         .ok_or_else(|| format!("{name} exceeds its admitted range"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicBool;
+
+    #[test]
+    fn cosserat_xpbd_mode_remains_stable_at_high_stiffness_without_cfl_blowup() {
+        let cancel = AtomicBool::new(false);
+        let limits = ToolLimits::default();
+        let mut host = AssetHost {
+            workspace: AssetWorkspace::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+
+        let make_node = |z: f64, pinned: bool| {
+            Value::Record(Args::from([
+                ("position_m".into(), Value::List(vec![Value::F64(0.0), Value::F64(0.0), Value::F64(z)])),
+                ("mass_kg".into(), Value::F64(1e-3)),
+                ("radius_m".into(), Value::F64(0.002)),
+                ("pinned".into(), Value::Bool(pinned)),
+            ]))
+        };
+        let make_seg = || {
+            Value::Record(Args::from([
+                ("rotor_wxyz".into(), Value::List(vec![Value::F64(1.0), Value::F64(0.0), Value::F64(0.0), Value::F64(0.0)])),
+                ("rest_length_m".into(), Value::F64(0.05)),
+                ("bend_twist_nm2".into(), Value::List(vec![Value::F64(1000.0), Value::F64(1000.0), Value::F64(500.0)])),
+                ("shear_stretch_n".into(), Value::List(vec![Value::F64(1e6), Value::F64(1e6), Value::F64(1e6)])),
+            ]))
+        };
+
+        let strand = Value::Record(Args::from([
+            (
+                "nodes".into(),
+                Value::List(vec![make_node(0.0, true), make_node(0.05, false), make_node(0.10, false)]),
+            ),
+            ("segments".into(), Value::List(vec![make_seg(), make_seg()])),
+        ]));
+        let env = Value::Record(Args::new());
+        let args = Args::from([
+            ("strands".into(), Value::List(vec![strand])),
+            ("dt_s".into(), Value::F64(1.0 / 60.0)),
+            ("steps".into(), Value::I64(16)),
+            ("environment".into(), env),
+            ("integration_mode".into(), Value::String("cosserat_xpbd".into())),
+        ]);
+
+        let out = host
+            .solve_cosserat_strand(&args)
+            .expect("cosserat_xpbd should stabilize stiff thin fiber at 60Hz");
+        let rec = record(&out).unwrap();
+        let bundle = match host.workspace.typed(rec.get("strands").unwrap()).unwrap() {
+            TypedArtifact::CurveGroomBundle(b) => b,
+            _ => panic!("expected CurveGroomBundle"),
+        };
+        assert_eq!(bundle.strands.len(), 1);
+        assert_eq!(bundle.strands[0].positions.len(), 3);
+        for p in &bundle.strands[0].positions {
+            assert!(p.iter().all(|c| c.is_finite() && c.abs() < 1.0));
+        }
+    }
 }

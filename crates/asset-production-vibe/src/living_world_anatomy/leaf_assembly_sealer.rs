@@ -8,7 +8,10 @@ use qualia_core_db::bundle::semantic_model::{hmc_entry_key_iri, SemanticModelBui
 use qualia_core_db::container_10d as ten;
 use qualia_core_db::render::skeletal::{Motor, valid_motor};
 
-use crate::{Args, AssetHost, Value, TypedArtifact, fields, list, number, record, required, text, vector};
+use crate::{
+    boolean, count, fields, list, number, record, required, text, vector, Args, AssetHost,
+    TypedArtifact, Value,
+};
 use crate::artifact::{SceneGraph10d, TenDFields};
 use crate::hmc_pack_and_diff::encoded_resource;
 use sha2::{Digest, Sha256};
@@ -42,6 +45,53 @@ struct AdmittedArchetype<'a> {
     entity_id: [u8; 16],
 }
 
+#[derive(Clone, Copy, Debug)]
+struct AssemblyImpostorOptions {
+    grid: u16,
+    view_resolution: u16,
+    aa_samples: u8,
+    mobile_codecs: bool,
+    zstd_plane_split: bool,
+}
+
+fn parse_optional_impostor_bake(args: &Args) -> Result<Option<AssemblyImpostorOptions>, String> {
+    let bake = boolean(args, "bake_emf_impostor", false)?;
+    if !bake {
+        for flag in [
+            "impostor_grid",
+            "impostor_view_resolution",
+            "aa_samples",
+            "mobile_codecs",
+            "zstd_plane_split",
+        ] {
+            if args.contains_key(flag) {
+                return Err(format!(
+                    "Impostor bake option '{flag}' requires bake_emf_impostor = true"
+                ));
+            }
+        }
+        return Ok(None);
+    }
+    let grid = count(args, "impostor_grid", 12, 32)?;
+    if grid < 2 {
+        return Err("impostor_grid outside 2..=32".into());
+    }
+    let view_resolution = count(args, "impostor_view_resolution", 64, 256)?;
+    if view_resolution < 4 {
+        return Err("impostor_view_resolution outside 4..=256".into());
+    }
+    let aa_samples = count(args, "aa_samples", 4, 16)? as u8;
+    let mobile_codecs = boolean(args, "mobile_codecs", false)?;
+    let zstd_plane_split = boolean(args, "zstd_plane_split", false)?;
+    Ok(Some(AssemblyImpostorOptions {
+        grid: grid as u16,
+        view_resolution: view_resolution as u16,
+        aa_samples,
+        mobile_codecs,
+        zstd_plane_split,
+    }))
+}
+
 impl AssetHost<'_> {
     pub(crate) fn assembly_frame_leaf_capacity(frame: &[u8]) -> Result<usize, String> {
         let mut scratch = [ten::TypedFieldRecord::default(); ten::MANIFOLD_IDENTITY_V2_MAX_FIELDS];
@@ -58,7 +108,21 @@ impl AssetHost<'_> {
 
     /// Compose referenced archetypes from bytes admitted by the host.
     pub(crate) fn compose_assembly_10d(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["assembly_frame", "archetypes", "instances"])?;
+        fields(
+            args,
+            &[
+                "assembly_frame",
+                "archetypes",
+                "instances",
+                "bake_emf_impostor",
+                "impostor_grid",
+                "impostor_view_resolution",
+                "aa_samples",
+                "mobile_codecs",
+                "zstd_plane_split",
+            ],
+        )?;
+        let impostor_opts = parse_optional_impostor_bake(args)?;
         let definitions = list(required(args, "archetypes")?)?;
         let placements = list(required(args, "instances")?)?;
         let limit = self.limits.resource_bytes.min(RING_BYTES);
@@ -69,6 +133,11 @@ impl AssetHost<'_> {
             return Err(format!("Assembly requires 1..={max_leaves} archetypes and placements"));
         }
         let mut archetypes = BTreeMap::new();
+        let mut archetype_blobs: Vec<(Option<String>, Vec<u8>)> = if impostor_opts.is_some() {
+            Vec::with_capacity(definitions.len())
+        } else {
+            Vec::new()
+        };
         let mut graph = SemanticModelBuilder::new(limit);
         for definition in definitions {
             let row = record(definition)?;
@@ -107,6 +176,9 @@ impl AssetHost<'_> {
             if archetypes.insert(key, archetype).is_some() {
                 return Err(format!("Duplicate archetype key {key}"));
             }
+            if impostor_opts.is_some() {
+                archetype_blobs.push((Some(key.to_owned()), bytes.clone()));
+            }
         }
         let leaves = placements.iter().map(|value| {
             let row = record(value)?;
@@ -119,23 +191,79 @@ impl AssetHost<'_> {
             parse_placement(row, archetype.key, &archetype.iri, archetype.class_iri,
                 archetype.digest, archetype.entity_id)
         }).collect::<Result<Vec<_>, _>>()?;
-        self.admit_leaf_assembly(required(args, "assembly_frame")?, &leaves)
+        self.admit_leaf_assembly(
+            required(args, "assembly_frame")?,
+            &leaves,
+            impostor_opts.map(|opts| (archetype_blobs, opts)),
+        )
     }
 
     /// Seal an assembly around an authored HOLO/MSTR/CBLD root frame. The HMC
     /// admission step resolves each leaf's content digest and stable identity.
     pub(crate) fn seal_leaf_assembly_10d(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["assembly_frame", "leaves"])?;
+        fields(
+            args,
+            &[
+                "assembly_frame",
+                "leaves",
+                "archetype_resources",
+                "bake_emf_impostor",
+                "impostor_grid",
+                "impostor_view_resolution",
+                "aa_samples",
+                "mobile_codecs",
+                "zstd_plane_split",
+            ],
+        )?;
+        let impostor_opts = parse_optional_impostor_bake(args)?;
+        if impostor_opts.is_none() && args.contains_key("archetype_resources") {
+            return Err("archetype_resources requires bake_emf_impostor = true".into());
+        }
         let values = list(required(args, "leaves")?)?;
         let max_leaves = (ten::MANIFOLD_IDENTITY_V2_MAX_FIELDS - 4) / 2;
         if values.is_empty() || values.len() > max_leaves {
             return Err(format!("Assembly needs 1..={max_leaves} ordered leaves"));
         }
+        let limit = self.limits.resource_bytes.min(RING_BYTES);
+        let mut archetype_blobs: Vec<(Option<String>, Vec<u8>)> = Vec::new();
+        if impostor_opts.is_some() {
+            if let Some(arch_list) = args.get("archetype_resources") {
+                for item in list(arch_list)? {
+                    match item {
+                        Value::Record(row) if row.contains_key("resource") => {
+                            fields(row, &["leaf_key", "resource", "taxon_or_class_iri"])?;
+                            let key = row.get("leaf_key").map(text).transpose()?.map(str::to_owned);
+                            let res = encoded_resource(self, required(row, "resource")?)?;
+                            if res.kind != "10d" || res.bytes.len() > limit {
+                                return Err("Assembly impostor expects bounded .10d archetypes".into());
+                            }
+                            archetype_blobs.push((key, res.bytes.clone()));
+                        }
+                        other => {
+                            let res = encoded_resource(self, other)?;
+                            if res.kind != "10d" || res.bytes.len() > limit {
+                                return Err("Assembly impostor expects bounded .10d archetypes".into());
+                            }
+                            archetype_blobs.push((None, res.bytes.clone()));
+                        }
+                    }
+                }
+            }
+        }
         let leaves = values.iter().map(parse_leaf).collect::<Result<Vec<_>, _>>()?;
-        self.admit_leaf_assembly(required(args, "assembly_frame")?, &leaves)
+        self.admit_leaf_assembly(
+            required(args, "assembly_frame")?,
+            &leaves,
+            impostor_opts.map(|opts| (archetype_blobs, opts)),
+        )
     }
 
-    fn admit_leaf_assembly(&mut self, frame: &Value, leaves: &[Leaf<'_>]) -> Result<Value, String> {
+    fn admit_leaf_assembly(
+        &mut self,
+        frame: &Value,
+        leaves: &[Leaf<'_>],
+        impostor: Option<(Vec<(Option<String>, Vec<u8>)>, AssemblyImpostorOptions)>,
+    ) -> Result<Value, String> {
         let frame = encoded_resource(self, frame)?;
         let limit = self.limits.resource_bytes.min(RING_BYTES);
         if frame.kind != "10d" || frame.bytes.len() > limit {
@@ -143,6 +271,42 @@ impl AssetHost<'_> {
         }
         let sealed = seal_assembly(&frame.bytes, leaves, limit)?;
         self.charge(frame.bytes.len().saturating_add(sealed.len()), sealed.len())?;
+
+        if let Some((archetype_blobs, opts)) = impostor {
+            let arch_refs: Vec<(Option<&str>, &[u8])> = archetype_blobs
+                .iter()
+                .map(|(k, b)| (k.as_deref(), b.as_slice()))
+                .collect();
+            let (with_impo, emf_bytes, emf_blake3_hex, impostor_metrics) = self
+                .bake_and_attach_emf_impostor_for_assembly(
+                    &sealed,
+                    &arch_refs,
+                    opts.grid,
+                    opts.view_resolution,
+                    opts.aa_samples,
+                    opts.mobile_codecs,
+                    opts.zstd_plane_split,
+                )?;
+            if with_impo.len() > limit {
+                return Err("Impostor-baked assembly .10d exceeds ring byte budget".into());
+            }
+            SemanticModelBuilder::new(limit)
+                .merge_10d(&with_impo)
+                .map_err(|error| format!("Assembly semantic bindings after IMPO: {error}"))?;
+            let scene =
+                SceneGraph10d::from_fields(TenDFields::parse(Arc::from(with_impo.as_slice()))?)?;
+            let scene = self.admit_artifact(TypedArtifact::SceneGraph10d(Arc::new(scene)))?;
+            let assembly = self.admit_encoded("10d", with_impo)?;
+            let emf_companion = self.admit_encoded("emf", emf_bytes)?;
+            return Ok(Value::Record(BTreeMap::from([
+                ("scene".into(), scene),
+                ("assembly".into(), assembly),
+                ("emf_companion".into(), emf_companion),
+                ("emf_companion_blake3".into(), Value::String(emf_blake3_hex)),
+                ("impostor_metrics".into(), impostor_metrics),
+            ])));
+        }
+
         let scene = SceneGraph10d::from_fields(TenDFields::parse(Arc::from(sealed.as_slice()))?)?;
         let scene = self.admit_artifact(TypedArtifact::SceneGraph10d(Arc::new(scene)))?;
         let assembly = self.admit_encoded("10d", sealed)?;
@@ -528,5 +692,158 @@ mod tests {
                 subresource_key_hash: q_hash(&hmc_entry_key_iri(leaf.key)),
             });
         }
+    }
+
+    #[test]
+    fn compose_assembly_with_optional_emf_impostor_seals_impo_v2_and_companion_emf() {
+        use std::sync::atomic::AtomicBool;
+        use qualia_core_db::container_10d::{ImpostorPlaneKind, QAP_IMPOSTOR_PLANE_ALIGN};
+        use qualia_core_db::q42::emf_profiles::{Limits as EmfLimits, ProfileReader};
+        use qualia_core_db::q42::field_envelope::{Family, Limits as StoreLimits, StructuralView};
+        use qualia_core_db::q42::field_semantics::{NodeState, Scratch as EmfSemanticsScratch};
+        use qualia_core_db::render::assets::Mesh;
+        use qualia_core_db::render::compile_10d::{
+            compile_mesh_to_10d, upgrade_legacy_10d_to_holographic_v2,
+        };
+        use qualia_core_db::render::portal_load_10d::{decode_load_10d, LoadedImpostorSection};
+        use crate::{AssetWorkspace, ToolLimits};
+
+        let leaf_mesh = Mesh {
+            positions: vec![
+                [-0.25, 0.0, 0.0],
+                [0.25, 0.0, 0.0],
+                [0.25, 0.5, 0.05],
+                [-0.25, 0.5, 0.05],
+                [0.0, 0.25, 0.20],
+            ],
+            triangles: vec![[0, 1, 2], [0, 2, 3], [0, 1, 4], [1, 2, 4]],
+            min: [-0.25, 0.0, 0.0],
+            max: [0.25, 0.5, 0.20],
+        };
+        let legacy_arch = compile_mesh_to_10d(&leaf_mesh).unwrap();
+        let leaf_arch = upgrade_legacy_10d_to_holographic_v2(
+            &legacy_arch,
+            "urn:test:assembly:leaf_archetype",
+            1,
+            [0.0; 10],
+        )
+        .unwrap();
+
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = AssetHost {
+            workspace: AssetWorkspace::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+        let frame_handle = host.admit_encoded("10d", frame()).unwrap();
+        let arch_handle = host.admit_encoded("10d", leaf_arch).unwrap();
+
+        let archetype_def = Value::Record(Args::from([
+            ("leaf_key".into(), Value::String("leaf.10d".into())),
+            ("resource".into(), arch_handle),
+            ("taxon_or_class_iri".into(), Value::String("urn:test:assembly:leaf_class".into())),
+        ]));
+        let make_instance = |iri: &str, tx: f64, ty: f64, scale: f64| {
+            Value::Record(Args::from([
+                ("leaf_key".into(), Value::String("leaf.10d".into())),
+                ("entity_iri".into(), Value::String(iri.into())),
+                (
+                    "local_pga_motor".into(),
+                    Value::List(vec![
+                        Value::F64(1.0),
+                        Value::F64(0.0),
+                        Value::F64(0.0),
+                        Value::F64(0.0),
+                        Value::F64(-0.5 * tx),
+                        Value::F64(-0.5 * ty),
+                        Value::F64(0.0),
+                        Value::F64(0.0),
+                    ]),
+                ),
+                ("age_days".into(), Value::F64(14.0)),
+                ("uniform_scale".into(), Value::F64(scale)),
+                ("ssm_coefficients".into(), Value::List(Vec::new())),
+            ]))
+        };
+        let instances = Value::List(vec![
+            make_instance("urn:test:assembly:leaf_0", -0.35, 0.10, 1.0),
+            make_instance("urn:test:assembly:leaf_1", 0.35, 0.25, 1.15),
+        ]);
+
+        // Reject impostor tuning flags when bake_emf_impostor is omitted/false.
+        let rejected = host.compose_assembly_10d(&Args::from([
+            ("assembly_frame".into(), frame_handle.clone()),
+            ("archetypes".into(), Value::List(vec![archetype_def.clone()])),
+            ("instances".into(), instances.clone()),
+            ("impostor_grid".into(), Value::U64(4)),
+        ]));
+        assert!(rejected.is_err());
+
+        let result = host
+            .compose_assembly_10d(&Args::from([
+                ("assembly_frame".into(), frame_handle),
+                ("archetypes".into(), Value::List(vec![archetype_def])),
+                ("instances".into(), instances),
+                ("bake_emf_impostor".into(), Value::Bool(true)),
+                ("impostor_grid".into(), Value::U64(4)),
+                ("impostor_view_resolution".into(), Value::U64(16)),
+                ("aa_samples".into(), Value::U64(2)),
+            ]))
+            .unwrap();
+        let rec = record(&result).unwrap();
+        assert!(rec.contains_key("scene"));
+        let assembly_bytes = encoded_resource(&host, required(rec, "assembly").unwrap())
+            .unwrap()
+            .bytes
+            .clone();
+        let emf_bytes = encoded_resource(&host, required(rec, "emf_companion").unwrap())
+            .unwrap()
+            .bytes
+            .clone();
+        let expected_hex: String = blake3::hash(&emf_bytes)
+            .as_bytes()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(text(required(rec, "emf_companion_blake3").unwrap()).unwrap(), expected_hex);
+
+        let metrics = record(required(rec, "impostor_metrics").unwrap()).unwrap();
+        assert_eq!(metrics.get("instance_count"), Some(&Value::U64(2)));
+        assert_eq!(metrics.get("archetype_count"), Some(&Value::U64(1)));
+        assert_eq!(metrics.get("effective_triangle_count"), Some(&Value::U64(8)));
+        assert_eq!(metrics.get("plane_count"), Some(&Value::U64(6)));
+
+        let loaded = decode_load_10d(&assembly_bytes).unwrap();
+        match loaded.impostor.as_ref().expect("IMPO v2 section must be attached") {
+            LoadedImpostorSection::V2 { header, planes } => {
+                assert_eq!(header.grid_dim, 4);
+                assert_eq!(header.plane_count, 6);
+                assert_eq!(planes.len(), 6);
+                assert_eq!(header.emf_companion_blake3, *blake3::hash(&emf_bytes).as_bytes());
+                assert!(planes.iter().all(|p| {
+                    p.descriptor.aligned_offset_u32 as usize % QAP_IMPOSTOR_PLANE_ALIGN == 0
+                }));
+                assert_eq!(
+                    planes[0].descriptor.plane_kind,
+                    ImpostorPlaneKind::G0DepthCoverage as u8
+                );
+            }
+            other => panic!("expected IMPO v2, got {other:?}"),
+        }
+
+        // Verify companion EMF envelope opens cleanly via ProfileReader.
+        let sv = StructuralView::open(&emf_bytes, Family::EmfV4Candidate, StoreLimits::default()).unwrap();
+        let mut md = [NodeState::default(); 32];
+        let mut ed = [NodeState::default(); 8];
+        let mut scratch = EmfSemanticsScratch {
+            metadata: &mut md,
+            entries: &mut ed,
+        };
+        let mut reader =
+            ProfileReader::open(&sv, &mut scratch, EmfLimits::default(), 65_536).unwrap();
+        assert!(reader.chunk(1).unwrap().spectrum(0).unwrap().is_some());
     }
 }

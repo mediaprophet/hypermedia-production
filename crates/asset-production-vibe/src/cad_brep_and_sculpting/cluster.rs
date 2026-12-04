@@ -27,6 +27,7 @@ use sha2::{Digest, Sha256};
 use super::*;
 use crate::hmc_pack_and_diff::encoded_resource;
 
+pub(crate) mod foliage_aggregate;
 mod impostor;
 
 const MAX_SOURCE_TRIANGLES: usize = 20_000;
@@ -257,8 +258,7 @@ impl AssetHost<'_> {
                 Value::String(indices_digest),
             ),
             ("semantic_slots".into(), Value::List(semantic_slots)),
-            (
-                "klod_metrics".into(),
+            ("klod_metrics".into(),
                 Value::Record(Args::from([
                     ("geometry_lod_depth".into(), Value::U64(0)),
                     ("meshlet_count".into(), Value::U64(n as u64)),
@@ -274,6 +274,10 @@ impl AssetHost<'_> {
                 ])),
             ),
         ])))
+    }
+
+    pub(crate) fn cluster_foliage_aggregate_lods(&mut self, args: &Args) -> Result<Value, String> {
+        foliage_aggregate::cluster_foliage_aggregate_lods_impl(self, args)
     }
 }
 

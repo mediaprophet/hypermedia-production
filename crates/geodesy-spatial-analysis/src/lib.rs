@@ -7,6 +7,8 @@
 #![forbid(unsafe_code)]
 
 pub mod cartography;
+pub mod corridor_geomorphology;
+pub mod cut_and_fill_corridor;
 pub mod geodesy;
 pub mod kriging;
 pub mod morphometry;
@@ -16,6 +18,22 @@ pub use cartography::{
     CartoSymbol, ClassificationMethod, ClassificationRange, MapFrame, MarkerShape, PageSize,
     PlacedChar, RgbaColor, ScaleBarElement, compute_class_breaks, generate_graticule,
     layout_curved_line_label, nice_scale_distance,
+};
+pub use corridor_geomorphology::{
+    CobblePointBarSite, CutawayHorizonSlice, DemCurvature, DemMillimeterRasterRef, GeomorphSample,
+    GeomorphSectorConfig, LithologyChannelModifiers, LithologyPhysicalSpec, LithologyRegime,
+    MM_TO_METRES, MeshSliceRange, MultiScaleTerrainSectorMesh, OwnedDemMillimeterRaster,
+    SlgaHorizonLayer, SlgaSixHorizonProfile, SlgaSoilHorizonCode, SubsurfaceCutawayMesh,
+    build_geomorph_sector_mesh, build_subsurface_cutaway_along_transect,
+    build_subsurface_cutaway_from_dem, encode_elevations_m_to_le_mm,
+    generate_analytical_valley_ridge_dem, sample_geomorph_sector_elevation_m,
+    sample_thalweg_easting_m,
+};
+pub use cut_and_fill_corridor::{
+    CorridorActorPlacement, CorridorActorRole, CorridorCrossSectionSpec, CorridorEarthworksConfig,
+    CorridorSplineConfig, CorridorSplineSample, CorridorStationEarthworks, CorridorWaypoint,
+    CubicHermiteCorridorSpline, CulvertCrossingCandidate, CutAndFillEarthworksResult,
+    solve_corridor_cut_and_fill, solve_corridor_cut_and_fill_dem, transform_point_by_pga_motor,
 };
 pub use geodesy::{
     Aeqd, BODIES, Body, Coord, Dggs, Distortion, EARTH, EARTH_RADIUS_M, Extent, Sinusoidal,

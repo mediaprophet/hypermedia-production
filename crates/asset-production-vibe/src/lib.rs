@@ -7,6 +7,7 @@ mod chronicle_ops;
 mod chronicle_sequence;
 mod discourse_docs;
 pub mod domain_extensions;
+mod emf_multibackend_ops;
 pub mod emf_qac_anatomy_bridge;
 mod electromagnetics_geodesy_ext;
 mod electromagnetics_ops;
@@ -1348,6 +1349,70 @@ impl AssetHost<'_> {
             self.roundtrip_psd_smart_filters_and_multi_app_brushes(args)
         } else if canonical_id == "hypermedia.manifold.bake_gaussian_surfels_10d" {
             self.bake_gaussian_surfels_10d(args)
+        } else if canonical_id == "hypermedia.electromagnetics.synthesize_prospect_leaf_emf" {
+            self.synthesize_prospect_leaf_emf(args)
+        } else if canonical_id == "hypermedia.electromagnetics.fit_spectral_basis_jakob" {
+            self.fit_spectral_basis_jakob(args)
+        } else if canonical_id == "hypermedia.electromagnetics.verify_mueller_surface_sheaf" {
+            self.verify_mueller_surface_sheaf(args)
+        } else if canonical_id == "hypermedia.electromagnetics.project_observer_standpoint" {
+            self.project_observer_standpoint(args)
+        } else if canonical_id == "hypermedia.electromagnetics.solve_canopy_geometric_optical_emf" {
+            self.solve_canopy_geometric_optical_emf(args)
+        } else if canonical_id == "hypermedia.electromagnetics.evaluate_rf_vegetation_attenuation" {
+            self.evaluate_rf_vegetation_attenuation(args)
+        } else if canonical_id == "hypermedia.surface.bind_emf_material_10d" {
+            self.bind_emf_material_10d(args)
+        } else if canonical_id == "hypermedia.surface.synthesize_sggx_microflake_field" {
+            self.synthesize_sggx_microflake_field(args)
+        } else if canonical_id == "hypermedia.surface.transcode_standpoint_compressed_atlas" {
+            self.transcode_standpoint_compressed_atlas(args)
+        } else if canonical_id == "hypermedia.surface.pack_plane_split_blocks" {
+            self.pack_plane_split_blocks(args)
+        } else if canonical_id == "hypermedia.manifold.cluster_foliage_aggregate_lods" {
+            self.cluster_foliage_aggregate_lods(args)
+        } else if canonical_id == "hypermedia.manifold.bake_raytraced_emf_impostor_10d" {
+            self.bake_raytraced_emf_impostor_10d(args)
+        } else if canonical_id == "hypermedia.manifold.compile_two_tier_forest_assembly" {
+            self.compile_two_tier_forest_assembly(args)
+        } else if canonical_id == "hypermedia.manifold.verify_impostor_silhouette_psnr" {
+            self.verify_impostor_silhouette_psnr(args)
+        } else if canonical_id == "hypermedia.manifold.upgrade_legacy_rgba_10d_to_emf" {
+            self.upgrade_legacy_rgba_10d_to_emf(args)
+        } else if canonical_id == "hypermedia.geodesy.pack_bayer_horizon_tiles" {
+            self.pack_bayer_horizon_tiles(args)
+        } else if canonical_id == "hypermedia.geodesy.build_canopy_shadow_pyramid" {
+            self.build_canopy_shadow_pyramid(args)
+        } else if canonical_id == "qualia.biosphere.couple_ecophysiology_to_emf_override" {
+            self.couple_ecophysiology_to_emf_override(args)
+        } else if canonical_id == "qualia.biosphere.simulate_lidar_waveform_from_emf" {
+            self.simulate_lidar_waveform_from_emf(args)
+        } else if canonical_id == "qualia.biosphere.audit_stand_biodiversity_allometry" {
+            self.audit_stand_biodiversity_allometry(args)
+        } else if canonical_id == "hypermedia.radiance.verify_multi_backend_shader_bundle" {
+            self.verify_multi_backend_shader_bundle(args)
+        } else if canonical_id == "qualia.container.seal_multi_tier_hmc_embodiment" {
+            self.seal_multi_tier_hmc_embodiment(args)
+        } else if canonical_id == "hypermedia.radiance.render_multimodal_standpoint_sheet" {
+            self.render_multimodal_standpoint_sheet(args)
+        } else if canonical_id == "qualia.container.audit_zero_heap_sentinel_budget" {
+            self.audit_zero_heap_sentinel_budget(args)
+        } else if canonical_id == "hypermedia.interchange.export_gltf_glb_10d" {
+            self.export_gltf_glb_10d(args)
+        } else if canonical_id == "hypermedia.manifold.audit_assembly_clearance" {
+            self.audit_assembly_clearance(args)
+        } else if canonical_id == "hypermedia.manifold.compile_halfspace_convex_10d" {
+            self.compile_halfspace_convex_10d(args)
+        } else if canonical_id == "hypermedia.manifold.verify_cavity_enclosure_witness" {
+            self.verify_cavity_enclosure_witness(args)
+        } else if canonical_id == "hypermedia.manifold.fuse_sparse_colored_tsdf_10d" {
+            self.fuse_sparse_colored_tsdf_10d(args)
+        } else if canonical_id == "hypermedia.manifold.consolidate_anisotropic_surfels_10d" {
+            self.consolidate_anisotropic_surfels_10d(args)
+        } else if canonical_id == "hypermedia.manifold.audit_deadload_structural_equilibrium" {
+            self.audit_deadload_structural_equilibrium(args)
+        } else if canonical_id == "hypermedia.discourse.project_hlr_blueprint_svg" {
+            self.project_hlr_blueprint_svg(args)
         } else if matches!(
             canonical_id,
             "hypermedia.locus.solve_parametric_sketch"

@@ -80,6 +80,7 @@ pub mod botanical_junction;
 pub mod botanical_morph_hydraulics;
 pub mod capillary_intertidal;
 pub mod containers_10d_m64;
+pub mod corridor_continuum_e64;
 pub mod ecological_persistence;
 pub mod fauna_flora_extensions;
 pub mod fauna_physio_sensory;
@@ -90,8 +91,10 @@ pub mod hydrometeor_cryosphere;
 pub mod ik_contact;
 pub mod pedology_thixotropy;
 pub mod pyro_botany;
+pub mod sector_scene_holosonic;
 pub mod skeletal_admission;
 pub mod sky_microclimate;
+pub mod taxa_catalog_compiler;
 pub mod wind_pressure_fsi;
 
 pub use arthropod::{
@@ -133,6 +136,14 @@ pub use containers_10d_m64::{
     inspect_holographic_10d_v2, project_metres_f32_checked,
     replace_10d_section_preserving_holo_v2, Holographic10dEditLimits, Holographic10dInspection,
     SectionSpan10d, TerrainFalloff, TerrainOperation, TerrainStrokeDraft,
+};
+pub use corridor_continuum_e64::{
+    crc32c_castagnoli, crc32c_castagnoli_update, hilbert_to_xy, xy_to_hilbert,
+    ContinuumExplorationSession, CorridorSiteNode, E64ChunkDirectoryEntry, E64Header,
+    E64HoloRecord, E64LutEntry, E64PointRecord, ExplorationCameraMode, ExplorationMode,
+    ExplorationTelemetrySnapshot, ExplorationTickInput, LoupeDissectionState,
+    RegionalCorridorWorld, SoilLayerParameters, SoilProfile, SpecimenLoupeDissection,
+    SpecimenOrganPart, StreamingChunkSlot, StudySiteDescriptor, SurfaceMaterialKind, TerrainLod,
 };
 pub use ecological_persistence::{
     step_pelage_debris_and_epizoochory, step_plant_wound_kino_and_galls,
@@ -181,6 +192,15 @@ pub use pyro_botany::{
     evaluate_pyrocumulus_column_zero_heap, step_pyro_botany_stems, step_serotinous_follicles,
     PyroBotanyStemState, PyroPlumeColumn, SerotinousFolliclePod,
 };
+pub use sector_scene_holosonic::{
+    emit_sonic_token, synthesize_biome_pbr_maps, AcousticGuildBand, AcousticStemEmitter,
+    ArchetypeRefEntry, BandOccupancyCollision, BiomeSurfaceMaterialKind,
+    BiosphereHolosonicSoundscape, BiospherePackStreamer, BiosphereSectorSceneGraph,
+    ChunkHydrationEntry, CullFrustum, HydrationChunkState, HydrationReceipt,
+    PhysiologicalOverrideRecord, ProceduralPbrMaterialSet, SonicTokenPacket,
+    SoundscapeEnvironmentState, SoundscapeMixSummary, StreamPriorityTier, TransformInstance6Dof,
+    VisibleInstanceDraw,
+};
 pub use skeletal_admission::{
     normalize_skin_weights_checked, remap_skin_weights_by_lineage_zero_heap,
     validate_skin_weights, AdmittedSkl2Rig, BarycentricUvEnthesis, JointLimitSpec,
@@ -191,6 +211,13 @@ pub use skeletal_admission::{
 pub use sky_microclimate::{
     evaluate_spectral_sky_dome_and_polarization_zero_heap,
     evaluate_topographic_microclimate_zero_heap, SpectralSkySample, TopographicMicroclimateReport,
+};
+pub use taxa_catalog_compiler::{
+    build_default_review_checklist, compile_fauna_catalog_manifest,
+    compile_flora_catalog_manifest, fnv1a_64, parse_fauna_catalog_json, parse_flora_catalog_json,
+    verify_species_authored_review, AuthoredReviewVerificationReport, CompiledTaxonCatalog,
+    FaunaTaxonManifestEntry, FloraTaxonManifestEntry, SpeciesAuthoredReviewChecklist,
+    TaxonBiophysicalProfile, TaxonKingdom,
 };
 pub use wind_pressure_fsi::{
     evaluate_3d_wind_pressure_field_zero_heap, evaluate_fauna_wind_posture_compensation,

@@ -73,10 +73,12 @@ impl AssetHost<'_> {
 
         out_v.truncate(nv);
         out_t.truncate(nt);
+        // Charge BVH/GWN work for every boolean operation cleanly.
+        self.charge((ta.len() + tb.len()).saturating_mul(16) + nt.saturating_mul(8), nt.saturating_mul(24))?;
         // Qualify union topology before publishing it. The legacy fragment
         // classifier can leave open cut boundaries on curved intersections.
         if op == Boolean3Op::Union {
-            self.charge(nt.saturating_mul(16), nt.saturating_mul(36))?;
+            self.charge(nt.saturating_mul(8), nt.saturating_mul(12))?;
             if crate::boolean_conforming::closed_oriented(&out_t, out_v.len()).is_err() {
                 drop(out_v);
                 drop(out_t);
@@ -605,5 +607,81 @@ fn mean_triangle_edge_length(vertices: &[Point3], triangles: &[[u32; 3]]) -> f64
         sum / n
     } else {
         1.0
+    }
+}
+
+#[cfg(test)]
+mod wp18_boolean_tests {
+    use super::*;
+    use qualia_core_db::render::assets::Mesh;
+    use std::collections::BTreeMap;
+    use std::sync::atomic::AtomicBool;
+
+    fn make_box_mesh(min: [f32; 3], max: [f32; 3]) -> Mesh {
+        let [x0, y0, z0] = min;
+        let [x1, y1, z1] = max;
+        let positions = vec![
+            [x0, y0, z0],
+            [x1, y0, z0],
+            [x1, y1, z0],
+            [x0, y1, z0],
+            [x0, y0, z1],
+            [x1, y0, z1],
+            [x1, y1, z1],
+            [x0, y1, z1],
+        ];
+        let triangles = vec![
+            [0, 3, 2],
+            [0, 2, 1],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [3, 7, 6],
+            [3, 6, 2],
+            [0, 4, 7],
+            [0, 7, 3],
+            [1, 2, 6],
+            [1, 6, 5],
+        ];
+        Mesh {
+            positions,
+            triangles,
+            min,
+            max,
+        }
+    }
+
+    #[test]
+    fn boolean_3d_union_difference_intersection_with_bvh_gwn() {
+        let limits = crate::ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = AssetHost {
+            workspace: crate::AssetWorkspace::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+        let a = host
+            .workspace
+            .insert(Artifact::Mesh(make_box_mesh([0., 0., 0.], [2., 2., 2.])), &limits)
+            .unwrap();
+        let b = host
+            .workspace
+            .insert(Artifact::Mesh(make_box_mesh([1., 0.5, 0.5], [3., 1.5, 1.5])), &limits)
+            .unwrap();
+
+        for op in ["union", "difference", "intersection"] {
+            let mut args = BTreeMap::new();
+            args.insert("a".into(), a.clone());
+            args.insert("b".into(), b.clone());
+            args.insert("op".into(), Value::String(op.into()));
+            let out = host.manifold_boolean_3d(&args).expect(op);
+            let Artifact::Mesh(m) = host.workspace.get(&out).unwrap() else {
+                panic!("expected mesh");
+            };
+            assert!(!m.triangles.is_empty(), "{op} produced empty mesh");
+        }
     }
 }

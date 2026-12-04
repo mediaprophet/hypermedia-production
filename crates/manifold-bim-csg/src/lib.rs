@@ -8,11 +8,17 @@
 
 #![forbid(unsafe_code)]
 
+pub mod brushes;
 pub mod csg;
 pub mod ifc;
 pub mod parametric;
 pub mod step;
 
+pub use brushes::{
+    arch_brushes, box_brush, brushes_to_map_text, brushes_to_usda_text, corridor_brushes,
+    parse_map_text, prism_from_xz_ring, room_shell_brushes, stairwell_brushes, wedge_ramp_brush,
+    ArchBrush, ArchBrushKind, DoorwaySpec, HalfSpacePlane, UsdaMeshPart, WallSide,
+};
 pub use csg::{
     area, bounds, cross, dot, intersect, subtract, union, volume, Meter, Poly, Bsp, P3,
     MAX_TRIANGLES,

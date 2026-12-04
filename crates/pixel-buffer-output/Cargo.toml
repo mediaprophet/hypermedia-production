@@ -63,7 +63,7 @@ version = "0.10"
 
 [dependencies.etalon]
 package = "etalon"
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 
@@ -75,7 +75,7 @@ version = "0.4"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies.etalon]
 package = "etalon"
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 features = ["webgl"]

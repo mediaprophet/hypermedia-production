@@ -388,8 +388,8 @@ static SUB_NAMESPACES: &[SubNamespaceDescriptor] = &[
 pub static HYPERMEDIA_PROVIDER_DESCRIPTOR: ProviderDescriptor = ProviderDescriptor::const_new(
     "https://qualiadb.org/ext/hypermedia/production",
     "hypermedia",
-    SemVer64::new(0, 2, 0, 0),
-    SemVer64::new(0, 2, 0, 0),
+    SemVer64::new(0, 3, 0, 0),
+    SemVer64::new(0, 3, 0, 0),
     TargetProfileMask::ALL_CPU,
     SUB_NAMESPACES,
     ONTOLOGY_NQUINS.len() as u32,

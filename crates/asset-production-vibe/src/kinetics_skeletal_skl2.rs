@@ -2,7 +2,21 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use qualia_core_db::{container_10d as ten, q_hash};
+use qualia_core_db::{
+    container_10d as ten,
+    etalon_render::spatial_math::pga::{blade4_to_quat, Motor},
+    q_hash,
+    simulation::physics3d::{
+        solve_ragdoll_joint_pd, ColliderShape3D, RagdollJointMotorPd, RigidBody3D,
+        SwingTwistConeLimits as SimSwingTwistConeLimits,
+    },
+    specialized_libs::computational_geometry::{
+        pbd_softbody::{
+            solve_xpbd_compliant_step, RetinacularPulleyConstraint, XpbdSoftConstraint,
+        },
+        Point3,
+    },
+};
 use ten::skeletal_container::SkeletalContainerError;
 use ten::skeletal_section::{
     EpistemicProvenanceWord, KinematicSolverRegime, LoopClosureConstraintRecord,
@@ -11,11 +25,21 @@ use ten::skeletal_section::{
     SwingTwistConeLimits, seal_authored_skl2_into,
 };
 
-use crate::{Args, AssetHost, TypedArtifact, Value, fields, integer, list, number, record, required, text, vector};
+use crate::{Args, AssetHost, TypedArtifact, Value, boolean, fields, integer, list, number, record, required, text, vector};
 
 impl AssetHost<'_> {
     pub(crate) fn compile_skl2_rig(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["source", "joints", "loop_closures", "ssm_basis"])?;
+        fields(
+            args,
+            &[
+                "source",
+                "joints",
+                "loop_closures",
+                "ssm_basis",
+                "ragdoll_pd",
+                "retinacular_pulleys",
+            ],
+        )?;
         let joints = list(required(args, "joints")?)?;
         if joints.is_empty() || joints.len() > SKL2_MAX_JOINTS {
             return Err(format!("SKL2 rig needs 1..={SKL2_MAX_JOINTS} joints"));
@@ -39,6 +63,18 @@ impl AssetHost<'_> {
             rig.ssm_modes = modes;
         }
         rig.validate().map_err(|error| format!("SKL2 rig: {error:?}"))?;
+
+        let ragdoll_report = if let Some(pd_val) = args.get("ragdoll_pd") {
+            Some(evaluate_skl2_ragdoll_pd_from_args(&rig, record(pd_val)?)?)
+        } else {
+            None
+        };
+        let pulley_report = if let Some(pulley_val) = args.get("retinacular_pulleys") {
+            Some(evaluate_skl2_pulleys_from_args(list(pulley_val)?)?)
+        } else {
+            None
+        };
+
         let source = self.workspace.encoded(required(args, "source")?)?;
         let limit = self.limits.resource_bytes.min(ten::GRAPHICS_ASSET_RING_BYTES);
         if source.kind != "10d" || source.bytes.len() > limit {
@@ -62,10 +98,17 @@ impl AssetHost<'_> {
             size.saturating_add(enriched.len()).saturating_add(rig_scratch.len()))?;
         let rig = self.admit_artifact(TypedArtifact::SkeletalRig(Arc::new(rig)))?;
         let container = self.admit_encoded("10d", out)?;
-        Ok(Value::Record(BTreeMap::from([
+        let mut result = BTreeMap::from([
             ("rig".into(), rig),
             ("container_10d".into(), container),
-        ])))
+        ]);
+        if let Some(pd_out) = ragdoll_report {
+            result.insert("ragdoll_pd_report".into(), pd_out);
+        }
+        if let Some(pulley_out) = pulley_report {
+            result.insert("pulley_tension_report".into(), pulley_out);
+        }
+        Ok(Value::Record(result))
     }
 }
 
@@ -296,4 +339,369 @@ fn ssm_basis(value: &Value, joints: usize) -> Result<(Ssm1BasisHeader, Vec<Ssm1M
         record_crc32c: 0,
     }.with_sealed_crc();
     Ok((header, modes))
+}
+
+fn joint_hierarchy_depth(joints: &[Skl2JointDescriptorV2], mut idx: usize) -> u16 {
+    let mut depth = 0u16;
+    while idx < joints.len() && (depth as usize) < joints.len() {
+        let p = joints[idx].parent_index;
+        if p == SKL2_NONE_INDEX || (p as usize) >= joints.len() {
+            break;
+        }
+        depth += 1;
+        idx = p as usize;
+    }
+    depth
+}
+
+#[inline]
+fn normalize_quat_wxyz(q: [f32; 4]) -> [f32; 4] {
+    let n_sq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+    if n_sq > 1e-12 {
+        let inv = n_sq.sqrt().recip();
+        [q[0] * inv, q[1] * inv, q[2] * inv, q[3] * inv]
+    } else {
+        [1.0, 0.0, 0.0, 0.0]
+    }
+}
+
+/// Evaluates an articulated `SKL2` rig under mass-normalized `SwingTwistConeLimits` PD ragdoll
+/// motors, returning the stepped joint world orientations (`[x, y, z, w]`) and clamp count.
+pub(crate) fn evaluate_skl2_ragdoll_and_pulleys(
+    rig: &SkeletalSectionPayload,
+    target_rel_quats_wxyz: &[[f32; 4]],
+    kp: f32,
+    kd: f32,
+    root_priority_boost: f32,
+    dt_s: f32,
+    steps: usize,
+) -> (Vec<[f32; 4]>, usize) {
+    let n = rig.joints.len();
+    let mut bodies = Vec::with_capacity(n);
+    for (idx, j) in rig.joints.iter().enumerate() {
+        let length = j.bone_length_m.max(0.08);
+        let mass = j.segment_mass_kg.max(0.25);
+        let shape = ColliderShape3D::Capsule {
+            radius: (length * 0.15).max(0.03),
+            half_height: length * 0.5,
+        };
+        let pos = [idx as f32 * 0.25, 0.0, 0.0];
+        let motor = Motor::from_quat_translation([1.0, 0.0, 0.0, 0.0], pos)
+            .unwrap_or_else(Motor::identity);
+        let body = if j.parent_index == SKL2_NONE_INDEX {
+            RigidBody3D::new_static(motor, shape)
+        } else {
+            RigidBody3D::new_dynamic(motor, mass, shape)
+        };
+        bodies.push(body);
+    }
+
+    let mut pd_motors = Vec::with_capacity(n);
+    for (idx, j) in rig.joints.iter().enumerate() {
+        if j.parent_index == SKL2_NONE_INDEX || (j.parent_index as usize) >= n {
+            continue;
+        }
+        let limits = SimSwingTwistConeLimits::new(
+            j.swing_twist.swing_y_rad,
+            j.swing_twist.swing_z_rad,
+            j.swing_twist.twist_min_rad,
+            j.swing_twist.twist_max_rad,
+        );
+        pd_motors.push((
+            idx,
+            RagdollJointMotorPd {
+                parent_body: j.parent_index as u32,
+                child_body: idx as u32,
+                twist_axis: [1.0, 0.0, 0.0],
+                limits,
+                kp: kp.max(0.0),
+                kd: kd.max(0.0),
+                hierarchy_depth: joint_hierarchy_depth(&rig.joints, idx),
+                root_priority_boost: root_priority_boost.max(0.0),
+                max_impulse: 500.0,
+            },
+        ));
+    }
+
+    let mut clamped_count = 0usize;
+    for _step in 0..steps.max(1) {
+        for &(child_idx, ref motor_pd) in &pd_motors {
+            let target_q = target_rel_quats_wxyz
+                .get(child_idx)
+                .copied()
+                .unwrap_or([1.0, 0.0, 0.0, 0.0]);
+            if solve_ragdoll_joint_pd(motor_pd, normalize_quat_wxyz(target_q), &mut bodies, dt_s) {
+                clamped_count += 1;
+            }
+        }
+        for b in &mut bodies {
+            if b.body_type == qualia_core_db::simulation::physics3d::RigidBodyType3D::Static {
+                continue;
+            }
+            let q = blade4_to_quat(b.pose.r);
+            let w = b.angular_velocity;
+            let dq = [
+                0.5 * (-q[1] * w[0] - q[2] * w[1] - q[3] * w[2]),
+                0.5 * (q[0] * w[0] + q[2] * w[2] - q[3] * w[1]),
+                0.5 * (q[0] * w[1] - q[1] * w[2] + q[3] * w[0]),
+                0.5 * (q[0] * w[2] + q[1] * w[1] - q[2] * w[0]),
+            ];
+            let q_next = normalize_quat_wxyz([
+                q[0] + dq[0] * dt_s,
+                q[1] + dq[1] * dt_s,
+                q[2] + dq[2] * dt_s,
+                q[3] + dq[3] * dt_s,
+            ]);
+            let t = b.pose.translation();
+            b.pose = Motor::from_quat_translation(q_next, t).unwrap_or(b.pose);
+        }
+    }
+
+    let final_quats_xyzw = bodies
+        .iter()
+        .map(|b| {
+            let q = b.orientation_quat();
+            [q[1], q[2], q[3], q[0]]
+        })
+        .collect();
+    (final_quats_xyzw, clamped_count)
+}
+
+fn evaluate_skl2_ragdoll_pd_from_args(
+    rig: &SkeletalSectionPayload,
+    pd: &Args,
+) -> Result<Value, String> {
+    fields(
+        pd,
+        &[
+            "target_orientations_xyzw",
+            "kp",
+            "kd",
+            "root_priority_boost",
+            "dt_s",
+            "steps",
+        ],
+    )?;
+    let kp = number(pd, "kp", 180.0)? as f32;
+    let kd = number(pd, "kd", 24.0)? as f32;
+    let boost = number(pd, "root_priority_boost", 1.5)? as f32;
+    let dt_s = number(pd, "dt_s", 1.0 / 64.0)?.clamp(1e-4, 0.05) as f32;
+    let steps = crate::count(pd, "steps", 8, 256)?;
+
+    let mut targets = vec![[1.0f32, 0.0, 0.0, 0.0]; rig.joints.len()];
+    if let Some(list_val) = pd.get("target_orientations_xyzw") {
+        let rows = list(list_val)?;
+        for (i, item) in rows.iter().take(rig.joints.len()).enumerate() {
+            let q = vector::<4>(item)?;
+            targets[i] = normalize_quat_wxyz([q[3] as f32, q[0] as f32, q[1] as f32, q[2] as f32]);
+        }
+    }
+
+    let (quats_xyzw, clamped_count) =
+        evaluate_skl2_ragdoll_and_pulleys(rig, &targets, kp, kd, boost, dt_s, steps);
+    let q_values: Vec<Value> = quats_xyzw
+        .into_iter()
+        .map(|q| Value::List(q.into_iter().map(|c| Value::F64(c as f64)).collect()))
+        .collect();
+
+    Ok(Value::Record(BTreeMap::from([
+        ("clamped_joint_steps".into(), Value::I64(clamped_count as i64)),
+        ("joint_orientations_xyzw".into(), Value::List(q_values)),
+    ])))
+}
+
+fn evaluate_skl2_pulleys_from_args(rows: &[Value]) -> Result<Value, String> {
+    let mut reports = Vec::with_capacity(rows.len());
+    for row_val in rows {
+        let row = record(row_val)?;
+        fields(
+            row,
+            &[
+                "origin_points_m",
+                "origin_weights",
+                "pulley_anchor_m",
+                "insertion_points_m",
+                "insertion_weights",
+                "rest_total_length_m",
+                "compliance",
+                "unilateral",
+                "steps",
+            ],
+        )?;
+        let orig_pts_val = list(required(row, "origin_points_m")?)?;
+        let ins_pts_val = list(required(row, "insertion_points_m")?)?;
+        if orig_pts_val.len() != 3 || ins_pts_val.len() != 3 {
+            return Err("origin_points_m and insertion_points_m require 3 triangle vertices".into());
+        }
+        let ow = vector::<3>(required(row, "origin_weights")?)?;
+        let iw = vector::<3>(required(row, "insertion_weights")?)?;
+        let pulley_p = vector::<3>(required(row, "pulley_anchor_m")?)?;
+        let rest_len = number(row, "rest_total_length_m", 0.5)?;
+        let compliance = number(row, "compliance", 0.0)?.max(0.0);
+        let unilateral = boolean(row, "unilateral", true)?;
+        let steps = crate::count(row, "steps", 8, 128)?;
+
+        let mut pos = [Point3::default(); 7];
+        for k in 0..3 {
+            let p_o = vector::<3>(&orig_pts_val[k])?;
+            let p_i = vector::<3>(&ins_pts_val[k])?;
+            pos[k] = Point3::new(p_o[0], p_o[1], p_o[2]);
+            pos[4 + k] = Point3::new(p_i[0], p_i[1], p_i[2]);
+        }
+        pos[3] = Point3::new(pulley_p[0], pulley_p[1], pulley_p[2]);
+        let mut prev = pos;
+        let inv = [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+        let cons = [XpbdSoftConstraint::RetinacularPulley(
+            RetinacularPulleyConstraint {
+                origin_verts: [0, 1, 2],
+                origin_weights: ow,
+                insertion_verts: [4, 5, 6],
+                insertion_weights: iw,
+                pulley_vertex: 3,
+                rest_total_length: rest_len,
+                compliance,
+                unilateral,
+            },
+        )];
+        let mut lambdas = [0.0f64; 1];
+        let mut max_residual = 0.0;
+        for _ in 0..steps {
+            let rec = solve_xpbd_compliant_step(
+                &mut pos,
+                &mut prev,
+                &inv,
+                &cons,
+                &mut lambdas,
+                Point3::default(),
+                0.05,
+                1.0 / 64.0,
+                8,
+                f64::NAN,
+            )
+            .map_err(|e| format!("Retinacular pulley XPBD: {e:?}"))?;
+            max_residual = rec.max_residual;
+        }
+        let ins_centroid = [
+            iw[0] * pos[4].x + iw[1] * pos[5].x + iw[2] * pos[6].x,
+            iw[0] * pos[4].y + iw[1] * pos[5].y + iw[2] * pos[6].y,
+            iw[0] * pos[4].z + iw[1] * pos[5].z + iw[2] * pos[6].z,
+        ];
+        reports.push(Value::Record(BTreeMap::from([
+            ("max_residual_m".into(), Value::F64(max_residual)),
+            (
+                "routed_insertion_m".into(),
+                Value::List(ins_centroid.into_iter().map(Value::F64).collect()),
+            ),
+            ("accumulated_lambda".into(), Value::F64(lambdas[0])),
+        ])));
+    }
+    Ok(Value::List(reports))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skl2_pd_ragdoll_and_retinacular_pulley_integration() {
+        let root_id = q_hash("https://qualiadb.org/test/pelvis");
+        let spine_id = q_hash("https://qualiadb.org/test/spine");
+        let arm_id = q_hash("https://qualiadb.org/test/humerus");
+        let limits = SwingTwistConeLimits::new(0.45, 0.45, -0.3, 0.3);
+
+        let rig = SkeletalSectionPayload::new(vec![
+            Skl2JointDescriptorV2::new(
+                root_id,
+                SKL2_NONE_INDEX,
+                limits,
+                KinematicSolverRegime::ArticulatedRigidBodyDca,
+                1100.0,
+                0.3,
+                0.25,
+                5.0,
+                6,
+                0,
+                255,
+            ),
+            Skl2JointDescriptorV2::new(
+                spine_id,
+                0,
+                limits,
+                KinematicSolverRegime::ArticulatedRigidBodyDca,
+                1100.0,
+                0.3,
+                0.35,
+                3.5,
+                6,
+                0,
+                255,
+            ),
+            Skl2JointDescriptorV2::new(
+                arm_id,
+                1,
+                limits,
+                KinematicSolverRegime::ArticulatedRigidBodyDca,
+                1100.0,
+                0.3,
+                0.30,
+                1.5,
+                6,
+                0,
+                255,
+            ),
+        ]);
+
+        // Command an exaggerated 120 deg Z-swing beyond the 0.45 rad cone; PD solver clamps target
+        let big_ang = 1.05f32; // half of 120 deg
+        let target_excess = [big_ang.cos(), 0.0, 0.0, big_ang.sin()];
+        let targets = [
+            [1.0, 0.0, 0.0, 0.0],
+            target_excess,
+            target_excess,
+        ];
+        let (final_xyzw, clamped_steps) =
+            evaluate_skl2_ragdoll_and_pulleys(&rig, &targets, 220.0, 28.0, 1.5, 1.0 / 64.0, 16);
+        assert!(clamped_steps > 0);
+        // Spine rotation stayed strictly within reasonable cone bounds (w > cos(0.55) ~ 0.96)
+        assert!(final_xyzw[1][3].abs() > 0.90, "expected cone clamping, got {:?}", final_xyzw[1]);
+
+        // Test retinacular pulley helper
+        let mut pulley_arg = BTreeMap::new();
+        pulley_arg.insert(
+            "origin_points_m".into(),
+            Value::List(vec![
+                Value::List(vec![Value::F64(-0.5), Value::F64(0.0), Value::F64(0.0)]),
+                Value::List(vec![Value::F64(-0.5), Value::F64(0.0), Value::F64(0.1)]),
+                Value::List(vec![Value::F64(-0.5), Value::F64(0.0), Value::F64(-0.1)]),
+            ]),
+        );
+        pulley_arg.insert(
+            "origin_weights".into(),
+            Value::List(vec![Value::F64(0.5), Value::F64(0.25), Value::F64(0.25)]),
+        );
+        pulley_arg.insert(
+            "pulley_anchor_m".into(),
+            Value::List(vec![Value::F64(0.0), Value::F64(0.4), Value::F64(0.0)]),
+        );
+        pulley_arg.insert(
+            "insertion_points_m".into(),
+            Value::List(vec![
+                Value::List(vec![Value::F64(1.0), Value::F64(0.0), Value::F64(0.0)]),
+                Value::List(vec![Value::F64(1.0), Value::F64(0.0), Value::F64(0.1)]),
+                Value::List(vec![Value::F64(1.0), Value::F64(0.0), Value::F64(-0.1)]),
+            ]),
+        );
+        pulley_arg.insert(
+            "insertion_weights".into(),
+            Value::List(vec![Value::F64(0.5), Value::F64(0.25), Value::F64(0.25)]),
+        );
+        pulley_arg.insert("rest_total_length_m".into(), Value::F64(1.2));
+        pulley_arg.insert("steps".into(), Value::I64(12));
+
+        let out = evaluate_skl2_pulleys_from_args(&[Value::Record(pulley_arg)]).unwrap();
+        let rows = list(&out).unwrap();
+        let row = record(&rows[0]).unwrap();
+        let routed = vector::<3>(row.get("routed_insertion_m").unwrap()).unwrap();
+        assert!(routed[1] > 0.05 && routed[0] < 0.95);
+    }
 }

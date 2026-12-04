@@ -1,17 +1,156 @@
-//! Two-sided shell solidification, planar bisection with cap triangulation,
-//! and Catmull-Clark / Loop subdivision with semi-sharp creases.
+//! Two-sided shell solidification with even-thickness mitered corner offset,
+//! planar bisection with oriented closed-polyloop chaining & ear-clipping caps (concave & holes),
+//! and Catmull-Clark subdivision with semi-sharp creases.
 
-use super::{compute_smooth_normals, v_add, v_cross, v_dot, v_len_sq, v_normalize, v_scale, v_sub};
+use super::radial_bevel_inset::{ear_clip_polygon_with_holes, plane_basis, polygon_signed_area_2d};
+use super::{v_add, v_cross, v_dot, v_len_sq, v_normalize, v_scale, v_sub};
 use crate::*;
 use std::collections::{BTreeMap, BTreeSet};
 use vibe::Value;
 
+/// Angle-weighted smooth vertex normals + per-vertex incident face unit normals for miter scaling.
+fn compute_angle_weighted_normals(
+    positions: &[[f32; 3]],
+    triangles: &[[u32; 3]],
+) -> (Vec<[f32; 3]>, Vec<Vec<[f32; 3]>>) {
+    let nv = positions.len();
+    let mut accum = vec![[0.0f32; 3]; nv];
+    let mut vert_face_normals: Vec<Vec<[f32; 3]>> = vec![Vec::new(); nv];
+    for tri in triangles {
+        let i0 = tri[0] as usize;
+        let i1 = tri[1] as usize;
+        let i2 = tri[2] as usize;
+        if i0 >= nv || i1 >= nv || i2 >= nv {
+            continue;
+        }
+        let p = [positions[i0], positions[i1], positions[i2]];
+        let cross = v_cross(v_sub(p[1], p[0]), v_sub(p[2], p[0]));
+        if v_len_sq(cross) <= 1e-16 {
+            continue;
+        }
+        let fn_unit = v_normalize(cross);
+        for k in 0..3 {
+            let e1 = v_normalize(v_sub(p[(k + 1) % 3], p[k]));
+            let e2 = v_normalize(v_sub(p[(k + 2) % 3], p[k]));
+            let angle = v_dot(e1, e2).clamp(-1.0, 1.0).acos();
+            let vi = tri[k] as usize;
+            accum[vi] = v_add(accum[vi], v_scale(fn_unit, angle));
+            vert_face_normals[vi].push(fn_unit);
+        }
+    }
+    let unit_norms = accum
+        .into_iter()
+        .map(|a| {
+            if v_len_sq(a) > 1e-16 {
+                v_normalize(a)
+            } else {
+                [0.0, 1.0, 0.0]
+            }
+        })
+        .collect();
+    (unit_norms, vert_face_normals)
+}
+
+fn point_in_poly_2d(p: [f64; 2], poly: &[[f64; 2]]) -> bool {
+    let mut inside = false;
+    let n = poly.len();
+    if n < 3 {
+        return false;
+    }
+    let mut j = n - 1;
+    for i in 0..n {
+        let a = poly[i];
+        let b = poly[j];
+        if ((a[1] > p[1]) != (b[1] > p[1]))
+            && (p[0] < (b[0] - a[0]) * (p[1] - a[1]) / ((b[1] - a[1]) + 1e-30) + a[0])
+        {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
+}
+
+fn chain_cut_boundary_loops(
+    directed_edges: &[(u32, u32)],
+    positions: &[[f32; 3]],
+    desired_n: [f32; 3],
+) -> Vec<Vec<usize>> {
+    if directed_edges.is_empty() {
+        return Vec::new();
+    }
+    let mut adj: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for &(u, v) in directed_edges {
+        adj.entry(u).or_default().push(v);
+    }
+    let (u_ax, v_ax) = plane_basis(desired_n);
+    let mut loops = Vec::new();
+
+    while let Some((&start, nexts)) = adj.iter().find(|(_, vs)| !vs.is_empty()) {
+        let first_next = nexts[0];
+        adj.get_mut(&start).unwrap().remove(0);
+        let mut cycle = vec![start as usize];
+        let mut prev = start;
+        let mut curr = first_next;
+        let mut closed = false;
+        let mut guard = 0usize;
+
+        while guard <= directed_edges.len() + 2 {
+            guard += 1;
+            if curr == start {
+                closed = true;
+                break;
+            }
+            cycle.push(curr as usize);
+            let Some(cands) = adj.get_mut(&curr) else {
+                break;
+            };
+            if cands.is_empty() {
+                break;
+            }
+            let pick = if cands.len() == 1 {
+                0
+            } else {
+                let in_dir = v_normalize(v_sub(positions[curr as usize], positions[prev as usize]));
+                let in_ang = v_dot(in_dir, v_ax).atan2(v_dot(in_dir, u_ax));
+                let mut best_i = 0usize;
+                let mut best_turn = f32::INFINITY;
+                for (ci, &nxt) in cands.iter().enumerate() {
+                    let out_dir =
+                        v_normalize(v_sub(positions[nxt as usize], positions[curr as usize]));
+                    let mut diff =
+                        v_dot(out_dir, v_ax).atan2(v_dot(out_dir, u_ax)) - in_ang;
+                    while diff <= -std::f32::consts::PI {
+                        diff += 2.0 * std::f32::consts::PI;
+                    }
+                    while diff > std::f32::consts::PI {
+                        diff -= 2.0 * std::f32::consts::PI;
+                    }
+                    if diff < best_turn {
+                        best_turn = diff;
+                        best_i = ci;
+                    }
+                }
+                best_i
+            };
+            let next = cands.remove(pick);
+            prev = curr;
+            curr = next;
+        }
+
+        if closed && cycle.len() >= 3 {
+            loops.push(cycle);
+        }
+    }
+    loops
+}
+
 impl AssetHost<'_> {
     // ─────────────────────────────────────────────────────────────────────────
-    // 4. Two-Sided Shell Solidification with Boundary Rim Stitching
+    // 4. Two-Sided Shell Solidification with Even-Thickness Mitered Corner Offset
     // ─────────────────────────────────────────────────────────────────────────
     pub(super) fn manifold_solidify(&mut self, a: &Args) -> Result<Value, String> {
-        fields(a, &["mesh", "thickness", "offset"])?;
+        fields(a, &["mesh", "thickness", "offset", "even_thickness"])?;
         let mesh = self.mesh(required(a, "mesh")?)?.clone();
         let thickness = number(a, "thickness", 0.1)?;
         if !(-10.0..=10.0).contains(&thickness) || thickness.abs() < 1e-6 {
@@ -21,21 +160,45 @@ impl AssetHost<'_> {
         if !(-1.0..=1.0).contains(&offset) {
             return Err("offset outside -1.0..=1.0 range".into());
         }
+        let even_thickness = boolean(a, "even_thickness", true)?;
 
         let d_outer = (thickness * (1.0 + offset) * 0.5) as f32;
         let d_inner = (thickness * (offset - 1.0) * 0.5) as f32;
 
-        let normals = compute_smooth_normals(&mesh.positions, &mesh.triangles);
+        let (normals, vert_face_normals) =
+            compute_angle_weighted_normals(&mesh.positions, &mesh.triangles);
         let nv = mesh.positions.len();
+
+        // Even-thickness miter scale: 1 / max(min_f(n_v . n_f), epsilon) keeps orthogonal CAD walls exact thickness.
+        let eps_miter = 0.25f32;
+        let miter_scales: Vec<f32> = (0..nv)
+            .map(|i| {
+                if !even_thickness || vert_face_normals[i].is_empty() {
+                    return 1.0;
+                }
+                let nv_i = normals[i];
+                let min_cos = vert_face_normals[i]
+                    .iter()
+                    .map(|nf| v_dot(nv_i, *nf))
+                    .fold(1.0f32, f32::min);
+                1.0 / min_cos.max(eps_miter)
+            })
+            .collect();
 
         let mut out_positions: Vec<[f32; 3]> = Vec::with_capacity(nv * 2);
         // Outer surface vertices
         for i in 0..nv {
-            out_positions.push(v_add(mesh.positions[i], v_scale(normals[i], d_outer)));
+            out_positions.push(v_add(
+                mesh.positions[i],
+                v_scale(normals[i], d_outer * miter_scales[i]),
+            ));
         }
         // Inner surface vertices
         for i in 0..nv {
-            out_positions.push(v_add(mesh.positions[i], v_scale(normals[i], d_inner)));
+            out_positions.push(v_add(
+                mesh.positions[i],
+                v_scale(normals[i], d_inner * miter_scales[i]),
+            ));
         }
 
         let mut out_triangles: Vec<[u32; 3]> = Vec::with_capacity(mesh.triangles.len() * 2 + 32);
@@ -68,7 +231,6 @@ impl AssetHost<'_> {
             if cnt == 1 {
                 let u_inner = nv_u32 + u;
                 let v_inner = nv_u32 + v;
-                // Quad bridging outer edge to inner edge with outward normal
                 out_triangles.push([v, u, u_inner]);
                 out_triangles.push([v, u_inner, v_inner]);
             }
@@ -78,7 +240,7 @@ impl AssetHost<'_> {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // 5. Planar Bisection with Cross-Section Cap Triangulation
+    // 5. Planar Bisection with Oriented Loop Chaining & Ear-Clipping Cap
     // ─────────────────────────────────────────────────────────────────────────
     pub(super) fn manifold_bisect_plane(&mut self, a: &Args) -> Result<Value, String> {
         fields(
@@ -113,8 +275,7 @@ impl AssetHost<'_> {
             plane_normal[1] as f32,
             plane_normal[2] as f32,
         ];
-        let n_len_sq = v_len_sq(n);
-        if n_len_sq < 1e-12 {
+        if v_len_sq(n) < 1e-12 {
             return Err("plane_normal must be non-zero".into());
         }
         let unit_n = v_normalize(n);
@@ -126,34 +287,39 @@ impl AssetHost<'_> {
 
         let mut out_positions: Vec<[f32; 3]> = mesh.positions.clone();
         let mut out_triangles: Vec<[u32; 3]> = Vec::new();
-        let mut cut_points: Vec<[f32; 3]> = Vec::new();
+        let mut cut_edge_cache: BTreeMap<(u32, u32), u32> = BTreeMap::new();
 
-        let dist = |p: [f32; 3]| -> f32 { v_dot(v_sub(p, p0), unit_n) };
+        let diag = v_len_sq(v_sub(mesh.max, mesh.min)).sqrt().max(1.0);
+        let eps = 1e-5f32 * diag;
+
+        let dists: Vec<f32> = mesh
+            .positions
+            .iter()
+            .map(|p| v_dot(v_sub(*p, p0), unit_n))
+            .collect();
+
+        let is_kept = |d: f32| -> bool {
+            let on_pos = d > eps;
+            let on_neg = d < -eps;
+            if clear_outer && on_pos {
+                false
+            } else if clear_inner && on_neg {
+                false
+            } else {
+                true
+            }
+        };
 
         for tri in &mesh.triangles {
             let i0 = tri[0] as usize;
             let i1 = tri[1] as usize;
             let i2 = tri[2] as usize;
-            let p_a = mesh.positions[i0];
-            let p_b = mesh.positions[i1];
-            let p_c = mesh.positions[i2];
-            let d_a = dist(p_a);
-            let d_b = dist(p_b);
-            let d_c = dist(p_c);
-
-            let eps = 1e-6f32;
-            let is_kept = |d: f32| -> bool {
-                let on_pos = d > eps;
-                let on_neg = d < -eps;
-                if clear_outer && on_pos {
-                    false
-                } else if clear_inner && on_neg {
-                    false
-                } else {
-                    true
-                }
-            };
-
+            if i0 >= dists.len() || i1 >= dists.len() || i2 >= dists.len() {
+                return Err("triangle index out of range".into());
+            }
+            let d_a = dists[i0];
+            let d_b = dists[i1];
+            let d_c = dists[i2];
             let k_a = is_kept(d_a);
             let k_b = is_kept(d_b);
             let k_c = is_kept(d_c);
@@ -161,38 +327,46 @@ impl AssetHost<'_> {
             if k_a && k_b && k_c {
                 out_triangles.push(*tri);
             } else if !k_a && !k_b && !k_c {
-                // Completely culled
+                // Completely culled.
             } else {
-                // Polygon clipping against planar half-space
-                let verts = [(tri[0], p_a, d_a), (tri[1], p_b, d_b), (tri[2], p_c, d_c)];
-                let mut kept_loop: Vec<u32> = Vec::new();
-
+                // Clip triangle against planar half-space, sharing edge cut vertices deterministically.
+                let verts = [
+                    (tri[0], mesh.positions[i0], d_a, k_a),
+                    (tri[1], mesh.positions[i1], d_b, k_b),
+                    (tri[2], mesh.positions[i2], d_c, k_c),
+                ];
+                let mut kept_loop: Vec<u32> = Vec::with_capacity(4);
                 for i in 0..3 {
                     let cur = verts[i];
                     let next = verts[(i + 1) % 3];
-                    let cur_kept = is_kept(cur.2);
-                    let next_kept = is_kept(next.2);
-
-                    if cur_kept {
+                    if cur.3 {
                         kept_loop.push(cur.0);
                     }
-
-                    if cur_kept != next_kept {
-                        // Edge crosses cut plane
-                        let denom = next.2 - cur.2;
-                        let t = if denom.abs() > 1e-12 {
-                            (-cur.2 / denom).clamp(0.0, 1.0)
+                    if cur.3 != next.3 {
+                        let key = (cur.0.min(next.0), cur.0.max(next.0));
+                        let cut_idx = if let Some(&cached) = cut_edge_cache.get(&key) {
+                            cached
                         } else {
-                            0.5
+                            let denom = next.2 - cur.2;
+                            let t = if denom.abs() > 1e-12 {
+                                (-cur.2 / denom).clamp(0.0, 1.0)
+                            } else {
+                                0.5
+                            };
+                            let cut_p = v_add(cur.1, v_scale(v_sub(next.1, cur.1), t));
+                            let idx = out_positions.len() as u32;
+                            out_positions.push(cut_p);
+                            cut_edge_cache.insert(key, idx);
+                            idx
                         };
-                        let cut_p = v_add(cur.1, v_scale(v_sub(next.1, cur.1), t));
-                        let cut_idx = out_positions.len() as u32;
-                        out_positions.push(cut_p);
-                        cut_points.push(cut_p);
-                        kept_loop.push(cut_idx);
+                        if kept_loop.last().copied() != Some(cut_idx) {
+                            kept_loop.push(cut_idx);
+                        }
                     }
                 }
-
+                if kept_loop.len() >= 2 && kept_loop.first() == kept_loop.last() {
+                    kept_loop.pop();
+                }
                 if kept_loop.len() == 3 {
                     out_triangles.push([kept_loop[0], kept_loop[1], kept_loop[2]]);
                 } else if kept_loop.len() == 4 {
@@ -202,68 +376,84 @@ impl AssetHost<'_> {
             }
         }
 
-        // Triangulate planar cap if requested
-        if fill_cap && cut_points.len() >= 3 {
-            // Deduplicate cut points within spatial tolerance
-            let mut unique_cut: Vec<[f32; 3]> = Vec::new();
-            for pt in &cut_points {
-                if !unique_cut.iter().any(|q| v_len_sq(v_sub(*pt, *q)) < 1e-8) {
-                    unique_cut.push(*pt);
+        // Oriented closed-polyloop chaining + ear-clipping triangulation supporting concave caps & holes.
+        if fill_cap && (clear_outer || clear_inner) && !(clear_outer && clear_inner) {
+            let desired_n = if clear_outer {
+                unit_n
+            } else {
+                v_scale(unit_n, -1.0)
+            };
+            let mut dir_edge_set: BTreeSet<(u32, u32)> = BTreeSet::new();
+            for tri in &out_triangles {
+                for k in 0..3 {
+                    dir_edge_set.insert((tri[k], tri[(k + 1) % 3]));
                 }
             }
 
-            if unique_cut.len() >= 3 {
-                let mut centroid = [0.0f32; 3];
-                for pt in &unique_cut {
-                    centroid = v_add(centroid, *pt);
+            let plane_tol = 4.0 * eps.max(1e-5);
+            // Reverse open half-edges lying on the cut plane to orient the cap opposite to adjacent side walls.
+            let mut cap_edges: Vec<(u32, u32)> = Vec::new();
+            for &(u, v) in &dir_edge_set {
+                if dir_edge_set.contains(&(v, u)) {
+                    continue;
                 }
-                let inv = 1.0 / unique_cut.len() as f32;
-                centroid = v_scale(centroid, inv);
+                let du = v_dot(v_sub(out_positions[u as usize], p0), unit_n).abs();
+                let dv = v_dot(v_sub(out_positions[v as usize], p0), unit_n).abs();
+                if du <= plane_tol && dv <= plane_tol {
+                    cap_edges.push((v, u));
+                }
+            }
 
-                // Build 2D orthonormal basis on the cutting plane
-                let up = if unit_n[2].abs() < 0.9 {
-                    [0.0, 0.0, 1.0]
-                } else {
-                    [1.0, 0.0, 0.0]
-                };
-                let u_axis = v_normalize(v_cross(up, unit_n));
-                let v_axis = v_cross(unit_n, u_axis);
+            if cap_edges.len() >= 3 {
+                let loops = chain_cut_boundary_loops(&cap_edges, &out_positions, desired_n);
+                if let Some(first_loop) = loops.first() {
+                    let (u_ax, v_ax) = plane_basis(desired_n);
+                    let origin = out_positions[first_loop[0]];
+                    let mut outer_loops: Vec<(Vec<usize>, Vec<[f64; 2]>, f64)> = Vec::new();
+                    let mut hole_loops: Vec<(Vec<usize>, Vec<[f64; 2]>)> = Vec::new();
 
-                let mut angles: Vec<(f32, u32)> = unique_cut
-                    .iter()
-                    .map(|pt| {
-                        let rel = v_sub(*pt, centroid);
-                        let u_coord = v_dot(rel, u_axis);
-                        let v_coord = v_dot(rel, v_axis);
-                        let theta = v_coord.atan2(u_coord);
-                        let idx = out_positions.len() as u32;
-                        out_positions.push(*pt);
-                        (theta, idx)
-                    })
-                    .collect();
+                    for lp in loops {
+                        let pts: Vec<[f64; 2]> = lp
+                            .iter()
+                            .map(|&idx| {
+                                let d = v_sub(out_positions[idx], origin);
+                                [v_dot(d, u_ax) as f64, v_dot(d, v_ax) as f64]
+                            })
+                            .collect();
+                        let area = polygon_signed_area_2d(&pts);
+                        if area >= 0.0 {
+                            outer_loops.push((lp, pts, area));
+                        } else {
+                            hole_loops.push((lp, pts));
+                        }
+                    }
 
-                angles.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+                    // Assign each CW hole loop to its tightest enclosing CCW outer island.
+                    let mut holes_for_outer: Vec<Vec<Vec<usize>>> =
+                        vec![Vec::new(); outer_loops.len()];
+                    for (hole_v, hole_pts) in hole_loops {
+                        let probe = hole_pts[0];
+                        let mut best_oi = None;
+                        let mut best_area = f64::INFINITY;
+                        for (oi, (_, o_pts, o_area)) in outer_loops.iter().enumerate() {
+                            if point_in_poly_2d(probe, o_pts) && *o_area < best_area {
+                                best_area = *o_area;
+                                best_oi = Some(oi);
+                            }
+                        }
+                        if let Some(oi) = best_oi {
+                            holes_for_outer[oi].push(hole_v);
+                        }
+                    }
 
-                let c_idx = out_positions.len() as u32;
-                out_positions.push(centroid);
-
-                let m = angles.len();
-                for i in 0..m {
-                    let a_idx = angles[i].1;
-                    let b_idx = angles[(i + 1) % m].1;
-                    let pa = out_positions[a_idx as usize];
-                    let pb = out_positions[b_idx as usize];
-                    let fan_n = v_cross(v_sub(pa, centroid), v_sub(pb, centroid));
-
-                    let desired_n = if clear_outer {
-                        unit_n
-                    } else {
-                        v_scale(unit_n, -1.0)
-                    };
-                    if v_dot(fan_n, desired_n) >= 0.0 {
-                        out_triangles.push([c_idx, a_idx, b_idx]);
-                    } else {
-                        out_triangles.push([c_idx, b_idx, a_idx]);
+                    for (oi, (outer_v, _, _)) in outer_loops.into_iter().enumerate() {
+                        let cap_tris = ear_clip_polygon_with_holes(
+                            &out_positions,
+                            desired_n,
+                            &outer_v,
+                            &holes_for_outer[oi],
+                        );
+                        out_triangles.extend(cap_tris);
                     }
                 }
             }
@@ -357,8 +547,6 @@ impl AssetHost<'_> {
                 }
             }
 
-            // Face points (triangle centroids), then edge points, then vertex points.
-            // Original positions are snapshotted so later vertices do not see in-place updates.
             let mut face_points: Vec<[f32; 3]> = Vec::with_capacity(current_triangles.len());
             for tri in &current_triangles {
                 let p0 = orig_pos[tri[0] as usize];
@@ -461,5 +649,203 @@ impl AssetHost<'_> {
         }
 
         self.store_mesh_artifact(current_positions, current_triangles)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicBool;
+
+    fn make_host<'a>(limits: &'a ToolLimits, cancel: &'a AtomicBool) -> AssetHost<'a> {
+        AssetHost {
+            workspace: AssetWorkspace::default(),
+            inputs: &[],
+            limits,
+            cancel,
+            work: 0,
+        }
+    }
+
+    #[test]
+    fn solidify_even_thickness_maintains_exact_wall_offset_on_orthogonal_l_corner() {
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_host(&limits, &cancel);
+
+        // Two orthogonal walls meeting at X=0 / Y=0 fold edge (Z from 0 to 1).
+        let positions = vec![
+            [1.0, 0.0, 0.0], // 0
+            [0.0, 0.0, 0.0], // 1 (corner)
+            [0.0, 1.0, 0.0], // 2
+            [1.0, 0.0, 1.0], // 3
+            [0.0, 0.0, 1.0], // 4 (corner)
+            [0.0, 1.0, 1.0], // 5
+        ];
+        // Wall 1 (y=0, +Y normal -> wait: (0-1)x(3-1)?):
+        // p0=(1,0,0), p1=(0,0,0), p4=(0,0,1): (p1-p0)x(p4-p0) = (-1,0,0)x(-1,0,1) = (0, +1, 0) = +Y.
+        // Wall 2 (x=0, +X normal): p1=(0,0,0), p2=(0,1,0), p5=(0,1,1): (0,1,0)x(0,1,1) = (+1, 0, 0) = +X.
+        let triangles = vec![[0, 1, 4], [0, 4, 3], [1, 2, 5], [1, 5, 4]];
+        let sheet = host.store_mesh_artifact(positions, triangles).unwrap();
+
+        let mut args = Args::new();
+        args.insert("mesh".into(), sheet);
+        args.insert("thickness".into(), Value::F64(0.2));
+        args.insert("offset".into(), Value::F64(1.0)); // pure +0.2 outward
+        let res = host
+            .manifold_topology_op("hypermedia.manifold.solidify", &args)
+            .unwrap();
+        let out = host.mesh(&res).unwrap();
+        // Corner vertex 1 at (0,0,0) must shift to exact (0.2, 0.2, 0.0), not (0.1414, 0.1414, 0).
+        let corner_shifted = out.positions[1];
+        assert!(
+            (corner_shifted[0] - 0.2).abs() < 1e-4 && (corner_shifted[1] - 0.2).abs() < 1e-4,
+            "expected even-thickness mitered corner (0.2, 0.2, 0), got {corner_shifted:?}"
+        );
+    }
+
+    #[test]
+    fn bisect_plane_ear_clips_concave_l_prism_and_hollow_tube_with_hole() {
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_host(&limits, &cancel);
+
+        // Build closed concave L-prism from Z=0 to Z=2 and bisect at Z=1.
+        let footprint = vec![
+            [0.0, 0.0],
+            [2.0, 0.0],
+            [2.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 2.0],
+            [0.0, 2.0],
+        ];
+        let mut pos = Vec::new();
+        for p in &footprint {
+            pos.push([p[0], p[1], 0.0]);
+        }
+        for p in &footprint {
+            pos.push([p[0], p[1], 2.0]);
+        }
+        let mut tris = Vec::new();
+        // Bottom cap (CCW from -Z) + Top cap (CCW from +Z) + 6 vertical wall quads
+        for t in ear_clip_polygon_with_holes(&pos, [0.0, 0.0, -1.0], &[0, 5, 4, 3, 2, 1], &[]) {
+            tris.push(t);
+        }
+        for t in ear_clip_polygon_with_holes(&pos, [0.0, 0.0, 1.0], &[6, 7, 8, 9, 10, 11], &[]) {
+            tris.push(t);
+        }
+        for i in 0..6 {
+            let ni = (i + 1) % 6;
+            tris.push([i as u32, ni as u32, (6 + ni) as u32]);
+            tris.push([i as u32, (6 + ni) as u32, (6 + i) as u32]);
+        }
+
+        let l_mesh = host.store_mesh_artifact(pos, tris).unwrap();
+        let mut args = Args::new();
+        args.insert("mesh".into(), l_mesh);
+        args.insert(
+            "plane_origin".into(),
+            Value::List(vec![Value::F64(0.0), Value::F64(0.0), Value::F64(1.0)]),
+        );
+        args.insert(
+            "plane_normal".into(),
+            Value::List(vec![Value::F64(0.0), Value::F64(0.0), Value::F64(1.0)]),
+        );
+        args.insert("clear_outer".into(), Value::Bool(true));
+        args.insert("clear_inner".into(), Value::Bool(false));
+        args.insert("fill_cap".into(), Value::Bool(true));
+
+        let res = host
+            .manifold_topology_op("hypermedia.manifold.bisect_plane", &args)
+            .unwrap();
+        let out = host.mesh(&res).unwrap();
+        // Every cap triangle on Z=1 must stay strictly inside L footprint (no notch crossover!).
+        for tri in &out.triangles {
+            let p0 = out.positions[tri[0] as usize];
+            let p1 = out.positions[tri[1] as usize];
+            let p2 = out.positions[tri[2] as usize];
+            if (p0[2] - 1.0).abs() < 1e-3
+                && (p1[2] - 1.0).abs() < 1e-3
+                && (p2[2] - 1.0).abs() < 1e-3
+            {
+                let cx = (p0[0] + p1[0] + p2[0]) / 3.0;
+                let cy = (p0[1] + p1[1] + p2[1]) / 3.0;
+                assert!(
+                    !(cx > 1.01 && cy > 1.01),
+                    "bisect cap leaked across concave notch at ({cx}, {cy})"
+                );
+            }
+        }
+
+        // Hollow square tube (outer [-2,2]^2, inner hole [-1,1]^2) from Z=0 to Z=2 cut at Z=1.
+        let mut tpos = Vec::new();
+        let outer = [[-2.0, -2.0], [2.0, -2.0], [2.0, 2.0], [-2.0, 2.0]];
+        let hole = [[-1.0, -1.0], [-1.0, 1.0], [1.0, 1.0], [1.0, -1.0]]; // CW from +Z
+        for p in outer.iter().chain(hole.iter()) {
+            tpos.push([p[0], p[1], 0.0]);
+        }
+        for p in outer.iter().chain(hole.iter()) {
+            tpos.push([p[0], p[1], 2.0]);
+        }
+        let mut ttris = Vec::new();
+        ttris.extend(ear_clip_polygon_with_holes(
+            &tpos,
+            [0.0, 0.0, -1.0],
+            &[0, 3, 2, 1],
+            &[vec![4, 7, 6, 5]],
+        ));
+        ttris.extend(ear_clip_polygon_with_holes(
+            &tpos,
+            [0.0, 0.0, 1.0],
+            &[8, 9, 10, 11],
+            &[vec![12, 13, 14, 15]],
+        ));
+        for i in 0..4 {
+            let ni = (i + 1) % 4;
+            ttris.push([i as u32, ni as u32, (8 + ni) as u32]);
+            ttris.push([i as u32, (8 + ni) as u32, (8 + i) as u32]);
+            let hi = 4 + i;
+            let hni = 4 + ni;
+            ttris.push([hi as u32, hni as u32, (8 + hni) as u32]);
+            ttris.push([hi as u32, (8 + hni) as u32, (8 + hi) as u32]);
+        }
+        let tube = host.store_mesh_artifact(tpos, ttris).unwrap();
+        let mut targs = Args::new();
+        targs.insert("mesh".into(), tube);
+        targs.insert(
+            "plane_origin".into(),
+            Value::List(vec![Value::F64(0.0), Value::F64(0.0), Value::F64(1.0)]),
+        );
+        targs.insert(
+            "plane_normal".into(),
+            Value::List(vec![Value::F64(0.0), Value::F64(0.0), Value::F64(1.0)]),
+        );
+        targs.insert("clear_outer".into(), Value::Bool(true));
+        targs.insert("fill_cap".into(), Value::Bool(true));
+
+        let tres = host
+            .manifold_topology_op("hypermedia.manifold.bisect_plane", &targs)
+            .unwrap();
+        let tout = host.mesh(&tres).unwrap();
+        // Verify Z=1 cap preserves the open [-1,1]^2 hole (no cap triangle centroid in [-0.5, 0.5]^2).
+        let mut z1_cap_tris = 0usize;
+        for tri in &tout.triangles {
+            let p0 = tout.positions[tri[0] as usize];
+            let p1 = tout.positions[tri[1] as usize];
+            let p2 = tout.positions[tri[2] as usize];
+            if (p0[2] - 1.0).abs() < 1e-3
+                && (p1[2] - 1.0).abs() < 1e-3
+                && (p2[2] - 1.0).abs() < 1e-3
+            {
+                z1_cap_tris += 1;
+                let cx = (p0[0] + p1[0] + p2[0]) / 3.0;
+                let cy = (p0[1] + p1[1] + p2[1]) / 3.0;
+                assert!(
+                    cx.abs() >= 0.99 || cy.abs() >= 0.99,
+                    "hollow tube cap filled interior hole at ({cx}, {cy})"
+                );
+            }
+        }
+        assert!(z1_cap_tris >= 8, "expected annulus cap triangles on Z=1");
     }
 }

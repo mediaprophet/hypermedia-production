@@ -53,7 +53,7 @@ path = "src/main.rs"
 test = false
 
 [dependencies.naga]
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 features = [
@@ -65,7 +65,7 @@ optional = true
 default-features = false
 
 [dev-dependencies.naga]
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 features = [
@@ -79,7 +79,7 @@ default-features = false
 version = "=0.4.0"
 
 [build-dependencies.naga]
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "fbc48a3f9d6d183dbff5b727f866136ae37ed507"
 features = [
