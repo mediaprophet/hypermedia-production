@@ -124,6 +124,7 @@ mod sound;
 mod surface_bsdf_uv;
 mod surface_procedural_and_bake;
 mod parametric_cad_and_multibody;
+mod vector_drafting_and_print;
 
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
@@ -1455,6 +1456,22 @@ impl AssetHost<'_> {
             self.export_urdf_and_iges(args)
         } else if canonical_id == "hypermedia.discourse.compile_weld_and_gdt_drawing" {
             self.compile_weld_and_gdt_drawing(args)
+        } else if canonical_id == "hypermedia.locus.interpolate_vector_blend" {
+            self.interpolate_vector_blend(args)
+        } else if canonical_id == "hypermedia.locus.project_perspective_grid" {
+            self.project_perspective_grid(args)
+        } else if canonical_id == "hypermedia.radiance.synthesize_gradient_mesh" {
+            self.synthesize_gradient_mesh(args)
+        } else if canonical_id == "hypermedia.discourse.preflight_and_tile_print" {
+            self.preflight_and_tile_print(args)
+        } else if canonical_id == "hypermedia.glyph.shape_kashida_and_type_on_path" {
+            self.shape_kashida_and_type_on_path(args)
+        } else if canonical_id == "hypermedia.locus.deduplicate_overkill_and_hatch" {
+            self.deduplicate_overkill_and_hatch(args)
+        } else if canonical_id == "hypermedia.interchange.transcode_dxf_dwg_eps" {
+            self.transcode_dxf_dwg_eps(args)
+        } else if canonical_id == "hypermedia.discourse.plot_paper_space_sheet" {
+            self.plot_paper_space_sheet(args)
         } else if matches!(
             canonical_id,
             "hypermedia.locus.solve_parametric_sketch"
