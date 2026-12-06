@@ -122,6 +122,7 @@ mod radiance_photo;
 mod raster;
 mod sound;
 mod surface_bsdf_uv;
+mod surface_procedural_and_bake;
 
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
@@ -1413,6 +1414,26 @@ impl AssetHost<'_> {
             self.audit_deadload_structural_equilibrium(args)
         } else if canonical_id == "hypermedia.discourse.project_hlr_blueprint_svg" {
             self.project_hlr_blueprint_svg(args)
+        } else if canonical_id == "hypermedia.surface.cook_material_graph" {
+            self.cook_material_graph(args)
+        } else if canonical_id == "hypermedia.surface.eval_fx_pattern" {
+            self.eval_fx_pattern(args)
+        } else if canonical_id == "hypermedia.surface.transcode_sbs_mcmat" {
+            self.transcode_sbs_mcmat(args)
+        } else if canonical_id == "hypermedia.surface.bake_mesh_maps_cage" {
+            self.bake_mesh_maps_cage(args)
+        } else if canonical_id == "hypermedia.surface.pad_uv_seams" {
+            self.pad_uv_seams(args)
+        } else if canonical_id == "hypermedia.surface.generate_mesh_mask" {
+            self.generate_mesh_mask(args)
+        } else if canonical_id == "hypermedia.surface.project_3d_pattern" {
+            self.project_3d_pattern(args)
+        } else if canonical_id == "hypermedia.surface.height_to_normal" {
+            self.height_to_normal(args)
+        } else if canonical_id == "hypermedia.surface.validate_pbr_albedo" {
+            self.validate_pbr_albedo(args)
+        } else if canonical_id == "hypermedia.surface.export_packed_texture_set" {
+            self.export_packed_texture_set(args)
         } else if matches!(
             canonical_id,
             "hypermedia.locus.solve_parametric_sketch"

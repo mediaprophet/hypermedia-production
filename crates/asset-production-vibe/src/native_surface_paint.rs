@@ -17,7 +17,53 @@ struct Dab {
 
 impl AssetHost<'_> {
     pub(crate) fn paint_3d_texture(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["mesh", "maps", "dabs"])?;
+        fields(
+            args,
+            &[
+                "mesh",
+                "maps",
+                "dabs",
+                "tool",
+                "symmetry",
+                "camera_visibility",
+                "epistemic_class",
+                "emf_standpoint",
+            ],
+        )?;
+        let tool = args.get("tool").map(text).transpose()?.unwrap_or("paint");
+        if !matches!(tool, "paint" | "eraser") {
+            return Err(format!("Unsupported 3D paint tool '{tool}'. Expected paint or eraser"));
+        }
+        let symmetry = args.get("symmetry").map(text).transpose()?.unwrap_or("none");
+        if !matches!(symmetry, "none" | "mirror_x" | "mirror_y" | "mirror_z") {
+            return Err(format!(
+                "Unsupported symmetry '{symmetry}'. Expected none, mirror_x, mirror_y, or mirror_z"
+            ));
+        }
+        let camera_eye: Option<Vec3> = match args.get("camera_visibility") {
+            Some(v) => {
+                let rec = record(v)?;
+                let e: [f64; 3] = vector(required(rec, "eye")?)?;
+                Some(Vec3::new(e[0] as f32, e[1] as f32, e[2] as f32))
+            }
+            None => None,
+        };
+        let epistemic_class = args
+            .get("epistemic_class")
+            .map(text)
+            .transpose()?
+            .unwrap_or("VIS_ONLY");
+        let emf_standpoint = args
+            .get("emf_standpoint")
+            .map(text)
+            .transpose()?
+            .unwrap_or("HumanPhotopicD65");
+        let emf_binding = crate::surface_procedural_and_bake::build_emf_surface_binding(
+            "paint_3d_texture",
+            [0.5, 0.5, 0.5],
+            epistemic_class,
+            emf_standpoint,
+        )?;
         let mesh_handle = required(args, "mesh")?;
         let maps = record(required(args, "maps")?)?;
         let dabs = list(required(args, "dabs")?)?;
@@ -224,25 +270,48 @@ impl AssetHost<'_> {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let mut affected = vec![false; pixels];
+        let mut all_dabs: Vec<(Vec3, Vec3, f32, f32, f32, &[(usize, [f32; 4])])> = Vec::with_capacity(strokes.len() * 2);
         for dab in &strokes {
+            all_dabs.push((dab.point, dab.normal, dab.radius, dab.hardness, dab.opacity, &dab.channels));
+            if symmetry != "none" {
+                let (mp, mn) = match symmetry {
+                    "mirror_x" => (Vec3::new(-dab.point.x, dab.point.y, dab.point.z), Vec3::new(-dab.normal.x, dab.normal.y, dab.normal.z)),
+                    "mirror_y" => (Vec3::new(dab.point.x, -dab.point.y, dab.point.z), Vec3::new(dab.normal.x, -dab.normal.y, dab.normal.z)),
+                    "mirror_z" => (Vec3::new(dab.point.x, dab.point.y, -dab.point.z), Vec3::new(dab.normal.x, dab.normal.y, -dab.normal.z)),
+                    _ => unreachable!(),
+                };
+                all_dabs.push((mp, mn, dab.radius, dab.hardness, dab.opacity, &dab.channels));
+            }
+        }
+        for (point, normal, radius, hardness, dab_opacity, dab_channels) in all_dabs {
             for i in 0..pixels {
-                if !uv_surface.valid[i] || dab.normal.dot(uv_surface.normals[i]) <= 0.25 {
+                if !uv_surface.valid[i] || normal.dot(uv_surface.normals[i]) <= 0.25 {
                     continue;
                 }
-                let normalized = (dab.point - uv_surface.positions[i]).length() / dab.radius;
+                if let Some(eye) = camera_eye {
+                    let view_dir = (eye - uv_surface.positions[i]).normalize();
+                    if view_dir.dot(uv_surface.normals[i]) <= 0.0 {
+                        continue;
+                    }
+                }
+                let normalized = (point - uv_surface.positions[i]).length() / radius;
                 if normalized >= 1.0 {
                     continue;
                 }
-                let fade = if normalized <= dab.hardness {
+                let fade = if normalized <= hardness {
                     1.0
                 } else {
-                    (1.0 - normalized) / (1.0 - dab.hardness)
+                    (1.0 - normalized) / (1.0 - hardness)
                 };
-                for &(channel, [r, g, b, a]) in &dab.channels {
-                    let opacity = dab.opacity * fade * a;
+                for &(channel, [r, g, b, a]) in dab_channels {
+                    let opacity = dab_opacity * fade * a;
                     if opacity > 0.0 {
-                        images[channel][i] =
-                            composite(BlendMode::Normal, images[channel][i], [r, g, b, opacity]);
+                        if tool == "eraser" {
+                            images[channel][i][3] = (images[channel][i][3] * (1.0 - opacity)).clamp(0.0, 1.0);
+                        } else {
+                            images[channel][i] =
+                                composite(BlendMode::Normal, images[channel][i], [r, g, b, opacity]);
+                        }
                         affected[i] = true;
                     }
                 }
@@ -279,6 +348,7 @@ impl AssetHost<'_> {
                 "painted_texels".into(),
                 Value::U64(affected.into_iter().filter(|v| *v).count() as u64),
             ),
+            ("emf_binding".into(), emf_binding),
         ])))
     }
 }

@@ -12,7 +12,25 @@ use surface_pbr_studio::{
 
 impl AssetHost<'_> {
     pub(crate) fn node_graph_eval(&mut self, args: &Args) -> Result<Value, String> {
-        fields(args, &["layers", "resolution", "name", "shader"])?;
+        fields(
+            args,
+            &[
+                "layers",
+                "resolution",
+                "name",
+                "shader",
+                "epistemic_class",
+                "emf_standpoint",
+            ],
+        )?;
+        let epistemic_class = args_text(args, "epistemic_class", "VIS_ONLY")?;
+        let emf_standpoint = args_text(args, "emf_standpoint", "HumanPhotopicD65")?;
+        let emf_binding = crate::surface_procedural_and_bake::build_emf_surface_binding(
+            "node_graph_eval",
+            [0.5, 0.5, 0.5],
+            epistemic_class,
+            emf_standpoint,
+        )?;
         let [width, height] = list(required(args, "resolution")?)? else {
             return Err("PBR resolution must be [width, height]".into());
         };
@@ -64,8 +82,8 @@ impl AssetHost<'_> {
             };
             let opacity = unit_interval(number(row, "opacity", 1.0)?, "opacity")?;
             let channels = record(required(row, "channels")?)?;
-            if channels.is_empty() || channels.len() > 4 {
-                return Err("Material layer requires 1 to 4 supported channels".into());
+            if channels.is_empty() || channels.len() > 9 {
+                return Err("Material layer requires 1 to 9 supported channels".into());
             }
             let mut layer = PbrLayer {
                 name: format!("layer_{}", stack.layers.len()),
@@ -200,6 +218,7 @@ impl AssetHost<'_> {
             ("materialx".into(), materialx),
             ("graph".into(), graph),
             ("maps".into(), Value::Record(map_resources)),
+            ("emf_binding".into(), emf_binding),
         ])))
     }
 
@@ -267,7 +286,12 @@ fn channel(name: &str) -> Result<PbrChannel, String> {
         "base_color" => Ok(PbrChannel::BaseColor),
         "roughness" => Ok(PbrChannel::Roughness),
         "metallic" => Ok(PbrChannel::Metallic),
+        "normal" => Ok(PbrChannel::Normal),
+        "height" => Ok(PbrChannel::Height),
         "ao" => Ok(PbrChannel::AO),
+        "emissive" => Ok(PbrChannel::Emissive),
+        "transmission" => Ok(PbrChannel::Transmission),
+        "opacity" => Ok(PbrChannel::Opacity),
         _ => Err(format!("Unsupported layered PBR channel {name}")),
     }
 }
