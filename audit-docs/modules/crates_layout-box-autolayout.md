@@ -41,13 +41,13 @@ Provides:
 | `resolve_tracks` | 3 | `crates/layout-box-autolayout/src/grid.rs:127` | - | Resolves track sizes for a list of track specs, given content sizes and available space. |
 | `solve_grid` | 3 | `crates/layout-box-autolayout/src/grid.rs:168` | numerics |  |
 | `solve_autolayout` | 3 | `crates/layout-box-autolayout/src/solver.rs:13` | numerics | Solves auto-layout on a frame with the given available dimensions. |
-| `test_horizontal_flex_basic` | 0 | `crates/layout-box-autolayout/src/tests.rs:16` | - |  |
-| `test_hug_container_sizing` | 0 | `crates/layout-box-autolayout/src/tests.rs:40` | - |  |
-| `test_fill_distribution_with_clamping` | 0 | `crates/layout-box-autolayout/src/tests.rs:60` | - |  |
-| `test_multi_line_wrapping` | 0 | `crates/layout-box-autolayout/src/tests.rs:84` | - |  |
-| `test_baseline_alignment` | 0 | `crates/layout-box-autolayout/src/tests.rs:104` | - |  |
-| `test_css_grid_tracks_and_spans` | 0 | `crates/layout-box-autolayout/src/tests.rs:125` | - |  |
-| `test_constraints_propagation` | 0 | `crates/layout-box-autolayout/src/tests.rs:171` | - |  |
+| `test_horizontal_flex_basic` | 0 | `crates/layout-box-autolayout/src/tests.rs:14` | - |  |
+| `test_hug_container_sizing` | 0 | `crates/layout-box-autolayout/src/tests.rs:38` | - |  |
+| `test_fill_distribution_with_clamping` | 0 | `crates/layout-box-autolayout/src/tests.rs:58` | - |  |
+| `test_multi_line_wrapping` | 0 | `crates/layout-box-autolayout/src/tests.rs:82` | - |  |
+| `test_baseline_alignment` | 0 | `crates/layout-box-autolayout/src/tests.rs:102` | - |  |
+| `test_css_grid_tracks_and_spans` | 0 | `crates/layout-box-autolayout/src/tests.rs:123` | - |  |
+| `test_constraints_propagation` | 0 | `crates/layout-box-autolayout/src/tests.rs:169` | - |  |
 | `impl MainAlign::is_auto_gap` | 1 | `crates/layout-box-autolayout/src/types.rs:35` | - |  |
 | `impl Default for GridTrack::default` | 0 | `crates/layout-box-autolayout/src/types.rs:96` | - |  |
 | `impl Rect::new` | 4 | `crates/layout-box-autolayout/src/types.rs:110` | - |  |

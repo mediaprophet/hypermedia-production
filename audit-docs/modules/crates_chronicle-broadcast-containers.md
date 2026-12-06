@@ -157,8 +157,10 @@ _SMPTE VC-3 Avid DNxHD / DNxHR broadcast intermediate frame decoder._
 | `impl Umid::from_seed` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:21` | - |  |
 | `hash128` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:32` | - |  |
 | `impl MxfWriter<W>::new` | 3 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:83` | - |  |
-| `impl MxfWriter<W>::add_picture_track` | 4 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:102` | - |  |
-| `impl MxfWriter<W>::add_sound_track` | 4 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:118` | - |  |
-| `impl MxfWriter<W>::write_header` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:134` | - |  |
-| `impl MxfWriter<W>::write_essence_packet` | 3 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:206` | - |  |
-| `impl MxfWriter<W>::finish` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:219` | - |  |
+| `impl MxfWriter<W>::material_package_uid` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:102` | - |  |
+| `impl MxfWriter<W>::source_package_uid` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:106` | - |  |
+| `impl MxfWriter<W>::add_picture_track` | 4 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:110` | - |  |
+| `impl MxfWriter<W>::add_sound_track` | 4 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:126` | - |  |
+| `impl MxfWriter<W>::write_header` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:142` | - |  |
+| `impl MxfWriter<W>::write_essence_packet` | 3 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:214` | - |  |
+| `impl MxfWriter<W>::finish` | 1 | `crates/chronicle-broadcast-containers/src/mxf/writer.rs:227` | - |  |

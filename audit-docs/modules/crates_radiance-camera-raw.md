@@ -41,13 +41,13 @@ Execution and provenance guarantees are grounded in international human rights i
 | `merge_hdr` | 4 | `crates/radiance-camera-raw/src/fusion.rs:35` | - | Multi-exposure bracket HDR radiance map fusion with motion deghosting. |
 | `stitch_panorama` | 5 | `crates/radiance-camera-raw/src/fusion.rs:109` | 3d | Multi-band Burt-Adelson pyramid blending for multi-image panorama stitching. |
 | `test_bayer_demosaic_rggb` | 0 | `crates/radiance-camera-raw/src/lib.rs:44` | - |  |
-| `test_xtrans_demosaic` | 0 | `crates/radiance-camera-raw/src/lib.rs:74` | - |  |
-| `test_develop_pipeline_and_hash_determinism` | 0 | `crates/radiance-camera-raw/src/lib.rs:84` | - |  |
-| `test_hdr_fusion_deghosting` | 0 | `crates/radiance-camera-raw/src/lib.rs:109` | - |  |
-| `test_gpx_tracklog_interpolation_and_meridian_wrap` | 0 | `crates/radiance-camera-raw/src/lib.rs:141` | - |  |
-| `test_catalog_journal_undo_redo` | 0 | `crates/radiance-camera-raw/src/lib.rs:166` | - |  |
-| `test_smart_rule_evaluation` | 0 | `crates/radiance-camera-raw/src/lib.rs:196` | - |  |
-| `test_ontology_contracts` | 0 | `crates/radiance-camera-raw/src/lib.rs:221` | semantics |  |
+| `test_xtrans_demosaic` | 0 | `crates/radiance-camera-raw/src/lib.rs:72` | - |  |
+| `test_develop_pipeline_and_hash_determinism` | 0 | `crates/radiance-camera-raw/src/lib.rs:82` | - |  |
+| `test_hdr_fusion_deghosting` | 0 | `crates/radiance-camera-raw/src/lib.rs:112` | - |  |
+| `test_gpx_tracklog_interpolation_and_meridian_wrap` | 0 | `crates/radiance-camera-raw/src/lib.rs:138` | - |  |
+| `test_catalog_journal_undo_redo` | 0 | `crates/radiance-camera-raw/src/lib.rs:170` | - |  |
+| `test_smart_rule_evaluation` | 0 | `crates/radiance-camera-raw/src/lib.rs:204` | - |  |
+| `test_ontology_contracts` | 0 | `crates/radiance-camera-raw/src/lib.rs:225` | semantics |  |
 | `impl GpxTracklog::new` | 0 | `crates/radiance-camera-raw/src/metadata.rs:57` | - |  |
 | `impl GpxTracklog::add_point` | 2 | `crates/radiance-camera-raw/src/metadata.rs:61` | - |  |
 | `impl GpxTracklog::interpolate_position` | 3 | `crates/radiance-camera-raw/src/metadata.rs:67` | - | Interpolates GPS location at `time` (seconds since epoch) with a maximum gap limit. |

@@ -654,7 +654,9 @@ mod wp18_boolean_tests {
 
     #[test]
     fn boolean_3d_union_difference_intersection_with_bvh_gwn() {
-        let limits = crate::ToolLimits::default();
+        let mut limits = crate::ToolLimits::default();
+        // Conforming union fallback requires production16 (256 MiB) aggregate scratch budget.
+        limits.total_resource_bytes = 256 * 1024 * 1024;
         let cancel = AtomicBool::new(false);
         let mut host = AssetHost {
             workspace: crate::AssetWorkspace::default(),

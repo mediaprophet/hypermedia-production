@@ -1,7 +1,7 @@
 # hypermedia-production — capabilities
 
-Functional overview generated from source on 2026-11-15T03:55:25.1861484Z.
-939 source files, 8997 functions (2232 documented).
+Functional overview generated from source on 2026-12-06T23:38:29.44949605Z.
+1400 source files, 13582 functions (3187 documented).
 
 > **GENERATED — do not edit.** Regenerate with `audit docs`.
 >
@@ -17,14 +17,14 @@ Functional overview generated from source on 2026-11-15T03:55:25.1861484Z.
 
 | domain | functions |
 |---|---|
-| 2d | 369 |
-| 3d | 183 |
-| computational geometry | 101 |
-| economics | 7 |
-| graph | 102 |
-| numerics | 178 |
-| physics | 38 |
-| semantics | 23 |
+| 2d | 401 |
+| 3d | 321 |
+| computational geometry | 266 |
+| economics | 17 |
+| graph | 236 |
+| numerics | 344 |
+| physics | 130 |
+| semantics | 151 |
 
 ## Modules
 
@@ -73,7 +73,7 @@ _Native audio codecs: pure-Rust AIFF/AIFF-C, FLAC encoder, RF64/BWF WAV, and Pea
 
 _54 undocumented functions — see `modules/crates_acoustics-daw-session.md`._
 
-### `crates/asset-production-vibe` — 1065 functions (206 documented)
+### `crates/asset-production-vibe` — 5238 functions (924 documented)
 
 _Acoustics 32-Bus AudioServer mixing DAG & PGA spatializer,
 Discourse telemetry inspection & fiduciary RID verification,
@@ -84,42 +84,111 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 
 **2d**
 
+- `preview_bounded_pcm_and_pixel_surface` (method) — #492 `hypermedia.acoustics.preview_bounded_pcm_and_pixel_surface`
 - `copy_autotile_gutter` (function) — Copy 1px wrap gutter after an opaque tile blit: right from the tile's left
 - `rasterize_uv_chart` (function) — Rasterize UV triangles into a still map so a non-trivial island pixel is observable.
+- `invoke_key_chroma_spill_and_deep_exr_merge` (method) — #560 `hypermedia.radiance.key_chroma_spill_and_deep_exr_merge`
+- `wb_resample_rgba` (function) — Real pixel resampling via `raster_spatial_operators::resample_rgba8`.
+- `wb_grade_curves_hsl_rgba` (function) — Real per-pixel curves/levels & HSL grading via `radiance_color_grading`.
+- `wb_chroma_key_rgba` (function) — Real per-pixel IBK green-screen chroma key + despill.
+- `wb_ssim_psnr_rgba` (function) — Real pixel-by-pixel PSNR (dB) and Wang-Bovik luminance SSIM between two `Rgba` buffers.
+- `wb_commit_rgba` (method) — Store an `Rgba` pixel buffer into the workspace and return `(handle, sha256_hex)`.
 
 **3d**
 
+- `query_three_neighbors` (method) — Gathers up to `GEODESIC_K = 3` nearest chart-connected guides in the geodesic
+- `validate_impostor_rayquery_wgsl` (function) — Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Naga
+- `bake_two_level_emf_impostor_v2` (function) — Core 6-plane (`G0`, `G1`, `G2`, `E0`, `E1`, `E2`) orthographic BVH ray-traced baker
 - `render_raymarch` (function) — DDA alpha-composites a magnitude PALETTE. It is not absorption, radiative
 - `advect_m64_grid` (method) — Solves divergence-free pressure projection via Jacobi Poisson iterations,
 - `produce_wifi_csi_vitals_aoa` (method) — 802.11 CSI → sanitized phase, contactless vitals, MUSIC AoA, camera-free receipt.
 - `require_legacy_visible_projection` (function) — Explicit slice/raymarch operations are a derived human-visible preview only.
+- `verify_multi_backend_shader_bundle` (method) — 18. `hypermedia.radiance.verify_multi_backend_shader_bundle`
 - `encode_polarimetric_ray_record` (function) — Encode one 128-byte Mode `0x0101` (`polarimetric_ray_v1`) record.
+- `classify_quaternion` (method) — Classifies quaternion `q` (`[w, x, y, z]`) into `Healthy`, `Strain`, or `Injury`.
+- `project_quaternion` (method) — Projects quaternion `q` (`[w, x, y, z]`) into the active Swing-Twist reach cone.
+- `validate_pose_swing_twist` (function) — Validates every joint quaternion (`[w, x, y, z]`) in `pose` against `specs` with `laxity_scale`.
+- `project_pose_to_swing_twist_rom` (function) — Projects every joint quaternion (`[w, x, y, z]`) in `pose` into its active Swing-Twist reach cone
 - `query_anatomical_ontology_pin` (method) — Queries the closest canonical anatomical ontology pin (`CANONICAL_ANATOMICAL_PINS`, `32` pins)
 - `synchronize_companion_frustum` (method) — Generates a multi-projector conical dome frustum cluster (`rows * cols` `ConicalDomeWedge`s)
 - `render_animated_cinema_frames` (function) — Renders an N-frame animated 3D cinema sequence (`160x112` H.264 macroblock-aligned) combining
+- `splice_hole_into_outer` (function) — Bridge one CW hole loop into a CCW outer loop using the rightmost hole vertex (`Eberly` mutually-visible rule).
+- `compute_angle_weighted_normals` (function) — Angle-weighted smooth vertex normals + per-vertex incident face unit normals for miter scaling.
+- `check_grant_credential_gate` (function) — Give the native SHACL gate the exact claim authenticated by the grant.
 - `radiance_build_light_tree` (method) — 5. Hierarchical light tree bounding-cone clustering and direct lighting preview
 - `develop_camera_raw_hdr` (method) — 128: `hypermedia.radiance.develop_camera_raw_hdr`
+- `height_to_normal` (method) — #290: `hypermedia.surface.height_to_normal`
+- `invoke_solve_full_prb_svbrdf_and_sdf_inverse` (method) — #524 `hypermedia.radiance.solve_full_prb_svbrdf_and_sdf_inverse`
+- `invoke_solve_3d_avm_fdtd_topology_inverse` (method) — #525 `hypermedia.electromagnetics.solve_3d_avm_fdtd_topology_inverse`
+- `invoke_separate_convolutive_ilrma_and_3d_rir_inverse` (method) — #526 `hypermedia.acoustics.separate_convolutive_ilrma_and_3d_rir_inverse`
+- `invoke_solve_dual_quaternion_cage_and_jiggle_secondary` (method) — #567 `hypermedia.kinetics.solve_dual_quaternion_cage_and_jiggle_secondary`
+- `invoke_solve_sfm_slam_camera_matchmove` (method) — #559 `hypermedia.chronicle.solve_sfm_slam_camera_matchmove`
+- `invoke_denoise_oidn_svgf_aov_guided` (method) — #565 `hypermedia.radiance.denoise_oidn_svgf_aov_guided`
+- `v3_790_factor_graph_fusion` (method) — #790 `qualia.sensing.calibrate_and_fuse_imu_gnss_lidar_camera_factor_graph`
+- `v3_791_sonar_ndt_beamform` (method) — #791 `qualia.sensing.beamform_phased_array_sonar_ndt_and_acoustic_camera`
+- `v3_793_event_camera_hdr` (method) — #793 `qualia.sensing.reconstruct_neuromorphic_event_camera_hdr_and_flow`
+- `v3_890_charuco_calib` (method) — #890 `qualia.vision.calibrate_multi_camera_charuco_and_extrinsic_rig`
+- `wb_sobel_normal_ao_rgba` (function) — Real Sobel height-to-tangent-space normal + AO map via `raster_spatial_operators::sobel_edge_rgba8`.
+- `wb_emit_validated_wgsl` (function) — Emit and validate a real WGSL compute shader through `etalon_wgsl_forge::validate_wgsl`.
 
 **computational geometry**
 
 - `conforming_union` (function) — Caller must supply the existing mesh/work/byte budgets; no provider cap is raised.
+- `build` (method) — Build a compact Level-1 BVH over `mesh` triangles and material slots.
+- `bake` (function) — Backward-compatible `IMPO` v1 baker invoked by `cluster.rs`, powered by
+- `build_bvh_from_10d_container` (function) — Extract a [`TwoLevelOrganBvh`] from either a monolithic `.10d` mesh OR an `AREF`/`INST`/`IOVR` assembly.
+- `validate_convex_shell` (function) — Preserved convex single-shell gate for compatibility with existing callers (`voronoi.rs`).
 - `intersect_aabb` (function) — Ray-AABB intersection test returning entry and exit parameters `(t_min, t_max)`.
+- `triangulate_usda_ngon_ear_clip` (function) — Newell-plane ear-clipping triangulation handling arbitrary simple concave N-gons.
 - `render_macro_behavior_cinema_frames` (function) — Renders an N-frame animated 3D cinema sequence driven by a `BehaviorMacro` and `SubElementHooks`.
 - `compile_botanical_organ_10d` (method) — Compiles a 4-scale botanical `.10d` organ container (`Scale 1` whole organism, `Scale 2`
 - `compile_vertebrate_anatomy_10d` (method) — Compiles a Scale-5 comparative vertebrate 3-layer `.10d` anatomy container (`Osteology`,
 - `build_authored_part` (function) — One Synth-authored part. The mesh is generated here. No external model is fetched.
 - `compile_vertebrate_anatomy_10d_is_stacked_ellipsoids_not_a_clinic_heart` (function) — `compile_vertebrate_anatomy_10d` is a stacked-ellipsoid / primitive scaffold
 - `render_anatomical_blueprint_svg` (function) — Renders a vector orthographic & anatomical callout blueprint SVG from a 3D mesh.
+- `project_hlr_blueprint_svg` (method) — Projects a 3D mesh or `.10d` asset onto a multi-view orthographic Hidden-Line-Removed (HLR)
 - `locus_fillet` (method) — Corner filleting on a 2D polyline or closed polygon.
-- `closest_point_on_triangle` (function) — Computes the exact closest point on a 3D triangle to a query point P
-- `ray_intersects_triangle` (function) — Möller-Trumbore ray-triangle intersection test returning true if ray (origin, dir) intersects.
 - `store_mesh_positions` (method) — Stores a 3D Mesh artifact validating budgets and finite bounds.
+- `audit_deadload_structural_equilibrium` (method) — Deterministic 3D dead-load structural equilibrium audit evaluating multi-part rigid /
+- `export_gltf_glb_10d` (method) — Exports a `.10d` container (Mode-A leaf or Mode-B `AREF`/`INST`/`IOVR` assembly) or
 - `compute_smooth_normals` (function) — Compute area-weighted smooth unit vertex normals for a triangle mesh.
 - `mesh` (method) — Retrieve a reference to a `Mesh` artifact from a production handle.
 - `store_mesh_artifact` (method) — Store a new `Mesh` artifact after bounding coordinates and computing bounding box.
+- `ear_clip_polygon_with_holes` (function) — Triangulate a 3D planar polygon (potentially concave and with interior hole loops)
 - `compute_smooth_vertex_normals` (function) — Compute smooth area-weighted per-vertex unit normals for a 3D mesh.
 - `parse_vertex_uvs` (function) — Vertex-aligned UVs from a list, unwrap record, or named profile (island outline
 - `seal_mesh_10d_with_slim_uvs` (function) — Seal SLIM TEXCOORD_0 into a QualiaDB `.10d` so unwrap feeds `compile_10d_pbr`.
+- `auto_segment_chart_seams` (function) — Automatically partitions an orientable manifold mesh into dihedral/visibility disk charts
+- `bake_mesh_maps_cage` (method) — #286: `hypermedia.surface.bake_mesh_maps_cage`
+- `generate_mesh_mask` (method) — #288: `hypermedia.surface.generate_mesh_mask`
+- `periodic_voronoi_2d` (function) — Seamless toroidal Worley/Voronoi F1 distance in `[0, 1]`.
+- `synthesize_gradient_mesh` (method) — #305: `hypermedia.radiance.synthesize_gradient_mesh`
+- `invoke_plan_fiber_5g_lora_mesh_coverage` (method) — #673 `qualia.infrastructure.plan_fiber_5g_lora_mesh_coverage`
+- `v3_821_tet_hex_mesh` (method) — #821 `qualia.geometry.generate_quality_tetrahedral_and_hex_dominant_mesh`
+- `v3_822_polyhedral_geodesics` (method) — #822 `qualia.geometry.compute_exact_polyhedral_geodesics_and_voronoi`
+- `v3_928_perceptual_hash` (method) — #928 `qualia.provenance.fingerprint_robust_3d_mesh_audio_video_perceptual_hash`
+- `v3_940_dtn_bushland_mesh` (method) — #940 `qualia.network.route_delay_tolerant_dtn_bushland_mesh_bundles`
+- `wb_heightfield_mesh` (function) — Generate a deterministic 3D terrain/planetary/geodesy/urban heightfield `Mesh` (grid).
+- `wb_mirror_weld_mesh` (function) — Mirror-weld a 3D `Mesh` across 1..=3 orthogonal axes with outward winding preservation.
+- `wb_array_mesh` (function) — Instance a 3D `Mesh` linearly or radially into a bounded manifold assembly.
+- `wb_barr_deform_mesh` (function) — Apply Barr (1984) global 3D deformation (`twist`, `bend`, `taper`, `stretch`) to a `Mesh`.
+- `wb_sculpt_or_inflate_mesh` (function) — Apply radial brush displacement or outward pressure inflation on a `Mesh`.
+- `wb_garment_drape_mesh` (function) — Build a subdivided cloth/garment grid `Mesh` using `kinetics_garment_draping::standard_fabrics()`.
+- `wb_box_mesh` (function) — Build a closed watertight axis-aligned box `Mesh` with outward CCW winding.
+- `wb_mesh_metrics` (function) — Compute exact signed volume and surface area of a triangle `Mesh`.
+- `wb_recompute_bounds` (function) — Recompute tight AABB bounds for a modified `Mesh`.
+- `wb_seal_mesh_10d` (function) — Seal a `Mesh` into a Holographic 10D v2 (`HOLO 0x0306`) `.10d` container.
+- `wb_mesh_or_synth` (method) — Ingest an optional `Artifact::Mesh` handle or synthesize a closed box manifold.
+- `wb_commit_mesh_and_10d` (method) — Store a `Mesh` AND its sealed Holographic 10D v2 (`HOLO 0x0306`) `.10d` container into the workspace.
+- `wb_profile_or_synth` (method) — Ingest an optional `Artifact::Profile` (`Locus2D`) handle or synthesize a closed CCW polygon.
+- `wb_pts_to_pathdata` (function) — Convert `[[f64; 2]]` polygon into `vector_locus_geometry::PathData`.
+
+**economics**
+
+- `invoke_compile_transitive_sbom_hbom_and_supply_custody_tree` (method) — #617 `qualia.provenance.compile_transitive_sbom_hbom_and_supply_custody_tree`
+- `invoke_solve_3d3v_relativistic_pic_and_mhd` (method) — #545 `hypermedia.electromagnetics.solve_3d3v_relativistic_pic_and_mhd`
+- `invoke_assign_multimodal_equilibrium_transit_network` (method) — #670 `hypermedia.infrastructure.assign_multimodal_equilibrium_transit_network`
+- `v3_929_epcis_cold_chain` (method) — #929 `qualia.provenance.verify_epcis_supply_chain_custody_and_cold_chain`
 
 **general**
 
@@ -135,8 +204,39 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `schedule_cpm_evm_montecarlo` (method) — 138: `hypermedia.kinetics.schedule_cpm_evm_montecarlo`
 - `analyze_ebu_r128_camelot_daw` (method) — 139: `hypermedia.acoustics.analyze_ebu_r128_camelot_daw`
 - `kriging_variogram_morphometry` (method) — 141: `hypermedia.geodesy.kriging_variogram_morphometry`
+- `synthesize_invertebrate_and_ergonomic_10d` (method) — Shell prototypes place their origin at the hinge midpoint, with local X along
+- `step_arthropod_gait_and_cuticle_emf` (method) — #461 `qualia.biosphere.step_arthropod_gait_and_cuticle_emf`
+- `admit_skl2_enthesis_and_lineage_weights` (method) — #462 `qualia.anatomy.admit_skl2_enthesis_and_lineage_weights`
+- `weld_multibranch_sdf_collar_junction` (method) — #463 `hypermedia.manifold.weld_multibranch_sdf_collar_junction`
+- `grow_mycelium_anastomosis_and_bioluminescence` (method) — #464 `qualia.biosphere.grow_mycelium_anastomosis_and_bioluminescence`
+- `step_slime_mold_splash_cup_and_lichen` (method) — #465 `qualia.biosphere.step_slime_mold_splash_cup_and_lichen`
+- `evaluate_hydrometeor_icing_and_nakaya_snow` (method) — #466 `qualia.environment.evaluate_hydrometeor_icing_and_nakaya_snow`
+- `evaluate_orographic_wind_and_canopy_fsi` (method) — #467 `qualia.environment.evaluate_orographic_wind_and_canopy_fsi`
+- `couple_hydro_capillary_intertidal_and_wakes` (method) — #468 `qualia.environment.couple_hydro_capillary_intertidal_and_wakes`
+- `evaluate_atmo_electricity_aeolian_and_halos` (method) — #469 `qualia.environment.evaluate_atmo_electricity_aeolian_and_halos`
+- `step_pyro_botany_serotiny_and_pyrocumulus` (method) — #470 `qualia.biosphere.step_pyro_botany_serotiny_and_pyrocumulus`
+- `step_pedology_thixotropy_cracks_and_bioturbation` (method) — #471 `qualia.biosphere.step_pedology_thixotropy_cracks_and_bioturbation`
+- `step_fauna_cpg_respiration_lwir_and_magnetoreception` (method) — #472 `qualia.biosphere.step_fauna_cpg_respiration_lwir_and_magnetoreception`
+- `step_ecological_trampling_epizoochory_and_horizons` (method) — #473 `qualia.biosphere.step_ecological_trampling_epizoochory_and_horizons`
+- `compile_taxa_catalog_and_holosonic_sector` (method) — #474 `qualia.biosphere.compile_taxa_catalog_and_holosonic_sector`
+- `compile_my_agents_10d_cbld_lineage` (method) — #475 `qualia.provenance.compile_my_agents_10d_cbld_lineage`
+- `from_biophysics` (method) — Construct a constitutive biophysical leaf material directly from [`LeafOpticalBiophysicsParams`].
+- `from_material_record` (method) — Construct a visible-only EMF uplift from a `.10d` `MaterialRecord`.
+- `build` (method) — Construct the Level-2 TLAS over `instances` referencing `archetypes`.
+- `estimated_memory_bytes` (method) — Total host RAM footprint across Level-1 BLAS + Level-2 TLAS + instance & material tables.
+- `effective_triangle_count` (method) — Effective total triangle count represented across all TLAS organ instances.
+- `textured` (function) — Legacy compatibility check for static `cluster.rs` leaf inputs.
+- `evaluate_holdout_silhouette_and_psnr` (function) — Evaluate off-grid holdout angles from a sealed `IMPO` v2 `.10d` against ground-truth `bvh`.
+- `bake_raytraced_emf_impostor_10d` (method) — Bake a Two-Level BLAS/TLAS multi-band EMF orthographic `IMPO` v2 section,
+- `verify_impostor_silhouette_psnr` (method) — Verify off-grid holdout silhouette IoU and decoded `G0` depth/coverage PSNR on a baked `.10d`.
+- `bake_and_inject_impostor_on_bytes` (method) — Helper invoked directly by `leaf_assembly_sealer.rs` and `bake_raytraced_emf_impostor_10d`.
+- `bake_and_attach_emf_impostor_for_assembly` (method) — Private-module-safe wrapper invoked by `leaf_assembly_sealer.rs` when `bake_emf_impostor` is enabled.
+- `decompose_pga_motor` (function) — Convert `[s, e23, e31, e12, e01, e02, e03, e0123]` into normalized `[qx, qy, qz, qw]` and `[tx, ty, tz]`.
+- `validate_manifold_shells` (function) — Validates closed, consistently oriented 2-manifold triangle shells (concave, genus >= 0,
+- `extract_shell_planar_brep_faces` (function) — Groups adjacent coplanar triangles within one shell into N-gon `ADVANCED_FACE` patches
 - `produce_locked_dt_maps` (method) — Locked-dt ProRes + OTIO + Matroska + fiduciary hash-chain maps.
 - `frame_rate` (function) — The shared timeline owner normalizes rational rates; reject invalid values
+- `analytical_reference` (function) — The reversible pair has eigenvalues `-1 ± sqrt(1/2)`. Account for the
 - `audit_tex_pdf_ua_matlang` (method) — 142: `hypermedia.discourse.audit_tex_pdf_ua_matlang`
 - `recalculate_tabular_fiduciary_archive` (method) — 143: `hypermedia.chronicle.recalculate_tabular_fiduciary_archive`
 - `crc32_ieee` (function) — Branchless IEEE 802.3 CRC-32 checksum (polynomial 0xEDB88320).
@@ -146,6 +246,22 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `produce_safe_container_svg` (function) — Display-referred sRGB SVG card. Binary containers are never inlined as executable payloads.
 - `discourse_op` (method) — Categorical operations dispatch for the `discourse` category morphisms.
 - `review_gallery` (method) — CSP-locked gallery. Origin image/audio path is preserved; 10d/m64/emf/q42
+- `process_pdf_acroform_xfdf_and_pades_sign` (method) — #484 `hypermedia.discourse.process_pdf_acroform_xfdf_and_pades_sign`
+- `audit_bibliography_and_tex_review_proposals` (method) — #485 `hypermedia.discourse.audit_bibliography_and_tex_review_proposals`
+- `animate_deck_morph_and_show_timeline` (method) — #486 `hypermedia.layout.animate_deck_morph_and_show_timeline`
+- `render_pdc_daw_session_vbap_and_aiff` (method) — #487 `hypermedia.acoustics.render_pdc_daw_session_vbap_and_aiff`
+- `reconstruct_rf_csi_densepose_and_fall` (method) — #488 `hypermedia.electromagnetics.reconstruct_rf_csi_densepose_and_fall`
+- `consolidate_fiduciary_revrec_and_depreciation` (method) — #480 `qualia.cooperative.consolidate_fiduciary_revrec_and_depreciation`
+- `transcode_office_html_markdown_rtf_xlsx` (method) — #481 `hypermedia.discourse.transcode_office_html_markdown_rtf_xlsx`
+- `import_xcf_openraster_and_affinity` (method) — #482 `hypermedia.surface.import_xcf_openraster_and_affinity`
+- `ingest_adsb_ais_filegdb_mif_and_mvt` (method) — #483 `hypermedia.locus.ingest_adsb_ais_filegdb_mif_and_mvt`
+- `decode_ogg_opus_and_aac` (method) — #476 `hypermedia.acoustics.decode_ogg_opus_and_aac`
+- `decode_h264_avc_and_dnxhr` (method) — #477 `hypermedia.chronicle.decode_h264_avc_and_dnxhr`
+- `mux_demux_mpegts_and_matroska_webm` (method) — #478 `hypermedia.chronicle.mux_demux_mpegts_and_matroska_webm`
+- `transcode_edl_fcpxml_otio_and_cea_captions` (method) — #479 `hypermedia.chronicle.transcode_edl_fcpxml_otio_and_cea_captions`
+- `distort_resample_and_quantize_32f` (method) — #489 `hypermedia.radiance.distort_resample_and_quantize_32f`
+- `recognize_gestures_and_shape_builder_planar` (method) — #490 `hypermedia.locus.recognize_gestures_and_shape_builder_planar`
+- `render_vector_gpu_hybrid_and_profile` (method) — #491 `hypermedia.radiance.render_vector_gpu_hybrid_and_profile`
 - `domain_extension_op` (method) — Dispatches Wave 13 domain extension morphisms (`120..=143`).
 - `emf_peak_admit` (method) — Conservative logical live-payload admission, including immutable sources.
 - `host_work_bound` (function) — Upper bound for the host charge before admission: selected payload work is
@@ -164,6 +280,24 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `emf_peak_admit` (method) — This local admission includes fixed retained inputs and workspace payloads,
 - `emf_read_required` (method) — Borrowed envelope sizing only; the core reader remains the integrity owner.
 - `selected_time_slice` (function) — Time slice zero is valid; the generic positive count parser cannot be used.
+- `synthesize_prospect_leaf_emf` (method) — 1. `hypermedia.electromagnetics.synthesize_prospect_leaf_emf`
+- `fit_spectral_basis_jakob` (method) — 2. `hypermedia.electromagnetics.fit_spectral_basis_jakob`
+- `verify_mueller_surface_sheaf` (method) — 3. `hypermedia.electromagnetics.verify_mueller_surface_sheaf`
+- `project_observer_standpoint` (method) — 4. `hypermedia.electromagnetics.project_observer_standpoint`
+- `evaluate_rf_vegetation_attenuation` (method) — 6. `hypermedia.electromagnetics.evaluate_rf_vegetation_attenuation`
+- `bind_emf_material_10d` (method) — 7. `hypermedia.surface.bind_emf_material_10d`
+- `synthesize_sggx_microflake_field` (method) — 8. `hypermedia.surface.synthesize_sggx_microflake_field`
+- `transcode_standpoint_compressed_atlas` (method) — 9. `hypermedia.surface.transcode_standpoint_compressed_atlas`
+- `pack_plane_split_blocks` (method) — 10. `hypermedia.surface.pack_plane_split_blocks`
+- `compile_two_tier_forest_assembly` (method) — 11. `hypermedia.manifold.compile_two_tier_forest_assembly`
+- `upgrade_legacy_rgba_10d_to_emf` (method) — 12. `hypermedia.manifold.upgrade_legacy_rgba_10d_to_emf`
+- `pack_bayer_horizon_tiles` (method) — 13. `hypermedia.geodesy.pack_bayer_horizon_tiles`
+- `build_canopy_shadow_pyramid` (method) — 14. `hypermedia.geodesy.build_canopy_shadow_pyramid`
+- `couple_ecophysiology_to_emf_override` (method) — 15. `qualia.biosphere.couple_ecophysiology_to_emf_override`
+- `audit_stand_biodiversity_allometry` (method) — 17. `qualia.biosphere.audit_stand_biodiversity_allometry`
+- `seal_multi_tier_hmc_embodiment` (method) — 19. `qualia.container.seal_multi_tier_hmc_embodiment`
+- `render_multimodal_standpoint_sheet` (method) — 20. `hypermedia.radiance.render_multimodal_standpoint_sheet`
+- `audit_zero_heap_sentinel_budget` (method) — 21. `qualia.container.audit_zero_heap_sentinel_budget`
 - `produce_vertebrate_emf_qac_vibe_bundle` (function) — Produce, round-trip verify, and admit a vertebrate EMF v4 + QAC v1 bundle into `AssetHost`,
 - `produce_botanical_emf_qac_vibe_bundle` (function) — Produce, round-trip verify, and admit a botanical FSPM metamer EMF v4 + QAC v1 bundle into
 - `encode_instantaneous_e_b_record` (function) — Encode one 128-byte Mode `0x0100` (`instantaneous_E_B_v1`) record.
@@ -201,12 +335,14 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `compose_knuth_plass_paragraph` (method) — 131: `hypermedia.glyph.compose_knuth_plass_paragraph`
 - `admits_16bit` (method) — Named origin profiles stay 8-bit; default/2k/16-bit admit 16-bit codecs.
 - `lattice_profile` (function) — Parse an optional named lattice profile. Default admits 2k / 8-bit.
+- `group_coplanar_usda_faces` (function) — Groups adjacent coplanar triangles without internal holes into clean N-gons for `.usda`.
+- `validate_manifold_shell` (function) — Validates a closed consistently oriented 2-manifold triangle shell (supports concave/genus >= 0 parts).
 - `drape_orthotropic_garment` (method) — 136: `hypermedia.kinetics.drape_orthotropic_garment` (`kinetics-garment-draping`)
+- `build_navmesh_voxel_3d` (method) — Multi-story 3D compact-heightfield voxel navmesh builder supporting overlapping floors,
+- `compile_halfspace_convex_10d` (method) — Compiles half-space convex planes, brush lists, `.map` text, or architectural presets
 - `seal_ik_pose_skl1_10d` (function) — Bind-pose triangle + 3-joint SKL1 attached into a sealed `.10d`.
-- `step_island_xpbd` (method) — ID-sorted deterministic Island-Parallel XPBD rigid-body simulation.
-- `query_direct_space` (method) — Synchronous DirectSpaceState spatial queries over split Static/Dynamic BVH.
 - `navigate_funnel_orca` (method) — 3D NavMesh Portal Pathfinding + Simple Stupid Funnel + 3D ORCA Avoidance.
-- `evaluate_nla_channelbag` (method) — Blender ActionChannelbag NLA Strip Blending + Godot LensTweenTable evaluation.
+- `evaluate_nla_channelbag` (method) — ActionChannelbag NLA strip blending + Qualia LensTweenTable evaluation.
 - `step_simulation_zone` (method) — Double-buffered Simulation / Repeat Zone iterative divergence-free curl flow.
 - `typeset_paged_foliation` (method) — 133: `hypermedia.layout.typeset_paged_foliation` (`layout-paged-typesetter`)
 - `compile_dataflow_nodegraph` (method) — 134: `hypermedia.layout.compile_dataflow_nodegraph` (`layout-nodegraph-compiler` + `layout-presentation-deck`)
@@ -214,11 +350,12 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `bind_theme_scope` (method) — Binds structured Webizen scoped design tokens and CSS variables.
 - `render_ui_sheet` (method) — Renders the resolved layout into a straight-alpha RGBA8 raster artifact.
 - `project_ui_svg` (method) — Projects the resolved layout into a standalone SVG vector resource with scoped CSS tokens.
+- `admit_artifact` (method) — Admit a typed payload using the same handle and workspace limits as encoded resources.
 - `admit_encoded` (method) — Admit bytes the production host already holds. The files producer accepts the handle.
 - `consume_unwrap_uv01` (method) — When unwrap sealed UV01 into `.10d`, public compile_10d_pbr consumes it.
 - `default_hooks` (method) — Returns the baseline `SubElementHooks` preset for this whole-model macro before any
 - `with_overrides` (method) — Parses optional sub-element hook overrides from Vibe `Args` on top of `self`.
-- `apply_to_rig_pose` (method) — Applies the macro + sub-element hooks onto an 18-joint `FaunaSkeletalRig10d` PGA motor pose.
+- `apply_to_rig_pose` (method) — Applies the macro + sub-element hooks onto a `FaunaSkeletalRig10d` PGA motor pose.
 - `to_small_llm_json` (method) — Formats the compact ~22-token JSON command packet that a small (0.5B–4B) LLM emits.
 - `build_fauna_production_plan_json` (function) — Builds the complete **Model Production Plan** (`qualia.model-production-plan/v1`) for a Fauna
 - `build_flora_mycelium_production_plan_json` (function) — Builds the complete **Flora & Mycelial Neural Network Production Plan**
@@ -233,6 +370,15 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `active_range` (method) — The range a pose may use: the narrowed range when injured, otherwise the healthy range.
 - `parse_joint_rom` (function) — Parses the spec's optional `joints` list. Returns an empty list when absent.
 - `joint_rom_rules` (function) — Compiles joint ranges into rules. Property IRIs are `q42:rom:<joint>:<axis>:<zone>{Neg,Pos}`,
+- `from_joint_rom` (method) — Upgrades a legacy axis-based [`JointRom`] into a coupled [`SwingTwistConeSpec`].
+- `to_healthy_constraint` (method) — Converts the active healthy (or narrowed injured) bounds into [`SwingTwistConeConstraint`].
+- `to_injury_constraint` (method) — Converts the injury limit bounds into [`SwingTwistConeConstraint`].
+- `compile_rules` (method) — Compiles this Swing-Twist cone into `Q42LOGIC` `Permit` / `Forbid` / `Obligate` rules.
+- `joint_rom_to_swing_twist_specs` (function) — Converts a slice of legacy [`JointRom`] definitions into coupled [`SwingTwistConeSpec`]s.
+- `swing_twist_cone_rules` (function) — Compiles coupled [`SwingTwistConeSpec`] definitions into `Q42LOGIC` rules.
+- `parse_swing_twist_specs` (function) — Parses `joints` declarations as coupled [`SwingTwistConeSpec`] entries (supporting both
+- `compose_assembly_10d` (method) — Compose referenced archetypes from bytes admitted by the host.
+- `seal_leaf_assembly_10d` (method) — Seal an assembly around an authored HOLO/MSTR/CBLD root frame. The HMC
 - `build_anatomy_from_portable_scaffold` (function) — Compiles a 3-layer `.10d` vertebrate anatomical twin from a species spec (VibeScript record
 - `rig_biomechanical_archetype` (method) — Constructs and steps the 18-joint PGA `Motor` fauna skeletal rig (`FaunaSkeletalRig10d`),
 - `step_sector_continuum_3d` (method) — Runs the 3D XPBD + analytical SDF + 2-way continuum bridge + 4-wheel rover suspension
@@ -245,6 +391,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `resolve_rules` (function) — Resolves the `rules` argument into a validated `Q42LOGIC` container, appending `derived`
 - `render_hero_rgba_frame` (function) — Renders a 256x256 RGBA studio hero frame suitable for downstream Radiance / CDL / MaterialX morphisms.
 - `render_turnaround_sheet_png` (function) — Renders a 3-panel (`900x420`) RGBA8 turnaround sheet PNG (`Side Profile`, `3/4 Hero`, `Front`).
+- `render_turnaround_4view_cutaway_png` (function) — Renders a 5-panel (`1500x420`) 4-View + Mid-Plane Cutaway engineering studio sheet PNG
 - `add_curved_tube` (method) — Add a continuous, welded multi-station curved tube with parallel-transported ring frames.
 - `cubic_bezier` (function) — Evaluates a 4-point cubic Bezier curve at parameter `t` in `[0, 1]`.
 - `build_whitegum_whole_organism_10d` (function) — Builds a high-craft Scale-1 Whole-Organism Whitegum / Ghost Gum (`Corymbia aparrerinja`)
@@ -259,34 +406,493 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `compile_bim_ifc4` (method) — 124: `hypermedia.manifold.compile_bim_ifc4`
 - `erode_geomorphic_heightfield` (method) — 125: `hypermedia.manifold.erode_geomorphic_heightfield`
 - `manifold_fields_sdf_op` (method) — Dispatch entrypoint for Wave 7 Manifold Lazy Fields, SDF Bricks, Instancing & Botany.
+- `consolidate_anisotropic_surfels_10d` (method) — Consolidate anisotropic 2DGS surfels (`SURF1`) via 2x2 tangent-plane covariance,
 - `densify_loft_rings_nurbs` (function) — NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights).
 - `manifold_topology_op` (method) — Dispatch manifold topology morphisms.
 - `cycle_interior` (function) — Vertices strictly between `from` and `to` walking the cycle forward.
+- `group_coplanar_ngons` (function) — Group coplanar manifold-adjacent triangles into polygonal N-gon faces (`outer` + optional `holes`).
+- `digest` (method) — Exact 32-byte Ed25519 message. Numeric identifiers are little-endian.
 - `resolve_morphism` (function) — Resolves any canonical categorical ID or historical `hypermedia.*`/`synth.*` alias
 - `canonical_morphism_id` (function) — Resolves any operation identifier to its canonical categorical ID (`hypermedia.<category>.<morphism>`).
+- `morphism_param_qudt_bounds` (function) — Physical units and bounds for named morphism arguments, including fields of
 - `morphism_to_json` (function) — Serializes a single `AgenticMorphismSpec` including its `OntologicalContract` and `NQuin48` parity hashes.
+- `plan_cell_grid` (method) — #293: `hypermedia.locus.plan_cell_grid`
+- `synthesize_shaft_spline` (method) — #294: `hypermedia.manifold.synthesize_shaft_spline`
+- `reconstruct_parametric_brep` (method) — #295: `hypermedia.manifold.reconstruct_parametric_brep`
+- `compile_structural_frame` (method) — #296: `hypermedia.manifold.compile_structural_frame`
+- `plan_joinery_and_dogbones` (method) — #297: `hypermedia.fabrication.plan_joinery_and_dogbones`
+- `drill_hole_stack_and_thread` (method) — #298: `hypermedia.fabrication.drill_hole_stack_and_thread`
+- `synthesize_enclosure_features` (method) — #299: `hypermedia.fabrication.synthesize_enclosure_features`
+- `extrude_ring_mm` (function) — Extrude a closed 2D CCW ring `(x, y)` in mm into a capped 3D prism in metres along `+Z`.
+- `export_urdf_and_iges` (method) — #301: `hypermedia.interchange.export_urdf_and_iges`
+- `compile_weld_and_gdt_drawing` (method) — #302: `hypermedia.discourse.compile_weld_and_gdt_drawing`
+- `crc16_ccitt` (function) — CRC-16-CCITT (0x1021) for CCSDS BP7 / CA-Polar integrity.
+- `polar_transform_gf2` (function) — Arikan polar transform u * F^{\otimes n} over GF(2) (self-inverse involutory transform!).
+- `triangle_solid_angle` (function) — Solid angle subtended by triangle (v0, v1, v2) relative to field point p (Van Oosterom & Strackee).
+- `invoke_transform_relativistic_barycentric_proper_time_frames` (method) — #581 `hypermedia.cosmos.transform_relativistic_barycentric_proper_time_frames`
+- `invoke_reconcile_minkowski_lightcone_causal_nquin_forks` (method) — #583 `qualia.relativity.reconcile_minkowski_lightcone_causal_nquin_forks`
+- `invoke_transform_observer_worldline_aberration_and_doppler_emf` (method) — #584 `qualia.relativity.transform_observer_worldline_aberration_and_doppler_emf`
+- `invoke_encode_ccsds_bp7_custody_and_ca_polar_deep_space_link` (method) — #585 `qualia.network.encode_ccsds_bp7_custody_and_ca_polar_deep_space_link`
+- `invoke_transform_iau_selenographic_areographic_and_polyhedral_gravity` (method) — #586 `hypermedia.geodesy.transform_iau_selenographic_areographic_and_polyhedral_gravity`
+- `invoke_invert_planetary_subsurface_gpr_and_polar_volatiles` (method) — #587 `hypermedia.geodesy.invert_planetary_subsurface_gpr_and_polar_volatiles`
+- `dft_1d` (function) — Pure-Rust 1D DFT / inverse DFT for Gerchberg-Saxton SLM CGH phase retrieval.
+- `invoke_pack_8component_em_tensor_and_antenna_link_pattern` (method) — #589 `hypermedia.electromagnetics.pack_8component_em_tensor_and_antenna_link_pattern`
+- `invoke_compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram` (method) — #590 `hypermedia.electromagnetics.compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram`
+- `invoke_fit_and_tabulate_measured_bsdf_bssrdf_and_spd` (method) — #591 `hypermedia.radiance.fit_and_tabulate_measured_bsdf_bssrdf_and_spd`
+- `invoke_focus_ultrasonic_phased_array_midair_haptics_qac` (method) — #592 `hypermedia.acoustics.focus_ultrasonic_phased_array_midair_haptics_qac`
+- `invoke_synthesize_vibrotactile_tribology_and_seismic_infrasound_qac` (method) — #593 `hypermedia.acoustics.synthesize_vibrotactile_tribology_and_seismic_infrasound_qac`
+- `invoke_identify_gcms_lcms_fragmentation_and_retention_spectra` (method) — #594 `qualia.chemosensory.identify_gcms_lcms_fragmentation_and_retention_spectra`
+- `invoke_advect_turbulent_voc_odor_plume_and_hazard_dispersion` (method) — #595 `qualia.chemosensory.advect_turbulent_voc_odor_plume_and_hazard_dispersion`
+- `push_gds_record` (function) — Write a single GDSII big-endian record: [2-byte total length][2-byte header][payload].
+- `invoke_compute_electronic_band_structure_and_phonon_dispersion` (method) — #597 `qualia.quantum.compute_electronic_band_structure_and_phonon_dispersion`
+- `invoke_compile_endf6_nuclear_cross_sections_and_constitutive_m64` (method) — #598 `qualia.matter.compile_endf6_nuclear_cross_sections_and_constitutive_m64`
+- `invoke_slice_functionally_graded_voxel_alloy_and_isru_regolith` (method) — #599 `hypermedia.fabrication.slice_functionally_graded_voxel_alloy_and_isru_regolith`
+- `invoke_author_and_verify_gdsii_oasis_lithography_drc_lvs_opc` (method) — #600 `hypermedia.fabrication.author_and_verify_gdsii_oasis_lithography_drc_lvs_opc`
+- `invoke_estimate_battery_soh_eis_and_kalman_remaining_useful_life` (method) — #602 `qualia.matter.estimate_battery_soh_eis_and_kalman_remaining_useful_life`
+- `invoke_synthesize_pinch_heat_exchanger_network_and_thermal_bus` (method) — #603 `qualia.matter.synthesize_pinch_heat_exchanger_network_and_thermal_bus`
+- `invoke_certify_nondestructive_weld_casting_porosity_and_residual_stress` (method) — #604 `qualia.materials.certify_nondestructive_weld_casting_porosity_and_residual_stress`
+- `invoke_profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age` (method) — #605 `qualia.genomics.profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age`
+- `invoke_decompose_multilead_hd_emg_eeg_ecg_motor_units` (method) — #606 `qualia.medical.decompose_multilead_hd_emg_eeg_ecg_motor_units`
+- `invoke_calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics` (method) — #607 `qualia.anatomy.calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics`
+- `invoke_couple_watershed_ecohydrology_l_system_phenology_and_edna` (method) — #608 `qualia.biosphere.couple_watershed_ecohydrology_l_system_phenology_and_edna`
+- `invoke_seal_revocable_zk_biometric_fuzzy_extractor_anchor` (method) — #609 `qualia.privacy.seal_revocable_zk_biometric_fuzzy_extractor_anchor`
+- `invoke_audit_biometric_shacl_anti_surveillance_invariants` (method) — #610 `qualia.privacy.audit_biometric_shacl_anti_surveillance_invariants`
+- `invoke_curate_indigenous_biocultural_genomic_data_custody` (method) — #611 `qualia.genomics.curate_indigenous_biocultural_genomic_data_custody`
+- `invoke_model_spaceflight_microgravity_bone_fluid_and_radiation_physiology` (method) — #612 `qualia.bio.model_spaceflight_microgravity_bone_fluid_and_radiation_physiology`
+- `invoke_enforce_contextual_discoverability_adversary_block_and_guardianship` (method) — #614 `qualia.governance.enforce_contextual_discoverability_adversary_block_and_guardianship`
+- `invoke_issue_and_verify_pq_enumerated_identifier_and_title_proofs` (method) — #615 `qualia.rights.issue_and_verify_pq_enumerated_identifier_and_title_proofs`
+- `invoke_step_commercial_recoupment_to_permissive_commons_state_machine` (method) — #616 `qualia.rights.step_commercial_recoupment_to_permissive_commons_state_machine`
+- `invoke_curate_oral_history_prosodic_archive_with_tk_bc_boundaries` (method) — #619 `qualia.linguistics.curate_oral_history_prosodic_archive_with_tk_bc_boundaries`
+- `encode_balanced_dna` (function) — Self-synchronizing rotating quaternary DNA encoder guaranteeing max homopolymer run <= 1
+- `invoke_step_deterministic_pulse_comm_and_aura_state_automaton` (method) — #621 `qualia.vibe.step_deterministic_pulse_comm_and_aura_state_automaton`
+- `invoke_bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding` (method) — #623 `qualia.ai.bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding`
+- `invoke_synthesize_and_verify_fpga_rtl_bitstream_and_wcet` (method) — #624 `qualia.anvil.synthesize_and_verify_fpga_rtl_bitstream_and_wcet`
+- `invoke_compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu` (method) — #625 `qualia.anvil.compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu`
+- `invoke_encode_decode_synthetic_dna_quaternary_fountain_archive` (method) — #626 `qualia.storage.encode_decode_synthetic_dna_quaternary_fountain_archive`
+- `invoke_layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch` (method) — #627 `qualia.storage.layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch`
+- `invoke_verify_zero_dependency_millennial_bootstrap_decoder_chain` (method) — #628 `qualia.storage.verify_zero_dependency_millennial_bootstrap_decoder_chain`
+- `counter_uniform` (function) — An open-interval uniform draw addressed by one seed, stream and counter.
+- `checked_expression` (function) — Validate an exact post-order tree before entering the recursive core decoder.
+- `committed_prefix` (function) — Check all lengths and transaction boundaries before native recovery reads payloads.
 - `radiance_decode_cryptomatte_q42` (method) — 2. Cryptomatte Q42 ID coverage matte extraction and isolated compositing
 - `radiance_vector_motion_blur` (method) — 3. Vector motion blur line-integral convolution with Hann shutter window
 - `dispatch_gpu_sdfgi` (function) — Dispatch cascaded irradiance probes and GGX/HG froxel shading on GPU.
 - `grade_cdl_scopes` (method) — 129: `hypermedia.radiance.grade_cdl_scopes`
 - `trace_vector_contours` (method) — 130: `hypermedia.radiance.trace_vector_contours`
+- `audit_affordance_equivalence` (method) — #245 `qualia.accessibility.audit_affordance_equivalence`
+- `bind_evidence_fragments` (method) — #248 `hypermedia.discourse.bind_evidence_fragments`
+- `rebase_hmc_review_anchors` (method) — #244 `qualia.provenance.rebase_hmc_review_anchors`
+- `generalized_modes` (function) — Dense generalized modes for SPD pencils by Cholesky congruence and native
 - `uv_island_hull` (function) — Monotone-chain hull of a SLIM UV island. Sorted, so iteration is produce-safe.
 - `surface_bsdf_uv_op` (method) — Categorical operations dispatch for surface BSDF, UV, and procedural field synthesis.
+- `refine_chart_lscm_slim` (function) — Refines a single packed atlas chart in-place with conformal LSCM alignment +
 - `bake_pbr_materialx` (method) — 126: `hypermedia.surface.bake_pbr_materialx`
 - `expand_procedural_brush` (method) — 127: `hypermedia.surface.expand_procedural_brush`
+- `pad_uv_seams` (method) — #287: `hypermedia.surface.pad_uv_seams`
+- `project_3d_pattern` (method) — #289: `hypermedia.surface.project_3d_pattern`
+- `eval_fx_pattern` (method) — #284: `hypermedia.surface.eval_fx_pattern`
+- `transcode_sbs_mcmat` (method) — #285: `hypermedia.surface.transcode_sbs_mcmat`
+- `periodic_value_noise_2d` (function) — Seamless periodic 2D value noise on a toroidal `[0, period)^2` integer lattice.
+- `periodic_fbm_2d` (function) — Seamless multi-octave toroidal fBm in `[0, 1]`.
+- `value_noise_3d` (function) — 3D value noise for seamless world-space procedural projections and smart masks.
+- `eval_jakob_reflectance` (function) — Evaluate uplifted spectral reflectance `R(lambda)` at wavelength `lambda_nm` in `[380, 780]`.
+- `validate_pbr_albedo` (method) — #291: `hypermedia.surface.validate_pbr_albedo`
+- `export_packed_texture_set` (method) — #292: `hypermedia.surface.export_packed_texture_set`
+- `gf_mul` (function) — GF(2^8) multiplication modulo AES irreducible polynomial x^8 + x^4 + x^3 + x + 1 (0x11b).
+- `gf_inv` (function) — GF(2^8) multiplicative inverse via Fermat's Little Theorem: a^254 = a^-1.
+- `xor_keystream` (function) — Deterministic BLAKE3 keystream XOR cipher for offline .q42j backup shard sealing.
+- `backup_and_restore_shamir_q42j` (method) — #496 `qualia.container.backup_and_restore_shamir_q42j`
+- `compile_hcf_and_yaml_ld_q42` (method) — #497 `qualia.interchange.compile_hcf_and_yaml_ld_q42`
+- `validate_qudt_bounds_and_reversibility_sidecar` (method) — #511 `qualia.vibe.validate_qudt_bounds_and_reversibility_sidecar`
+- `pack_and_verify_qap_package` (method) — #493 `qualia.container.pack_and_verify_qap_package`
+- `archive_and_prune_bitemporal_qar` (method) — #494 `qualia.container.archive_and_prune_bitemporal_qar`
+- `seal_and_verify_qnf_evidence_bundle` (method) — #495 `qualia.network.seal_and_verify_qnf_evidence_bundle`
+- `invoke_compile_p64_moe_and_deltanet_cartridge` (method) — #509 `qualia.compute.compile_p64_moe_and_deltanet_cartridge`
+- `invoke_compile_aether_holo_glyph_and_hud_256` (method) — #510 `hypermedia.layout.compile_aether_holo_glyph_and_hud_256`
+- `invoke_orchestrate_colab_burst_quarantine_wave` (method) — #512 `qualia.compute.orchestrate_colab_burst_quarantine_wave`
+- `slh_dsa_stateless_archival_proof` (function) — Compute a deterministic FIPS 205-style stateless hash-based Merkle-WOTS+ archival commitment
+- `poly_mul_negacyclic` (function) — Negacyclic polynomial multiplication in Z_q[X]/(X^N + 1) using twisted NTT (O(N log N)).
+- `bfv_scale_tensor_mul` (function) — Exact integer polynomial multiplication mod (X^N + 1) in Z[X]/(X^N + 1) via double-width CRT / i128
+- `invoke_encapsulate_xwing_mlkem768_and_sign_mldsa87` (method) — #498 `qualia.crypto.encapsulate_xwing_mlkem768_and_sign_mldsa87`
+- `invoke_seal_anti_coercion_vault_v2` (method) — #499 `qualia.crypto.seal_anti_coercion_vault_v2`
+- `invoke_evaluate_bfv_homomorphic_circuit` (method) — #500 `qualia.crypto.evaluate_bfv_homomorphic_circuit`
+- `invoke_validate_triad_and_relational_directory` (method) — #501 `qualia.governance.validate_triad_and_relational_directory`
+- `invoke_meter_five_orthogonal_usage_and_six_currencies` (method) — #502 `qualia.economics.meter_five_orthogonal_usage_and_six_currencies`
+- `invoke_settle_five_rail_wallet_and_iso20022` (method) — #503 `qualia.cooperative.settle_five_rail_wallet_and_iso20022`
+- `invoke_enforce_dom_ax1_intenteco_poiesis_dossier` (method) — #508 `qualia.governance.enforce_dom_ax1_intenteco_poiesis_dossier`
+- `invoke_project_thoughtware_galaxy_and_utf_lexicon` (method) — #504 `qualia.poet.project_thoughtware_galaxy_and_utf_lexicon`
+- `invoke_model_maternal_fetal_dyad_and_birth_record` (method) — #505 `qualia.wellfair.model_maternal_fetal_dyad_and_birth_record`
+- `invoke_compile_visible_human_17system_atlas_10d` (method) — #506 `qualia.wellfair.compile_visible_human_17system_atlas_10d`
+- `invoke_extract_consent_gated_rppg_evm_and_pad` (method) — #507 `qualia.vision.extract_consent_gated_rppg_evm_and_pad`
+- `invoke_invert_procedural_grammar_and_allometry` (method) — #531 `hypermedia.manifold.invert_procedural_grammar_and_allometry`
+- `invoke_reconstruct_5axis_cnc_and_dexel_swept_volume` (method) — #533 `hypermedia.fabrication.reconstruct_5axis_cnc_and_dexel_swept_volume`
+- `invoke_optimize_structural_simp_and_eigenmode_adjoint` (method) — #529 `hypermedia.kinetics.optimize_structural_simp_and_eigenmode_adjoint`
+- `invoke_invert_synthesizer_patch_and_articulatory_tract` (method) — #530 `hypermedia.acoustics.invert_synthesizer_patch_and_articulatory_tract`
+- `invoke_import_urdf_sdf_and_3mf` (method) — #521 `hypermedia.interchange.import_urdf_sdf_and_3mf`
+- `invoke_import_ifc4x3_bim_to_10d` (method) — #522 `hypermedia.manifold.import_ifc4x3_bim_to_10d`
+- `invoke_decompile_docx_pptx_and_pdf_tables` (method) — #532 `hypermedia.discourse.decompile_docx_pptx_and_pdf_tables`
+- `invoke_decompile_10d_to_workspace_handles` (method) — #514 `hypermedia.manifold.decompile_10d_to_workspace_handles`
+- `invoke_decompile_m64_to_heightfield_and_strata` (method) — #515 `hypermedia.geodesy.decompile_m64_to_heightfield_and_strata`
+- `invoke_decompile_emf_to_field_and_dipoles` (method) — #516 `hypermedia.electromagnetics.decompile_emf_to_field_and_dipoles`
+- `invoke_decode_qac_and_flac_to_multichannel` (method) — #517 `hypermedia.acoustics.decode_qac_and_flac_to_multichannel`
+- `invoke_unpack_hmc_and_apply_delta` (method) — #518 `qualia.container.unpack_hmc_and_apply_delta`
+- `invoke_import_svg_to_locus_and_gradient_tree` (method) — #513 `hypermedia.locus.import_svg_to_locus_and_gradient_tree`
+- `invoke_import_lottie_and_retarget_vector` (method) — #519 `hypermedia.kinetics.import_lottie_and_retarget_vector`
+- `invoke_decompile_materialx_and_openpbr` (method) — #520 `hypermedia.surface.decompile_materialx_and_openpbr`
+- `invoke_invert_lut_and_fit_color_profile` (method) — #523 `hypermedia.radiance.invert_lut_and_fit_color_profile`
+- `invoke_compute_10d_gtop_pushout_and_multiscale_kan` (method) — #537 `qualia.category.compute_10d_gtop_pushout_and_multiscale_kan`
+- `invoke_saturate_relational_egraph_and_smt_theories` (method) — #538 `qualia.logic.saturate_relational_egraph_and_smt_theories`
+- `bspline_basis` (function) — Cox-de Boor B-spline basis function N_{i,p}(u)
+- `eval_nurbs_surface` (function) — Evaluate rational tensor-product NURBS surface S(u, v) = (Sum w_ij N_i(u) N_j(v) P_ij) / (Sum w_ij N_i(u) N_j(v))
+- `invoke_roundtrip_polyphonic_musicxml_mei_and_smufl` (method) — #542 `hypermedia.interchange.roundtrip_polyphonic_musicxml_mei_and_smufl`
+- `invoke_roundtrip_nurbs_step_ap242_pmi_brep` (method) — #543 `hypermedia.manifold.roundtrip_nurbs_step_ap242_pmi_brep`
+- `invoke_roundtrip_openusd_livrps_and_alembic` (method) — #539 `hypermedia.interchange.roundtrip_openusd_livrps_and_alembic`
+- `invoke_roundtrip_cgns_exodus_vtkhdf_sbml_and_edf` (method) — #540 `qualia.interchange.roundtrip_cgns_exodus_vtkhdf_sbml_and_edf`
+- `invoke_roundtrip_gerber_x3_odb_ipc2581_and_ac_spice` (method) — #541 `hypermedia.interchange.roundtrip_gerber_x3_odb_ipc2581_and_ac_spice`
+- `invoke_transcode_arrow_parquet_and_duckdb_cube` (method) — #574 `hypermedia.interchange.transcode_arrow_parquet_and_duckdb_cube`
+- `invoke_reconstruct_clinical_dicom_mri_pet_ultrasound` (method) — #548 `qualia.medical.reconstruct_clinical_dicom_mri_pet_ultrasound`
+- `invoke_fold_coarse_grained_biopolymer_and_morphoelastic_tissue` (method) — #551 `qualia.biology.fold_coarse_grained_biopolymer_and_morphoelastic_tissue`
+- `invoke_plan_5axis_cnc_trochoidal_and_collision_cam` (method) — #555 `hypermedia.fabrication.plan_5axis_cnc_trochoidal_and_collision_cam`
+- `invoke_transcribe_ueb_nemeth_braille_and_bt1702_hdr` (method) — #558 `qualia.accessibility.transcribe_ueb_nemeth_braille_and_bt1702_hdr`
+- `invoke_align_phonological_ipa_prosody_and_first_nations_lexicon` (method) — #580 `qualia.linguistics.align_phonological_ipa_prosody_and_first_nations_lexicon`
+- `build_stored_zip` (function) — Minimal deterministic Store (method 0) ZIP writer for W3C EPUB 3.3 OCF archives.
+- `invoke_compile_variable_opentype_and_colrv1_font` (method) — #572 `hypermedia.glyph.compile_variable_opentype_and_colrv1_font`
+- `invoke_compile_epub3_accessible_media_overlay` (method) — #573 `hypermedia.discourse.compile_epub3_accessible_media_overlay`
+- `invoke_compile_openxr_hand_eye_foveated_session` (method) — #575 `hypermedia.live.compile_openxr_hand_eye_foveated_session`
+- `invoke_remesh_intrinsic_quad_field_and_boolean_sdf_csg` (method) — #566 `hypermedia.manifold.remesh_intrinsic_quad_field_and_boolean_sdf_csg`
+- `invoke_retarget_viseme_lip_sync_and_facial_facs` (method) — #568 `hypermedia.kinetics.retarget_viseme_lip_sync_and_facial_facs`
+- `invoke_synthesize_physical_modal_waveguide_and_granular` (method) — #570 `hypermedia.acoustics.synthesize_physical_modal_waveguide_and_granular`
+- `invoke_binauralize_personalized_sofa_hrtf_and_dolby_adm` (method) — #571 `hypermedia.acoustics.binauralize_personalized_sofa_hrtf_and_dolby_adm`
+- `invoke_inpaint_patchmatch_and_poisson_seamless_clone` (method) — #561 `hypermedia.radiance.inpaint_patchmatch_and_poisson_seamless_clone`
+- `invoke_interpolate_optical_flow_frames_and_deflicker` (method) — #563 `hypermedia.chronicle.interpolate_optical_flow_frames_and_deflicker`
+- `invoke_train_and_prune_3dgs_2dgs_radiance_splats` (method) — #564 `hypermedia.manifold.train_and_prune_3dgs_2dgs_radiance_splats`
+- `preflight_and_tile_print` (method) — #306: `hypermedia.discourse.preflight_and_tile_print`
+- `deduplicate_overkill_and_hatch` (method) — #308: `hypermedia.locus.deduplicate_overkill_and_hatch`
+- `transcode_dxf_dwg_eps` (method) — #309: `hypermedia.interchange.transcode_dxf_dwg_eps`
+- `plot_paper_space_sheet` (method) — #310: `hypermedia.discourse.plot_paper_space_sheet`
+- `interpolate_vector_blend` (method) — #303: `hypermedia.locus.interpolate_vector_blend`
+- `project_perspective_grid` (method) — #304: `hypermedia.locus.project_perspective_grid`
+- `shape_kashida_and_type_on_path` (method) — #307: `hypermedia.glyph.shape_kashida_and_type_on_path`
+- `v2_1064_inventory_recipes` (method) — #1064 `hypermedia.live.evaluate_inventory_recipes_and_loot_tables`
+- `invoke_transform_crs_datum_and_geoid_undulation` (method) — #645 `hypermedia.geodesy.transform_crs_datum_and_geoid_undulation`
+- `invoke_fuse_multires_lidar_dem_and_bathymetry` (method) — #646 `hypermedia.geodesy.fuse_multires_lidar_dem_and_bathymetry`
+- `invoke_compute_multiscale_geomorphometry_landforms` (method) — #647 `hypermedia.geodesy.compute_multiscale_geomorphometry_landforms`
+- `invoke_evolve_alluvial_meander_and_coastal_cliff` (method) — #649 `hypermedia.geodesy.evolve_alluvial_meander_and_coastal_cliff`
+- `invoke_synthesize_procedural_tectonic_continent` (method) — #650 `hypermedia.geodesy.synthesize_procedural_tectonic_continent`
+- `invoke_ingest_stac_cog_netcdf_zarr_datacube` (method) — #651 `qualia.geospatial.ingest_stac_cog_netcdf_zarr_datacube`
+- `invoke_build_pmtiles_mvt_vector_pyramid` (method) — #652 `qualia.geospatial.build_pmtiles_mvt_vector_pyramid`
+- `invoke_compute_viewshed_solar_horizon_and_fresnel` (method) — #653 `qualia.geospatial.compute_viewshed_solar_horizon_and_fresnel`
+- `invoke_delineate_watershed_strahler_and_flood_inundation` (method) — #654 `qualia.geospatial.delineate_watershed_strahler_and_flood_inundation`
+- `invoke_map_match_gps_trajectories_and_spacetime_prism` (method) — #656 `qualia.geospatial.map_match_gps_trajectories_and_spacetime_prism`
+- `invoke_rebase_floating_origin_ecef_enu` (method) — #629 `qualia.openworld.rebase_floating_origin_ecef_enu`
+- `invoke_build_spherical_clipmap_lod_rings` (method) — #630 `qualia.openworld.build_spherical_clipmap_lod_rings`
+- `invoke_stream_predictive_world_cells_hmc` (method) — #631 `qualia.openworld.stream_predictive_world_cells_hmc`
+- `invoke_partition_aoi_interest_and_priority_sync` (method) — #632 `qualia.openworld.partition_aoi_interest_and_priority_sync`
+- `invoke_handoff_seamless_zone_authority_lease` (method) — #633 `qualia.openworld.handoff_seamless_zone_authority_lease`
+- `invoke_reconcile_client_prediction_pga_dead_reckoning` (method) — #634 `qualia.openworld.reconcile_client_prediction_pga_dead_reckoning`
+- `invoke_merge_persistent_world_crdt_deltas` (method) — #635 `qualia.openworld.merge_persistent_world_crdt_deltas`
+- `invoke_route_diegetic_spatial_voice_hoa_opus` (method) — #637 `qualia.openworld.route_diegetic_spatial_voice_hoa_opus`
+- `invoke_enforce_parcel_sanctuary_commons_boundary` (method) — #638 `qualia.openworld.enforce_parcel_sanctuary_commons_boundary`
+- `invoke_hydrate_dehydrate_offscreen_aliveness` (method) — #639 `qualia.openworld.hydrate_dehydrate_offscreen_aliveness`
+- `invoke_carve_spline_roads_rivers_bridges_tunnels` (method) — #640 `qualia.openworld.carve_spline_roads_rivers_bridges_tunnels`
+- `invoke_compose_enterable_interior_exterior_portals` (method) — #641 `qualia.openworld.compose_enterable_interior_exterior_portals`
+- `invoke_accumulate_dynamic_weather_surface_states` (method) — #642 `qualia.openworld.accumulate_dynamic_weather_surface_states`
+- `invoke_orchestrate_emergent_world_event_director` (method) — #643 `qualia.openworld.orchestrate_emergent_world_event_director`
+- `invoke_project_diegetic_wayfinding_and_cartography` (method) — #644 `qualia.openworld.project_diegetic_wayfinding_and_cartography`
+- `invoke_integrate_symplectic_nbody_and_spice_ephemeris` (method) — #657 `hypermedia.cosmos.integrate_symplectic_nbody_and_spice_ephemeris`
+- `invoke_synthesize_cratered_airless_regolith_and_exosphere` (method) — #658 `hypermedia.cosmos.synthesize_cratered_airless_regolith_and_exosphere`
+- `invoke_step_magnetosphere_bowshock_and_aurora_oval` (method) — #659 `hypermedia.cosmos.step_magnetosphere_bowshock_and_aurora_oval`
+- `invoke_model_exoplanet_transit_rv_and_transmission_spectrum` (method) — #660 `hypermedia.cosmos.model_exoplanet_transit_rv_and_transmission_spectrum`
+- `invoke_project_gaia_hipparcos_starfield_and_constellations` (method) — #661 `hypermedia.cosmos.project_gaia_hipparcos_starfield_and_constellations`
+- `invoke_evaluate_urban_canyon_mrt_and_utci_comfort` (method) — #666 `qualia.environment.evaluate_urban_canyon_mrt_and_utci_comfort`
+- `invoke_step_century_soil_carbon_nitrogen_phosphorus` (method) — #667 `qualia.environment.step_century_soil_carbon_nitrogen_phosphorus`
+- `invoke_model_light_skyglow_and_noise_pollution_sheds` (method) — #668 `qualia.environment.model_light_skyglow_and_noise_pollution_sheds`
+- `invoke_monitor_bridge_dam_structural_health_twin` (method) — #672 `qualia.infrastructure.monitor_bridge_dam_structural_health_twin`
+- `invoke_optimize_circular_material_waste_and_fleet_vrp` (method) — #674 `qualia.infrastructure.optimize_circular_material_waste_and_fleet_vrp`
+- `invoke_step_baroclinic_ocean_circulation_and_upwelling` (method) — #675 `qualia.oceanography.step_baroclinic_ocean_circulation_and_upwelling`
+- `invoke_synthesize_directional_jonswap_swell_and_rogue_waves` (method) — #676 `qualia.oceanography.synthesize_directional_jonswap_swell_and_rogue_waves`
+- `invoke_propagate_acoustic_sofar_and_tsunami_shallow_water` (method) — #678 `qualia.oceanography.propagate_acoustic_sofar_and_tsunami_shallow_water`
+- `invoke_step_mesoscale_compressible_weather_fronts` (method) — #679 `qualia.meteorology.step_mesoscale_compressible_weather_fronts`
+- `invoke_step_two_moment_cloud_microphysics_and_lightning` (method) — #680 `qualia.meteorology.step_two_moment_cloud_microphysics_and_lightning`
+- `invoke_render_volumetric_cloudscape_and_weather_radar` (method) — #681 `qualia.meteorology.render_volumetric_cloudscape_and_weather_radar`
+- `invoke_generate_stochastic_weather_year_epw` (method) — #682 `qualia.meteorology.generate_stochastic_weather_year_epw`
+- `invoke_build_implicit_3d_stratigraphic_fault_fold_model` (method) — #683 `qualia.geology.build_implicit_3d_stratigraphic_fault_fold_model`
+- `invoke_grow_karst_cave_conduits_and_speleothems` (method) — #684 `qualia.geology.grow_karst_cave_conduits_and_speleothems`
+- `invoke_classify_petrology_mineral_assemblage_and_ore_grade` (method) — #686 `qualia.geology.classify_petrology_mineral_assemblage_and_ore_grade`
+- `invoke_subdivide_cadastral_parcels_and_street_blocks` (method) — #687 `qualia.urbanism.subdivide_cadastral_parcels_and_street_blocks`
+- `invoke_analyze_space_syntax_isovist_and_walkability` (method) — #689 `qualia.urbanism.analyze_space_syntax_isovist_and_walkability`
+- `v3_739_trophic_web` (method) — #739 `qualia.biosphere.step_allometric_trophic_web_and_keystone_cascades`
+- `v3_741_pva_genetic_rescue` (method) — #741 `qualia.biosphere.analyze_metacommunity_pva_and_genetic_rescue`
+- `v3_742_forest_gap` (method) — #742 `qualia.biosphere.step_forest_gap_succession_and_biome_biogeography`
+- `v3_743_ecoacoustics` (method) — #743 `qualia.biosphere.compute_ecoacoustic_soundscape_indices_and_guild_occupancy`
+- `v3_744_gibsonian_affordance` (method) — #744 `qualia.twin.map_gibsonian_affordance_surface_for_morphology`
+- `v3_745_ethogram_needs` (method) — #745 `qualia.twin.step_autonomous_ethogram_needs_memory_and_social_bonds`
+- `v3_747_standpoint_views` (method) — #747 `qualia.twin.project_multi_standpoint_epistemic_twin_views`
+- `v3_749_doppler_elastography` (method) — #749 `qualia.medical.analyze_pulsatile_doppler_and_shearwave_elastography`
+- `v3_750_pgx_dosing` (method) — #750 `qualia.medical.optimize_pharmacogenomic_bayesian_therapeutic_dosing`
+- `v3_751_prosthetic_socket` (method) — #751 `qualia.medical.design_custom_prosthetic_socket_and_orthotic_lattice`
+- `v3_752_imrt_proton` (method) — #752 `qualia.medical.optimize_imrt_proton_fluence_and_ntcp_tcp_plan`
+- `v3_753_wellfair_baseline` (method) — #753 `qualia.wellfair.evaluate_longitudinal_personal_health_baseline_sanctuary`
+- `v3_754_care_circle` (method) — #754 `qualia.wellfair.orchestrate_fiduciary_care_circle_and_supported_decision`
+- `v3_755_pediatric_growth` (method) — #755 `qualia.wellfair.track_pediatric_developmental_growth_and_immunization`
+- `v3_756_polypharmacy` (method) — #756 `qualia.wellfare.reconcile_polypharmacy_anticholinergic_and_treatment_burden`
+- `v3_757_icf_rehab` (method) — #757 `qualia.wellfare.plan_icf_functional_rehabilitation_and_home_adaptation`
+- `v3_758_zk_entitlements` (method) — #758 `qualia.wellfare.match_zero_knowledge_community_support_entitlements`
+- `v3_760_ipm_predator` (method) — #760 `qualia.agronomy.model_integrated_pest_beneficial_predator_dynamics`
+- `v3_761_dated_phylogeny` (method) — #761 `qualia.evolution.infer_dated_phylogeny_and_ancestral_character_states`
+- `v3_762_procrustes_fossil` (method) — #762 `qualia.evolution.reconstruct_procrustes_morphospace_and_fossil_retrodeformation`
+- `v3_763_rula_niosh` (method) — #763 `qualia.ergonomics.audit_rula_reba_niosh_cumulative_biomechanical_load`
+- `v3_764_reach_fit` (method) — #764 `qualia.ergonomics.compute_reach_visibility_clearance_and_wearable_fit`
+- `v3_691_multimer_idr` (method) — #691 `qualia.biology.predict_multimer_backbone_and_idr_ensemble`
+- `v3_692_ligand_fep` (method) — #692 `qualia.biology.dock_flexible_ligand_pocket_and_alchemical_fep`
+- `v3_695_cell_cycle` (method) — #695 `qualia.biology.step_mitotic_meiotic_cell_cycle_and_spindle_mechanics`
+- `v3_696_cell_fate` (method) — #696 `qualia.biology.evaluate_autophagy_senescence_and_apoptosis_fate`
+- `v3_698_phased_variants` (method) — #698 `qualia.genomics.call_phased_variants_and_structural_rearrangements`
+- `v3_700_chromatin_hic` (method) — #700 `qualia.genomics.reconstruct_3d_chromatin_hic_tad_and_epigenome`
+- `v3_702_crispr_audit` (method) — #702 `qualia.genomics.design_and_audit_crispr_prime_guide_specificity`
+- `v3_703_yap_taz_ecm` (method) — #703 `qualia.bio.couple_mechanotransduction_yap_taz_and_ecm_remodeling`
+- `v3_704_angiogenesis` (method) — #704 `qualia.bio.grow_sprouting_angiogenesis_and_microvascular_perfusion`
+- `v3_706_germinal_center` (method) — #706 `qualia.bio.evolve_germinal_center_affinity_maturation_and_repertoire`
+- `v3_707_within_host_pkpd` (method) — #707 `qualia.bio.step_within_host_viral_bacterial_pkpd_dynamics`
+- `v3_708_circadian` (method) — #708 `qualia.bio.entrain_multioscillator_circadian_and_endocrine_clocks`
+- `v3_712_gi_digestion` (method) — #712 `qualia.anatomy.step_gastrointestinal_motility_digestion_and_enterohepatic`
+- `v3_714_endocrine_hpa` (method) — #714 `qualia.anatomy.couple_endocrine_hpa_hpt_pancreatic_homeostasis`
+- `v3_716_thalamocortical` (method) — #716 `qualia.neuro.step_thalamocortical_basal_ganglia_cerebellar_loops`
+- `v3_717_retinal_vision` (method) — #717 `qualia.neuro.transduce_retinal_photoreceptor_and_early_vision`
+- `v3_718_cochlear_ohc` (method) — #718 `qualia.neuro.transduce_cochlear_outer_hair_cell_and_auditory_nerve`
+- `v3_719_vestibular_spindle` (method) — #719 `qualia.neuro.transduce_vestibular_otolith_and_proprioceptive_spindles`
+- `v3_720_astrocyte_glymphatic` (method) — #720 `qualia.neuro.couple_astrocyte_tripartite_neurovascular_and_glymphatic`
+- `v3_721_neuromodulators` (method) — #721 `qualia.neuro.modulate_dopamine_serotonin_ach_ne_plasticity`
+- `v3_723_xylem_phloem` (method) — #723 `qualia.botany.couple_cohesion_tension_xylem_and_munch_phloem_flow`
+- `v3_724_root_architecture` (method) — #724 `qualia.botany.grow_3d_root_architecture_hydrotropism_and_exudates`
+- `v3_725_photoperiod_florigen` (method) — #725 `qualia.botany.step_photoperiod_vernalization_florigen_and_fruiting`
+- `v3_726_wood_rings` (method) — #726 `qualia.botany.grow_vascular_cambium_wood_rings_and_reaction_wood`
+- `v3_728_bauplan_allometry` (method) — #728 `qualia.zoology.compile_comparative_bauplan_and_ontogenetic_allometry`
+- `v3_729_kooijman_deb` (method) — #729 `qualia.zoology.step_kooijman_dynamic_energy_budget_life_history`
+- `v3_731_sensory_umwelt` (method) — #731 `qualia.zoology.project_species_sensory_umwelt_and_perceptual_world`
+- `v3_733_syrinx_biolum` (method) — #733 `qualia.zoology.synthesize_syrinx_larynx_stridulation_and_bioluminescence`
+- `v3_734_biofilm_quorum` (method) — #734 `qualia.microbiology.grow_multispecies_biofilm_eps_and_quorum_sensing`
+- `v3_736_phage_crispr` (method) — #736 `qualia.microbiology.step_bacteriophage_lytic_lysogenic_crispr_dynamics`
+- `v3_737_mycorrhizal_trade` (method) — #737 `qualia.microbiology.couple_mycorrhizal_rhizobial_nutrient_carbon_trade`
+- `v3_738_redox_tower` (method) — #738 `qualia.microbiology.evaluate_chemolithoautotrophic_redox_tower_energetics`
+- `v3_766_optical_lens` (method) — #766 `hypermedia.electromagnetics.trace_sequential_nonsequential_optical_lens_system`
+- `v3_767_bioem_sar_tms` (method) — #767 `hypermedia.electromagnetics.compute_bioelectromagnetic_sar_and_tms_dosimetry`
+- `v3_768_sar_insar_rcs` (method) — #768 `hypermedia.electromagnetics.synthesize_sar_insar_radar_and_rcs`
+- `v3_769_emi_emc_surge` (method) — #769 `hypermedia.electromagnetics.couple_emi_emc_transmission_line_and_lightning_surge`
+- `v3_775_calphad_phase` (method) — #775 `qualia.matter.minimize_calphad_multicomponent_phase_diagram`
+- `v3_776_grain_growth` (method) — #776 `qualia.matter.evolve_polycrystal_sintering_and_grain_growth`
+- `v3_780_catalytic_tof` (method) — #780 `qualia.chemistry.generate_microkinetic_mechanism_and_catalytic_turnover`
+- `v3_784_pxrd_bragg` (method) — #784 `qualia.chemistry.analyze_crystallographic_spacegroup_cif_and_pxrd`
+- `v3_786_vqe_qaoa` (method) — #786 `qualia.quantum.compile_and_optimize_vqe_qaoa_hardware_ansatz`
+- `v3_792_hyperspectral_unmix` (method) — #792 `qualia.sensing.unmix_hyperspectral_endmembers_and_gas_plume_imaging`
+- `v3_794_nv_magnetometry` (method) — #794 `qualia.sensing.invert_quantum_nv_magnetometry_and_gravimetry_tensors`
+- `v3_796_lqr_hinfinity` (method) — #796 `hypermedia.control.synthesize_hinfinity_lqr_and_mu_robust_controller`
+- `v3_797_stl_reachability` (method) — #797 `hypermedia.control.verify_hybrid_automata_and_stl_reachability`
+- `v3_798_fault_reconfig` (method) — #798 `hypermedia.control.diagnose_fault_isolation_and_reconfigure_allocation`
+- `v3_799_iec61131_tsn` (method) — #799 `hypermedia.control.compile_iec61131_st_sfc_and_opcua_tsn_twin`
+- `v3_804_paris_fatigue_xfem` (method) — #804 `qualia.materials.propagate_xfem_cohesive_fracture_and_paris_fatigue`
+- `v3_805_archard_ehl_creep` (method) — #805 `qualia.materials.evaluate_archard_tribology_elastohydrodynamic_and_creep`
+- `v3_807_clifford_ga` (method) — #807 `qualia.math.evaluate_clifford_geometric_algebra_and_exterior_calculus`
+- `v3_808_interval_taylor` (method) — #808 `qualia.math.certify_interval_affine_and_taylor_model_enclosures`
+- `v3_809_laplace_fourier_z` (method) — #809 `qualia.math.transform_symbolic_laplace_fourier_z_and_asymptotics`
+- `v3_810_matroids_polya` (method) — #810 `qualia.math.analyze_matroids_polya_symmetry_and_generating_functions`
+- `v3_811_hmc_nuts_smc` (method) — #811 `qualia.statistics.sample_bayesian_hmc_nuts_and_smc_tempering`
+- `v3_812_causal_do_calc` (method) — #812 `qualia.statistics.discover_causal_dag_and_estimate_do_calculus_effects`
+- `v3_813_gp_kriging` (method) — #813 `qualia.statistics.interpolate_gaussian_process_spatiotemporal_kriging`
+- `v3_814_gev_gpd_copula` (method) — #814 `qualia.statistics.fit_extreme_value_gev_gpd_and_vine_copulas`
+- `v3_815_conformal_pred` (method) — #815 `qualia.statistics.calibrate_split_adaptive_conformal_prediction_sets`
+- `v3_816_morse_persistence` (method) — #816 `qualia.topology.extract_discrete_morse_smale_complex_and_persistence_pairs`
+- `v3_817_reeb_mapper` (method) — #817 `qualia.topology.compute_reeb_contour_tree_and_multiscale_mapper`
+- `v3_818_hodge_helmholtz` (method) — #818 `qualia.topology.decompose_hodge_helmholtz_harmonic_kforms`
+- `v3_819_knot_writhe` (method) — #819 `qualia.topology.classify_knot_braid_invariants_and_polymer_writhe`
+- `v3_823_minkowski_sum` (method) — #823 `qualia.geometry.compute_minkowski_sum_swept_volume_and_visibility`
+- `v3_825_developable_origami` (method) — #825 `qualia.geometry.design_developable_surfaces_and_rigid_origami_kinematics`
+- `v3_826_buckingham_pi` (method) — #826 `qualia.science.derive_buckingham_pi_dimensionless_groups_and_scaling`
+- `v3_827_noether_audit` (method) — #827 `qualia.science.audit_noether_conservation_symplecticity_and_entropy`
+- `v3_828_sobol_pce_uq` (method) — #828 `qualia.science.compute_sobol_indices_and_polynomial_chaos_uq`
+- `v3_829_mms_richardson` (method) — #829 `qualia.science.certify_method_of_manufactured_solutions_order`
+- `v3_831_stiff_imex_bdf` (method) — #831 `qualia.solvers.integrate_stiff_imex_bdf_and_symplectic_dae`
+- `v3_833_pareto_nsga3` (method) — #833 `qualia.solvers.optimize_multiobjective_pareto_nsga3_and_mobo`
+- `v3_834_hmatrix_tt` (method) — #834 `qualia.solvers.compress_hierarchical_hmatrix_fmm_and_tensor_train`
+- `v3_835_operad_wiring` (method) — #835 `qualia.category.compose_wiring_diagram_operad_and_open_systems`
+- `v3_836_cset_dpo` (method) — #836 `qualia.category.rewrite_attributed_cset_double_pushout_dpo`
+- `v3_837_lens_prism` (method) — #837 `qualia.category.evaluate_bidirectional_lens_prism_and_polynomial_coalgebra`
+- `v3_838_monoidal_zx` (method) — #838 `qualia.category.normalize_monoidal_string_diagram_and_frobenius_zx`
+- `v3_839_grothendieck_schema` (method) — #839 `qualia.category.synchronize_grothendieck_indexed_multimodel_schema`
+- `v3_840_ltl_ctl_mc` (method) — #840 `qualia.logic.model_check_ltl_ctl_and_timed_automata`
+- `v3_841_deontic_logic` (method) — #841 `qualia.logic.resolve_defeasible_deontic_obligation_permission_norms`
+- `v3_843_datalog_asp` (method) — #843 `qualia.logic.evaluate_stratified_datalog_and_answer_set_programming`
+- `v3_844_drat_proof_check` (method) — #844 `qualia.logic.check_drat_frat_lfsc_and_inductive_proof_certificates`
+- `v3_847_winding_green` (method) — #847 `hypermedia.vector.compute_generalized_winding_number_and_green_moments`
+- `v3_848_fff_sla_tree` (method) — #848 `hypermedia.fabrication.slice_multimaterial_fff_sla_and_organic_tree_supports`
+- `v3_849_laser_waterjet_cam` (method) — #849 `hypermedia.fabrication.plan_laser_plasma_waterjet_kerf_and_pierce_cam`
+- `v3_850_wire_edm_waam` (method) — #850 `hypermedia.fabrication.plan_4axis_wire_edm_and_6axis_robotic_waam`
+- `v3_851_sparql12` (method) — #851 `qualia.knowledge.evaluate_sparql12_property_paths_and_aggregates`
+- `v3_853_aspic_dung` (method) — #853 `qualia.knowledge.resolve_aspic_dung_argumentation_and_agm_revision`
+- `v3_855_cfg_constrained_p64` (method) — #855 `qualia.inference.decode_cfg_shacl_qudt_constrained_p64_stream`
+- `v3_856_speculative_tree` (method) — #856 `qualia.inference.execute_medusa_eagle_speculative_tree_verification`
+- `v3_857_active_inference_efe` (method) — #857 `qualia.inference.plan_active_inference_expected_free_energy_pomdp`
+- `v3_859_verbatim_citation` (method) — #859 `qualia.epistemics.verify_verbatim_span_and_context_entailment`
+- `v3_860_josang_fusion` (method) — #860 `qualia.epistemics.fuse_josang_subjective_logic_dependent_sources`
+- `v3_861_gum_uncertainty` (method) — #861 `qualia.epistemics.trace_vim_gum_metrological_calibration_uncertainty`
+- `v3_862_premise_fragility` (method) — #862 `qualia.epistemics.stress_test_premise_fragility_and_abductive_hypotheses`
+- `v3_863_bitemporal_slice` (method) — #863 `qualia.q42.query_bitemporal_valid_and_transaction_time_slice`
+- `v3_864_hilbert_4d_rtree` (method) — #864 `qualia.q42.index_4d_hilbert_rtree_spatiotemporal_nquins`
+- `v3_865_q42lex_compact` (method) — #865 `qualia.q42.compact_and_rekey_q42lex_v4_dictionary`
+- `v3_871_fst_morphology` (method) — #871 `qualia.linguistics.transduce_finite_state_morphology_and_polysynthetic_gloss`
+- `v3_873_diachronic_sound` (method) — #873 `qualia.linguistics.reconstruct_diachronic_sound_laws_and_cognate_phylogeny`
+- `v3_874_coref_rst` (method) — #874 `qualia.linguistics.resolve_coreference_chains_and_rhetorical_structure_rst`
+- `v3_876_npc_epistemic` (method) — #876 `qualia.narrative.maintain_epistemic_npc_belief_and_rumor_propagation`
+- `v3_877_quest_solvability` (method) — #877 `qualia.narrative.verify_procedural_quest_and_mystery_clue_solvability`
+- `v3_878_folklore_motifs` (method) — #878 `qualia.narrative.index_comparative_folklore_narratological_motifs`
+- `v3_879_poet_outline` (method) — #879 `qualia.poet.refactor_rhetorical_outline_and_weave_live_evidence`
+- `v3_880_literate_paper` (method) — #880 `qualia.poet.compile_literate_vibe_notebook_to_reproducible_paper`
+- `v3_881_cognitive_density` (method) — #881 `qualia.poet.adapt_workspace_density_to_sanctuary_cognitive_load`
+- `v3_884_vbc_superopt` (method) — #884 `qualia.vibe.superoptimize_vbc_pipeline_and_bound_wcet_memory`
+- `v3_885_nodegraph_roundtrip` (method) — #885 `qualia.vibe.roundtrip_visual_nodegraph_and_formatted_vibescript`
+- `v3_886_vibe_migrate` (method) — #886 `qualia.vibe.migrate_deprecated_morphism_calls_and_verify_replay`
+- `v3_887_kalman_hungarian` (method) — #887 `qualia.vision.track_3d_multi_object_kalman_hungarian_reid`
+- `v3_888_photometric_stereo` (method) — #888 `qualia.vision.reconstruct_photometric_stereo_and_deflectometry_normals`
+- `v3_889_metric_depth` (method) — #889 `qualia.vision.estimate_monocular_metric_depth_and_surface_normals`
+- `v3_891_multilingual_ocr` (method) — #891 `hypermedia.image.recognize_multilingual_ocr_tables_and_math_formulas`
+- `v3_892_panoptic_segment` (method) — #892 `hypermedia.image.segment_panoptic_instance_and_interactive_prompt_masks`
+- `v3_893_watershed_granulometry` (method) — #893 `hypermedia.image.compute_morphological_watershed_granulometry_and_skeleton`
+- `v3_894_deformable_bspline` (method) — #894 `hypermedia.image.register_multimodal_medical_satellite_deformable_bspline`
+- `v3_895_wgsl_fuse_tile` (method) — #895 `qualia.compute.fuse_and_tile_wgsl_spirv_compute_dag`
+- `v3_896_deterministic_fp` (method) — #896 `qualia.compute.emulate_bit_exact_cross_vendor_deterministic_fp`
+- `v3_897_diff_fuzz_ulp` (method) — #897 `qualia.compute.fuzz_differential_cpu_gpu_npu_equivalence`
+- `v3_898_nvme_vram_stream` (method) — #898 `qualia.compute.schedule_out_of_core_nvme_vram_tile_streaming`
+- `v3_899_sae_circuits` (method) — #899 `qualia.ai.trace_mechanistic_sae_attribution_circuits_and_steer`
+- `v3_900_lora_renyi_dp` (method) — #900 `qualia.ai.finetune_local_lora_dora_under_renyi_dp`
+- `v3_901_canary_ece_audit` (method) — #901 `qualia.ai.audit_canary_memorization_and_subgroup_calibration`
+- `v3_902_minhash_shapley` (method) — #902 `qualia.ai.curate_deduplicate_and_value_training_commons_shapley`
+- `v3_903_fiduciary_audit` (method) — #903 `qualia.governance.audit_informatics_fiduciary_loyalty_care_confidentiality`
+- `v3_904_deliberative_tally` (method) — #904 `qualia.governance.tally_deliberative_quadratic_ranked_and_conviction_votes`
+- `v3_905_care_tk_bc` (method) — #905 `qualia.governance.enforce_indigenous_care_tk_bc_seasonal_and_kinship_protocols`
+- `v3_906_regulatory_gates` (method) — #906 `qualia.governance.reconcile_multijurisdictional_regulatory_and_safety_gates`
+- `v3_907_udhr27_waterfall` (method) — #907 `qualia.rights.compute_udhr27_derivative_lineage_royalty_waterfall`
+- `v3_908_odrl_usage_grants` (method) — #908 `qualia.rights.evaluate_purpose_time_embodiment_scoped_usage_grants`
+- `v3_910_prior_art_dossier` (method) — #910 `qualia.rights.notarize_prior_art_and_counter_misappropriation_dossier`
+- `v3_911_rochdale_patronage` (method) — #911 `qualia.cooperative.allocate_rochdale_patronage_dividends_and_capital_accounts`
+- `v3_912_escrow_bol` (method) — #912 `qualia.cooperative.orchestrate_escrow_milestone_and_bill_of_lading_chain`
+- `v3_913_commons_peer_review` (method) — #913 `qualia.cooperative.match_commons_stewardship_bounties_and_peer_review`
+- `v3_914_mutual_credit_clear` (method) — #914 `qualia.cooperative.clear_multilateral_mutual_credit_cycles`
+- `v3_916_vcg_auction` (method) — #916 `qualia.economics.clear_vcg_combinatorial_and_double_auction_markets`
+- `v3_917_sfc_macro` (method) — #917 `qualia.economics.step_stock_flow_consistent_ecological_macroeconomics`
+- `v3_918_actuarial_ruin` (method) — #918 `qualia.economics.evaluate_mutual_aid_actuarial_ruin_and_reinsurance_pool`
+- `v3_919_biometric_deid` (method) — #919 `qualia.privacy.anonymize_voice_timbre_gait_skeleton_and_3d_lidar`
+- `v3_920_k_anonymity_cloak` (method) — #920 `qualia.privacy.cloak_spatiotemporal_trajectories_and_tabular_k_anonymity`
+- `v3_921_zk_selective_cred` (method) — #921 `qualia.privacy.present_unlinkable_selective_disclosure_credential`
+- `v3_922_sanctuary_ifc_taint` (method) — #922 `qualia.privacy.audit_sanctuary_information_flow_taint_and_exfiltration`
+- `v3_923_pq_mls_treekem` (method) — #923 `qualia.crypto.ratchet_pq_mls_treekem_group_session`
+- `v3_924_frost_pq_multisig` (method) — #924 `qualia.crypto.execute_threshold_frost_and_pq_multisig_ceremony`
+- `v3_925_ring_lwe_pir` (method) — #925 `qualia.crypto.query_private_information_retrieval_pir_commons_index`
+- `v3_926_merkle_transparency` (method) — #926 `qualia.crypto.verify_merkle_transparency_gossip_and_inclusion`
+- `v3_927_c2pa_birth_cert` (method) — #927 `qualia.provenance.seal_capture_sensor_c2pa_qecp_birth_certificate`
+- `v3_930_slsa_hermetic` (method) — #930 `qualia.provenance.attest_reproducible_hermetic_build_slsa`
+- `v3_931_a11y_echolocation` (method) — #931 `qualia.accessibility.sonify_3d_openworld_echolocation_and_nav_beacons`
+- `v3_932_sign_sigml` (method) — #932 `qualia.accessibility.translate_sign_language_pose_gloss_sigml_bidirectional`
+- `v3_933_gaze_switch_scan` (method) — #933 `qualia.accessibility.drive_gaze_dwell_switch_scan_and_sip_puff_input`
+- `v3_934_sensory_envelope` (method) — #934 `qualia.accessibility.modulate_neurodivergent_sensory_overload_envelope`
+- `v3_935_fastcdc_dedup` (method) — #935 `qualia.container.chunk_fastcdc_deduplicate_across_hmc_catalog`
+- `v3_936_foveated_hmc_mux` (method) — #936 `qualia.container.mux_progressive_salience_foveated_hmc_stream`
+- `v3_937_closure_gc` (method) — #937 `qualia.container.verify_referential_closure_and_gc_orphan_chunks`
+- `v3_938_oci_to_qap` (method) — #938 `qualia.container.transcode_oci_flatpak_appimage_to_sandboxed_qap`
+- `v3_939_quic_webtransport` (method) — #939 `qualia.network.multiplex_quic_webtransport_datagram_and_streams`
+- `v3_941_sphinx_mixnet` (method) — #941 `qualia.network.route_sphinx_mixnet_anonymous_rendezvous_qdnf`
+- `v3_942_plumtree_gossip` (method) — #942 `qualia.network.disseminate_plumtree_geographic_pubsub_gossip`
+- `v3_943_anvil_tee_attest` (method) — #943 `qualia.anvil.attest_pkvm_sev_cca_hardware_root_and_seal_keys`
+- `v3_944_dvfs_thermal_sched` (method) — #944 `qualia.anvil.schedule_dvfs_thermal_battery_heterogeneous_compute`
+- `v3_945_ct_iommu_verify` (method) — #945 `qualia.anvil.verify_constant_time_sidechannel_and_dma_iommu_isolation`
+- `v3_946_cap_gated_bus` (method) — #946 `qualia.anvil.bridge_capability_gated_gpio_i2c_can_sdr_peripherals`
+- `v3_947_nvme_zns_log` (method) — #947 `qualia.storage.manage_nvme_zns_append_log_and_zero_gc_compaction`
+- `v3_948_reed_solomon_lrc` (method) — #948 `qualia.storage.shard_reed_solomon_and_regenerating_erasure_codes`
+- `v3_949_bao_bitrot_heal` (method) — #949 `qualia.storage.scrub_blake3_bao_merkle_tree_and_self_heal_bitrot`
+- `v3_950_century_optical_archive` (method) — #950 `qualia.storage.pack_self_describing_optical_m_disc_tape_century_archive`
+- `v3_951_cross_standard_pipeline` (method) — #951 `hypermedia.interchange.map_cross_standard_gis_bim_cad_dcc_batch_pipeline`
+- `v3_952_loc_preservation` (method) — #952 `qualia.interchange.normalize_library_of_congress_preservation_formats`
+- `v3_953_jupyter_to_poet` (method) — #953 `qualia.interchange.transcode_jupyter_quarto_rmarkdown_to_poet_hmc`
+- `thin_film_reflection` (function) — Airy sum of a front-interface amplitude and all internally reflected waves.
+- `wb_audio_compress` (function) — Real f32 PCM dynamics compression via `acoustics_daw_session::Compressor`.
+- `wb_audio_eq7` (function) — Real f32 PCM 7-band parametric EQ via `acoustics_daw_session::Eq7`.
+- `wb_audio_maximize` (function) — Real f32 PCM true-peak lookahead limiting via `acoustics_daw_session::Maximizer`.
+- `wb_audio_reverb` (function) — Real f32 PCM 8-channel Feedback Delay Network reverb via `acoustics_daw_session::FdnReverb`.
+- `wb_audio_synth_osc` (function) — Real PolyBLEP oscillator waveform synthesis via `acoustics_daw_session::Oscillator`.
+- `wb_audio_lufs` (function) — Real ITU-R BS.1770 / EBU R128 integrated loudness (LUFS) via `acoustics_daw_session::EbuR128Meter`.
+- `wb_audio_encode_container` (function) — Encode mono f32 samples into real RIFF PCM WAV or FLAC via `acoustics_daw_session`.
+- `wb_timeline_otio_or_edl` (function) — Generate real OpenTimelineIO (`.otio`) or CMX 3600 EDL via `chronicle_timeline_interchange`.
+- `wb_hls_m3u8_manifest` (function) — Generate a valid HLS `.m3u8` ABR master playlist.
+- `wb_bim_ifc4_text` (function) — Generate real IFC4x3 STEP architectural building text via `manifold_bim_csg::export_minimal_building`.
+- `wb_chart_or_dieline_svg` (function) — Generate a valid UTF-8 FEFCO 0201 packaging dieline or Grammar-of-Graphics SVG chart.
+- `wb_blur_or_sharpen_rgba` (function) — Real separable Gaussian blur or unsharp-mask deconvolution via `raster_spatial_operators`.
+- `wb_quantize_dither_rgba` (function) — Real octree palette quantization + Floyd-Steinberg error diffusion via `raster_spatial_operators`.
+- `wb_encode_png` (function) — Real PNG encoding via the `png` crate.
+- `wb_encode_ktx2` (function) — Real Khronos KTX2 binary header (`\xABKTX 20\xBB\r\n\x1A\n`, 80-byte spec header + level 0 RGBA).
+- `wb_encode_exr_framed` (function) — Real OpenEXR magic (`0x76, 0x2F, 0x31, 0x01`) + v2 deep-scanline header & RGBA payload.
+- `wb_generate_materialx_xml` (function) — Real MaterialX 1.39 OpenPBR document generated via `surface_pbr_studio::generate_materialx_document`.
+- `wb_synthesize_sky_rgba` (function) — Real physically-inspired Rayleigh/Mie horizon sky `Rgba` cubemap strip.
+- `wb_bvh_mocap_text` (function) — Generate a valid Biovision Hierarchy (`.bvh`) skeletal animation file.
+- `wb_sha256_hex` (function) — Compute lowercase hex SHA-256 digest of a byte slice.
+- `wb_rgba_to_bytes` (function) — Convert `Rgba` (`Vec<[u8; 4]>`) to flat RGBA8 byte slice for `raster-spatial-operators`.
+- `wb_bytes_to_rgba` (function) — Convert flat RGBA8 bytes back into `Rgba`.
+- `wb_store_binary` (method) — Admit a binary encoded resource and return `(handle, sha256_hex)`.
+- `wb_rgba_or_synth` (method) — Ingest an optional `Artifact::Rgba` handle or synthesize a calibrated deterministic `Rgba` buffer.
+- `wb_commit_profile` (method) — Store a 2D `Locus2D` profile into the workspace and return `(handle, sha256_hex)`.
+- `wb_audio_or_synth` (method) — Ingest an optional `Artifact::Audio` handle or synthesize a deterministic mono f32 sine buffer.
+- `wb_commit_audio` (method) — Store an `Artifact::Audio` buffer into the workspace and return `(handle, sha256_hex)`.
+- `wb_finish_record` (method) — Attach standard `result_handle` + `receipt_sha256` from a binary handle into a record.
+- `wb_gcode_fab` (function) — Generate real deterministic G-code for 3D printing Arachne (`additive`), laser/waterjet (`laser`),
+- `wb_openqasm3_circuit` (function) — Generate a valid OpenQASM 3.0 circuit with Hadamard + CNOT entangling layers.
+- `wb_iec_st_block` (function) — Generate a valid IEC 61131-3 Structured Text PID control function block.
+- `wb_emf_q42_frame` (function) — Emit a deterministic `Q42EMF64` (`EMF\0` v4) binary electromagnetic spectral frame.
+- `wb_gdsii_stream` (function) — Emit a valid binary GDSII II stream (`HEADER`, `BGNLIB`, `BGNSTR`, `BOUNDARY`, `ENDSTR`, `ENDLIB`).
+- `gf256_mul` (function) — GF(2^8) multiplication modulo primitive polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11D).
+- `wb_fastcdc_rs_bao` (function) — Real FastCDC Gear-hash chunk count + GF(2^8) Vandermonde Reed-Solomon parity shards + BLAKE3 Bao digest.
+- `wb_vibe_module` (function) — Emit a formatted VibeScript module artifact.
+- `wb_pathdata_to_pts` (function) — Extract `Vec<[f64; 2]>` anchor points from `PathData`.
+- `wb_offset_profile` (function) — Real 2D offset stroke expansion via `vector_locus_pathops::offset_path`.
+- `wb_simplify_smooth_profile` (function) — Real cubic Bézier simplify & smooth via `vector_locus_pathops::{simplify, smooth}`.
+- `wb_deform_profile` (function) — Real non-destructive vector distortion via `vector_locus_pathops::{pucker_bloat, roughen, twist, zig_zag}`.
+- `wb_profile_to_svg` (function) — Emit a valid UTF-8 SVG 1.1 document from a `Locus2D` polyline.
+- `wb_qr_svg` (function) — Deterministic ISO-style finder-pattern + SHA-256 data-module QR SVG generator.
 
 **graph**
 
+- `table_receipt` (function) — Caller precharges scenario work and scratch before forming the table. A stable
 - `read_work_bound` (function) — Conservative logical cold budget, not a measured cycle or monetary estimate.
 - `metadata_cost` (function) — Walk borrowed input first. Account strings/keys at worst-case JSON escaping,
 - `validate` (method) — Validates the botanical FSPM metamer rig against its `SpeciesCorpus`,
+- `verify_cavity_enclosure_witness` (method) — Runs bounded 3D flood-fill topological enclosure verification from interior seeds
+- `step_island_xpbd` (method) — ID-sorted deterministic Island-Parallel XPBD rigid-body simulation.
+- `query_direct_space` (method) — Synchronous DirectSpaceState spatial queries backed by `QuadBvh64` (SAH) and
 - `locus_shortest_edge_path` (method) — Shortest edge path across a 3D triangle manifold using deterministic Dijkstra search.
+- `distance` (method) — Query work is charged on every visited node and evaluated primitive.
 - `splice_face_cycles` (function) — Join two face cycles at the shared oriented edge (v0, v1).
+- `edge_signed_dihedral_rad` (function) — Signed dihedral angle in `[-PI, PI]`: positive = convex outward fold, negative = concave groove.
+- `fuse_sparse_colored_tsdf_10d` (method) — Sparse $8^3$ block-hashed Colored TSDF fusion with graph-colored multi-instance channels,
+- `invoke_solve_dc48v_solar_mppt_microgrid_and_droop_bus` (method) — #601 `hypermedia.infrastructure.solve_dc48v_solar_mppt_microgrid_and_droop_bus`
+- `invoke_compile_rdfs_shacl_shex_and_n3logic_statute_graph` (method) — #613 `qualia.governance.compile_rdfs_shacl_shex_and_n3logic_statute_graph`
+- `invoke_align_non_anglocentric_cross_mother_tongue_concept_graph` (method) — #618 `qualia.linguistics.align_non_anglocentric_cross_mother_tongue_concept_graph`
 - `radiance_filter_kuwahara_anisotropic` (method) — 1. Anisotropic Kuwahara structure-tensor edge-preserving filter
+- `compile_scene_focus_graph` (method) — #242 `qualia.accessibility.compile_scene_focus_graph`
+- `is_subset_simple_disk` (function) — Checks whether a subset of triangle indices forms a single valid topological disk
+- `cook_material_graph` (method) — #283: `hypermedia.surface.cook_material_graph`
+- `invoke_inverse_cook_material_graph_params` (method) — #536 `hypermedia.surface.inverse_cook_material_graph_params`
+- `invoke_fracture_clustered_rbd_and_constraint_glue` (method) — #569 `hypermedia.kinetics.fracture_clustered_rbd_and_constraint_glue`
+- `v3_697_pangenome_align` (method) — #697 `qualia.genomics.align_reads_to_variation_pangenome_graph`
+- `v3_867_vf3_motifs` (method) — #867 `qualia.graph.mine_vf3_subgraph_isomorphism_and_frequent_motifs`
+- `v3_868_temporal_leiden` (method) — #868 `qualia.graph.analyze_link_streams_and_temporal_community_evolution`
+- `v3_869_rdfc10_merkle` (method) — #869 `qualia.graph.canonicalize_rdfc10_and_selective_merkle_proof`
+- `v3_870_spectral_ged` (method) — #870 `qualia.graph.compute_spectral_laplacian_alignment_and_ged`
 
 **numerics**
 
 - `mix_tracks` (method) — Multi-track audio mixer with linear fade envelopes and master gain.
+- `biophysical_bark` (method) — Construct a constitutive biophysical woody bark/stem material (low transmittance, lignified).
+- `solve_boltzmann_radiation_and_bateman` (method) — Classroom model for abstract populations A → B → C. No physical species,
+- `solve_atmospheric_photochemistry_dispersion` (method) — Evaluates an observed ambient NO/NO₂/O₃ snapshot against the Leighton
+- `solve_pbpk_pd_adme_clearance` (method) — Benchmark a fixed two-reservoir exchange with one irreversible capture sink.
+- `solve_canopy_geometric_optical_emf` (method) — 5. `hypermedia.electromagnetics.solve_canopy_geometric_optical_emf`
 - `solve_continuum_fem_lbm` (method) — 135: `hypermedia.kinetics.solve_continuum_fem_lbm` (`kinetics-continuum-multiphysics`)
 - `solve_flexbox_grid_constraints` (method) — 132: `hypermedia.layout.solve_flexbox_grid_constraints` (`layout-box-autolayout`)
 - `solve_box_tree` (method) — Solves deterministic 2D spatial flex or CSS-grid-like layouts across viewports.
@@ -295,24 +901,139 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `collapse_collinear` (function) — Drop interior samples on ruled/linear spans so they stay named two-point profiles.
 - `solve_parametric_sketch` (method) — 120: `hypermedia.locus.solve_parametric_sketch` (`locus-parametric-solver` + `drafting-geometry`)
 - `densify_loft_rings_cubic` (function) — Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after.
+- `solve_adjoint_prb_inverse_rendering` (method) — Fit one nonnegative environment-radiance scale on the fixed Lambertian sampler.
+- `solve_multibody_joints` (method) — #300: `hypermedia.kinetics.solve_multibody_joints`
+- `solve_collinear_lagrange_x` (function) — Solves CR3BP collinear Lagrange point x-coordinate via Newton-Raphson.
+- `invoke_predict_olfactory_gustatory_gpcr_receptor_affinity_matrix` (method) — #596 `qualia.chemosensory.predict_olfactory_gustatory_gpcr_receptor_affinity_matrix`
 - `radiance_solve_sdfgi_froxel` (method) — 4. Cascaded SDFGI irradiance probes and 3D froxel atmospheric scattering
+- `uplift_rgb_to_jakob_spectral` (function) — Smooth Jakob-Hanika (2019) style visible-spectrum quadratic sigmoid uplift `[c0, c1, c2]`
+- `build_emf_surface_binding` (function) — Validate EMF Schema 134 `epistemic_class` and `emf_standpoint` fail-closed.
+- `invoke_solve_3d_navier_stokes_and_contact_adjoint` (method) — #527 `hypermedia.kinetics.solve_3d_navier_stokes_and_contact_adjoint`
+- `invoke_solve_3d_viscoelastic_fwi_tomography` (method) — #528 `hypermedia.geodesy.solve_3d_viscoelastic_fwi_tomography`
+- `invoke_solve_branched_hines_connectome_and_ephaptics` (method) — #549 `qualia.neuro.solve_branched_hines_connectome_and_ephaptics`
+- `invoke_solve_whole_body_pbpk_ddi_and_organ_perfusion` (method) — #550 `qualia.bio.solve_whole_body_pbpk_ddi_and_organ_perfusion`
+- `invoke_solve_3d_full_stokes_glaciology_and_seismogenic_rupture` (method) — #556 `hypermedia.geodesy.solve_3d_full_stokes_glaciology_and_seismogenic_rupture`
+- `invoke_solve_network_traffic_epanet_gga_and_moc_surge` (method) — #557 `hypermedia.infrastructure.solve_network_traffic_epanet_gga_and_moc_surge`
+- `invoke_solve_3d_ab_initio_molecular_and_periodic_dft` (method) — #546 `qualia.quantum.solve_3d_ab_initio_molecular_and_periodic_dft`
+- `invoke_solve_stellar_radiative_transfer_and_kerr_geodesics` (method) — #578 `qualia.cosmos.solve_stellar_radiative_transfer_and_kerr_geodesics`
+- `invoke_solve_open_quantum_lindblad_and_tensor_network_mps` (method) — #579 `qualia.quantum.solve_open_quantum_lindblad_and_tensor_network_mps`
+- `invoke_retouch_frequency_separation_and_liquify_cage` (method) — #562 `hypermedia.radiance.retouch_frequency_separation_and_liquify_cage`
+- `invoke_solve_gravity_anomaly_and_magnetic_igrf` (method) — #648 `hypermedia.geodesy.solve_gravity_anomaly_and_magnetic_igrf`
+- `invoke_solve_circuitscape_habitat_and_least_cost_corridor` (method) — #655 `qualia.geospatial.solve_circuitscape_habitat_and_least_cost_corridor`
+- `invoke_solve_orbital_attitude_reaction_wheels_and_thermal` (method) — #662 `hypermedia.cosmos.solve_orbital_attitude_reaction_wheels_and_thermal`
+- `invoke_solve_catchment_richards_vadose_and_groundwater` (method) — #663 `qualia.environment.solve_catchment_richards_vadose_and_groundwater`
+- `invoke_solve_coastal_swan_waves_rip_currents_and_sediment` (method) — #665 `qualia.environment.solve_coastal_swan_waves_rip_currents_and_sediment`
+- `invoke_solve_ac_dc_optimal_power_flow_and_grid_stability` (method) — #669 `qualia.infrastructure.solve_ac_dc_optimal_power_flow_and_grid_stability`
+- `invoke_solve_district_heating_cooling_and_sewer_swmm` (method) — #671 `hypermedia.infrastructure.solve_district_heating_cooling_and_sewer_swmm`
+- `invoke_solve_marine_carbonate_aragonite_and_npzd` (method) — #677 `qualia.oceanography.solve_marine_carbonate_aragonite_and_npzd`
+- `invoke_solve_solar_setback_envelope_and_form_code` (method) — #688 `qualia.urbanism.solve_solar_setback_envelope_and_form_code`
+- `v3_740_pollination` (method) — #740 `qualia.biosphere.solve_pollination_dispersal_mutualistic_phenology`
+- `v3_746_enkf_twin` (method) — #746 `qualia.twin.ground_twin_state_from_sparse_field_telemetry`
+- `v3_748_ecg_ecgi` (method) — #748 `qualia.medical.solve_12lead_ecg_and_noninvasive_ecgi_inverse`
+- `v3_693_allosteric_enzyme` (method) — #693 `qualia.biology.solve_allosteric_enzyme_kinetics_and_transporters`
+- `v3_701_metabolic_dfba` (method) — #701 `qualia.genomics.solve_genome_scale_metabolic_dfba_and_isotope_mfa`
+- `v3_709_cardiovascular` (method) — #709 `qualia.anatomy.solve_1d_3d_cardiovascular_hemodynamics_and_valves`
+- `v3_710_respiratory_vq` (method) — #710 `qualia.anatomy.solve_weibel_bronchial_airflow_and_vq_gas_exchange`
+- `v3_711_pennate_hill` (method) — #711 `qualia.anatomy.solve_pennate_hill_muscle_fascia_and_joint_contact`
+- `v3_713_nephron_renal` (method) — #713 `qualia.anatomy.solve_nephron_glomerular_tubular_and_acid_base_balance`
+- `v3_715_thermoregulation` (method) — #715 `qualia.anatomy.solve_stolwijk_fiala_multinode_thermoregulation`
+- `v3_722_farquhar_photosynthesis` (method) — #722 `qualia.botany.solve_farquhar_c3_c4_cam_and_stomatal_optimality`
+- `v3_730_comparative_locomotion` (method) — #730 `qualia.zoology.solve_comparative_aquatic_aerial_arboreal_fossorial_locomotion`
+- `v3_735_microbiome_syntrophy` (method) — #735 `qualia.microbiology.solve_microbiome_community_dfba_and_syntrophy`
+- `v3_765_mie_scattering` (method) — #765 `hypermedia.electromagnetics.solve_mie_tmatrix_aerosol_and_pigment_scattering`
+- `v3_777_newman_battery` (method) — #777 `qualia.matter.solve_newman_porous_electrode_battery_and_corrosion`
+- `v3_778_nucleate_boiling` (method) — #778 `qualia.matter.solve_nucleate_boiling_condensation_and_heat_pipe`
+- `v3_779_membrane_sorption` (method) — #779 `qualia.matter.solve_polymer_membrane_sorption_and_pervaporation`
+- `v3_781_aqueous_pourbaix` (method) — #781 `qualia.chemistry.solve_aqueous_speciation_redox_ph_and_mineral_saturation`
+- `v3_783_jablonski_fret` (method) — #783 `qualia.chemistry.solve_photochemical_jablonski_fret_and_actinometry`
+- `v3_787_jaynes_cummings` (method) — #787 `qualia.quantum.solve_cavity_qed_jaynes_cummings_and_bosonic_fock`
+- `v3_788_negf_transport` (method) — #788 `qualia.quantum.solve_negf_keldysh_nanoscale_quantum_transport`
+- `v3_795_nmpc_cbf_qp` (method) — #795 `hypermedia.control.solve_realtime_nmpc_and_cbf_qp_safety_filter`
+- `v3_800_legged_mpc` (method) — #800 `hypermedia.robotics.solve_centroidal_whole_body_legged_locomotion_mpc`
+- `v3_802_soft_robot_cosserat` (method) — #802 `hypermedia.robotics.solve_cosserat_pneumatic_tendon_soft_robot_inverse`
+- `v3_803_crystal_plasticity` (method) — #803 `qualia.materials.solve_crystal_plasticity_fft_and_anisotropic_yield`
+- `v3_806_groebner_cad` (method) — #806 `qualia.math.solve_groebner_basis_and_cylindrical_algebraic_decomposition`
+- `v3_820_sheaf_laplacian` (method) — #820 `qualia.topology.solve_nonlinear_cellular_sheaf_laplacian_and_obstructions`
+- `v3_824_wasserstein_ot` (method) — #824 `qualia.geometry.solve_wasserstein_optimal_transport_and_power_diagrams`
+- `v3_830_sparse_amg_krylov` (method) — #830 `qualia.solvers.solve_sparse_amg_krylov_and_shift_invert_eigen`
+- `v3_832_conic_milp` (method) — #832 `qualia.solvers.solve_conic_socp_sdp_and_mixed_integer_branch_cut`
+- `v3_842_separation_logic` (method) — #842 `qualia.logic.verify_separation_logic_capabilities_and_linear_ownership`
+- `v3_846_bezier_intersect` (method) — #846 `hypermedia.vector.solve_exact_bezier_intersections_and_bitangents`
+- `v3_883_vibe_qudt_typecheck` (method) — #883 `qualia.vibe.typecheck_qudt_dimensions_linear_handles_and_effects`
+- `v3_909_license_algebra` (method) — #909 `qualia.rights.solve_transitive_license_algebra_compatibility`
+- `v3_915_leontief_exergy` (method) — #915 `qualia.economics.solve_multiregional_leontief_exergy_material_footprint`
 
 **physics**
 
+- `simulate_pelage_xpbd_eulerian` (function) — Steps all strands unconditionally with XPBD stretch + 2-hop bend-twist + scalp LRA tethers
+- `simulate_lidar_waveform_from_emf` (method) — 16. `qualia.biosphere.simulate_lidar_waveform_from_emf`
 - `first_class_strata_column` (function) — First-class 6-layer STRATA column: sculpted elevation plus slope hydrology
 - `simulate_causal_block_diagram` (method) — 137: `hypermedia.kinetics.simulate_causal_block_diagram` (`kinetics-block-simulation` + `kinetics-motion-compositor`)
 - `interpolate_motor_fti` (method) — PGA MotorFTI Screw-Linear Interpolation (ScLERP) between physics ticks and render frames.
+- `evaluate_skl2_ragdoll_and_pulleys` (function) — Evaluates an articulated `SKL2` rig under mass-normalized `SwingTwistConeLimits` PD ragdoll
 - `run_sector_physics_verification_step` (function) — Runs a deterministic 3D XPBD + analytical SDF + 2-way continuum bridge + 4-wheel rover suspension
 - `living_world_anatomy_op` (method) — Categorical operations dispatch for Wave 12 Living-World anatomy, fauna rigging,
+- `invoke_compute_cr3bp_lagrange_halo_and_invariant_manifolds` (method) — #582 `hypermedia.cosmos.compute_cr3bp_lagrange_halo_and_invariant_manifolds`
+- `invoke_solve_closed_loop_eclss_mass_thermal_and_shielding_twin` (method) — #588 `qualia.environment.solve_closed_loop_eclss_mass_thermal_and_shielding_twin`
+- `invoke_simulate_treaty_commons_resource_quota_and_dispute_escrow` (method) — #620 `qualia.governance.simulate_treaty_commons_resource_quota_and_dispute_escrow`
+- `invoke_step_neuromorphic_snn_lif_izhikevich_p64_topology` (method) — #622 `qualia.ai.step_neuromorphic_snn_lif_izhikevich_p64_topology`
+- `invoke_fit_ab_initio_forcefield_and_reaction_kinetics` (method) — #534 `qualia.chemistry.fit_ab_initio_forcefield_and_reaction_kinetics`
+- `invoke_invert_motion_capture_to_pga_dynamics` (method) — #535 `hypermedia.kinetics.invert_motion_capture_to_pga_dynamics`
+- `invoke_simulate_chemotactic_wound_repair_and_metapopulation_seir` (method) — #552 `qualia.bio.simulate_chemotactic_wound_repair_and_metapopulation_seir`
+- `invoke_simulate_anatomical_resection_and_cosserat_suture` (method) — #553 `qualia.anatomy.simulate_anatomical_resection_and_cosserat_suture`
+- `invoke_simulate_3d_moldflow_cross_wlf_and_composite_drape` (method) — #554 `hypermedia.fabrication.simulate_3d_moldflow_cross_wlf_and_composite_drape`
+- `invoke_solve_3d_boltzmann_sn_mc_and_cram_bateman` (method) — #544 `qualia.physics.solve_3d_boltzmann_sn_mc_and_cram_bateman`
+- `invoke_step_all_atom_reactive_md_and_pme` (method) — #547 `qualia.chemistry.step_all_atom_reactive_md_and_pme`
+- `invoke_solve_combustion_reacting_navier_stokes_soot` (method) — #576 `qualia.physics.solve_combustion_reacting_navier_stokes_soot`
+- `invoke_solve_non_newtonian_viscoelastic_foam_and_phase_field` (method) — #577 `qualia.physics.solve_non_newtonian_viscoelastic_foam_and_phase_field`
+- `invoke_witness_deterministic_physics_anticheat` (method) — #636 `qualia.openworld.witness_deterministic_physics_anticheat`
+- `invoke_simulate_wildland_urban_ember_spotfire_and_smoke` (method) — #664 `qualia.environment.simulate_wildland_urban_ember_spotfire_and_smoke`
+- `invoke_simulate_lahar_debris_flow_and_ash_tephra` (method) — #685 `qualia.geology.simulate_lahar_debris_flow_and_ash_tephra`
+- `invoke_simulate_disaster_evacuation_and_shelter_siting` (method) — #690 `qualia.urbanism.simulate_disaster_evacuation_and_shelter_siting`
+- `v3_759_syntropic_agro` (method) — #759 `qualia.agronomy.simulate_syntropic_agroforestry_and_crop_rotation`
+- `v3_694_organelle_traffic` (method) — #694 `qualia.biology.simulate_subcellular_organelle_trafficking_and_cytoskeleton`
+- `v3_699_scrna_velocity` (method) — #699 `qualia.genomics.infer_single_cell_spatial_transcriptomics_velocity`
+- `v3_705_organoid` (method) — #705 `qualia.bio.simulate_stem_cell_niche_and_organoid_lumenogenesis`
+- `v3_727_seed_dispersal` (method) — #727 `qualia.botany.simulate_seed_aerodynamics_hydrochory_and_dormancy_bank`
+- `v3_732_foraging_homerange` (method) — #732 `qualia.zoology.simulate_foraging_territoriality_home_range_and_migration`
+- `v3_770_compressible_shock` (method) — #770 `qualia.physics.solve_compressible_euler_navier_stokes_shock_waves`
+- `v3_771_granular_dem` (method) — #771 `qualia.physics.step_discrete_element_granular_and_avalanche`
+- `v3_772_microfluidics` (method) — #772 `qualia.physics.solve_microfluidic_electrokinetic_and_capillary_lab_on_chip`
+- `v3_773_biot_poromech` (method) — #773 `qualia.physics.solve_coupled_biot_thermo_hydro_mechanical_poromechanics`
+- `v3_774_bond_graph_ph` (method) — #774 `qualia.physics.compose_multiphysics_bond_graph_port_hamiltonian_system`
+- `v3_782_distillation_fenske` (method) — #782 `qualia.chemistry.simulate_multistage_distillation_absorption_and_chromatography`
+- `v3_785_surface_code_qec` (method) — #785 `qualia.quantum.simulate_stabilizer_clifford_and_surface_code_qec`
+- `v3_789_nmr_spin` (method) — #789 `qualia.quantum.simulate_spin_hamiltonian_nmr_epr_pulse_sequences`
+- `v3_801_force_closure_grasp` (method) — #801 `hypermedia.robotics.plan_dexterous_force_closure_grasp_and_tactile_manipulation`
+- `v3_845_clothoid_spiral` (method) — #845 `hypermedia.vector.fit_clothoid_euler_spiral_and_log_aesthetic_curves`
+- `v3_875_drama_tension` (method) — #875 `qualia.narrative.direct_dramatic_tension_arc_and_social_physics`
 
 **semantics**
 
 - `glyph_op` (method) — Dispatches glyph operations admitted by the category-theoretic ontology.
 - `push_nquin_48` (function) — Packs a single 48-byte Super-Quin (`NQuin`: `subject`, `predicate`, `object`, `context`,
+- `manifold_simplify_optimize_tessellation` (method) — Runtime tessellation for `mode=optimize` after admitted search finds no
 - `categories_json` (function) — Serializes the category-theoretic ontology taxonomy for agentic discovery (`synth.ontology.categories`).
 - `morphisms_json` (function) — Serializes morphisms filtered by optional `category` (`synth.ontology.morphisms`).
+- `is_admitted_tessellation_dead_end` (function) — Admitted search finished without a legal collapse. `mode=optimize` may then
+- `bind_timed_semantic_cues` (method) — #247 `hypermedia.chronicle.bind_timed_semantic_cues`
+- `plan_hmc_semantic_working_set` (method) — #243 `qualia.container.plan_hmc_semantic_working_set`
+- `measure_semantic_sections` (method) — #241 `hypermedia.manifold.measure_semantic_sections`
+- `verify_semantic_lod_transition` (method) — #246 `hypermedia.manifold.verify_semantic_lod_transition`
+- `plan_semantic_viewpoints` (method) — #249 `hypermedia.radiance.plan_semantic_viewpoints`
+- `retarget_semantic_clip` (method) — #250 `hypermedia.kinetics.retarget_semantic_clip`
+- `v3_852_owl2_el_rl` (method) — #852 `qualia.knowledge.classify_owl2_el_rl_description_logic_ontology`
+- `v3_854_ontology_align` (method) — #854 `qualia.knowledge.align_ontologies_and_map_structural_analogies`
+- `v3_858_episodic_consolidate` (method) — #858 `qualia.inference.consolidate_episodic_journal_to_semantic_q42`
+- `v3_866_q42_three_way_merge` (method) — #866 `qualia.q42.three_way_merge_named_graphs_with_semantic_conflict_ast`
+- `v3_872_ud_srl_parse` (method) — #872 `qualia.linguistics.parse_universal_dependencies_and_semantic_role_frames`
+- `v3_882_semantic_undo_dag` (method) — #882 `qualia.poet.branch_and_navigate_semantic_undo_provenance_dag`
+- `v3_954_roundtrip_loss_bound` (method) — #954 `qualia.interchange.certify_roundtrip_semantic_and_geometric_loss_bound`
+- `wb_encode_cborld` (function) — Encode deterministic W3C CBOR-LD (`0xD9 0x05 0x01` tag prefix + CBOR body) bytes.
+- `wb_commit_cborld_q42` (method) — Store a W3C CBOR-LD (`0xD9 0x05 0x01`) `.q42` payload and return `(handle, sha256_hex)`.
+- `wb_rdfc10_nquads` (function) — Emit canonical W3C RDFC-1.0 N-Quads line for provenance/knowledge graphs.
 
-_859 undocumented functions — see `modules/crates_asset-production-vibe.md`._
+_4314 undocumented functions — see `modules/crates_asset-production-vibe.md`._
 
 ### `crates/audio-aac-codec` — 190 functions (82 documented)
 
@@ -676,6 +1397,261 @@ and Informatics Fiduciary duties ensuring lossless temporal synchronization and 
 
 _61 undocumented functions — see `modules/crates_audio-timebase.md`._
 
+### `crates/biosphere-authoring-forge` — 266 functions (159 documented)
+
+_# `biosphere-authoring-forge`
+
+Unified cross-kingdom (**Flora, Fauna, Funga, Slime Molds, Lichens**) and multi-physics
+(**Water, Sky/Solar, 3D Wind Pressure FSI, Hydrometeors/Cryosphere, Sub-Surface Pedology/Thixotropy,
+Australian Pyro-Botany, Bio-Acoustics, Capillary Surface Tension, Atmospheric Electricity/Aeolian,
+Ecological Persistence, and Quantum/Bio-Optical Horizons**) authoring and simulation domain engine
+for **Webizen AI Synth**, **Poet**, and **Ecopunk**.
+
+## 21 Zero-Heap Domain Modules (`#![forbid(unsafe_code)]`)
+
+### Core & First-Wave Biosphere Modules (11 Modules)
+1. [`arthropod`] — Zero-heap 6–16 leg arthropod gaits, exoskeleton joint limits, and 64-byte (`16 × f32`)
+physical-metre `Q42EMF64` cuticle thin-film interference & Bouligand circular polarization synthesis.
+2. [`ik_contact`] — Analytical two-bone Law-of-Cosines terrain foot-contact IK and coupled batch multi-leg solver.
+3. [`skeletal_admission`] — `SKL1` & `SKL2 (0x0304)` 6-DoF Projective Geometric Algebra (`Cl(3,0,1)`) bone motors,
+barycentric UV tendon entheses, polyaxial retinacular pulleys, and non-identity vertex lineage weight remapping.
+4. [`botanical_junction`] — Arbitrary-$N$ organ 3D space colonization, Da Vinci pipe-model radii, multi-branch
+SDF collar welding with split-UV seam pairs, and Discrete Differential Geometry (`DDG`) smooth vertex normals.
+5. [`containers_10d_m64`] — Holographic 10D v2 (`HOLO 0x0306`) checked section editing and millimetre-exact
+`M64 v3` (`GRM3`) terrain brush elevation strokes with the `0.0005 m` half-millimetre narrowing guard.
+6. [`funga_mycelium`] — 3D hyphal foraging & lateral anastomosis networks ($b_1 > 0$ Betti loops), negative-gravitropic
+fruiting-body morphogenesis, Turing-bifurcating hymenophore gills (`lamellae`), Buller's drop spore plumes,
+525 nm bioluminescent `Q42EMF64` cells, and enzymatic wood-decay modulus softening.
+7. [`hydrometeor_cryosphere`] — Marshall–Palmer rain DSD & impact impulses, fog LWC/Koschmieder visibility &
+occult fog-drip harvesting, Nakaya snow crystal habit & slope accumulation, radiative hoar frost vs. windward
+supercooled rime icing, conformal glaze ice + stalactitic icicles, black-ice friction collapse, and Stefan lake ice.
+8. [`wind_pressure_fsi`] — 3D orographic ridge speed-up & lee recirculation eddy field, dynamic pressure tensor
+$q = \frac{1}{2}\rho U^2$ & surface $C_p$, 3D canopy wake shelter cones, 4-level hierarchical tree Vogel crown
+streamlining & abscission, Kelvin–Helmholtz `honami` meadow waves, and fauna wind-lean / arthropod wind-crouch reflex.
+9. [`hydro_surface_coupling`] — 2D Saint-Venant / Manning shallow-water velocity, Froude supercritical rapids,
+obstacle bow wakes, Karman vortex streets, hydrodynamic drag/buoyancy, and Washburn porous capillary wetting
+with Lekner–Dorf internal-reflection optical darkening hysteresis.
+10. [`sky_microclimate`] — 6-band Rayleigh/Mie/Ozone spectral sky dome with Stokes `[Q,U,V]` arthropod sky-compass
+polarization for `Q42EMF64`, Beer–Lambert canopy light extinction, Penman–Monteith evaporative cooling, and
+diurnal anabatic/katabatic cold-air drainage & valley frost-hollow pooling.
+11. [`fauna_flora_extensions`] — Tetrapod, bipedal saltatorial (macropod), undulatory, and avian CPG gaits,
+isochoric volume-preserving muscle belly bulging along `SKL2` entheses, pelage/plumage wet-clumping/piloerection/frost,
+and subterranean root anchorage, fluted buttress flare, and geodesic bryophyte/lichen/epiphyte colonization.
+
+### Second-Wave Multi-Physics & Cross-Kingdom Gap-Audit Horizons (10 Modules, 40 Exact `#[repr(C)]` PODs)
+12. [`pedology_thixotropy`] (**Vector 1**) — Coussot thixotropic mud rheology, cyclic liquefaction, cavitation-bounded
+fauna IK suction mire pullout forces, Bishop–van Genuchten desiccation mud-cracking ($90^\circ$ T- to $120^\circ$ Y-junctions),
+Konrad–Morgenstern frost heave, and wombat/woylie/magnetic-termite bioturbation.
+13. [`pyro_botany`] (**Vector 2**) — Australian bushfire bark thermal insulation & charring recession, Van Wagner
+crown scorch height vs. active crown combustion, *Banksia*/*Hakea* serotinous follicle dehiscence, deep
+epicormic "fuzzy tree" & lignotuber resprouting, Modified Byram pyrocumulus (`pyroCu`) blow-up, and DeBano hydrophobic ash.
+14. [`bio_acoustics`] (**Vector 3**) — *Casuarina*/pine Aeolian needle Strouhal whistling vs. broadleaf rustle,
+raindrop underwater bubble Minnaert resonance, cicada 4-rib tymbal buckling, Orthoptera stridulation,
+anuran vocal-sac impedance matching, and nighttime inversion acoustic ducting vs. daytime lapse shadow zones.
+15. [`botanical_morph_hydraulics`] (**Vector 4**) — Vogel golden-angle spiral phyllotaxis, fern circinate vernation
+uncoiling, Pammenter–Vander Willigen ($P_{50}$) xylem cavitation & VPD leaf-wilting tensors, osmotic pulvinus
+motors (*Mimosa* thigmonasty / nyctinasty), 6-band PROSPECT-MP leaf senescence & 700 nm red-edge shift, and bark rhytidome peeling.
+16. [`capillary_intertidal`] (**Vector 5**) — Gerridae water-strider meniscus support & dipolar vortex thrust,
+Lotus Cassie–Baxter superhydrophobicity & splash crowns/Worthington jets, viscid spider silk Plateau–Rayleigh
+beading & electrostatic capture, intertidal *Avicennia* pneumatophores & Langmuir windrows, and shear-triggered
+dinoflagellate bioluminescent wakes.
+17. [`atmo_electricity_aeolian`] (**Vector 6**) — Atmospheric electric fields, Peek's law corona inception,
+spider electrostatic dragline ballooning, bumblebee floral electro-reception, Shao–Lu aeolian sand saltation
+& migrating impact ripples, Rankine dust devils, Edlén–Stull mirages, and 6-band rainbows & $22^\circ$ ice halos.
+18. [`fauna_physio_sensory`] (**Vector 7**) — Allometric mammalian/avian/insect DGC respiration cycles &
+Clausius–Clapeyron cold-air breath condensation plumes, vascular counter-current heat exchange & Band-5 LWIR
+radiators (macropod saliva-licked forearms, bilby ears), Cosserat muscular hydrostats, gecko Kendall dry-vdW
+peel & tree-frog capillary toe pads, and `L6` Cry4 quantum radical-pair magnetoreception, platypus electro-sense & pit-viper IR.
+19. [`funga_slime_lichen`] (**Vector 8**) — Tero–Alim *Physarum polycephalum* peristaltic tube network optimization,
+*Cyathus* splash-cup peridiole ballistics & funicular tetherball stem wrapping, Gray–Scott fairy rings,
+Seminara edge-limited lichen growth & oxalic acid rock etching, stinkhorn VOC fly recruitment, and *Coprinus* deliquescence.
+20. [`ecological_persistence`] (**Vector 9**) — Cole elasto-plastic vegetation trampling & `.m64` game-trail compaction,
+Couvreur epizoochory burr dispersal & pelage mud/snow loading, Australian bloodwood kino resin exudation,
+and larval IAA/cytokinin gall & green-island morphogenesis.
+21. [`biosphere_horizons`] (**Vector 10**) — Timoshenko–Reyssat hygromorph bilayer actuation (cones, *Banksia* separators,
+self-burying awns), Guenther MEGAN *Eucalyptus* BVOC blue-haze SOA, underwater CDOM tannin blackwater absorption
+& chromatic Snell's Window, Brewster-angle aquatic insect polarotaxis & Krisciunas–Schaefer nocturnal sky/airglow,
+wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling, and plant bio-electrical AP/VP + albatross dynamic soaring._
+
+**3d**
+
+- `evaluate_emf_spectral_cell` (method) — Synthesizes a physical-metre EMF v4 (`CuticleEmfSpectralCell`) optical sample at a 3D surface point `pos_m`
+- `eval_atmo_optics_wavefront` (function) — Evaluates Edlén–Stull mirage ray curvature and 4-band chromatic rainbow & $22^\circ$ ice halo radii.
+- `eval_acoustic_refraction_loss_db` (function) — Zero-heap curved-ray atmospheric attenuation, nighttime inversion ducting & forest scattering evaluator (20 Hz).
+- `evaluate_botanical_growth` (function) — Evaluates 3D space colonization, Da Vinci pipe-model cross-sectional radii ($r^n = \sum r_i^n$),
+- `unpack_normal` (method) — Unpacks the quantized surface normal vector as `[f32; 3]`.
+- `pack_normal` (method) — Quantizes and stores a surface normal vector `[f32; 3]`.
+- `sample_elevation_and_material` (method) — Evaluates smooth corridor elevation, surface normal, and material at `(wx_m, wz_m)`.
+- `synthesize_bioluminescent_emf_v4_cell` (method) — Synthesizes a 64-byte (`16 × f32`) `Q42EMF64` spectral cell for fungal bioluminescence
+- `evaluate_hydrometeor_cryosphere_effects_zero_heap` (function) — Evaluates all hydrometeor (rain, fog, snow) and cryosphere (hoar frost, rime, glaze ice, icicles,
+- `from_view_proj` (method) — Extracts normalized Gribb–Hartmann frustum planes from a column-major 4x4 `view_proj` matrix
+- `intersects_sphere` (method) — Tests whether a world-space bounding sphere intersects or lies inside the frustum.
+- `cull_frustum_and_distance` (method) — Performs frustum and distance culling with LOD selection across all `INST` records.
+- `synthesize_biome_pbr_maps` (function) — Synthesizes deterministic normal, roughness, albedo, and 6-band EMF reflectance tile buffers
+- `remap_skin_weights_by_lineage_zero_heap` (function) — Remaps skin weights across non-identity vertex lineage (e.g. after UV-atlas seam splitting)
+- `evaluate_topographic_microclimate_zero_heap` (function) — Evaluates topographic solar insolation, Beer–Lambert canopy light extinction ($I = I_0 e^{-k \cdot \text{LAI}}$),
+
+**general**
+
+- `leg_count` (method) — Number of articulating walking appendages for this body plan.
+- `enforce_limit` (method) — Enforces joint rotation limits, clamping or failing closed on NaN / invalid range.
+- `clamp_limit` (method) — Clamps an angle within the permitted joint limits.
+- `evaluate_arthropod_gait_zero_heap` (function) — Evaluates multi-leg phase-coupled gait stepping with zero heap allocations.
+- `validate` (method) — Validates physical plausibility of optical cuticle properties.
+- `evaluate_thin_film_reflectance` (method) — Evaluates thin-film interference reflectance $R \in [0.0, 1.0]$ at a specific wavelength.
+- `evaluate_iridescence_rgb` (method) — Evaluates RGB spectral iridescence `[R, G, B]` at wavelengths `[650nm, 532nm, 460nm]`.
+- `synthesize_cuticle_emf_field_zero_heap` (function) — Zero-heap batch evaluator that populates a slice of [`CuticleEmfSpectralCell`] across a 3D physical-metre grid.
+- `eval_atmo_electro_field_cell` (function) — Evaluates Peek's law corona inception, spider electrostatic ballooning lift, and bee floral bias.
+- `step_aeolian_saltation_field` (function) — Zero-heap Shao–Lu aeolian saltation flux & `.m64` (`GRM3`) ripple evolution stepper (20 Hz).
+- `step_bio_acoustic_emitters` (function) — Zero-heap bio-acoustic & aeroacoustic oscillator stepper (64 Hz).
+- `step_hygromorph_bilayers` (function) — Zero-heap Timoshenko–Reyssat hygromorph bilayer curvature & Washburn imbibition stepper (20 Hz).
+- `step_eucalypt_bvoc_blue_haze` (function) — Zero-heap Guenther MEGAN *Eucalyptus* BVOC & Blue-Haze optical depth stepper (20 Hz).
+- `eval_underwater_cdom_and_snell_window` (function) — Zero-heap underwater CDOM tannin blackwater 6-band absorption & chromatic Snell's Window evaluator.
+- `eval_brewster_polarization_and_nocturnal_sky` (function) — Zero-heap Brewster-angle Fresnel polarization & Krisciunas–Schaefer nocturnal sky radiance evaluator.
+- `step_wet_sand_dilatancy` (function) — Zero-heap wet beach sand Reynolds dilatancy footprint halo & bearing boost stepper (64 Hz).
+- `compute_pipe_model_radii_zero_heap` (function) — Computes Da Vinci pipe-model radii ($r_{\text{parent}}^n = \sum r_{\text{child}}^n$) bottom-up in zero heap.
+- `weld_multi_junction` (function) — Welds `1..=12` child branches onto a parent trunk/branch collar with SDF fillet blending,
+- `evaluate_vogel_phyllotaxis_and_vernation_zero_heap` (function) — Populates Vogel golden-angle spiral phyllotaxis primordia and evaluates fern circinate vernation curvature.
+- `step_xylem_cavitation_and_wilt` (function) — Zero-heap Pammenter–Vander Willigen xylem cavitation ($P_{50}$) & VPD leaf-wilting tensor update (20 Hz).
+- `step_dinoflagellate_bioluminescence` (function) — Zero-heap dinoflagellate wake shear-stress kinetics into `Q42EMF64` Band 1 (`Blue`, 64 Hz).
+- `inspect_holographic_10d_v2` (function) — Inspects a `.10d` v2 container without blocking Holographic 10D v2 (`HOLO 0x0306`), `SDFB`, `SKL2`,
+- `replace_10d_section_preserving_holo_v2` (function) — Replaces a section's payload of identical length inside a `.10d` v2 container while preserving
+- `apply_to_millimetre_grid_zero_heap` (method) — Evaluates the brush stroke directly onto an integer-millimetre elevation grid (`elevations_mm`),
+- `crc32c_castagnoli` (function) — Castagnoli reflected CRC-32C (`poly = 0x82F6_3B78`, init `0xFFFF_FFFF`, final XOR `0xFFFF_FFFF`).
+- `crc32c_castagnoli_update` (function) — Incremental Castagnoli CRC-32C state update (unfinalized state).
+- `to_le_bytes` (method) — Serializes this 64-byte header into canonical little-endian bytes.
+- `from_le_bytes` (method) — Safely decodes a 64-byte little-endian buffer into an [`E64Header`].
+- `compute_crc32c` (method) — Computes the Castagnoli CRC-32C covering bytes `0x00..0x38` and `0x3C..0x40`.
+- `update_crc` (method) — Recomputes and stores `header_crc32c`.
+- `validate` (method) — Validates magic, version, header size, finite bounds, and CRC-32C checksum.
+- `to_le_bytes` (method) — Serializes this 64-byte holographic record into canonical little-endian bytes.
+- `from_le_bytes` (method) — Safely decodes a 64-byte little-endian buffer into an [`E64HoloRecord`].
+- `to_le_bytes` (method) — Serializes this 64-byte LUT record into canonical little-endian bytes.
+- `from_le_bytes` (method) — Safely decodes a 64-byte little-endian buffer into an [`E64LutEntry`].
+- `compute_crc32c` (method) — Computes CRC-32C over bytes `0..60`.
+- `update_crc` (method) — Updates `entry_crc32c` with the computed CRC-32C.
+- `validate` (method) — Validates porosity bounds and CRC-32C checksum.
+- `to_le_bytes` (method) — Serializes this 64-byte point record into canonical little-endian bytes.
+- `from_le_bytes` (method) — Safely decodes a 64-byte little-endian buffer into an [`E64PointRecord`].
+- `to_le_bytes` (method) — Serializes this 64-byte chunk directory entry into canonical little-endian bytes.
+- `from_le_bytes` (method) — Safely decodes a 64-byte little-endian buffer into an [`E64ChunkDirectoryEntry`].
+- `compute_crc32c` (method) — Computes CRC-32C over bytes `0..60`.
+- `update_crc` (method) — Updates `entry_crc32c`.
+- `validate` (method) — Validates the entry CRC-32C checksum.
+- `xy_to_hilbert` (function) — Converts 2D chunk grid coordinates `(x, y)` to a 1D Hilbert index of `order` bits per axis (`1..=31`).
+- `hilbert_to_xy` (function) — Converts a 1D Hilbert index `d` back to 2D grid coordinates `(x, y)` for `order` in `1..=31`.
+- `tire_friction` (method) — Friction coefficient against rubber tires.
+- `rolling_resistance` (method) — Rolling resistance coefficient.
+- `infer_from_lithology` (method) — Infers surface material from a lithology / biome descriptor string.
+- `standard_stratigraphy` (method) — Constructs a 6-layer profile around a dominant surface horizon.
+- `surface` (method) — Returns the surface epipedon layer (`0-5 cm`).
+- `validate` (method) — Validates site coordinates, elevation bounds, rainfall, and non-empty labels.
+- `nominal_elevation_m` (method) — Nominal mid-point elevation in metres.
+- `from_sites` (method) — Constructs a corridor world from caller-supplied [`StudySiteDescriptor`] records.
+- `from_sites_json` (method) — Parses UTF-8 JSON (array of [`StudySiteDescriptor`] or `{"sites": [...]}`) into a world.
+- `assign_lod_with_hysteresis` (method) — Evaluates LOD assignment with hysteresis promotion/demotion thresholds.
+- `chunk_coord_to_hilbert` (method) — Maps signed chunk grid coordinates to 2D Hilbert index using a biased grid offset.
+- `hilbert_to_chunk_coord` (method) — Maps a 2D Hilbert index back to signed chunk grid coordinates `[cx, cz]`.
+- `update_active_resident_ring` (method) — Updates `active_resident_ring` around `(observer_x_m, observer_z_m)` with hysteresis LODs.
+- `locate_nearest_site` (method) — Finds the nearest study site and Euclidean distance in metres.
+- `new` (method) — Creates a specimen loupe dissection session for `taxon_slug` with caller-supplied organs.
+- `set_organ_peel` (method) — Applies an anatomical peel offset `[0.0, 1.0]` to an organ part.
+- `toggle_organ_visibility` (method) — Toggles visibility of a named organ layer.
+- `set_scale` (method) — Switches biological magnification scale (`1..=5`) and updates default layer visibility.
+- `new` (method) — Initializes an exploration session at the first site of `world`.
+- `step_tick` (method) — Advances the exploration session by `dt_s` seconds and refreshes the resident Hilbert ring.
+- `step_vegetation_trampling` (function) — Zero-heap Cole elasto-plastic trampling & `.m64` (`GRM3`) game-trail compaction stepper (20 Hz).
+- `step_pelage_debris_and_epizoochory` (function) — Zero-heap Couvreur epizoochory burr dispersal & pelage mud/snow loading stepper (20 Hz).
+- `step_plant_wound_kino_and_galls` (function) — Steps Australian bloodwood kino Bingham-film resin exudation & larval IAA/CK gall morphogenesis (20 Hz).
+- `evaluate_fauna_cpg_locomotion_zero_heap` (function) — Evaluates zero-heap Central Pattern Generator (`CPG`) kinematics for tetrapods, saltatorial
+- `evaluate_undulatory_spine_curvature` (function) — Evaluates serpentine / carangiform lateral spine curvature $\kappa(s, t)$ (in $\text{m}^{-1}$)
+- `evaluate_pelage_plumage_hydro_thermal_response` (function) — Evaluates mammalian pelage (fur) or avian plumage response to wetting, cold piloerection,
+- `evaluate_root_buttress_and_epiphyte_ecology` (function) — Evaluates Da Vinci root collar accumulation, fluted windward/tension buttress flare at azimuth
+- `step_fauna_respiration` (function) — Zero-heap allometric respiration cycle & Clausius–Clapeyron breath condensation stepper (64 Hz).
+- `step_vascular_thermoregulation_lwir` (function) — Evaluates vascular thermoregulation, counter-current exchange, macropod forearm saliva cooling,
+- `eval_bio_adhesive_pad_capacity` (function) — Zero-heap gecko Kendall peel / tree-frog wet-pad adhesion evaluator for `ik_contact.rs` (64 Hz).
+- `eval_quantum_and_emf_receptors` (function) — Zero-heap `L6` Cry4 quantum radical-pair magnetoreception, platypus/shark electro-sense & pit-viper IR evaluator (20 Hz).
+- `ghost_fungus_omphalotus` (method) — Preset for the Australian Ghost Fungus (*Omphalotus nidiformis*): pleurotoid fan/funnel
+- `evaluate_gravitropic_stipe_frame` (method) — Evaluates the negative-gravitropic stipe centerline `[x, y, z]` and tangent at normalized
+- `evaluate_turing_lamellae_at` (method) — Evaluates Turing-bifurcating gill (`lamellae`) count and surface relief at radial distance
+- `step_splash_cup_peridioles` (function) — Steps *Cyathus* splash-cup raindrop ballistic ejection and funicular hapteron tetherball wrapping around stems (64 Hz).
+- `step_fairy_ring_and_lichen_grid` (function) — Zero-heap 2D Gray–Scott fairy-ring PDE, Seminara lichen weathering & *Coprinus* deliquescence stepper (20 Hz).
+- `parameters` (method) — Returns `(capillary_absorption_rate, drying_rate, max_albedo_darkening_fraction, max_capillary_rise_m)`.
+- `evaluate_shallow_water_obstacle_interaction_zero_heap` (function) — Evaluates 2D Saint-Venant / Manning shallow-water channel flow and its hydrodynamic wake,
+- `evaluate_washburn_porous_wetting_and_optics` (function) — Steps Washburn porous capillary wetting & evaporative drying hysteresis, and computes the
+- `step_desiccation_fracture_network` (function) — Zero-heap desiccation crack aperture & $90^\circ$ T-to-$120^\circ$ Y-junction relaxation stepper (20 Hz).
+- `step_pyro_botany_stems` (function) — Zero-heap pyro-botanical stem heating, Van Wagner scorch/crown check & epicormic update (20 Hz).
+- `step_serotinous_follicles` (function) — Zero-heap serotinous *Banksia*/*Hakea* follicle thermal rupture & post-fire hygroscopic seed release stepper (20 Hz).
+- `evaluate_pyrocumulus_column_zero_heap` (function) — Evaluates Modified Byram convective number $N_c$, pyrocumulus (`pyroCu`) LCL blow-up, and DeBano hydrophobic ash.
+- `from_translation_axis_angle` (method) — Builds a 6-DoF transform from translation, unit rotation axis, and angle in radians.
+- `max_scale` (method) — Maximum scalar scale factor across X/Y/Z axes for conservative sphere bounds.
+- `register_archetype` (method) — Registers a Mode-A archetype (`AREF`), rejecting duplicate `archetype_id` or invalid bounds.
+- `spawn_instance` (method) — Spawns a 6-DoF transform instance (`INST`) bound to a registered `AREF` archetype.
+- `set_physiological_override` (method) — Attaches or replaces a physiological override (`IOVR`) for an existing instance.
+- `manifest_sha256_digest` (method) — Computes a deterministic SHA-256 manifest digest across `AREF`, `INST`, and `IOVR` tables.
+- `manifest_sha256_hex` (method) — Returns the hex-encoded SHA-256 manifest digest.
+- `emit_sonic_token` (function) — Emits a packed 64-bit sonic telemetry token compatible with `.q42` acoustic rings.
+- `new` (method) — Creates an empty soundscape for `sector_slug`.
+- `add_emitter` (method) — Registers an acoustic stem emitter.
+- `guild_activity_weight` (method) — Computes diurnal/wind/rain/canopy-cover modulation factor for a given guild.
+- `check_band_occupancy_collisions` (method) — Detects frequency-band masking collisions among spatially overlapping bioacoustic emitters
+- `suggest_non_colliding_freq_hz` (method) — Suggests the nearest uncolliding center frequency near `desired_hz` for `bandwidth_hz`.
+- `listener_right` (method) — Computes listener right axis from `listener_forward` and world up `[0, 1, 0]`.
+- `mix_spatial_stems` (method) — Synthesizes and mixes spatialized stereo stems into `out_l` and `out_r`.
+- `emit_tokens_for_active_stems` (method) — Emits [`SonicTokenPacket`] events for all currently audible spatial stems.
+- `new` (method) — Creates a governed chunk streamer with explicit fuel and byte budgets.
+- `classify_tier` (method) — Classifies an entry key/kind into its progressive hydration priority tier.
+- `enqueue_chunk` (method) — Enqueues a chunk/entry and sorts the schedule strictly by `(tier, offset)`.
+- `dispatch_in_flight` (method) — Transitions the next up to `max_tasks` queued entries into `InFlight` within fuel/byte budgets.
+- `admit_chunk_bytes` (method) — Verifies arrived payload bytes for `key` against length and SHA-256, updating resident state.
+- `step_hydration_frame` (method) — Convenience frame step: dispatches up to `max_tasks` queued entries and admits matching payloads.
+- `state_counts` (method) — Returns counts of `(queued, in_flight, verified_resident, failed_integrity)`.
+- `enforce_rotation` (method) — Enforces joint rotation limits across flexion/extension, abduction, and twist axes.
+- `validate` (method) — Validates that the rotor part has unit norm and satisfies the Study condition $s e_{0123} + e_{23} e_{01} + e_{31} e_{02} + e_{12} e_{03} \approx 0$.
+- `validate_hierarchy` (method) — Validates bone parent pointers, rejecting cycles, self-references, and out-of-range indices.
+- `validate_skin_weights` (function) — Validates that all skin weights are non-negative, finite, indexed within bounds,
+- `normalize_skin_weights_checked` (function) — Normalizes 4-joint skin weights, failing closed on zero weights, NaNs, or out-of-range indices.
+- `evaluate_spectral_sky_dome_and_polarization_zero_heap` (function) — Evaluates the 6-band spectral sky radiance, Rayleigh polarization pattern (including UV sky-compass
+- `parse_flora_catalog_json` (function) — Parses a UTF-8 JSON array or `{"taxa": [...]}` / `{"species": [...]}` / `{"entries": [...]}` flora manifest.
+- `parse_fauna_catalog_json` (function) — Parses a UTF-8 JSON array or `{"taxa": [...]}` / `{"species": [...]}` / `{"entries": [...]}` fauna manifest.
+- `compile_flora_catalog_manifest` (function) — Validates and compiles a caller-supplied flora slice into biophysical + `Q42EMF64` profiles.
+- `compile_fauna_catalog_manifest` (function) — Validates and compiles a caller-supplied fauna slice into biomechanical & allometric profiles.
+- `build_default_review_checklist` (function) — Builds an initial unaccepted [`SpeciesAuthoredReviewChecklist`] bound to a compiled profile.
+- `verify_species_authored_review` (function) — Verifies a [`SpeciesAuthoredReviewChecklist`] against its [`TaxonBiophysicalProfile`] fail-closed.
+- `evaluate_hierarchical_flora_wind_response` (function) — Evaluates 4-level hierarchical tree aeroelasticity (trunk/bough bend, Vogel crown streamlining
+- `evaluate_honami_meadow_wave_at` (function) — Evaluates coherent Kelvin–Helmholtz `honami` travelling wave deflection `[dx, dz]` and stalk
+
+**graph**
+
+- `eval_prospect_leaf_emf_bands` (function) — Zero-heap 6-band PROSPECT leaf reflectance/transmittance & Red-Edge Inflection Point (`REIP`) synthesizer for `Q42EMF64`.
+- `step_mycelium_foraging_and_anastomosis_zero_heap` (function) — Zero-heap 3D hyphal foraging, apical branching, and lateral anastomosis solver.
+- `step_physarum_network` (function) — Zero-heap Tero–Alim *Physarum* Poiseuille network solver (20 Hz, caller-allocated pressure scratch).
+- `new` (method) — Creates an empty sector scene graph for `sector_slug`.
+
+**numerics**
+
+- `solve_terrain_foot_contact_zero_heap` (function) — Solves zero-heap terrain-conforming foot-contact inverse kinematics.
+- `solve_arthropod_terrain_ik_batch_zero_heap` (function) — Zero-heap coupled arthropod gait + terrain foot-contact IK solver across all appendages (`6..=16` legs).
+
+**physics**
+
+- `sample_dust_devil_wind_and_dp` (function) — Zero-heap Rankine dust-devil velocity & cyclostrophic pressure perturbation query (64 Hz).
+- `step_water_strider_meniscus` (function) — Zero-heap Gerridae water-strider meniscus support & dipolar vortex propulsion stepper (64 Hz).
+- `evaluate_isochoric_muscle_belly_deformation` (function) — Evaluates volume-preserving ($\det \mathbf{F} = \lambda_1 \lambda_2 \lambda_3 = 1$) muscle belly
+- `evaluate_spore_plume_concentration` (method) — Evaluates ballistic Buller's drop basidiospore discharge range, Stokes terminal settling
+- `evaluate_fungal_wood_decay_modulus` (function) — Evaluates progressive enzymatic wood-decay softening (white-rot / brown-rot) on fallen logs
+- `step_thixotropic_mire_contact` (function) — Zero-heap Coussot thixotropic viscosity update & fauna IK mire pullout force evaluator (64 Hz).
+- `evaluate_3d_wind_pressure_field_zero_heap` (function) — Evaluates the 3D wind velocity, dynamic pressure $q = \frac{1}{2}\rho U^2$, orographic ridge
+- `evaluate_surface_pressure_coefficient_cp` (function) — Evaluates surface pressure coefficient $C_p \in [-1.2, +1.0]$ and normal pressure force per unit area
+- `evaluate_fauna_wind_posture_compensation` (function) — Evaluates aerodynamic postural compensation for terrestrial fauna & arthropods in high winds:
+
+**semantics**
+
+- `focus_organ` (method) — Focuses an organ by slug and selects its ontology CURIE.
+- `fnv1a_64` (function) — Deterministic 64-bit FNV-1a subject hash for taxon IRIs and ontology tokens.
+
+_107 undocumented functions — see `modules/crates_biosphere-authoring-forge.md`._
+
 ### `crates/bitstream-codec` — 42 functions (14 documented)
 
 _Bit-level reading and writing shared by the chronicle media codec crates.
@@ -704,7 +1680,7 @@ _Bit-level reading and writing shared by the chronicle media codec crates.
 
 _28 undocumented functions — see `modules/crates_bitstream-codec.md`._
 
-### `crates/chronicle-broadcast-containers` — 148 functions (27 documented)
+### `crates/chronicle-broadcast-containers` — 150 functions (27 documented)
 
 _SMPTE VC-3 Avid DNxHD / DNxHR broadcast intermediate frame decoder._
 
@@ -738,7 +1714,7 @@ _SMPTE VC-3 Avid DNxHD / DNxHR broadcast intermediate frame decoder._
 - `ber_length` (function) — Decode a BER length at `b[0..]`: (length, bytes used). `None` if truncated or longer than 8 bytes.
 - `write_ber4` (function) — Write a 4-byte BER length.
 
-_121 undocumented functions — see `modules/crates_chronicle-broadcast-containers.md`._
+_123 undocumented functions — see `modules/crates_chronicle-broadcast-containers.md`._
 
 ### `crates/chronicle-fiduciary-ledger` — 56 functions (19 documented)
 
@@ -876,7 +1852,7 @@ _Caption formats (SRT, WebVTT, CEA-608, CEA-708, and MacCaption MCC)._
 
 _69 undocumented functions — see `modules/crates_chronicle-timeline-interchange.md`._
 
-### `crates/color-transforms` — 288 functions (91 documented)
+### `crates/color-transforms` — 287 functions (91 documented)
 
 _Pure-Rust ICC v2/v4 color management module.
 
@@ -999,9 +1975,9 @@ built-in standard profiles, and out-of-gamut detection._
 
 - `luma709` (function) — Rec.709 luma of a linear or encoded RGB triple.
 
-_197 undocumented functions — see `modules/crates_color-transforms.md`._
+_196 undocumented functions — see `modules/crates_color-transforms.md`._
 
-### `crates/discourse-academic-tex` — 208 functions (44 documented)
+### `crates/discourse-academic-tex` — 215 functions (46 documented)
 
 _Academic bibliography utilities: identifier parsing, format conversion, and audit._
 
@@ -1047,12 +2023,14 @@ _Academic bibliography utilities: identifier parsing, format conversion, and aud
 - `scale` (method) — Font-units -> pt scale at `size` pt.
 - `width_pt` (method) — Advance of `c` in pt at `size`.
 - `save` (method) — Serialize document to valid PDF 1.5 format.
+- `save_tagged` (method) — Serialize a tagged text document with embedded fonts and tagged reading order.
+- `save_tagged_with_page_layout` (method) — Preserve the authoring recipe for lossless reflow with the same retained font.
 - `symbol_of` (function) — Greek + symbol command names -> their Unicode scalar.
 - `char_class` (function) — Class of a raw character for spacing purposes.
 - `sep` (function) — Space (in fractions of `size`) between adjacent atoms.
 - `math` (function) — Typeset a math fragment to positioned items.
 
-_164 undocumented functions — see `modules/crates_discourse-academic-tex.md`._
+_169 undocumented functions — see `modules/crates_discourse-academic-tex.md`._
 
 ### `crates/discourse-pdf-compliance` — 53 functions (16 documented)
 
@@ -1231,7 +2209,7 @@ and Informatics Fiduciary duties ensuring camera-free privacy-first physical sen
 
 _25 undocumented functions — see `modules/crates_electromagnetics-rf-sensing.md`._
 
-### `crates/geodesy-spatial-analysis` — 83 functions (38 documented)
+### `crates/geodesy-spatial-analysis` — 177 functions (95 documented)
 
 _Categorical geodesy, planetary ellipsoids, Karney WGS84 geodesic solvers, Ordinary Kriging,
 DEM morphometry, network topology, and cartographic layout.
@@ -1241,6 +2219,7 @@ and Informatics Fiduciary duties ensuring scientific precision and geographic ac
 
 **3d**
 
+- `sample_normal` (method) — Computes the upward-pointing unit surface normal `[nx_east, ny_north, nz_up]` in ENU space.
 - `forward` (method) — Forward projection: lon/lat in degrees -> planar metres east and north of centre.
 - `inverse` (method) — Inverse projection: planar metres -> lon/lat in degrees.
 - `forward` (method) — Forward projection: lon/lat degrees -> projected metres.
@@ -1249,6 +2228,7 @@ and Informatics Fiduciary duties ensuring scientific precision and geographic ac
 
 **computational geometry**
 
+- `build_geomorph_sector_mesh` (function) — Builds a LOD-stepped [`MultiScaleTerrainSectorMesh`] with upward ENU normals, UVs,
 - `geodesic_ring_area_m2` (function) — Area of a closed polygon ring on the spherical earth (square metres, always positive).
 - `geodesic_buffer_point` (function) — Buffers a single point by `distance_m` on the geodetic manifold, returning a polygon ring.
 - `segment_intersection` (function) — Returns the intersection point of two 2D segments if they intersect strictly.
@@ -1260,6 +2240,55 @@ and Informatics Fiduciary duties ensuring scientific precision and geographic ac
 - `layout_curved_line_label` (function) — Places text characters along a polyline, rotating each character to follow the line's curvature.
 - `nice_scale_distance` (function) — Computes nice distance for scale bars given a nominal distance.
 - `generate_graticule` (function) — Generates geographic graticule lines (meridians and parallels) at specified degree step.
+- `new` (method) — Creates a new borrowed view over a little-endian `i32` millimetre raster.
+- `expected_byte_len` (method) — Expected minimum byte length (`width * height * 4`), if representable.
+- `is_valid` (method) — Returns `true` when dimensions, spacing, origin, and backing byte slice are valid.
+- `cell_elevation_mm` (method) — Decodes a single cell `[col, row]` as raw little-endian `i32` millimetres.
+- `cell_elevation_m` (method) — Decodes a single cell `[col, row]` into metres (`0.001 * mm as f64`).
+- `try_sample_elevation_m` (method) — Bilinearly interpolates elevation in metres at `(easting_m, northing_m)`.
+- `sample_elevation_m` (method) — Bilinearly interpolates elevation in metres at `(easting_m, northing_m)`, returning `0.0`
+- `sample_gradient` (method) — Evaluates surface gradient `(dz/deasting, dz/dnorthing)` in metres per metre using
+- `sample_slope_ratio` (method) — Surface slope magnitude `sqrt((dz/de)^2 + (dz/dn)^2)` (rise/run).
+- `sample_slope_deg` (method) — Surface slope angle in degrees `[0, 90)`.
+- `sample_aspect_deg` (method) — Downhill aspect angle in degrees clockwise from North (`0` = North, `90` = East, `-1.0` = flat).
+- `sample_curvature` (method) — Computes second-order profile, plan, mean, and Gaussian surface curvatures at `(easting_m, northing_m)`.
+- `to_dem_grid_top_down` (method) — Converts this bottom-up millimetre DEM into a north-top `morphometry::DemGrid` in metres.
+- `from_elevations_m` (method) — Encodes a row-major slice of elevations in metres into an owned little-endian millimetre raster.
+- `as_ref` (method) — Borrows a zero-copy [`DemMillimeterRasterRef`] view over this owned buffer.
+- `encode_elevations_m_to_le_mm` (function) — Encodes elevation values in metres into little-endian `i32` millimetre bytes.
+- `generate_analytical_valley_ridge_dem` (function) — Generates a deterministic analytical valley-and-ridge millimetre DEM raster for procedural
+- `rock_density_kg_m3` (method) — Canonical lithology rock bulk density in `kg/m^3`.
+- `joint_spacing_m` (method) — Mean structural discontinuity / rock joint spacing in metres.
+- `cliff_step_benching_amplitude_m` (method) — Characteristic structural cliff-step benching amplitude in metres.
+- `talus_angle_of_repose_deg` (method) — Talus scree angle of repose in degrees.
+- `channel_modifiers` (method) — Fluvial channel, karst solution, and cobble point-bar modifiers for this lithology.
+- `physical_spec` (method) — Returns the full physical specification and mineral/biomantle palette for this regime.
+- `code` (method) — Standard horizon mnemonic code (`O`, `A1`, `A2`, `B2`, `C`, `R`).
+- `horizon_index` (method) — Zero-based stratigraphic index `0..6` from surface (`OOrganic = 0`) to bedrock (`RBedrock = 5`).
+- `rgba_for_lithology` (method) — Nominal RGBA cutaway tint modulated by parent [`LithologyRegime`].
+- `typical_bulk_density_kg_m3` (method) — Typical horizon bulk density in `kg/m^3` under the specified lithology.
+- `nominal_regolith_thicknesses_m` (method) — Nominal unweathered-to-surface soil/saprolite thicknesses `[O, A1, A2, B2, C]` in metres.
+- `evaluate_at` (method) — Evaluates a strictly monotonic 6-horizon SLGA profile at `(easting_m, northing_m)`
+- `build_subsurface_cutaway_along_transect` (function) — Builds a 6-horizon [`SubsurfaceCutawayMesh`] cross-section along an arbitrary 2D transect polyline
+- `build_subsurface_cutaway_from_dem` (function) — Convenience wrapper generating a 6-horizon [`SubsurfaceCutawayMesh`] directly from a [`DemMillimeterRasterRef`].
+- `to_local_f32_positions` (method) — Converts ENU `[f64; 3]` positions to local `[f32; 3]` positions relative to `origin_enu_m`
+- `sample_thalweg_easting_m` (function) — Evaluates the meandering river thalweg easting at a given `northing_m`.
+- `sample_thalweg_second_deriv` (function) — Evaluates second derivative `d2e/dn2` of the meandering river thalweg at `northing_m`.
+- `sample_geomorph_sector_elevation_m` (function) — Evaluates the multi-scale geomorphological terrain elevation and fluvial features
+- `new` (method) — Constructs a validated [`CubicHermiteCorridorSpline`] from explicit 3D waypoints and tangents.
+- `from_positions` (method) — Constructs a smooth $C^1$ [`CubicHermiteCorridorSpline`] from 3D positions using Catmull-Rom
+- `total_arc_length_m` (method) — Total 3D arc length of the corridor spline in metres.
+- `segment_count` (method) — Number of cubic Hermite segments.
+- `with_vertical_offset` (method) — Returns a vertically shifted copy of this spline with every waypoint elevation offset by
+- `sample_segment` (method) — Evaluates the spline on segment `seg_idx` at local parameter `u` in `[0, 1]`.
+- `sample_at_arc_length` (method) — Evaluates the corridor spline at a target 3D arc length `arc_length_m` in `[0, total_arc_length_m]`.
+- `formation_half_width_m` (method) — Half-width of the formed road platform including carriageway and shoulders (`m`).
+- `validate` (method) — Validates positive widths and batter slope ratios.
+- `default_archetype_slot_key` (method) — Canonical `.10d` `AREF` archetype slot key associated with this civil asset role.
+- `transform_local_point` (method) — Transforms a local 3D point into ENU world space using `self.pga_motor`.
+- `integrate_segment_arc_length` (function) — 5-point Gauss-Legendre quadrature of `||P'(u)||` over `[ua, ub]`.
+- `transform_point_by_pga_motor` (function) — Applies rigid $\mathcal{G}_{3,0,1}$ PGA motor `[s, e23, e31, e12, e01, e02, e03, e0123]`
+- `compute_actor_entity_hash` (function) — Deterministic 64-bit FNV-1a entity identity hash for `INST` batch indexing.
 - `haversine_m` (function) — Great-circle Haversine distance in metres between two points in degrees (lon, lat).
 - `wgs84_inverse` (function) — WGS84 geodesic inverse problem: computes distance in metres and initial/final azimuths in degrees.
 - `wgs84_direct` (function) — WGS84 geodesic direct problem: computes destination (lat, lon) and arrival azimuth from start, azimuth, and distance.
@@ -1284,6 +2313,8 @@ and Informatics Fiduciary duties ensuring scientific precision and geographic ac
 
 **graph**
 
+- `node_extent_m` (method) — Planar bounding extent `(min_easting_m, min_northing_m, max_easting_m, max_northing_m)`
+- `is_monotonic` (method) — Verifies monotonic boundary invariants (`z_top >= z_bottom` and exact adjacency).
 - `dijkstra_shortest_path` (function) — Computes the shortest route between start_node and end_node using Dijkstra's algorithm.
 - `calculate_isochrone` (function) — Computes isochrone reachable nodes from start within `max_cost` budget.
 
@@ -1292,7 +2323,14 @@ and Informatics Fiduciary duties ensuring scientific precision and geographic ac
 - `predict_kriging` (function) — Solves Ordinary Kriging linear system for a target point.
 - `solve_linear_system` (function) — In-place linear solver for `Ax = b` using Gauss-Jordan elimination with partial pivoting.
 
-_45 undocumented functions — see `modules/crates_geodesy-spatial-analysis.md`._
+**physics**
+
+- `new` (method) — Constructs a [`CorridorActorPlacement`] with exact $\mathcal{G}_{3,0,1}$ PGA rotor and motor
+- `solve_corridor_cut_and_fill_dem` (function) — Solves cut-and-fill corridor benching, prismoidal earthworks volumes, mass-haul balance,
+- `solve_corridor_cut_and_fill` (function) — Solves cut-and-fill corridor benching, exact prismoidal earthworks volumes (`m^3`),
+- `euler_enu_to_quat_wxyz` (function) — Converts ENU intrinsic `(yaw_rad around +Z, pitch_rad around -Y, roll_rad around -X for right-up bank)`
+
+_82 undocumented functions — see `modules/crates_geodesy-spatial-analysis.md`._
 
 ### `crates/gpu-command-profiler` — 72 functions (21 documented)
 
@@ -1479,11 +2517,15 @@ _Simple helpers for managing etalon state and surfaces._
 
 _27 undocumented functions — see `modules/crates_gpu-device-context.md`._
 
-### `crates/kinetics-block-simulation` — 267 functions (0 documented)
+### `crates/kinetics-block-simulation` — 269 functions (1 documented)
 
 _Standard simulation blocks library._
 
-_267 undocumented functions — see `modules/crates_kinetics-block-simulation.md`._
+**general**
+
+- `run_with_state_observer` (method) — Observe each sampled state, including the initial and terminal states.
+
+_268 undocumented functions — see `modules/crates_kinetics-block-simulation.md`._
 
 ### `crates/kinetics-continuum-multiphysics` — 95 functions (55 documented)
 
@@ -1730,7 +2772,7 @@ Grounded in UDHR Articles 19 & 27 and Informatics Fiduciary standards._
 
 _52 undocumented functions — see `modules/crates_layout-presentation-deck.md`._
 
-### `crates/locus-geospatial-codecs` — 60 functions (21 documented)
+### `crates/locus-geospatial-codecs` — 61 functions (21 documented)
 
 _Geospatial container and exchange file format codecs._
 
@@ -1758,7 +2800,7 @@ _Geospatial container and exchange file format codecs._
 - `decode_wkb` (function) — Decodes a geometry from binary WKB bytes.
 - `encode_wkb` (function) — Encodes a geometry as ISO WKB little-endian bytes.
 
-_39 undocumented functions — see `modules/crates_locus-geospatial-codecs.md`._
+_40 undocumented functions — see `modules/crates_locus-geospatial-codecs.md`._
 
 ### `crates/locus-parametric-solver` — 70 functions (11 documented)
 
@@ -1792,7 +2834,7 @@ Provides:
 
 _59 undocumented functions — see `modules/crates_locus-parametric-solver.md`._
 
-### `crates/manifold-bim-csg` — 84 functions (11 documented)
+### `crates/manifold-bim-csg` — 99 functions (21 documented)
 
 _`manifold-bim-csg`
 
@@ -1804,12 +2846,20 @@ UI-agnostic parametric BIM and solid geometry engine:
 
 **computational geometry**
 
+- `prism_from_xz_ring` (function) — Extrudes a strictly convex CCW XZ 2D quad/polygon `[p0, p1, p2, p3]` vertically `[y_min, y_max]`.
 - `volume` (function) — Signed volume of a closed triangle mesh.
 - `area` (function) — Surface area of a triangle mesh.
 - `mitre_corner` (function) — Calculates mitred corner intersection between two straight walls meeting at an angle.
 
 **general**
 
+- `box_brush` (function) — Builds an axis-aligned convex box brush `[min .. max]` with 6 normalized half-space planes.
+- `wedge_ramp_brush` (function) — Builds a convex sloped ramp wedge occupying `[min .. max]` along rise axis `0 (+X), 1 (-X), 2 (+Z), 3 (-Z)`.
+- `room_shell_brushes` (function) — Composes a convex half-space room shell (floor, ceiling, and 4 walls split around `openings`).
+- `corridor_brushes` (function) — Composes an arbitrarily oriented enclosed corridor between `start` and `end`.
+- `stairwell_brushes` (function) — Composes a straight stairwell flight (`StairStep` + top/bottom `StairLanding`) using `generate_straight_stair`.
+- `arch_brushes` (function) — Composes a semicircular vaulted masonry arch (2 piers + `segments` convex voussoir wedges).
+- `brushes_to_map_text` (function) — Serializes convex half-space brushes to a Quake/TrenchBroom-style `.map` worldspawn entity.
 - `subtract` (function) — Subtracts `void` solid from `solid`.
 - `union` (function) — Unions two solids together.
 - `intersect` (function) — Intersects two solids.
@@ -1819,7 +2869,15 @@ UI-agnostic parametric BIM and solid geometry engine:
 - `export_minimal_building` (function) — Architectural project exporter creating standard hierarchy: Project -> Site -> Building -> Storey -> Wall.
 - `generate_straight_stair` (function) — Generates a straight stair flight with uniform risers and treads.
 
-_73 undocumented functions — see `modules/crates_manifold-bim-csg.md`._
+**graph**
+
+- `brushes_to_usda_text` (function) — Emits a valid UTF-8 `.usda` ASCII USD scene graph for the compiled architectural brushes.
+
+**semantics**
+
+- `parse_map_text` (function) — Parses `.map` brush face triple-points back into normalized `ArchBrush` records.
+
+_78 undocumented functions — see `modules/crates_manifold-bim-csg.md`._
 
 ### `crates/media-isobmff` — 255 functions (71 documented)
 
@@ -1994,7 +3052,7 @@ or shipped (AGENTS.md §2)._
 
 _24 undocumented functions — see `modules/crates_media-test-support.md`._
 
-### `crates/multimodal-synthesis-schema` — 66 functions (6 documented)
+### `crates/multimodal-synthesis-schema` — 67 functions (7 documented)
 
 _`multimodal-synthesis-schema`
 
@@ -2007,6 +3065,7 @@ UI-agnostic multimodal synthesis schemas:
 
 **general**
 
+- `requires_audio_ref` (function) — Returns true if the given audio model ID requires an existing audio reference track.
 - `pending_status` (function) — Computes estimated progress percentage (0..=99) and a human-readable remaining time label.
 - `time_ago` (function) — Relative human-readable time formatting: "just now", "5 minutes ago", etc.
 - `calculate_splat_cost` (function) — Calculate the cost of a 3D Gaussian Splat / radiance field generation.
@@ -2128,6 +3187,17 @@ _Bounded metric profile authoring. Source, units and project history remain host
 - `replace` (method) — Pure successor, never a second document store or undo journal.
 
 _46 undocumented functions — see `modules/crates_profile-authoring.md`._
+
+### `crates/provenance-stego-physical` — 12 functions (2 documented)
+
+_Compact, error-corrected creation-tree anchors for manufacture and inspection._
+
+**general**
+
+- `encode_anchor` (function) — Encode the anchor in a 512-bit RS(64,32) block with fixed zero padding.
+- `decode_anchor` (function) — Decode a framed RS block. Missing or low-confidence symbols are erasures.
+
+_10 undocumented functions — see `modules/crates_provenance-stego-physical.md`._
 
 ### `crates/radiance-camera-raw` — 35 functions (14 documented)
 
@@ -2442,7 +3512,7 @@ All execution and provenance guarantees are grounded in international human righ
 
 _35 undocumented functions — see `modules/crates_surface-layered-codecs.md`._
 
-### `crates/surface-pbr-studio` — 108 functions (17 documented)
+### `crates/surface-pbr-studio` — 119 functions (22 documented)
 
 _surface-pbr-studio: UI-agnostic categorical PBR surface and radiance studio.
 
@@ -2465,7 +3535,11 @@ and Informatics Fiduciary duties._
 
 **computational geometry**
 
-- `bake_map` (function) — Bake a mesh map using BVH raycasting.
+- `mikkt_tangents_for_mesh` (function) — Derive MikkTSpace-compatible per-vertex orthogonal tangent frames `[tx, ty, tz, sign]`
+- `normal_gated_cage_raycast` (function) — Two-pass normal-gated bidirectional cage raycast against `high_mesh`:
+- `dilate_uv_gutter_jfa` (function) — Jump-Flood Voronoi UV gutter dilation (`dilate_uv_gutter_jfa`) filling invalid exterior texels
+- `bake_map` (function) — Bake a single-mesh PBR map using BVH raycasting, MikkTSpace tangent normal projection,
+- `bake_map_high_to_low` (function) — Bake a PBR map onto `low_mesh`'s UV space using two-pass normal-gated BVH raycasting against
 - `build` (method) — Build a BVH for a mesh. An empty mesh yields an empty tree.
 - `intersect` (method) — Finds the closest ray-mesh intersection.
 - `ray_triangle` (function) — Möller–Trumbore ray-triangle intersection (hits both front and back faces).
@@ -2482,7 +3556,11 @@ and Informatics Fiduciary duties._
 - `parse_brush_properties` (function) — Parses clean-room brush settings from key-value pairs.
 - `box_blur` (method) — Fast separable box blur of all channels.
 
-_91 undocumented functions — see `modules/crates_surface-pbr-studio.md`._
+**semantics**
+
+- `guard_pbr_semantic_drift` (function) — Guard linear PBR albedo and optional glTF ORM (`R=AO, G=Roughness, B=Metallic`) against
+
+_97 undocumented functions — see `modules/crates_surface-pbr-studio.md`._
 
 ### `crates/terrain-brushes` — 104 functions (13 documented)
 
@@ -2889,7 +3967,7 @@ _A [`vello_gpu`] backend for the [`anyrender`] 2D drawing abstraction_
 
 _56 undocumented functions — see `modules/crates_vector-hybrid-render-adapter.md`._
 
-### `crates/vector-hybrid-renderer` — 802 functions (209 documented)
+### `crates/vector-hybrid-renderer` — 804 functions (209 documented)
 
 _A GPU renderer for 2D vector graphics with CPU-side preprocessing.
 
@@ -3190,7 +4268,7 @@ rename._
 
 - `insert` (method) — Insert or replace a texture binding.
 
-_593 undocumented functions — see `modules/crates_vector-hybrid-renderer.md`._
+_595 undocumented functions — see `modules/crates_vector-hybrid-renderer.md`._
 
 ### `crates/vector-hybrid-shaders` — 51 functions (19 documented)
 

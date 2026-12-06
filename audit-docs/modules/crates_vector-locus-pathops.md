@@ -52,13 +52,13 @@ _Vector effects: distortion, 15 warp envelopes, and scribble hatching._
 | `line_intersection` | 4 | `crates/vector-locus-pathops/src/pathops/boolean.rs:88` | computational geometry | Line segment intersection: returns parameter t in [0, 1] for segment (p0, p1) and u in [0, 1] for (p2, p3). |
 | `flatten_subpath` | 2 | `crates/vector-locus-pathops/src/pathops/boolean.rs:106` | - | Flatten a subpath into an ordered sequence of points. |
 | `clip_polygon` | 3 | `crates/vector-locus-pathops/src/pathops/boolean.rs:122` | computational geometry | Greiner-Hormann polygon clipping between two simple polygons. |
-| `rings_to_path` | 2 | `crates/vector-locus-pathops/src/pathops/boolean.rs:423` | computational geometry | Convert clipped polygon rings into smooth cubic Bézier subpaths. |
-| `boolean` | 3 | `crates/vector-locus-pathops/src/pathops/boolean.rs:496` | - | Execute a binary boolean operation on two paths. |
-| `unite_all` | 1 | `crates/vector-locus-pathops/src/pathops/boolean.rs:537` | - | Execute N-ary union of all input paths. |
-| `normalize` | 2 | `crates/vector-locus-pathops/src/pathops/boolean.rs:549` | - | Normalize path by removing degenerate slivers. |
-| `boolean_union_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:565` | - |  |
-| `boolean_intersect_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:575` | - |  |
-| `boolean_difference_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:585` | - |  |
+| `rings_to_path` | 2 | `crates/vector-locus-pathops/src/pathops/boolean.rs:418` | computational geometry | Convert clipped polygon rings into smooth cubic Bézier subpaths. |
+| `boolean` | 3 | `crates/vector-locus-pathops/src/pathops/boolean.rs:491` | - | Execute a binary boolean operation on two paths. |
+| `unite_all` | 1 | `crates/vector-locus-pathops/src/pathops/boolean.rs:532` | - | Execute N-ary union of all input paths. |
+| `normalize` | 2 | `crates/vector-locus-pathops/src/pathops/boolean.rs:544` | - | Normalize path by removing degenerate slivers. |
+| `boolean_union_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:560` | - |  |
+| `boolean_intersect_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:570` | - |  |
+| `boolean_difference_rectangles` | 0 | `crates/vector-locus-pathops/src/pathops/boolean.rs:580` | - |  |
 | `impl Default for SimplifyOptions::default` | 0 | `crates/vector-locus-pathops/src/pathops/edit.rs:23` | - |  |
 | `simplify` | 2 | `crates/vector-locus-pathops/src/pathops/edit.rs:33` | - | Simplify with default corner threshold (30°). |
 | `impl Seg::line` | 2 | `crates/vector-locus-pathops/src/pathops/edit.rs:44` | - |  |

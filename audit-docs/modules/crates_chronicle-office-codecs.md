@@ -14,25 +14,25 @@ _Document interchange codecs (Markdown, HTML, RTF, LaTeX)._
 
 | function | arity | location | domains | doc |
 |---|---|---|---|---|
-| `to_html` | 1 | `crates/chronicle-office-codecs/src/document/html.rs:10` | semantics | Serialize a `FlowDoc` to clean, semantic HTML5. |
-| `write_html_inlines` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:89` | - |  |
-| `parse_html` | 1 | `crates/chronicle-office-codecs/src/document/html.rs:161` | - | Parse HTML string into a `FlowDoc`. |
-| `find_tag_recursive` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:179` | - |  |
-| `extract_flow_blocks` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:193` | - |  |
-| `extract_inlines_from_html` | 3 | `crates/chronicle-office-codecs/src/document/html.rs:258` | - |  |
-| `to_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:9` | - | Export a `FlowDoc` to standard LaTeX source. |
-| `write_latex_inlines` | 2 | `crates/chronicle-office-codecs/src/document/latex.rs:105` | - |  |
-| `escape_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:156` | - |  |
-| `parse_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:177` | - | Simple parser for LaTeX `.tex` documents into `FlowDoc`. |
+| `to_html` | 1 | `crates/chronicle-office-codecs/src/document/html.rs:9` | semantics | Serialize a `FlowDoc` to clean, semantic HTML5. |
+| `write_html_inlines` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:88` | - |  |
+| `parse_html` | 1 | `crates/chronicle-office-codecs/src/document/html.rs:160` | - | Parse HTML string into a `FlowDoc`. |
+| `find_tag_recursive` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:178` | - |  |
+| `extract_flow_blocks` | 2 | `crates/chronicle-office-codecs/src/document/html.rs:192` | - |  |
+| `extract_inlines_from_html` | 3 | `crates/chronicle-office-codecs/src/document/html.rs:257` | - |  |
+| `to_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:6` | - | Export a `FlowDoc` to standard LaTeX source. |
+| `write_latex_inlines` | 2 | `crates/chronicle-office-codecs/src/document/latex.rs:102` | - |  |
+| `escape_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:153` | - |  |
+| `parse_latex` | 1 | `crates/chronicle-office-codecs/src/document/latex.rs:174` | - | Simple parser for LaTeX `.tex` documents into `FlowDoc`. |
 | `parse_markdown` | 1 | `crates/chronicle-office-codecs/src/document/markdown.rs:10` | - | Parse a Markdown string into a `FlowDoc`. |
 | `parse_inlines` | 1 | `crates/chronicle-office-codecs/src/document/markdown.rs:178` | - | Parse inline formatting: bold, italic, code, link, inline math. |
 | `to_markdown` | 1 | `crates/chronicle-office-codecs/src/document/markdown.rs:297` | - | Serialize a `FlowDoc` to CommonMark / GFM Markdown. |
 | `cell_text` | 1 | `crates/chronicle-office-codecs/src/document/markdown.rs:387` | - |  |
 | `write_inlines` | 2 | `crates/chronicle-office-codecs/src/document/markdown.rs:400` | - |  |
-| `to_rtf` | 1 | `crates/chronicle-office-codecs/src/document/rtf.rs:8` | - | Serialize a `FlowDoc` to standard RTF 1.5. |
-| `write_rtf_inlines` | 2 | `crates/chronicle-office-codecs/src/document/rtf.rs:59` | - |  |
-| `escape_rtf` | 2 | `crates/chronicle-office-codecs/src/document/rtf.rs:110` | - |  |
-| `parse_rtf` | 1 | `crates/chronicle-office-codecs/src/document/rtf.rs:129` | - | Simple parser for RTF 1.5 files into `FlowDoc`. |
+| `to_rtf` | 1 | `crates/chronicle-office-codecs/src/document/rtf.rs:6` | - | Serialize a `FlowDoc` to standard RTF 1.5. |
+| `write_rtf_inlines` | 2 | `crates/chronicle-office-codecs/src/document/rtf.rs:57` | - |  |
+| `escape_rtf` | 2 | `crates/chronicle-office-codecs/src/document/rtf.rs:108` | - |  |
+| `parse_rtf` | 1 | `crates/chronicle-office-codecs/src/document/rtf.rs:127` | - | Simple parser for RTF 1.5 files into `FlowDoc`. |
 | `impl FlowInline::plain_text` | 1 | `crates/chronicle-office-codecs/src/flow/model.rs:28` | - |  |
 | `impl FlowInline::text_content` | 1 | `crates/chronicle-office-codecs/src/flow/model.rs:32` | - |  |
 | `impl FlowPara::new` | 1 | `crates/chronicle-office-codecs/src/flow/model.rs:68` | - |  |

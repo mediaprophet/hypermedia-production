@@ -145,25 +145,25 @@ _Calculation engine: DAG recalculation, evaluator, workbook model._
 | `impl fmt::Display for LexError::fmt` | 2 | `crates/chronicle-tabular-engine/src/formula/lexer.rs:42` | - |  |
 | `is_word_char` | 1 | `crates/chronicle-tabular-engine/src/formula/lexer.rs:49` | - |  |
 | `tokenize` | 1 | `crates/chronicle-tabular-engine/src/formula/lexer.rs:53` | - |  |
-| `impl fmt::Display for ParseError::fmt` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:18` | - |  |
-| `parse` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:25` | - |  |
-| `filter_spaces` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:37` | - |  |
-| `impl Parser::peek` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:47` | - |  |
-| `impl Parser::pos` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:51` | - |  |
-| `impl Parser::next` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:55` | - |  |
-| `impl Parser::err` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:65` | - |  |
-| `impl Parser::expr` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:72` | - |  |
-| `impl Parser::primary` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:118` | - |  |
-| `normalize_function_name` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:238` | - |  |
-| `parse_cell_reference` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:248` | - |  |
-| `parse_col_reference` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:256` | - |  |
-| `print` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:8` | - |  |
-| `needs_quotes` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:14` | - |  |
-| `quote_sheet` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:25` | - |  |
-| `sheet_prefix` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:33` | - |  |
-| `anchor_a1` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:48` | - |  |
-| `reference_a1` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:58` | - |  |
-| `write_expr` | 3 | `crates/chronicle-tabular-engine/src/formula/printer.rs:78` | - |  |
+| `impl fmt::Display for ParseError::fmt` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:17` | - |  |
+| `parse` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:24` | - |  |
+| `filter_spaces` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:36` | - |  |
+| `impl Parser::peek` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:46` | - |  |
+| `impl Parser::pos` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:50` | - |  |
+| `impl Parser::next` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:54` | - |  |
+| `impl Parser::err` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:64` | - |  |
+| `impl Parser::expr` | 2 | `crates/chronicle-tabular-engine/src/formula/parser.rs:71` | - |  |
+| `impl Parser::primary` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:117` | - |  |
+| `normalize_function_name` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:237` | - |  |
+| `parse_cell_reference` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:247` | - |  |
+| `parse_col_reference` | 1 | `crates/chronicle-tabular-engine/src/formula/parser.rs:255` | - |  |
+| `print` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:7` | - |  |
+| `needs_quotes` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:13` | - |  |
+| `quote_sheet` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:24` | - |  |
+| `sheet_prefix` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:32` | - |  |
+| `anchor_a1` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:47` | - |  |
+| `reference_a1` | 1 | `crates/chronicle-tabular-engine/src/formula/printer.rs:57` | - |  |
+| `write_expr` | 3 | `crates/chronicle-tabular-engine/src/formula/printer.rs:77` | - |  |
 | `sequence` | 1 | `crates/chronicle-tabular-engine/src/functions/dynamic.rs:7` | - |  |
 | `filter` | 1 | `crates/chronicle-tabular-engine/src/functions/dynamic.rs:30` | - |  |
 | `unique` | 1 | `crates/chronicle-tabular-engine/src/functions/dynamic.rs:94` | - |  |
@@ -269,10 +269,10 @@ _Calculation engine: DAG recalculation, evaluator, workbook model._
 | `fixed_from_digits` | 3 | `crates/chronicle-tabular-engine/src/numfmt/decimal.rs:18` | - |  |
 | `fixed` | 2 | `crates/chronicle-tabular-engine/src/numfmt/decimal.rs:64` | - |  |
 | `format_general_fit` | 2 | `crates/chronicle-tabular-engine/src/numfmt/decimal.rs:72` | - |  |
-| `impl Default for NumberFormat::default` | 0 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:24` | - |  |
-| `impl NumberFormat::parse` | 1 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:30` | - |  |
-| `impl NumberFormat::general` | 0 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:38` | - |  |
-| `impl NumberFormat::format` | 3 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:42` | - |  |
+| `impl Default for NumberFormat::default` | 0 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:23` | - |  |
+| `impl NumberFormat::parse` | 1 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:29` | - |  |
+| `impl NumberFormat::general` | 0 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:37` | - |  |
+| `impl NumberFormat::format` | 3 | `crates/chronicle-tabular-engine/src/numfmt/mod.rs:41` | - |  |
 | `impl DatePart::is_calendar` | 1 | `crates/chronicle-tabular-engine/src/numfmt/parse.rs:18` | - |  |
 | `impl Tok::literal_text` | 1 | `crates/chronicle-tabular-engine/src/numfmt/parse.rs:40` | - |  |
 | `parse_sections` | 1 | `crates/chronicle-tabular-engine/src/numfmt/parse.rs:89` | - |  |

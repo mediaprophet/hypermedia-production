@@ -64,11 +64,11 @@ and Informatics Fiduciary duties._
 | `area_text_layout_wraps_lines` | 0 | `crates/vector-glyph-shaping/src/layout.rs:266` | - |  |
 | `text_on_path_positions_glyphs` | 0 | `crates/vector-glyph-shaping/src/layout.rs:275` | - |  |
 | `full_typography_pipeline_smoke` | 0 | `crates/vector-glyph-shaping/src/lib.rs:41` | - |  |
-| `calc_table_checksum` | 1 | `crates/vector-glyph-shaping/src/subset.rs:18` | - | Calculate OpenType table checksum (sum of big-endian u32 words). |
-| `parse_sfnt_directory` | 1 | `crates/vector-glyph-shaping/src/subset.rs:34` | - | Parse the SFNT table directory from raw font bytes. |
-| `build_sfnt_font` | 2 | `crates/vector-glyph-shaping/src/subset.rs:91` | - | Assemble a valid standalone SFNT font binary from a set of table records. |
-| `table_checksum_calculation` | 0 | `crates/vector-glyph-shaping/src/subset.rs:143` | - |  |
-| `build_and_parse_sfnt_roundtrip` | 0 | `crates/vector-glyph-shaping/src/subset.rs:150` | - |  |
+| `calc_table_checksum` | 1 | `crates/vector-glyph-shaping/src/subset.rs:16` | - | Calculate OpenType table checksum (sum of big-endian u32 words). |
+| `parse_sfnt_directory` | 1 | `crates/vector-glyph-shaping/src/subset.rs:32` | - | Parse the SFNT table directory from raw font bytes. |
+| `build_sfnt_font` | 2 | `crates/vector-glyph-shaping/src/subset.rs:89` | - | Assemble a valid standalone SFNT font binary from a set of table records. |
+| `table_checksum_calculation` | 0 | `crates/vector-glyph-shaping/src/subset.rs:141` | - |  |
+| `build_and_parse_sfnt_roundtrip` | 0 | `crates/vector-glyph-shaping/src/subset.rs:148` | - |  |
 | `story` | 1 | `crates/vector-glyph-shaping/src/thread.rs:32` | - | Join all frame slices back into the full story text. |
 | `distribute` | 2 | `crates/vector-glyph-shaping/src/thread.rs:49` | - | Distribute a sequence of story runs across linked text frames in thread order. |
 | `distribute_and_rejoin_story` | 0 | `crates/vector-glyph-shaping/src/thread.rs:114` | - |  |

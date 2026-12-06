@@ -1,4 +1,4 @@
-﻿//! VibeScript ABI FuncDescriptor tables, sub-namespace descriptors, and HypermediaOntologyProvider.
+//! VibeScript ABI FuncDescriptor tables, sub-namespace descriptors, and HypermediaOntologyProvider.
 
 use super::ONTOLOGY_NQUINS;
 
@@ -37,6 +37,7 @@ const fn functions_in<const N: usize>(sub_id: u16) -> [FuncDescriptor; N] {
     functions
 }
 
+#[allow(long_running_const_eval)]
 static SUB_NAMESPACES: &[SubNamespaceDescriptor] = &[
     SubNamespaceDescriptor {
         name: "locus",
@@ -382,6 +383,81 @@ static SUB_NAMESPACES: &[SubNamespaceDescriptor] = &[
         name: "biology",
         sub_id: 69,
         functions: &functions_in::<{ function_count(69) }>(69),
+    },
+    SubNamespaceDescriptor {
+        name: "openworld",
+        sub_id: 70,
+        functions: &functions_in::<{ function_count(70) }>(70),
+    },
+    SubNamespaceDescriptor {
+        name: "zoology",
+        sub_id: 71,
+        functions: &functions_in::<{ function_count(71) }>(71),
+    },
+    SubNamespaceDescriptor {
+        name: "microbiology",
+        sub_id: 72,
+        functions: &functions_in::<{ function_count(72) }>(72),
+    },
+    SubNamespaceDescriptor {
+        name: "genomics",
+        sub_id: 73,
+        functions: &functions_in::<{ function_count(73) }>(73),
+    },
+    SubNamespaceDescriptor {
+        name: "oceanography",
+        sub_id: 74,
+        functions: &functions_in::<{ function_count(74) }>(74),
+    },
+    SubNamespaceDescriptor {
+        name: "meteorology",
+        sub_id: 75,
+        functions: &functions_in::<{ function_count(75) }>(75),
+    },
+    SubNamespaceDescriptor {
+        name: "geology",
+        sub_id: 76,
+        functions: &functions_in::<{ function_count(76) }>(76),
+    },
+    SubNamespaceDescriptor {
+        name: "agronomy",
+        sub_id: 77,
+        functions: &functions_in::<{ function_count(77) }>(77),
+    },
+    SubNamespaceDescriptor {
+        name: "evolution",
+        sub_id: 78,
+        functions: &functions_in::<{ function_count(78) }>(78),
+    },
+    SubNamespaceDescriptor {
+        name: "robotics",
+        sub_id: 79,
+        functions: &functions_in::<{ function_count(79) }>(79),
+    },
+    SubNamespaceDescriptor {
+        name: "materials",
+        sub_id: 80,
+        functions: &functions_in::<{ function_count(80) }>(80),
+    },
+    SubNamespaceDescriptor {
+        name: "ergonomics",
+        sub_id: 81,
+        functions: &functions_in::<{ function_count(81) }>(81),
+    },
+    SubNamespaceDescriptor {
+        name: "urbanism",
+        sub_id: 82,
+        functions: &functions_in::<{ function_count(82) }>(82),
+    },
+    SubNamespaceDescriptor {
+        name: "relativity",
+        sub_id: 83,
+        functions: &functions_in::<{ function_count(83) }>(83),
+    },
+    SubNamespaceDescriptor {
+        name: "chemosensory",
+        sub_id: 84,
+        functions: &functions_in::<{ function_count(84) }>(84),
     },
 ];
 

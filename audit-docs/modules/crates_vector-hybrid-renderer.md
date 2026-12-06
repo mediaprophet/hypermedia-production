@@ -248,33 +248,33 @@ rename._
 | `splitter_omits_unneeded_edge_parts` | 0 | `crates/vector-hybrid-renderer/src/rect.rs:282` | graph |  |
 | `splitter_handles_large_rect_with_only_vertical_aa` | 0 | `crates/vector-hybrid-renderer/src/rect.rs:299` | 2d |  |
 | `splitter_keeps_large_aligned_rect_as_single_main_rect` | 0 | `crates/vector-hybrid-renderer/src/rect.rs:316` | 2d |  |
-| `impl ClearSettings<'_>::clear_color` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:45` | - |  |
-| `impl Default for ClearSettings<'_>::default` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:56` | - |  |
-| `impl DeviceLimits::resource_texture_dimension_2d` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:71` | - |  |
-| `impl ScratchTexture<T>::new` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:104` | - |  |
-| `impl ScratchTexture<T>::get` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:108` | - |  |
-| `impl MemorySettings::normalize` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:140` | - |  |
-| `impl LayersConfig::required_intermediate_texture_size` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:166` | - |  |
-| `device_limits` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:227` | - |  |
-| `normalize_memory_settings_clamps_atlas_dimensions_to_backend_limits` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:234` | - |  |
-| `resource_texture_dimension_is_capped_at_4k` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:254` | - |  |
-| `normalize_memory_settings_allows_lazy_initial_atlas_allocation` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:260` | - |  |
-| `normalize_memory_settings_clamps_minimum_to_maximum` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:279` | - |  |
-| `normalize_memory_settings_clamps_layer_sizes_to_backend_limit` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:302` | - |  |
-| `required_intermediate_texture_size_rejects_oversized_layers` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:322` | - |  |
-| `required_intermediate_texture_size_rejects_filter_padding_overflow` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:344` | - |  |
-| `texels` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:468` | - |  |
-| `impl GpuEncodedPaint::as_bytes` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:486` | - | Returns the byte representation of this paint. |
-| `impl GpuEncodedPaint::size_texels` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:497` | - | Number of `RGBA32Uint` texels occupied by this paint. |
-| `impl GpuEncodedPaint::serialize_to_buffer` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:508` | - | Serialize paint enums directly into the provided buffer. Returns the number of bytes written. |
-| `pack_texture_width_and_extend_mode` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:638` | - | Pack `extend_mode` and `texture_width` into a single u32. |
-| `pack_radial_kind_and_swapped` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:651` | - | Pack radial gradient `kind` and `f_is_swapped` into a single u32. |
-| `pack_image_size` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:661` | - | Pack image `width` and `height` into a single u32. |
-| `pack_image_offset` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:669` | - | Pack image offset coordinates `x` and `y` into a single u32. |
-| `pack_image_params` | 3 | `crates/vector-hybrid-renderer/src/render/common.rs:678` | - | Pack image `quality` and extend modes into a single u32. |
-| `pack_tint` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:690` | - | Pack an optional [`Tint`](vello_common::paint::Tint) into a (`tint_color_u32`, `tint_mode_u32`) pair for the GPU. |
-| `maybe_warn_about_webgl_feature_conflict` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:704` | - |  |
-| `maybe_warn_about_webgl_feature_conflict` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:722` | - |  |
+| `impl ClearSettings<'_>::clear_color` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:46` | - |  |
+| `impl Default for ClearSettings<'_>::default` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:57` | - |  |
+| `impl DeviceLimits::resource_texture_dimension_2d` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:72` | - |  |
+| `impl ScratchTexture<T>::new` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:105` | - |  |
+| `impl ScratchTexture<T>::get` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:109` | - |  |
+| `impl MemorySettings::normalize` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:141` | - |  |
+| `impl LayersConfig::required_intermediate_texture_size` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:167` | - |  |
+| `device_limits` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:228` | - |  |
+| `normalize_memory_settings_clamps_atlas_dimensions_to_backend_limits` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:235` | - |  |
+| `resource_texture_dimension_is_capped_at_4k` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:255` | - |  |
+| `normalize_memory_settings_allows_lazy_initial_atlas_allocation` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:261` | - |  |
+| `normalize_memory_settings_clamps_minimum_to_maximum` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:280` | - |  |
+| `normalize_memory_settings_clamps_layer_sizes_to_backend_limit` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:303` | - |  |
+| `required_intermediate_texture_size_rejects_oversized_layers` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:323` | - |  |
+| `required_intermediate_texture_size_rejects_filter_padding_overflow` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:345` | - |  |
+| `texels` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:471` | - |  |
+| `impl GpuEncodedPaint::as_bytes` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:490` | - | Returns the byte representation of this paint. |
+| `impl GpuEncodedPaint::size_texels` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:501` | - | Number of `RGBA32Uint` texels occupied by this paint. |
+| `impl GpuEncodedPaint::serialize_to_buffer` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:512` | - | Serialize paint enums directly into the provided buffer. Returns the number of bytes written. |
+| `pack_texture_width_and_extend_mode` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:645` | - | Pack `extend_mode` and `texture_width` into a single u32. |
+| `pack_radial_kind_and_swapped` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:659` | - | Pack radial gradient `kind` and `f_is_swapped` into a single u32. |
+| `pack_image_size` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:670` | - | Pack image `width` and `height` into a single u32. |
+| `pack_image_offset` | 2 | `crates/vector-hybrid-renderer/src/render/common.rs:679` | - | Pack image offset coordinates `x` and `y` into a single u32. |
+| `pack_image_params` | 3 | `crates/vector-hybrid-renderer/src/render/common.rs:689` | - | Pack image `quality` and extend modes into a single u32. |
+| `pack_tint` | 1 | `crates/vector-hybrid-renderer/src/render/common.rs:702` | - | Pack an optional [`Tint`](vello_common::paint::Tint) into a (`tint_color_u32`, `tint_mode_u32`) pair for the GPU. |
+| `maybe_warn_about_webgl_feature_conflict` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:716` | - |  |
+| `maybe_warn_about_webgl_feature_conflict` | 0 | `crates/vector-hybrid-renderer/src/render/common.rs:734` | - |  |
 | `impl TextureBindings::new` | 0 | `crates/vector-hybrid-renderer/src/render/etalon/mod.rs:96` | - | Create an empty binding map. |
 | `impl TextureBindings::insert` | 3 | `crates/vector-hybrid-renderer/src/render/etalon/mod.rs:121` | - | Insert or replace a texture binding. |
 | `impl TextureBindings::get` | 2 | `crates/vector-hybrid-renderer/src/render/etalon/mod.rs:127` | - | Get a texture binding. |
@@ -602,7 +602,9 @@ rename._
 | `reset_and_resize_updates_scene_size` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:953` | - |  |
 | `empty_generated_path_is_not_recorded` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:972` | - |  |
 | `zero_area_external_texture_rect_is_a_noop` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:983` | 2d |  |
-| `glyph_atlas_resources_are_lazy` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:1000` | - |  |
+| `minimal_test_ttf` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:999` | - |  |
+| `push_table` | 3 | `crates/vector-hybrid-renderer/src/scene.rs:1003` | - |  |
+| `glyph_atlas_resources_are_lazy` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:1108` | - |  |
 | `impl Atlases::new` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:34` | - |  |
 | `impl Atlases::scratch_texture` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:42` | - |  |
 | `impl Atlases::texture_size` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:46` | - |  |
@@ -708,35 +710,35 @@ rename._
 | `impl Rounds::bind_at_or_after` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:91` | - | Bind the required texture pages in the first compatible round at or after `point`. |
 | `impl Rounds::validate` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:130` | - | Validate the texture-binding invariants assumed by the render backends. |
 | `impl Round::layer_passes` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:151` | - |  |
-| `impl Round::root_draw_pass` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:192` | - |  |
-| `impl Round::clear_passes` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:216` | - |  |
-| `impl Round::root_draw_mut` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:233` | - |  |
-| `impl Round::layer_draw_mut` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:237` | - |  |
-| `impl Round::push_blend_op` | 4 | `crates/vector-hybrid-renderer/src/schedule/round.rs:241` | - |  |
-| `impl Round::push_filter_op` | 4 | `crates/vector-hybrid-renderer/src/schedule/round.rs:253` | - |  |
-| `impl Round::validate` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:269` | - | Validate the bindings required by this round's scheduled work. |
-| `impl RoundStage::draw` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:361` | - |  |
-| `impl RoundStage::filter` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:368` | - |  |
-| `impl RoundStage::blend` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:375` | - |  |
-| `impl SchedulePoint::start` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:394` | - |  |
-| `impl SchedulePoint::after` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:402` | - | Return the first occurrence of `stage` strictly after this point. |
-| `impl SchedulePoint::after_or_at` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:417` | - | Return the first occurrence of `stage` at or after this point. |
-| `impl FilterTextureRegions::new` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:493` | - |  |
-| `impl FilterTextureRegions::round_bindings` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:500` | - |  |
-| `layer_id` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:551` | - |  |
-| `region` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:555` | - |  |
-| `layer_region` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:562` | - |  |
-| `filter_op` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:569` | - |  |
-| `schedule_point_stage_occurrences` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:581` | - |  |
-| `unused_bindings_do_not_resolve_passes` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:619` | - |  |
-| `pass_iterators_skip_empty_parities` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:632` | - |  |
-| `validator_accepts_bound_work` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:661` | - |  |
-| `validator_rejects_unbound_layer_pass` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:679` | - |  |
-| `validator_rejects_unbound_clear` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:692` | - |  |
-| `binding_conflicts_even` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:701` | - |  |
-| `binding_conflicts_odd` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:740` | - |  |
-| `binding_conflicts_skip_rounds` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:773` | - |  |
-| `operation_ranges` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:802` | - |  |
+| `impl Round::root_draw_pass` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:193` | - |  |
+| `impl Round::clear_passes` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:217` | - |  |
+| `impl Round::root_draw_mut` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:234` | - |  |
+| `impl Round::layer_draw_mut` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:238` | - |  |
+| `impl Round::push_blend_op` | 4 | `crates/vector-hybrid-renderer/src/schedule/round.rs:242` | - |  |
+| `impl Round::push_filter_op` | 4 | `crates/vector-hybrid-renderer/src/schedule/round.rs:254` | - |  |
+| `impl Round::validate` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:270` | - | Validate the bindings required by this round's scheduled work. |
+| `impl RoundStage::draw` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:362` | - |  |
+| `impl RoundStage::filter` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:369` | - |  |
+| `impl RoundStage::blend` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:376` | - |  |
+| `impl SchedulePoint::start` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:395` | - |  |
+| `impl SchedulePoint::after` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:403` | - | Return the first occurrence of `stage` strictly after this point. |
+| `impl SchedulePoint::after_or_at` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:418` | - | Return the first occurrence of `stage` at or after this point. |
+| `impl FilterTextureRegions::new` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:494` | - |  |
+| `impl FilterTextureRegions::round_bindings` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:501` | - |  |
+| `layer_id` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:552` | - |  |
+| `region` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:556` | - |  |
+| `layer_region` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:563` | - |  |
+| `filter_op` | 1 | `crates/vector-hybrid-renderer/src/schedule/round.rs:570` | - |  |
+| `schedule_point_stage_occurrences` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:582` | - |  |
+| `unused_bindings_do_not_resolve_passes` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:620` | - |  |
+| `pass_iterators_skip_empty_parities` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:633` | - |  |
+| `validator_accepts_bound_work` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:662` | - |  |
+| `validator_rejects_unbound_layer_pass` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:680` | - |  |
+| `validator_rejects_unbound_clear` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:693` | - |  |
+| `binding_conflicts_even` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:702` | - |  |
+| `binding_conflicts_odd` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:741` | - |  |
+| `binding_conflicts_skip_rounds` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:774` | - |  |
+| `operation_ranges` | 0 | `crates/vector-hybrid-renderer/src/schedule/round.rs:803` | - |  |
 | `probe_scene_uses_depth_buffer_when_enabled` | 0 | `crates/vector-hybrid-renderer/src/schedule/schedule_tests.rs:18` | - |  |
 | `intermediate_texture_requirements_validate_limit` | 0 | `crates/vector-hybrid-renderer/src/schedule/schedule_tests.rs:38` | - |  |
 | `blend_case` | 0 | `crates/vector-hybrid-renderer/src/schedule/schedule_tests.rs:90` | - |  |

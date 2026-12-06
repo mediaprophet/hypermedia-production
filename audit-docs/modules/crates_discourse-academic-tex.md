@@ -23,9 +23,9 @@ _Academic bibliography utilities: identifier parsing, format conversion, and aud
 | `looks_like_arxiv` | 1 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:54` | - |  |
 | `arxiv_body` | 1 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:68` | - |  |
 | `parse_identifier` | 1 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:76` | - | Parse any pasted identifier into a normalized [`Ident`]. |
-| `doi_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:148` | - |  |
-| `arxiv_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:156` | - |  |
-| `pubmed_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:163` | - |  |
+| `doi_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:153` | - |  |
+| `arxiv_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:161` | - |  |
+| `pubmed_forms` | 0 | `crates/discourse-academic-tex/src/bibliography/identifiers.rs:168` | - |  |
 | `sniff` | 1 | `crates/discourse-academic-tex/src/bibliography/import.rs:19` | - | Sniff source format: JSON openers -> CSL-JSON, `TY  -` tagged lines -> RIS. |
 | `bibval` | 1 | `crates/discourse-academic-tex/src/bibliography/import.rs:36` | - | BibTeX-safe value: braces kept balanced. |
 | `emit` | 3 | `crates/discourse-academic-tex/src/bibliography/import.rs:58` | - | Emit `@kind{key, fields…}` from `(name, value)` pairs. |
@@ -186,20 +186,27 @@ _Academic bibliography utilities: identifier parsing, format conversion, and aud
 | `impl Page::new` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:287` | - |  |
 | `impl Page::text` | 6 | `crates/discourse-academic-tex/src/texpdf.rs:290` | - |  |
 | `impl Page::rule` | 5 | `crates/discourse-academic-tex/src/texpdf.rs:293` | - |  |
-| `impl Doc::new` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:306` | - |  |
-| `impl Doc::font` | 4 | `crates/discourse-academic-tex/src/texpdf.rs:310` | - |  |
-| `impl Doc::add_page` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:315` | - |  |
-| `impl Doc::save` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:320` | - | Serialize document to valid PDF 1.5 format. |
-| `impl Default for Doc::default` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:395` | - |  |
-| `out_as_string` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:400` | - |  |
-| `impl std::fmt::Write for OutString<'_>::write_str` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:407` | - |  |
-| `stream` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:413` | - |  |
-| `widths_array` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:422` | - |  |
-| `tounicode_stream` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:437` | - |  |
-| `page_stream` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:459` | - |  |
-| `document_shape_is_valid_pdf` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:482` | - |  |
-| `empty_doc_is_an_error` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:497` | - |  |
-| `hostile_font_bytes_error_not_panic` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:502` | - |  |
+| `impl Doc::new` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:323` | - |  |
+| `impl Doc::font` | 4 | `crates/discourse-academic-tex/src/texpdf.rs:327` | - |  |
+| `impl Doc::add_page` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:332` | - |  |
+| `impl Doc::save` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:337` | - | Serialize document to valid PDF 1.5 format. |
+| `impl Doc::save_tagged` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:342` | - | Serialize a tagged text document with embedded fonts and tagged reading order. |
+| `impl Doc::save_tagged_with_page_layout` | 3 | `crates/discourse-academic-tex/src/texpdf.rs:348` | - | Preserve the authoring recipe for lossless reflow with the same retained font. |
+| `impl Doc::save_tagged_inner` | 3 | `crates/discourse-academic-tex/src/texpdf.rs:363` | - |  |
+| `impl Doc::save_inner` | 3 | `crates/discourse-academic-tex/src/texpdf.rs:390` | - |  |
+| `impl Default for Doc::default` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:541` | - |  |
+| `out_as_string` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:546` | - |  |
+| `impl std::fmt::Write for OutString<'_>::write_str` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:553` | - |  |
+| `stream` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:559` | - |  |
+| `widths_array` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:568` | - |  |
+| `tounicode_stream` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:583` | - |  |
+| `unicode_stream` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:590` | - |  |
+| `page_stream` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:610` | - |  |
+| `write_text_run` | 2 | `crates/discourse-academic-tex/src/texpdf.rs:624` | - |  |
+| `text_string` | 1 | `crates/discourse-academic-tex/src/texpdf.rs:632` | - |  |
+| `document_shape_is_valid_pdf` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:646` | - |  |
+| `empty_doc_is_an_error` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:661` | - |  |
+| `hostile_font_bytes_error_not_panic` | 0 | `crates/discourse-academic-tex/src/texpdf.rs:666` | - |  |
 | `symbol_of` | 1 | `crates/discourse-academic-tex/src/typeset.rs:59` | - | Greek + symbol command names -> their Unicode scalar. |
 | `char_class` | 1 | `crates/discourse-academic-tex/src/typeset.rs:168` | - | Class of a raw character for spacing purposes. |
 | `sep` | 3 | `crates/discourse-academic-tex/src/typeset.rs:179` | - | Space (in fractions of `size`) between adjacent atoms. |

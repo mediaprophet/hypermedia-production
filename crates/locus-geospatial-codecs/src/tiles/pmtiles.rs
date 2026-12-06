@@ -228,13 +228,16 @@ pub fn zxy_to_tile_id(z: u8, x: u32, y: u32) -> u64 {
 }
 
 fn hilbert_xy2d(n: u32, mut x: u32, mut y: u32) -> u64 {
+    let mask = n.saturating_sub(1);
+    x &= mask;
+    y &= mask;
     let mut d = 0u64;
     let mut s = n / 2;
     while s > 0 {
         let rx: u32 = if (x & s) > 0 { 1 } else { 0 };
         let ry: u32 = if (y & s) > 0 { 1 } else { 0 };
         d += (s as u64) * (s as u64) * ((3 * rx as u64) ^ (ry as u64));
-        rot(s, &mut x, &mut y, rx, ry);
+        rot(n, &mut x, &mut y, rx, ry);
         s /= 2;
     }
     d

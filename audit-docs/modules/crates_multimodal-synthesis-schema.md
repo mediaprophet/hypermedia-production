@@ -21,41 +21,42 @@ UI-agnostic multimodal synthesis schemas:
 
 | function | arity | location | domains | doc |
 |---|---|---|---|---|
-| `impl MediaKind::label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:49` | - |  |
-| `impl AudioCaps::has_tuning` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:121` | - |  |
-| `impl AudioCaps::sample_rate` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:125` | - |  |
-| `impl ModelInfo::batch_options` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:134` | - |  |
-| `impl ModelInfo::valid_batch` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:142` | - |  |
-| `impl ModelInfo::resolve` | 3 | `crates/multimodal-synthesis-schema/src/catalog.rs:153` | - |  |
-| `impl ModelInfo::supports_reference_mode` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:163` | - |  |
-| `impl ModelInfo::duration_range` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:167` | - |  |
-| `impl ModelInfo::resolve_duration` | 3 | `crates/multimodal-synthesis-schema/src/catalog.rs:183` | - |  |
-| `impl Catalog::set_image` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:228` | - |  |
-| `impl Catalog::set_video` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:233` | - |  |
-| `impl Catalog::set_audio` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:238` | - |  |
-| `impl Catalog::find` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:243` | - |  |
-| `impl Catalog::display_name` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:251` | - |  |
-| `impl Catalog::creator` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:256` | - |  |
-| `display_name` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:262` | - |  |
-| `default_prompt_max` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:313` | - |  |
-| `description` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:337` | - |  |
-| `expected_secs` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:365` | - |  |
-| `creator_for` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:381` | - |  |
-| `family` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:408` | - |  |
-| `family_rank` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:440` | - |  |
-| `grouped` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:472` | - |  |
-| `image_page_models` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:490` | - |  |
-| `video_page_models` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:501` | - |  |
-| `aspect_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:511` | - |  |
-| `aspect_proportion` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:536` | - |  |
-| `resolution_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:555` | - |  |
-| `resolution_is_hd` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:570` | - |  |
-| `quality_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:574` | - |  |
-| `sample_rate_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:587` | - |  |
-| `bitrate_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:595` | - |  |
-| `batch_and_duration_resolution` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:608` | - |  |
-| `aspect_proportions_and_labels` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:624` | - |  |
-| `display_name_and_creator` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:632` | - |  |
+| `requires_audio_ref` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:23` | - | Returns true if the given audio model ID requires an existing audio reference track. |
+| `impl MediaKind::label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:54` | - |  |
+| `impl AudioCaps::has_tuning` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:126` | - |  |
+| `impl AudioCaps::sample_rate` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:130` | - |  |
+| `impl ModelInfo::batch_options` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:139` | - |  |
+| `impl ModelInfo::valid_batch` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:147` | - |  |
+| `impl ModelInfo::resolve` | 3 | `crates/multimodal-synthesis-schema/src/catalog.rs:158` | - |  |
+| `impl ModelInfo::supports_reference_mode` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:168` | - |  |
+| `impl ModelInfo::duration_range` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:172` | - |  |
+| `impl ModelInfo::resolve_duration` | 3 | `crates/multimodal-synthesis-schema/src/catalog.rs:188` | - |  |
+| `impl Catalog::set_image` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:233` | - |  |
+| `impl Catalog::set_video` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:238` | - |  |
+| `impl Catalog::set_audio` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:243` | - |  |
+| `impl Catalog::find` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:248` | - |  |
+| `impl Catalog::display_name` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:256` | - |  |
+| `impl Catalog::creator` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:261` | - |  |
+| `display_name` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:267` | - |  |
+| `default_prompt_max` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:318` | - |  |
+| `description` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:342` | - |  |
+| `expected_secs` | 2 | `crates/multimodal-synthesis-schema/src/catalog.rs:370` | - |  |
+| `creator_for` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:386` | - |  |
+| `family` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:413` | - |  |
+| `family_rank` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:445` | - |  |
+| `grouped` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:477` | - |  |
+| `image_page_models` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:495` | - |  |
+| `video_page_models` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:506` | - |  |
+| `aspect_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:516` | - |  |
+| `aspect_proportion` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:541` | - |  |
+| `resolution_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:560` | - |  |
+| `resolution_is_hd` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:575` | - |  |
+| `quality_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:579` | - |  |
+| `sample_rate_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:592` | - |  |
+| `bitrate_label` | 1 | `crates/multimodal-synthesis-schema/src/catalog.rs:600` | - |  |
+| `batch_and_duration_resolution` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:613` | - |  |
+| `aspect_proportions_and_labels` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:629` | - |  |
+| `display_name_and_creator` | 0 | `crates/multimodal-synthesis-schema/src/catalog.rs:637` | - |  |
 | `pending_status` | 2 | `crates/multimodal-synthesis-schema/src/job_feed.rs:48` | - | Computes estimated progress percentage (0..=99) and a human-readable remaining time label. |
 | `time_ago` | 2 | `crates/multimodal-synthesis-schema/src/job_feed.rs:76` | - | Relative human-readable time formatting: "just now", "5 minutes ago", etc. |
 | `progress_and_eta_calculation` | 0 | `crates/multimodal-synthesis-schema/src/job_feed.rs:94` | - |  |

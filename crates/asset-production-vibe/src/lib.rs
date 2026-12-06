@@ -125,6 +125,33 @@ mod surface_bsdf_uv;
 mod surface_procedural_and_bake;
 mod parametric_cad_and_multibody;
 mod vector_drafting_and_print;
+mod biosphere_forge_and_provenance;
+mod domain_codecs_and_studio;
+mod tier2_containers_and_abi;
+mod tier2_crypto_governance_and_studio;
+mod tier3_structural_inverses;
+mod tier4_formal_and_interchange;
+mod tier3_adjoint_inverses;
+mod tier4_multiphysics_clinical_civic;
+mod tier5_vfx_3dgs_rigging_xr;
+mod tier5_extreme_physics_and_phonology;
+mod plenum_pillar19_relativity_astro_eclss;
+mod plenum_pillar20_emf_haptics_chemosensory;
+mod plenum_pillar21_materials_fab_energy;
+mod plenum_pillar22_biomed_omics_sanctuary;
+mod plenum_pillar23_fiduciary_law_heritage;
+mod plenum_pillar24_mindware_silicon_millennial;
+mod vol3_pillar13a_openworld_geodesy_geospatial;
+mod vol3_pillar13b_cosmos_earth_urban;
+mod vol3_pillar14_life_sciences;
+mod vol3_pillar15_physics_quantum_robotics;
+mod vol3_pillar16_math_logic_fab;
+mod vol3_pillar17_knowledge_ai_vibe;
+mod vol3_pillar18_governance_privacy_storage;
+mod vol2_pillars1_to_4_imaging_3d_surface;
+mod vol2_pillars5_to_8_rig_game_vfx_nle;
+mod vol2_pillars9_to_12_audio_dtp_cad_hypermedia;
+mod workspace_bridge;
 
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
@@ -1472,6 +1499,482 @@ impl AssetHost<'_> {
             self.transcode_dxf_dwg_eps(args)
         } else if canonical_id == "hypermedia.discourse.plot_paper_space_sheet" {
             self.plot_paper_space_sheet(args)
+        } else if canonical_id == "qualia.biosphere.step_arthropod_gait_and_cuticle_emf" {
+            self.step_arthropod_gait_and_cuticle_emf(args)
+        } else if canonical_id == "qualia.anatomy.admit_skl2_enthesis_and_lineage_weights" {
+            self.admit_skl2_enthesis_and_lineage_weights(args)
+        } else if canonical_id == "hypermedia.manifold.weld_multibranch_sdf_collar_junction" {
+            self.weld_multibranch_sdf_collar_junction(args)
+        } else if canonical_id == "qualia.biosphere.grow_mycelium_anastomosis_and_bioluminescence" {
+            self.grow_mycelium_anastomosis_and_bioluminescence(args)
+        } else if canonical_id == "qualia.biosphere.step_slime_mold_splash_cup_and_lichen" {
+            self.step_slime_mold_splash_cup_and_lichen(args)
+        } else if canonical_id == "qualia.environment.evaluate_hydrometeor_icing_and_nakaya_snow" {
+            self.evaluate_hydrometeor_icing_and_nakaya_snow(args)
+        } else if canonical_id == "qualia.environment.evaluate_orographic_wind_and_canopy_fsi" {
+            self.evaluate_orographic_wind_and_canopy_fsi(args)
+        } else if canonical_id == "qualia.environment.couple_hydro_capillary_intertidal_and_wakes" {
+            self.couple_hydro_capillary_intertidal_and_wakes(args)
+        } else if canonical_id == "qualia.environment.evaluate_atmo_electricity_aeolian_and_halos" {
+            self.evaluate_atmo_electricity_aeolian_and_halos(args)
+        } else if canonical_id == "qualia.biosphere.step_pyro_botany_serotiny_and_pyrocumulus" {
+            self.step_pyro_botany_serotiny_and_pyrocumulus(args)
+        } else if canonical_id == "qualia.biosphere.step_pedology_thixotropy_cracks_and_bioturbation" {
+            self.step_pedology_thixotropy_cracks_and_bioturbation(args)
+        } else if canonical_id == "qualia.biosphere.step_fauna_cpg_respiration_lwir_and_magnetoreception" {
+            self.step_fauna_cpg_respiration_lwir_and_magnetoreception(args)
+        } else if canonical_id == "qualia.biosphere.step_ecological_trampling_epizoochory_and_horizons" {
+            self.step_ecological_trampling_epizoochory_and_horizons(args)
+        } else if canonical_id == "qualia.biosphere.compile_taxa_catalog_and_holosonic_sector" {
+            self.compile_taxa_catalog_and_holosonic_sector(args)
+        } else if canonical_id == "qualia.provenance.compile_my_agents_10d_cbld_lineage" {
+            self.compile_my_agents_10d_cbld_lineage(args)
+        } else if canonical_id == "hypermedia.acoustics.decode_ogg_opus_and_aac" {
+            self.decode_ogg_opus_and_aac(args)
+        } else if canonical_id == "hypermedia.chronicle.decode_h264_avc_and_dnxhr" {
+            self.decode_h264_avc_and_dnxhr(args)
+        } else if canonical_id == "hypermedia.chronicle.mux_demux_mpegts_and_matroska_webm" {
+            self.mux_demux_mpegts_and_matroska_webm(args)
+        } else if canonical_id == "hypermedia.chronicle.transcode_edl_fcpxml_otio_and_cea_captions" {
+            self.transcode_edl_fcpxml_otio_and_cea_captions(args)
+        } else if canonical_id == "qualia.cooperative.consolidate_fiduciary_revrec_and_depreciation" {
+            self.consolidate_fiduciary_revrec_and_depreciation(args)
+        } else if canonical_id == "hypermedia.discourse.transcode_office_html_markdown_rtf_xlsx" {
+            self.transcode_office_html_markdown_rtf_xlsx(args)
+        } else if canonical_id == "hypermedia.surface.import_xcf_openraster_and_affinity" {
+            self.import_xcf_openraster_and_affinity(args)
+        } else if canonical_id == "hypermedia.locus.ingest_adsb_ais_filegdb_mif_and_mvt" {
+            self.ingest_adsb_ais_filegdb_mif_and_mvt(args)
+        } else if canonical_id == "hypermedia.discourse.process_pdf_acroform_xfdf_and_pades_sign" {
+            self.process_pdf_acroform_xfdf_and_pades_sign(args)
+        } else if canonical_id == "hypermedia.discourse.audit_bibliography_and_tex_review_proposals" {
+            self.audit_bibliography_and_tex_review_proposals(args)
+        } else if canonical_id == "hypermedia.layout.animate_deck_morph_and_show_timeline" {
+            self.animate_deck_morph_and_show_timeline(args)
+        } else if canonical_id == "hypermedia.acoustics.render_pdc_daw_session_vbap_and_aiff" {
+            self.render_pdc_daw_session_vbap_and_aiff(args)
+        } else if canonical_id == "hypermedia.electromagnetics.reconstruct_rf_csi_densepose_and_fall" {
+            self.reconstruct_rf_csi_densepose_and_fall(args)
+        } else if canonical_id == "hypermedia.radiance.distort_resample_and_quantize_32f" {
+            self.distort_resample_and_quantize_32f(args)
+        } else if canonical_id == "hypermedia.locus.recognize_gestures_and_shape_builder_planar" {
+            self.recognize_gestures_and_shape_builder_planar(args)
+        } else if canonical_id == "hypermedia.radiance.render_vector_gpu_hybrid_and_profile" {
+            self.render_vector_gpu_hybrid_and_profile(args)
+        } else if canonical_id == "hypermedia.acoustics.preview_bounded_pcm_and_pixel_surface" {
+            self.preview_bounded_pcm_and_pixel_surface(args)
+        } else if canonical_id == "qualia.container.pack_and_verify_qap_package" {
+            self.pack_and_verify_qap_package(args)
+        } else if canonical_id == "qualia.container.archive_and_prune_bitemporal_qar" {
+            self.archive_and_prune_bitemporal_qar(args)
+        } else if canonical_id == "qualia.network.seal_and_verify_qnf_evidence_bundle" {
+            self.seal_and_verify_qnf_evidence_bundle(args)
+        } else if canonical_id == "qualia.container.backup_and_restore_shamir_q42j" {
+            self.backup_and_restore_shamir_q42j(args)
+        } else if canonical_id == "qualia.interchange.compile_hcf_and_yaml_ld_q42" {
+            self.compile_hcf_and_yaml_ld_q42(args)
+        } else if canonical_id == "qualia.vibe.validate_qudt_bounds_and_reversibility_sidecar" {
+            self.validate_qudt_bounds_and_reversibility_sidecar(args)
+        } else if canonical_id == "qualia.crypto.encapsulate_xwing_mlkem768_and_sign_mldsa87" {
+            self.invoke_encapsulate_xwing_mlkem768_and_sign_mldsa87(args)
+        } else if canonical_id == "qualia.crypto.seal_anti_coercion_vault_v2" {
+            self.invoke_seal_anti_coercion_vault_v2(args)
+        } else if canonical_id == "qualia.crypto.evaluate_bfv_homomorphic_circuit" {
+            self.invoke_evaluate_bfv_homomorphic_circuit(args)
+        } else if canonical_id == "qualia.governance.validate_triad_and_relational_directory" {
+            self.invoke_validate_triad_and_relational_directory(args)
+        } else if canonical_id == "qualia.economics.meter_five_orthogonal_usage_and_six_currencies" {
+            self.invoke_meter_five_orthogonal_usage_and_six_currencies(args)
+        } else if canonical_id == "qualia.cooperative.settle_five_rail_wallet_and_iso20022" {
+            self.invoke_settle_five_rail_wallet_and_iso20022(args)
+        } else if canonical_id == "qualia.poet.project_thoughtware_galaxy_and_utf_lexicon" {
+            self.invoke_project_thoughtware_galaxy_and_utf_lexicon(args)
+        } else if canonical_id == "qualia.wellfair.model_maternal_fetal_dyad_and_birth_record" {
+            self.invoke_model_maternal_fetal_dyad_and_birth_record(args)
+        } else if canonical_id == "qualia.wellfair.compile_visible_human_17system_atlas_10d" {
+            self.invoke_compile_visible_human_17system_atlas_10d(args)
+        } else if canonical_id == "qualia.vision.extract_consent_gated_rppg_evm_and_pad" {
+            self.invoke_extract_consent_gated_rppg_evm_and_pad(args)
+        } else if canonical_id == "qualia.governance.enforce_dom_ax1_intenteco_poiesis_dossier" {
+            self.invoke_enforce_dom_ax1_intenteco_poiesis_dossier(args)
+        } else if canonical_id == "qualia.compute.compile_p64_moe_and_deltanet_cartridge" {
+            self.invoke_compile_p64_moe_and_deltanet_cartridge(args)
+        } else if canonical_id == "hypermedia.layout.compile_aether_holo_glyph_and_hud_256" {
+            self.invoke_compile_aether_holo_glyph_and_hud_256(args)
+        } else if canonical_id == "qualia.compute.orchestrate_colab_burst_quarantine_wave" {
+            self.invoke_orchestrate_colab_burst_quarantine_wave(args)
+        } else if canonical_id == "hypermedia.locus.import_svg_to_locus_and_gradient_tree" {
+            self.invoke_import_svg_to_locus_and_gradient_tree(args)
+        } else if canonical_id == "hypermedia.manifold.decompile_10d_to_workspace_handles" {
+            self.invoke_decompile_10d_to_workspace_handles(args)
+        } else if canonical_id == "hypermedia.geodesy.decompile_m64_to_heightfield_and_strata" {
+            self.invoke_decompile_m64_to_heightfield_and_strata(args)
+        } else if canonical_id == "hypermedia.electromagnetics.decompile_emf_to_field_and_dipoles" {
+            self.invoke_decompile_emf_to_field_and_dipoles(args)
+        } else if canonical_id == "hypermedia.acoustics.decode_qac_and_flac_to_multichannel" {
+            self.invoke_decode_qac_and_flac_to_multichannel(args)
+        } else if canonical_id == "qualia.container.unpack_hmc_and_apply_delta" {
+            self.invoke_unpack_hmc_and_apply_delta(args)
+        } else if canonical_id == "hypermedia.kinetics.import_lottie_and_retarget_vector" {
+            self.invoke_import_lottie_and_retarget_vector(args)
+        } else if canonical_id == "hypermedia.surface.decompile_materialx_and_openpbr" {
+            self.invoke_decompile_materialx_and_openpbr(args)
+        } else if canonical_id == "hypermedia.interchange.import_urdf_sdf_and_3mf" {
+            self.invoke_import_urdf_sdf_and_3mf(args)
+        } else if canonical_id == "hypermedia.manifold.import_ifc4x3_bim_to_10d" {
+            self.invoke_import_ifc4x3_bim_to_10d(args)
+        } else if canonical_id == "hypermedia.radiance.invert_lut_and_fit_color_profile" {
+            self.invoke_invert_lut_and_fit_color_profile(args)
+        } else if canonical_id == "hypermedia.discourse.decompile_docx_pptx_and_pdf_tables" {
+            self.invoke_decompile_docx_pptx_and_pdf_tables(args)
+        } else if canonical_id == "qualia.category.compute_10d_gtop_pushout_and_multiscale_kan" {
+            self.invoke_compute_10d_gtop_pushout_and_multiscale_kan(args)
+        } else if canonical_id == "qualia.logic.saturate_relational_egraph_and_smt_theories" {
+            self.invoke_saturate_relational_egraph_and_smt_theories(args)
+        } else if canonical_id == "hypermedia.interchange.roundtrip_openusd_livrps_and_alembic" {
+            self.invoke_roundtrip_openusd_livrps_and_alembic(args)
+        } else if canonical_id == "qualia.interchange.roundtrip_cgns_exodus_vtkhdf_sbml_and_edf" {
+            self.invoke_roundtrip_cgns_exodus_vtkhdf_sbml_and_edf(args)
+        } else if canonical_id == "hypermedia.interchange.roundtrip_gerber_x3_odb_ipc2581_and_ac_spice" {
+            self.invoke_roundtrip_gerber_x3_odb_ipc2581_and_ac_spice(args)
+        } else if canonical_id == "hypermedia.interchange.roundtrip_polyphonic_musicxml_mei_and_smufl" {
+            self.invoke_roundtrip_polyphonic_musicxml_mei_and_smufl(args)
+        } else if canonical_id == "hypermedia.manifold.roundtrip_nurbs_step_ap242_pmi_brep" {
+            self.invoke_roundtrip_nurbs_step_ap242_pmi_brep(args)
+        } else if canonical_id == "hypermedia.interchange.transcode_arrow_parquet_and_duckdb_cube" {
+            self.invoke_transcode_arrow_parquet_and_duckdb_cube(args)
+        } else if canonical_id == "hypermedia.radiance.solve_full_prb_svbrdf_and_sdf_inverse" {
+            self.invoke_solve_full_prb_svbrdf_and_sdf_inverse(args)
+        } else if canonical_id == "hypermedia.electromagnetics.solve_3d_avm_fdtd_topology_inverse" {
+            self.invoke_solve_3d_avm_fdtd_topology_inverse(args)
+        } else if canonical_id == "hypermedia.acoustics.separate_convolutive_ilrma_and_3d_rir_inverse" {
+            self.invoke_separate_convolutive_ilrma_and_3d_rir_inverse(args)
+        } else if canonical_id == "hypermedia.kinetics.solve_3d_navier_stokes_and_contact_adjoint" {
+            self.invoke_solve_3d_navier_stokes_and_contact_adjoint(args)
+        } else if canonical_id == "hypermedia.geodesy.solve_3d_viscoelastic_fwi_tomography" {
+            self.invoke_solve_3d_viscoelastic_fwi_tomography(args)
+        } else if canonical_id == "hypermedia.kinetics.optimize_structural_simp_and_eigenmode_adjoint" {
+            self.invoke_optimize_structural_simp_and_eigenmode_adjoint(args)
+        } else if canonical_id == "hypermedia.acoustics.invert_synthesizer_patch_and_articulatory_tract" {
+            self.invoke_invert_synthesizer_patch_and_articulatory_tract(args)
+        } else if canonical_id == "hypermedia.manifold.invert_procedural_grammar_and_allometry" {
+            self.invoke_invert_procedural_grammar_and_allometry(args)
+        } else if canonical_id == "hypermedia.fabrication.reconstruct_5axis_cnc_and_dexel_swept_volume" {
+            self.invoke_reconstruct_5axis_cnc_and_dexel_swept_volume(args)
+        } else if canonical_id == "qualia.chemistry.fit_ab_initio_forcefield_and_reaction_kinetics" {
+            self.invoke_fit_ab_initio_forcefield_and_reaction_kinetics(args)
+        } else if canonical_id == "hypermedia.kinetics.invert_motion_capture_to_pga_dynamics" {
+            self.invoke_invert_motion_capture_to_pga_dynamics(args)
+        } else if canonical_id == "hypermedia.surface.inverse_cook_material_graph_params" {
+            self.invoke_inverse_cook_material_graph_params(args)
+        } else if canonical_id == "qualia.physics.solve_3d_boltzmann_sn_mc_and_cram_bateman" {
+            self.invoke_solve_3d_boltzmann_sn_mc_and_cram_bateman(args)
+        } else if canonical_id == "hypermedia.electromagnetics.solve_3d3v_relativistic_pic_and_mhd" {
+            self.invoke_solve_3d3v_relativistic_pic_and_mhd(args)
+        } else if canonical_id == "qualia.quantum.solve_3d_ab_initio_molecular_and_periodic_dft" {
+            self.invoke_solve_3d_ab_initio_molecular_and_periodic_dft(args)
+        } else if canonical_id == "qualia.chemistry.step_all_atom_reactive_md_and_pme" {
+            self.invoke_step_all_atom_reactive_md_and_pme(args)
+        } else if canonical_id == "qualia.medical.reconstruct_clinical_dicom_mri_pet_ultrasound" {
+            self.invoke_reconstruct_clinical_dicom_mri_pet_ultrasound(args)
+        } else if canonical_id == "qualia.neuro.solve_branched_hines_connectome_and_ephaptics" {
+            self.invoke_solve_branched_hines_connectome_and_ephaptics(args)
+        } else if canonical_id == "qualia.bio.solve_whole_body_pbpk_ddi_and_organ_perfusion" {
+            self.invoke_solve_whole_body_pbpk_ddi_and_organ_perfusion(args)
+        } else if canonical_id == "qualia.biology.fold_coarse_grained_biopolymer_and_morphoelastic_tissue" {
+            self.invoke_fold_coarse_grained_biopolymer_and_morphoelastic_tissue(args)
+        } else if canonical_id == "qualia.bio.simulate_chemotactic_wound_repair_and_metapopulation_seir" {
+            self.invoke_simulate_chemotactic_wound_repair_and_metapopulation_seir(args)
+        } else if canonical_id == "qualia.anatomy.simulate_anatomical_resection_and_cosserat_suture" {
+            self.invoke_simulate_anatomical_resection_and_cosserat_suture(args)
+        } else if canonical_id == "hypermedia.fabrication.simulate_3d_moldflow_cross_wlf_and_composite_drape" {
+            self.invoke_simulate_3d_moldflow_cross_wlf_and_composite_drape(args)
+        } else if canonical_id == "hypermedia.fabrication.plan_5axis_cnc_trochoidal_and_collision_cam" {
+            self.invoke_plan_5axis_cnc_trochoidal_and_collision_cam(args)
+        } else if canonical_id == "hypermedia.geodesy.solve_3d_full_stokes_glaciology_and_seismogenic_rupture" {
+            self.invoke_solve_3d_full_stokes_glaciology_and_seismogenic_rupture(args)
+        } else if canonical_id == "hypermedia.infrastructure.solve_network_traffic_epanet_gga_and_moc_surge" {
+            self.invoke_solve_network_traffic_epanet_gga_and_moc_surge(args)
+        } else if canonical_id == "qualia.accessibility.transcribe_ueb_nemeth_braille_and_bt1702_hdr" {
+            self.invoke_transcribe_ueb_nemeth_braille_and_bt1702_hdr(args)
+        } else if canonical_id == "hypermedia.chronicle.solve_sfm_slam_camera_matchmove" {
+            self.invoke_solve_sfm_slam_camera_matchmove(args)
+        } else if canonical_id == "hypermedia.radiance.key_chroma_spill_and_deep_exr_merge" {
+            self.invoke_key_chroma_spill_and_deep_exr_merge(args)
+        } else if canonical_id == "hypermedia.radiance.inpaint_patchmatch_and_poisson_seamless_clone" {
+            self.invoke_inpaint_patchmatch_and_poisson_seamless_clone(args)
+        } else if canonical_id == "hypermedia.radiance.retouch_frequency_separation_and_liquify_cage" {
+            self.invoke_retouch_frequency_separation_and_liquify_cage(args)
+        } else if canonical_id == "hypermedia.chronicle.interpolate_optical_flow_frames_and_deflicker" {
+            self.invoke_interpolate_optical_flow_frames_and_deflicker(args)
+        } else if canonical_id == "hypermedia.manifold.train_and_prune_3dgs_2dgs_radiance_splats" {
+            self.invoke_train_and_prune_3dgs_2dgs_radiance_splats(args)
+        } else if canonical_id == "hypermedia.radiance.denoise_oidn_svgf_aov_guided" {
+            self.invoke_denoise_oidn_svgf_aov_guided(args)
+        } else if canonical_id == "hypermedia.manifold.remesh_intrinsic_quad_field_and_boolean_sdf_csg" {
+            self.invoke_remesh_intrinsic_quad_field_and_boolean_sdf_csg(args)
+        } else if canonical_id == "hypermedia.kinetics.solve_dual_quaternion_cage_and_jiggle_secondary" {
+            self.invoke_solve_dual_quaternion_cage_and_jiggle_secondary(args)
+        } else if canonical_id == "hypermedia.kinetics.retarget_viseme_lip_sync_and_facial_facs" {
+            self.invoke_retarget_viseme_lip_sync_and_facial_facs(args)
+        } else if canonical_id == "hypermedia.kinetics.fracture_clustered_rbd_and_constraint_glue" {
+            self.invoke_fracture_clustered_rbd_and_constraint_glue(args)
+        } else if canonical_id == "hypermedia.acoustics.synthesize_physical_modal_waveguide_and_granular" {
+            self.invoke_synthesize_physical_modal_waveguide_and_granular(args)
+        } else if canonical_id == "hypermedia.acoustics.binauralize_personalized_sofa_hrtf_and_dolby_adm" {
+            self.invoke_binauralize_personalized_sofa_hrtf_and_dolby_adm(args)
+        } else if canonical_id == "hypermedia.glyph.compile_variable_opentype_and_colrv1_font" {
+            self.invoke_compile_variable_opentype_and_colrv1_font(args)
+        } else if canonical_id == "hypermedia.discourse.compile_epub3_accessible_media_overlay" {
+            self.invoke_compile_epub3_accessible_media_overlay(args)
+        } else if canonical_id == "hypermedia.live.compile_openxr_hand_eye_foveated_session" {
+            self.invoke_compile_openxr_hand_eye_foveated_session(args)
+        } else if canonical_id == "qualia.physics.solve_combustion_reacting_navier_stokes_soot" {
+            self.invoke_solve_combustion_reacting_navier_stokes_soot(args)
+        } else if canonical_id == "qualia.physics.solve_non_newtonian_viscoelastic_foam_and_phase_field" {
+            self.invoke_solve_non_newtonian_viscoelastic_foam_and_phase_field(args)
+        } else if canonical_id == "qualia.cosmos.solve_stellar_radiative_transfer_and_kerr_geodesics" {
+            self.invoke_solve_stellar_radiative_transfer_and_kerr_geodesics(args)
+        } else if canonical_id == "qualia.quantum.solve_open_quantum_lindblad_and_tensor_network_mps" {
+            self.invoke_solve_open_quantum_lindblad_and_tensor_network_mps(args)
+        } else if canonical_id == "qualia.linguistics.align_phonological_ipa_prosody_and_first_nations_lexicon" {
+            self.invoke_align_phonological_ipa_prosody_and_first_nations_lexicon(args)
+        } else if canonical_id == "hypermedia.cosmos.transform_relativistic_barycentric_proper_time_frames" {
+            self.invoke_transform_relativistic_barycentric_proper_time_frames(args)
+        } else if canonical_id == "hypermedia.cosmos.compute_cr3bp_lagrange_halo_and_invariant_manifolds" {
+            self.invoke_compute_cr3bp_lagrange_halo_and_invariant_manifolds(args)
+        } else if canonical_id == "qualia.relativity.reconcile_minkowski_lightcone_causal_nquin_forks" {
+            self.invoke_reconcile_minkowski_lightcone_causal_nquin_forks(args)
+        } else if canonical_id == "qualia.relativity.transform_observer_worldline_aberration_and_doppler_emf" {
+            self.invoke_transform_observer_worldline_aberration_and_doppler_emf(args)
+        } else if canonical_id == "qualia.network.encode_ccsds_bp7_custody_and_ca_polar_deep_space_link" {
+            self.invoke_encode_ccsds_bp7_custody_and_ca_polar_deep_space_link(args)
+        } else if canonical_id == "hypermedia.geodesy.transform_iau_selenographic_areographic_and_polyhedral_gravity" {
+            self.invoke_transform_iau_selenographic_areographic_and_polyhedral_gravity(args)
+        } else if canonical_id == "hypermedia.geodesy.invert_planetary_subsurface_gpr_and_polar_volatiles" {
+            self.invoke_invert_planetary_subsurface_gpr_and_polar_volatiles(args)
+        } else if canonical_id == "qualia.environment.solve_closed_loop_eclss_mass_thermal_and_shielding_twin" {
+            self.invoke_solve_closed_loop_eclss_mass_thermal_and_shielding_twin(args)
+        } else if canonical_id == "hypermedia.electromagnetics.pack_8component_em_tensor_and_antenna_link_pattern" {
+            self.invoke_pack_8component_em_tensor_and_antenna_link_pattern(args)
+        } else if canonical_id == "hypermedia.electromagnetics.compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram" {
+            self.invoke_compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram(args)
+        } else if canonical_id == "hypermedia.radiance.fit_and_tabulate_measured_bsdf_bssrdf_and_spd" {
+            self.invoke_fit_and_tabulate_measured_bsdf_bssrdf_and_spd(args)
+        } else if canonical_id == "hypermedia.acoustics.focus_ultrasonic_phased_array_midair_haptics_qac" {
+            self.invoke_focus_ultrasonic_phased_array_midair_haptics_qac(args)
+        } else if canonical_id == "hypermedia.acoustics.synthesize_vibrotactile_tribology_and_seismic_infrasound_qac" {
+            self.invoke_synthesize_vibrotactile_tribology_and_seismic_infrasound_qac(args)
+        } else if canonical_id == "qualia.chemosensory.identify_gcms_lcms_fragmentation_and_retention_spectra" {
+            self.invoke_identify_gcms_lcms_fragmentation_and_retention_spectra(args)
+        } else if canonical_id == "qualia.chemosensory.advect_turbulent_voc_odor_plume_and_hazard_dispersion" {
+            self.invoke_advect_turbulent_voc_odor_plume_and_hazard_dispersion(args)
+        } else if canonical_id == "qualia.chemosensory.predict_olfactory_gustatory_gpcr_receptor_affinity_matrix" {
+            self.invoke_predict_olfactory_gustatory_gpcr_receptor_affinity_matrix(args)
+        } else if canonical_id == "qualia.quantum.compute_electronic_band_structure_and_phonon_dispersion" {
+            self.invoke_compute_electronic_band_structure_and_phonon_dispersion(args)
+        } else if canonical_id == "qualia.matter.compile_endf6_nuclear_cross_sections_and_constitutive_m64" {
+            self.invoke_compile_endf6_nuclear_cross_sections_and_constitutive_m64(args)
+        } else if canonical_id == "hypermedia.fabrication.slice_functionally_graded_voxel_alloy_and_isru_regolith" {
+            self.invoke_slice_functionally_graded_voxel_alloy_and_isru_regolith(args)
+        } else if canonical_id == "hypermedia.fabrication.author_and_verify_gdsii_oasis_lithography_drc_lvs_opc" {
+            self.invoke_author_and_verify_gdsii_oasis_lithography_drc_lvs_opc(args)
+        } else if canonical_id == "hypermedia.infrastructure.solve_dc48v_solar_mppt_microgrid_and_droop_bus" {
+            self.invoke_solve_dc48v_solar_mppt_microgrid_and_droop_bus(args)
+        } else if canonical_id == "qualia.matter.estimate_battery_soh_eis_and_kalman_remaining_useful_life" {
+            self.invoke_estimate_battery_soh_eis_and_kalman_remaining_useful_life(args)
+        } else if canonical_id == "qualia.matter.synthesize_pinch_heat_exchanger_network_and_thermal_bus" {
+            self.invoke_synthesize_pinch_heat_exchanger_network_and_thermal_bus(args)
+        } else if canonical_id == "qualia.materials.certify_nondestructive_weld_casting_porosity_and_residual_stress" {
+            self.invoke_certify_nondestructive_weld_casting_porosity_and_residual_stress(args)
+        } else if canonical_id == "qualia.genomics.profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age" {
+            self.invoke_profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age(args)
+        } else if canonical_id == "qualia.medical.decompose_multilead_hd_emg_eeg_ecg_motor_units" {
+            self.invoke_decompose_multilead_hd_emg_eeg_ecg_motor_units(args)
+        } else if canonical_id == "qualia.anatomy.calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics" {
+            self.invoke_calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics(args)
+        } else if canonical_id == "qualia.biosphere.couple_watershed_ecohydrology_l_system_phenology_and_edna" {
+            self.invoke_couple_watershed_ecohydrology_l_system_phenology_and_edna(args)
+        } else if canonical_id == "qualia.privacy.seal_revocable_zk_biometric_fuzzy_extractor_anchor" {
+            self.invoke_seal_revocable_zk_biometric_fuzzy_extractor_anchor(args)
+        } else if canonical_id == "qualia.privacy.audit_biometric_shacl_anti_surveillance_invariants" {
+            self.invoke_audit_biometric_shacl_anti_surveillance_invariants(args)
+        } else if canonical_id == "qualia.genomics.curate_indigenous_biocultural_genomic_data_custody" {
+            self.invoke_curate_indigenous_biocultural_genomic_data_custody(args)
+        } else if canonical_id == "qualia.bio.model_spaceflight_microgravity_bone_fluid_and_radiation_physiology" {
+            self.invoke_model_spaceflight_microgravity_bone_fluid_and_radiation_physiology(args)
+        } else if canonical_id == "qualia.governance.compile_rdfs_shacl_shex_and_n3logic_statute_graph" {
+            self.invoke_compile_rdfs_shacl_shex_and_n3logic_statute_graph(args)
+        } else if canonical_id == "qualia.governance.enforce_contextual_discoverability_adversary_block_and_guardianship" {
+            self.invoke_enforce_contextual_discoverability_adversary_block_and_guardianship(args)
+        } else if canonical_id == "qualia.rights.issue_and_verify_pq_enumerated_identifier_and_title_proofs" {
+            self.invoke_issue_and_verify_pq_enumerated_identifier_and_title_proofs(args)
+        } else if canonical_id == "qualia.rights.step_commercial_recoupment_to_permissive_commons_state_machine" {
+            self.invoke_step_commercial_recoupment_to_permissive_commons_state_machine(args)
+        } else if canonical_id == "qualia.provenance.compile_transitive_sbom_hbom_and_supply_custody_tree" {
+            self.invoke_compile_transitive_sbom_hbom_and_supply_custody_tree(args)
+        } else if canonical_id == "qualia.linguistics.align_non_anglocentric_cross_mother_tongue_concept_graph" {
+            self.invoke_align_non_anglocentric_cross_mother_tongue_concept_graph(args)
+        } else if canonical_id == "qualia.linguistics.curate_oral_history_prosodic_archive_with_tk_bc_boundaries" {
+            self.invoke_curate_oral_history_prosodic_archive_with_tk_bc_boundaries(args)
+        } else if canonical_id == "qualia.governance.simulate_treaty_commons_resource_quota_and_dispute_escrow" {
+            self.invoke_simulate_treaty_commons_resource_quota_and_dispute_escrow(args)
+        } else if canonical_id == "qualia.vibe.step_deterministic_pulse_comm_and_aura_state_automaton" {
+            self.invoke_step_deterministic_pulse_comm_and_aura_state_automaton(args)
+        } else if canonical_id == "qualia.ai.step_neuromorphic_snn_lif_izhikevich_p64_topology" {
+            self.invoke_step_neuromorphic_snn_lif_izhikevich_p64_topology(args)
+        } else if canonical_id == "qualia.ai.bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding" {
+            self.invoke_bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding(args)
+        } else if canonical_id == "qualia.anvil.synthesize_and_verify_fpga_rtl_bitstream_and_wcet" {
+            self.invoke_synthesize_and_verify_fpga_rtl_bitstream_and_wcet(args)
+        } else if canonical_id == "qualia.anvil.compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu" {
+            self.invoke_compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu(args)
+        } else if canonical_id == "qualia.storage.encode_decode_synthetic_dna_quaternary_fountain_archive" {
+            self.invoke_encode_decode_synthetic_dna_quaternary_fountain_archive(args)
+        } else if canonical_id == "qualia.storage.layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch" {
+            self.invoke_layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch(args)
+        } else if canonical_id == "qualia.storage.verify_zero_dependency_millennial_bootstrap_decoder_chain" {
+            self.invoke_verify_zero_dependency_millennial_bootstrap_decoder_chain(args)
+        } else if canonical_id == "qualia.openworld.rebase_floating_origin_ecef_enu" {
+            self.invoke_rebase_floating_origin_ecef_enu(args)
+        } else if canonical_id == "qualia.openworld.build_spherical_clipmap_lod_rings" {
+            self.invoke_build_spherical_clipmap_lod_rings(args)
+        } else if canonical_id == "qualia.openworld.stream_predictive_world_cells_hmc" {
+            self.invoke_stream_predictive_world_cells_hmc(args)
+        } else if canonical_id == "qualia.openworld.partition_aoi_interest_and_priority_sync" {
+            self.invoke_partition_aoi_interest_and_priority_sync(args)
+        } else if canonical_id == "qualia.openworld.handoff_seamless_zone_authority_lease" {
+            self.invoke_handoff_seamless_zone_authority_lease(args)
+        } else if canonical_id == "qualia.openworld.reconcile_client_prediction_pga_dead_reckoning" {
+            self.invoke_reconcile_client_prediction_pga_dead_reckoning(args)
+        } else if canonical_id == "qualia.openworld.merge_persistent_world_crdt_deltas" {
+            self.invoke_merge_persistent_world_crdt_deltas(args)
+        } else if canonical_id == "qualia.openworld.witness_deterministic_physics_anticheat" {
+            self.invoke_witness_deterministic_physics_anticheat(args)
+        } else if canonical_id == "qualia.openworld.route_diegetic_spatial_voice_hoa_opus" {
+            self.invoke_route_diegetic_spatial_voice_hoa_opus(args)
+        } else if canonical_id == "qualia.openworld.enforce_parcel_sanctuary_commons_boundary" {
+            self.invoke_enforce_parcel_sanctuary_commons_boundary(args)
+        } else if canonical_id == "qualia.openworld.hydrate_dehydrate_offscreen_aliveness" {
+            self.invoke_hydrate_dehydrate_offscreen_aliveness(args)
+        } else if canonical_id == "qualia.openworld.carve_spline_roads_rivers_bridges_tunnels" {
+            self.invoke_carve_spline_roads_rivers_bridges_tunnels(args)
+        } else if canonical_id == "qualia.openworld.compose_enterable_interior_exterior_portals" {
+            self.invoke_compose_enterable_interior_exterior_portals(args)
+        } else if canonical_id == "qualia.openworld.accumulate_dynamic_weather_surface_states" {
+            self.invoke_accumulate_dynamic_weather_surface_states(args)
+        } else if canonical_id == "qualia.openworld.orchestrate_emergent_world_event_director" {
+            self.invoke_orchestrate_emergent_world_event_director(args)
+        } else if canonical_id == "qualia.openworld.project_diegetic_wayfinding_and_cartography" {
+            self.invoke_project_diegetic_wayfinding_and_cartography(args)
+        } else if canonical_id == "hypermedia.geodesy.transform_crs_datum_and_geoid_undulation" {
+            self.invoke_transform_crs_datum_and_geoid_undulation(args)
+        } else if canonical_id == "hypermedia.geodesy.fuse_multires_lidar_dem_and_bathymetry" {
+            self.invoke_fuse_multires_lidar_dem_and_bathymetry(args)
+        } else if canonical_id == "hypermedia.geodesy.compute_multiscale_geomorphometry_landforms" {
+            self.invoke_compute_multiscale_geomorphometry_landforms(args)
+        } else if canonical_id == "hypermedia.geodesy.solve_gravity_anomaly_and_magnetic_igrf" {
+            self.invoke_solve_gravity_anomaly_and_magnetic_igrf(args)
+        } else if canonical_id == "hypermedia.geodesy.evolve_alluvial_meander_and_coastal_cliff" {
+            self.invoke_evolve_alluvial_meander_and_coastal_cliff(args)
+        } else if canonical_id == "hypermedia.geodesy.synthesize_procedural_tectonic_continent" {
+            self.invoke_synthesize_procedural_tectonic_continent(args)
+        } else if canonical_id == "qualia.geospatial.ingest_stac_cog_netcdf_zarr_datacube" {
+            self.invoke_ingest_stac_cog_netcdf_zarr_datacube(args)
+        } else if canonical_id == "qualia.geospatial.build_pmtiles_mvt_vector_pyramid" {
+            self.invoke_build_pmtiles_mvt_vector_pyramid(args)
+        } else if canonical_id == "qualia.geospatial.compute_viewshed_solar_horizon_and_fresnel" {
+            self.invoke_compute_viewshed_solar_horizon_and_fresnel(args)
+        } else if canonical_id == "qualia.geospatial.delineate_watershed_strahler_and_flood_inundation" {
+            self.invoke_delineate_watershed_strahler_and_flood_inundation(args)
+        } else if canonical_id == "qualia.geospatial.solve_circuitscape_habitat_and_least_cost_corridor" {
+            self.invoke_solve_circuitscape_habitat_and_least_cost_corridor(args)
+        } else if canonical_id == "qualia.geospatial.map_match_gps_trajectories_and_spacetime_prism" {
+            self.invoke_map_match_gps_trajectories_and_spacetime_prism(args)
+        } else if canonical_id == "hypermedia.cosmos.integrate_symplectic_nbody_and_spice_ephemeris" {
+            self.invoke_integrate_symplectic_nbody_and_spice_ephemeris(args)
+        } else if canonical_id == "hypermedia.cosmos.synthesize_cratered_airless_regolith_and_exosphere" {
+            self.invoke_synthesize_cratered_airless_regolith_and_exosphere(args)
+        } else if canonical_id == "hypermedia.cosmos.step_magnetosphere_bowshock_and_aurora_oval" {
+            self.invoke_step_magnetosphere_bowshock_and_aurora_oval(args)
+        } else if canonical_id == "hypermedia.cosmos.model_exoplanet_transit_rv_and_transmission_spectrum" {
+            self.invoke_model_exoplanet_transit_rv_and_transmission_spectrum(args)
+        } else if canonical_id == "hypermedia.cosmos.project_gaia_hipparcos_starfield_and_constellations" {
+            self.invoke_project_gaia_hipparcos_starfield_and_constellations(args)
+        } else if canonical_id == "hypermedia.cosmos.solve_orbital_attitude_reaction_wheels_and_thermal" {
+            self.invoke_solve_orbital_attitude_reaction_wheels_and_thermal(args)
+        } else if canonical_id == "qualia.environment.solve_catchment_richards_vadose_and_groundwater" {
+            self.invoke_solve_catchment_richards_vadose_and_groundwater(args)
+        } else if canonical_id == "qualia.environment.simulate_wildland_urban_ember_spotfire_and_smoke" {
+            self.invoke_simulate_wildland_urban_ember_spotfire_and_smoke(args)
+        } else if canonical_id == "qualia.environment.solve_coastal_swan_waves_rip_currents_and_sediment" {
+            self.invoke_solve_coastal_swan_waves_rip_currents_and_sediment(args)
+        } else if canonical_id == "qualia.environment.evaluate_urban_canyon_mrt_and_utci_comfort" {
+            self.invoke_evaluate_urban_canyon_mrt_and_utci_comfort(args)
+        } else if canonical_id == "qualia.environment.step_century_soil_carbon_nitrogen_phosphorus" {
+            self.invoke_step_century_soil_carbon_nitrogen_phosphorus(args)
+        } else if canonical_id == "qualia.environment.model_light_skyglow_and_noise_pollution_sheds" {
+            self.invoke_model_light_skyglow_and_noise_pollution_sheds(args)
+        } else if canonical_id == "qualia.infrastructure.solve_ac_dc_optimal_power_flow_and_grid_stability" {
+            self.invoke_solve_ac_dc_optimal_power_flow_and_grid_stability(args)
+        } else if canonical_id == "hypermedia.infrastructure.assign_multimodal_equilibrium_transit_network" {
+            self.invoke_assign_multimodal_equilibrium_transit_network(args)
+        } else if canonical_id == "hypermedia.infrastructure.solve_district_heating_cooling_and_sewer_swmm" {
+            self.invoke_solve_district_heating_cooling_and_sewer_swmm(args)
+        } else if canonical_id == "qualia.infrastructure.monitor_bridge_dam_structural_health_twin" {
+            self.invoke_monitor_bridge_dam_structural_health_twin(args)
+        } else if canonical_id == "qualia.infrastructure.plan_fiber_5g_lora_mesh_coverage" {
+            self.invoke_plan_fiber_5g_lora_mesh_coverage(args)
+        } else if canonical_id == "qualia.infrastructure.optimize_circular_material_waste_and_fleet_vrp" {
+            self.invoke_optimize_circular_material_waste_and_fleet_vrp(args)
+        } else if canonical_id == "qualia.oceanography.step_baroclinic_ocean_circulation_and_upwelling" {
+            self.invoke_step_baroclinic_ocean_circulation_and_upwelling(args)
+        } else if canonical_id == "qualia.oceanography.synthesize_directional_jonswap_swell_and_rogue_waves" {
+            self.invoke_synthesize_directional_jonswap_swell_and_rogue_waves(args)
+        } else if canonical_id == "qualia.oceanography.solve_marine_carbonate_aragonite_and_npzd" {
+            self.invoke_solve_marine_carbonate_aragonite_and_npzd(args)
+        } else if canonical_id == "qualia.oceanography.propagate_acoustic_sofar_and_tsunami_shallow_water" {
+            self.invoke_propagate_acoustic_sofar_and_tsunami_shallow_water(args)
+        } else if canonical_id == "qualia.meteorology.step_mesoscale_compressible_weather_fronts" {
+            self.invoke_step_mesoscale_compressible_weather_fronts(args)
+        } else if canonical_id == "qualia.meteorology.step_two_moment_cloud_microphysics_and_lightning" {
+            self.invoke_step_two_moment_cloud_microphysics_and_lightning(args)
+        } else if canonical_id == "qualia.meteorology.render_volumetric_cloudscape_and_weather_radar" {
+            self.invoke_render_volumetric_cloudscape_and_weather_radar(args)
+        } else if canonical_id == "qualia.meteorology.generate_stochastic_weather_year_epw" {
+            self.invoke_generate_stochastic_weather_year_epw(args)
+        } else if canonical_id == "qualia.geology.build_implicit_3d_stratigraphic_fault_fold_model" {
+            self.invoke_build_implicit_3d_stratigraphic_fault_fold_model(args)
+        } else if canonical_id == "qualia.geology.grow_karst_cave_conduits_and_speleothems" {
+            self.invoke_grow_karst_cave_conduits_and_speleothems(args)
+        } else if canonical_id == "qualia.geology.simulate_lahar_debris_flow_and_ash_tephra" {
+            self.invoke_simulate_lahar_debris_flow_and_ash_tephra(args)
+        } else if canonical_id == "qualia.geology.classify_petrology_mineral_assemblage_and_ore_grade" {
+            self.invoke_classify_petrology_mineral_assemblage_and_ore_grade(args)
+        } else if canonical_id == "qualia.urbanism.subdivide_cadastral_parcels_and_street_blocks" {
+            self.invoke_subdivide_cadastral_parcels_and_street_blocks(args)
+        } else if canonical_id == "qualia.urbanism.solve_solar_setback_envelope_and_form_code" {
+            self.invoke_solve_solar_setback_envelope_and_form_code(args)
+        } else if canonical_id == "qualia.urbanism.analyze_space_syntax_isovist_and_walkability" {
+            self.invoke_analyze_space_syntax_isovist_and_walkability(args)
+        } else if canonical_id == "qualia.urbanism.simulate_disaster_evacuation_and_shelter_siting" {
+            self.invoke_simulate_disaster_evacuation_and_shelter_siting(args)
+        } else if let Some(res) = self.try_invoke_vol3_pillar14(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol3_pillar15(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol3_pillar16(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol3_pillar17(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol3_pillar18(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol2_wave12(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol2_wave13(canonical_id, args) {
+            res
+        } else if let Some(res) = self.try_invoke_vol2_wave14(canonical_id, args) {
+            res
         } else if matches!(
             canonical_id,
             "hypermedia.locus.solve_parametric_sketch"

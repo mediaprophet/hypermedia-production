@@ -22,10 +22,11 @@ _Geospatial container and exchange file format codecs._
 | `parse_kml_geometry` | 1 | `crates/locus-geospatial-codecs/src/formats/kml.rs:62` | - |  |
 | `serialize_kml` | 2 | `crates/locus-geospatial-codecs/src/formats/kml.rs:103` | - | Serializes placemarks into a valid KML 2.2 XML document string. |
 | `parse_landxml` | 1 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:31` | - | Parses LandXML content into alignments and TIN surfaces without external XML crate dependencies. |
-| `extract_attr` | 2 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:70` | - |  |
-| `parse_alignment_block` | 1 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:77` | - |  |
-| `parse_surface_block` | 1 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:103` | - |  |
-| `extract_point_tag` | 2 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:143` | - |  |
+| `find_exact_open_tag` | 2 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:70` | - |  |
+| `extract_attr` | 2 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:84` | - |  |
+| `parse_alignment_block` | 1 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:91` | - |  |
+| `parse_surface_block` | 1 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:117` | - |  |
+| `extract_point_tag` | 2 | `crates/locus-geospatial-codecs/src/formats/landxml.rs:157` | - |  |
 | `parse_las_header` | 1 | `crates/locus-geospatial-codecs/src/formats/lidar.rs:46` | - | Parses LAS header block from raw file bytes. |
 | `parse_las_points` | 3 | `crates/locus-geospatial-codecs/src/formats/lidar.rs:104` | - | Decodes points from LAS bytes according to the header. |
 | `parse_mif_mid` | 2 | `crates/locus-geospatial-codecs/src/formats/mapinfo.rs:21` | - | Parses a MapInfo MIF geometry stream and corresponding MID attribute lines. |
@@ -62,7 +63,7 @@ _Geospatial container and exchange file format codecs._
 | `decode_pmtiles_directory` | 1 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:183` | - | Decodes an uncompressed PMTiles v3 directory into tile entries. |
 | `zxy_to_tile_id` | 3 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:219` | - | Converts (zoom, x, y) tile coordinates to PMTiles Hilbert tile ID. |
 | `hilbert_xy2d` | 3 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:230` | - |  |
-| `rot` | 5 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:243` | - |  |
+| `rot` | 5 | `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:246` | - |  |
 | `impl WkbReader<'a>::new` | 1 | `crates/locus-geospatial-codecs/src/wkb.rs:15` | - |  |
 | `impl WkbReader<'a>::remaining` | 1 | `crates/locus-geospatial-codecs/src/wkb.rs:19` | - |  |
 | `impl WkbReader<'a>::read_u8` | 1 | `crates/locus-geospatial-codecs/src/wkb.rs:23` | - |  |

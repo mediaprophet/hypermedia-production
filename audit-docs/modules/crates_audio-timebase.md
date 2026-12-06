@@ -119,16 +119,16 @@ and Informatics Fiduciary duties ensuring lossless temporal synchronization and 
 | `drop_frame_labels` | 0 | `crates/audio-timebase/src/timecode.rs:312` | - |  |
 | `parse_variants` | 0 | `crates/audio-timebase/src/timecode.rs:323` | - |  |
 | `feet_and_frames` | 0 | `crates/audio-timebase/src/timecode.rs:333` | - |  |
-| `impl TimeFormat::label` | 1 | `crates/audio-timebase/src/transport.rs:29` | - |  |
-| `impl TimeFormat::id` | 1 | `crates/audio-timebase/src/transport.rs:39` | - |  |
-| `impl TimeFormat::from_id` | 1 | `crates/audio-timebase/src/transport.rs:49` | - |  |
-| `impl TransportPosition::from_samples` | 5 | `crates/audio-timebase/src/transport.rs:69` | - | Calculate all multi-timebase coordinates from raw audio samples. |
-| `impl TransportPosition::format` | 3 | `crates/audio-timebase/src/transport.rs:87` | - | Format this position according to the specified `TimeFormat`. |
-| `min_secs` | 2 | `crates/audio-timebase/src/transport.rs:110` | - |  |
-| `format_position` | 6 | `crates/audio-timebase/src/transport.rs:120` | - | Format an absolute sample position into a string. |
-| `format_length` | 6 | `crates/audio-timebase/src/transport.rs:146` | - | Format a duration or length starting at `start`. |
-| `parse_position` | 6 | `crates/audio-timebase/src/transport.rs:174` | - | Parse a user-entered position string into samples. |
-| `ctx` | 0 | `crates/audio-timebase/src/transport.rs:232` | - |  |
-| `format_min_secs` | 0 | `crates/audio-timebase/src/transport.rs:237` | - |  |
-| `transport_position_snapshot` | 0 | `crates/audio-timebase/src/transport.rs:250` | - |  |
-| `parse_various_formats` | 0 | `crates/audio-timebase/src/transport.rs:259` | - |  |
+| `impl TimeFormat::label` | 1 | `crates/audio-timebase/src/transport.rs:28` | - |  |
+| `impl TimeFormat::id` | 1 | `crates/audio-timebase/src/transport.rs:38` | - |  |
+| `impl TimeFormat::from_id` | 1 | `crates/audio-timebase/src/transport.rs:48` | - |  |
+| `impl TransportPosition::from_samples` | 5 | `crates/audio-timebase/src/transport.rs:68` | - | Calculate all multi-timebase coordinates from raw audio samples. |
+| `impl TransportPosition::format` | 3 | `crates/audio-timebase/src/transport.rs:86` | - | Format this position according to the specified `TimeFormat`. |
+| `min_secs` | 2 | `crates/audio-timebase/src/transport.rs:109` | - |  |
+| `format_position` | 6 | `crates/audio-timebase/src/transport.rs:119` | - | Format an absolute sample position into a string. |
+| `format_length` | 6 | `crates/audio-timebase/src/transport.rs:145` | - | Format a duration or length starting at `start`. |
+| `parse_position` | 6 | `crates/audio-timebase/src/transport.rs:173` | - | Parse a user-entered position string into samples. |
+| `ctx` | 0 | `crates/audio-timebase/src/transport.rs:231` | - |  |
+| `format_min_secs` | 0 | `crates/audio-timebase/src/transport.rs:236` | - |  |
+| `transport_position_snapshot` | 0 | `crates/audio-timebase/src/transport.rs:249` | - |  |
+| `parse_various_formats` | 0 | `crates/audio-timebase/src/transport.rs:258` | - |  |

@@ -50,18 +50,18 @@ Provides five high-performance, UI-agnostic spatial image processing engines:
 | `impl OctreeNode::new` | 0 | `crates/raster-spatial-operators/src/octree.rs:22` | - |  |
 | `impl OctreeNode::is_leaf` | 1 | `crates/raster-spatial-operators/src/octree.rs:34` | - |  |
 | `impl OctreeNode::insert` | 6 | `crates/raster-spatial-operators/src/octree.rs:38` | - |  |
-| `impl OctreeQuantizer::new` | 0 | `crates/raster-spatial-operators/src/octree.rs:72` | - |  |
-| `impl OctreeQuantizer::insert` | 5 | `crates/raster-spatial-operators/src/octree.rs:79` | - |  |
-| `impl OctreeQuantizer::build_palette` | 2 | `crates/raster-spatial-operators/src/octree.rs:84` | - | Reduce octree leaves to `max_colors`. |
-| `count_leaves` | 2 | `crates/raster-spatial-operators/src/octree.rs:111` | graph |  |
-| `find_min_reducible` | 2 | `crates/raster-spatial-operators/src/octree.rs:121` | graph |  |
-| `reduce_node` | 2 | `crates/raster-spatial-operators/src/octree.rs:141` | graph |  |
-| `collect_palette` | 2 | `crates/raster-spatial-operators/src/octree.rs:172` | graph |  |
-| `nearest_palette_color` | 2 | `crates/raster-spatial-operators/src/octree.rs:190` | - |  |
-| `octree_quantize_rgba8` | 5 | `crates/raster-spatial-operators/src/octree.rs:211` | - | Quantize RGBA8 image to at most `max_colors` using Octree reduction with optional Floyd-Steinberg dithering. |
-| `octree_quantize_rgba32f` | 5 | `crates/raster-spatial-operators/src/octree.rs:292` | - | Quantize RGBA32F image to at most `max_colors` using Octree reduction. |
-| `test_octree_quantize_palette_budget` | 0 | `crates/raster-spatial-operators/src/octree.rs:334` | - |  |
-| `test_octree_quantize_with_dither` | 0 | `crates/raster-spatial-operators/src/octree.rs:353` | - |  |
+| `impl OctreeQuantizer::new` | 0 | `crates/raster-spatial-operators/src/octree.rs:73` | - |  |
+| `impl OctreeQuantizer::insert` | 5 | `crates/raster-spatial-operators/src/octree.rs:80` | - |  |
+| `impl OctreeQuantizer::leaf_count` | 1 | `crates/raster-spatial-operators/src/octree.rs:86` | - |  |
+| `impl OctreeQuantizer::build_palette` | 2 | `crates/raster-spatial-operators/src/octree.rs:91` | - | Reduce octree leaves to `max_colors`. |
+| `find_min_reducible` | 2 | `crates/raster-spatial-operators/src/octree.rs:116` | graph |  |
+| `reduce_node` | 2 | `crates/raster-spatial-operators/src/octree.rs:136` | graph |  |
+| `collect_palette` | 2 | `crates/raster-spatial-operators/src/octree.rs:168` | graph |  |
+| `nearest_palette_color` | 2 | `crates/raster-spatial-operators/src/octree.rs:186` | - |  |
+| `octree_quantize_rgba8` | 5 | `crates/raster-spatial-operators/src/octree.rs:207` | - | Quantize RGBA8 image to at most `max_colors` using Octree reduction with optional Floyd-Steinberg dithering. |
+| `octree_quantize_rgba32f` | 5 | `crates/raster-spatial-operators/src/octree.rs:288` | - | Quantize RGBA32F image to at most `max_colors` using Octree reduction. |
+| `test_octree_quantize_palette_budget` | 0 | `crates/raster-spatial-operators/src/octree.rs:330` | - |  |
+| `test_octree_quantize_with_dither` | 0 | `crates/raster-spatial-operators/src/octree.rs:349` | - |  |
 | `impl ResampleFilter::support` | 1 | `crates/raster-spatial-operators/src/resample.rs:25` | - | Spatial support radius in pixels. |
 | `impl ResampleFilter::weight` | 2 | `crates/raster-spatial-operators/src/resample.rs:36` | - | Continuous weighting function at distance `x`. |
 | `sinc` | 1 | `crates/raster-spatial-operators/src/resample.rs:73` | - |  |

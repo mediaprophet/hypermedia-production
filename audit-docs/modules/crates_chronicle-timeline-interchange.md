@@ -44,7 +44,7 @@ _Caption formats (SRT, WebVTT, CEA-608, CEA-708, and MacCaption MCC)._
 | `impl AafDocument::from_sequence` | 1 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:121` | - | Convert a TimelineSequence into an AAF Document model. |
 | `impl AafDocument::to_sequence` | 1 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:158` | - | Convert this AAF Document model into a TimelineSequence. |
 | `parse_edl` | 2 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:11` | - | Parse a CMX 3600 EDL document into a TimelineSequence. |
-| `write_edl` | 1 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:142` | - | Serialize a TimelineSequence to CMX 3600 EDL text format. |
+| `write_edl` | 1 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:140` | - | Serialize a TimelineSequence to CMX 3600 EDL text format. |
 | `parse_fcp7_xml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:10` | - | Parse FCP7 XML text into a TimelineSequence. |
 | `parse_clipitem` | 2 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:112` | graph |  |
 | `write_fcp7_xml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:144` | - | Serialize a TimelineSequence to FCP7 XML (`xmeml`) string. |

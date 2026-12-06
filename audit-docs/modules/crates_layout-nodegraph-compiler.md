@@ -50,8 +50,8 @@ _Pure-Rust typed dataflow node graph compiler._
 | `impl Parser<'a>::parse_primary` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:74` | - |  |
 | `op_precedence` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:131` | - |  |
 | `parse` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:139` | - |  |
-| `test_nodegraph_pipeline_basic` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:17` | - |  |
-| `test_composite_subnetwork_inlining` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:74` | - |  |
-| `test_common_subexpression_elimination` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:134` | - |  |
-| `test_dead_node_pruning` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:185` | graph |  |
-| `test_math_parser_algebraic_and_units` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:220` | - |  |
+| `test_nodegraph_pipeline_basic` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:16` | - |  |
+| `test_composite_subnetwork_inlining` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:73` | - |  |
+| `test_common_subexpression_elimination` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:133` | - |  |
+| `test_dead_node_pruning` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:184` | graph |  |
+| `test_math_parser_algebraic_and_units` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:219` | - |  |

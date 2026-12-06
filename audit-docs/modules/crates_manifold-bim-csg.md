@@ -20,6 +20,21 @@ UI-agnostic parametric BIM and solid geometry engine:
 
 | function | arity | location | domains | doc |
 |---|---|---|---|---|
+| `impl HalfSpacePlane::new` | 3 | `crates/manifold-bim-csg/src/brushes.rs:20` | 3d |  |
+| `box_brush` | 5 | `crates/manifold-bim-csg/src/brushes.rs:81` | - | Builds an axis-aligned convex box brush `[min .. max]` with 6 normalized half-space planes. |
+| `prism_from_xz_ring` | 6 | `crates/manifold-bim-csg/src/brushes.rs:112` | computational geometry | Extrudes a strictly convex CCW XZ 2D quad/polygon `[p0, p1, p2, p3]` vertically `[y_min, y_max]`. |
+| `wedge_ramp_brush` | 5 | `crates/manifold-bim-csg/src/brushes.rs:164` | - | Builds a convex sloped ramp wedge occupying `[min .. max]` along rise axis `0 (+X), 1 (-X), 2 (+Z), 3 (-Z)`. |
+| `room_shell_brushes` | 6 | `crates/manifold-bim-csg/src/brushes.rs:229` | - | Composes a convex half-space room shell (floor, ceiling, and 4 walls split around `openings`). |
+| `corridor_brushes` | 8 | `crates/manifold-bim-csg/src/brushes.rs:347` | - | Composes an arbitrarily oriented enclosed corridor between `start` and `end`. |
+| `stairwell_brushes` | 10 | `crates/manifold-bim-csg/src/brushes.rs:444` | - | Composes a straight stairwell flight (`StairStep` + top/bottom `StairLanding`) using `generate_straight_stair`. |
+| `arch_brushes` | 8 | `crates/manifold-bim-csg/src/brushes.rs:531` | - | Composes a semicircular vaulted masonry arch (2 piers + `segments` convex voussoir wedges). |
+| `brushes_to_map_text` | 1 | `crates/manifold-bim-csg/src/brushes.rs:618` | - | Serializes convex half-space brushes to a Quake/TrenchBroom-style `.map` worldspawn entity. |
+| `parse_map_text` | 1 | `crates/manifold-bim-csg/src/brushes.rs:641` | semantics | Parses `.map` brush face triple-points back into normalized `ArchBrush` records. |
+| `parse_map_face_line` | 1 | `crates/manifold-bim-csg/src/brushes.rs:702` | - |  |
+| `brushes_to_usda_text` | 2 | `crates/manifold-bim-csg/src/brushes.rs:734` | graph | Emits a valid UTF-8 `.usda` ASCII USD scene graph for the compiled architectural brushes. |
+| `orthonormal_plane_basis` | 1 | `crates/manifold-bim-csg/src/brushes.rs:812` | - |  |
+| `architectural_room_corridor_stair_ramp_and_arch_compose_cleanly` | 0 | `crates/manifold-bim-csg/src/brushes.rs:830` | - |  |
+| `map_and_usda_text_interchange_roundtrips` | 0 | `crates/manifold-bim-csg/src/brushes.rs:881` | - |  |
 | `add` | 2 | `crates/manifold-bim-csg/src/csg.rs:10` | - |  |
 | `sub` | 2 | `crates/manifold-bim-csg/src/csg.rs:15` | - |  |
 | `mul` | 2 | `crates/manifold-bim-csg/src/csg.rs:20` | - |  |
@@ -58,32 +73,32 @@ UI-agnostic parametric BIM and solid geometry engine:
 | `impl IfcWriter::write_entity` | 3 | `crates/manifold-bim-csg/src/ifc.rs:67` | - |  |
 | `impl IfcWriter::finish` | 2 | `crates/manifold-bim-csg/src/ifc.rs:74` | - | Finishes the document, wrapping it in standard ISO-10303-21 HEADER and DATA sections. |
 | `export_minimal_building` | 8 | `crates/manifold-bim-csg/src/ifc.rs:94` | - | Architectural project exporter creating standard hierarchy: Project -> Site -> Building -> Storey -> Wall. |
-| `ifc_export_and_guid` | 0 | `crates/manifold-bim-csg/src/ifc.rs:218` | - |  |
-| `dist_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:16` | - |  |
-| `sub_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:21` | - |  |
-| `add_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:26` | - |  |
-| `mul_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:31` | - |  |
-| `unit_2d` | 1 | `crates/manifold-bim-csg/src/parametric.rs:36` | - |  |
-| `perp_2d` | 1 | `crates/manifold-bim-csg/src/parametric.rs:46` | - |  |
-| `impl WallAxis::straight` | 2 | `crates/manifold-bim-csg/src/parametric.rs:62` | - |  |
-| `impl WallAxis::new_arc` | 3 | `crates/manifold-bim-csg/src/parametric.rs:70` | - |  |
-| `impl WallAxis::length` | 1 | `crates/manifold-bim-csg/src/parametric.rs:90` | - |  |
-| `impl WallAxis::tangent` | 2 | `crates/manifold-bim-csg/src/parametric.rs:97` | - |  |
-| `impl WallAxis::at` | 3 | `crates/manifold-bim-csg/src/parametric.rs:107` | - |  |
-| `mitre_corner` | 4 | `crates/manifold-bim-csg/src/parametric.rs:130` | computational geometry | Calculates mitred corner intersection between two straight walls meeting at an angle. |
-| `impl StairRun::end` | 1 | `crates/manifold-bim-csg/src/parametric.rs:172` | - |  |
-| `impl StairRun::outline` | 2 | `crates/manifold-bim-csg/src/parametric.rs:176` | - |  |
-| `generate_straight_stair` | 7 | `crates/manifold-bim-csg/src/parametric.rs:205` | - | Generates a straight stair flight with uniform risers and treads. |
-| `impl MepCategory::may_stand` | 1 | `crates/manifold-bim-csg/src/parametric.rs:260` | - |  |
-| `impl MepCategory::ifc_class_and_type` | 1 | `crates/manifold-bim-csg/src/parametric.rs:264` | - |  |
-| `impl MepGeom::new_pipe` | 3 | `crates/manifold-bim-csg/src/parametric.rs:290` | - |  |
-| `impl MepGeom::new_duct` | 4 | `crates/manifold-bim-csg/src/parametric.rs:300` | - |  |
-| `impl MepGeom::length` | 1 | `crates/manifold-bim-csg/src/parametric.rs:310` | - |  |
-| `impl MepGeom::is_vertical` | 1 | `crates/manifold-bim-csg/src/parametric.rs:317` | - |  |
-| `wall_axis_straight_and_arc` | 0 | `crates/manifold-bim-csg/src/parametric.rs:329` | - |  |
-| `mitre_corner_calculation` | 0 | `crates/manifold-bim-csg/src/parametric.rs:341` | - |  |
-| `stair_flight_geometry` | 0 | `crates/manifold-bim-csg/src/parametric.rs:349` | - |  |
-| `mep_run_classification` | 0 | `crates/manifold-bim-csg/src/parametric.rs:359` | - |  |
+| `ifc_export_and_guid` | 0 | `crates/manifold-bim-csg/src/ifc.rs:217` | - |  |
+| `dist_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:15` | - |  |
+| `sub_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:20` | - |  |
+| `add_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:25` | - |  |
+| `mul_2d` | 2 | `crates/manifold-bim-csg/src/parametric.rs:30` | - |  |
+| `unit_2d` | 1 | `crates/manifold-bim-csg/src/parametric.rs:35` | - |  |
+| `perp_2d` | 1 | `crates/manifold-bim-csg/src/parametric.rs:45` | - |  |
+| `impl WallAxis::straight` | 2 | `crates/manifold-bim-csg/src/parametric.rs:61` | - |  |
+| `impl WallAxis::new_arc` | 3 | `crates/manifold-bim-csg/src/parametric.rs:69` | - |  |
+| `impl WallAxis::length` | 1 | `crates/manifold-bim-csg/src/parametric.rs:89` | - |  |
+| `impl WallAxis::tangent` | 2 | `crates/manifold-bim-csg/src/parametric.rs:96` | - |  |
+| `impl WallAxis::at` | 3 | `crates/manifold-bim-csg/src/parametric.rs:106` | - |  |
+| `mitre_corner` | 4 | `crates/manifold-bim-csg/src/parametric.rs:129` | computational geometry | Calculates mitred corner intersection between two straight walls meeting at an angle. |
+| `impl StairRun::end` | 1 | `crates/manifold-bim-csg/src/parametric.rs:171` | - |  |
+| `impl StairRun::outline` | 2 | `crates/manifold-bim-csg/src/parametric.rs:175` | - |  |
+| `generate_straight_stair` | 7 | `crates/manifold-bim-csg/src/parametric.rs:204` | - | Generates a straight stair flight with uniform risers and treads. |
+| `impl MepCategory::may_stand` | 1 | `crates/manifold-bim-csg/src/parametric.rs:259` | - |  |
+| `impl MepCategory::ifc_class_and_type` | 1 | `crates/manifold-bim-csg/src/parametric.rs:263` | - |  |
+| `impl MepGeom::new_pipe` | 3 | `crates/manifold-bim-csg/src/parametric.rs:289` | - |  |
+| `impl MepGeom::new_duct` | 4 | `crates/manifold-bim-csg/src/parametric.rs:299` | - |  |
+| `impl MepGeom::length` | 1 | `crates/manifold-bim-csg/src/parametric.rs:309` | - |  |
+| `impl MepGeom::is_vertical` | 1 | `crates/manifold-bim-csg/src/parametric.rs:316` | - |  |
+| `wall_axis_straight_and_arc` | 0 | `crates/manifold-bim-csg/src/parametric.rs:328` | - |  |
+| `mitre_corner_calculation` | 0 | `crates/manifold-bim-csg/src/parametric.rs:340` | - |  |
+| `stair_flight_geometry` | 0 | `crates/manifold-bim-csg/src/parametric.rs:348` | - |  |
+| `mep_run_classification` | 0 | `crates/manifold-bim-csg/src/parametric.rs:358` | - |  |
 | `parse` | 1 | `crates/manifold-bim-csg/src/step.rs:39` | - |  |
 | `find` | 2 | `crates/manifold-bim-csg/src/step.rs:104` | - |  |
 | `first_string` | 1 | `crates/manifold-bim-csg/src/step.rs:108` | - |  |

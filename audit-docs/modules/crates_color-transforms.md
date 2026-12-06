@@ -105,18 +105,17 @@ built-in standard profiles, and out-of-gamut detection._
 | `impl Profile::parse` | 1 | `crates/color-transforms/src/icc/profile.rs:294` | - |  |
 | `impl Reader<'a>::slice` | 3 | `crates/color-transforms/src/icc/profile.rs:305` | - |  |
 | `impl Reader<'a>::u8` | 2 | `crates/color-transforms/src/icc/profile.rs:308` | - |  |
-| `impl Reader<'a>::u16` | 2 | `crates/color-transforms/src/icc/profile.rs:311` | - |  |
-| `impl Reader<'a>::u32` | 2 | `crates/color-transforms/src/icc/profile.rs:315` | - |  |
-| `impl Reader<'a>::s15f16` | 2 | `crates/color-transforms/src/icc/profile.rs:319` | - |  |
-| `impl Reader<'a>::xyz` | 2 | `crates/color-transforms/src/icc/profile.rs:322` | - |  |
-| `parse_profile` | 1 | `crates/color-transforms/src/icc/profile.rs:327` | - |  |
-| `parse_desc` | 1 | `crates/color-transforms/src/icc/profile.rs:421` | - |  |
-| `parse_xyz` | 1 | `crates/color-transforms/src/icc/profile.rs:453` | - |  |
-| `parse_curve` | 1 | `crates/color-transforms/src/icc/profile.rs:461` | - |  |
-| `parse_lut` | 2 | `crates/color-transforms/src/icc/profile.rs:508` | - |  |
-| `impl Default for CmykParams::default` | 0 | `crates/color-transforms/src/icc/synth.rs:27` | - |  |
-| `coated_cmyk` | 0 | `crates/color-transforms/src/icc/synth.rs:41` | - |  |
-| `synth_cmyk` | 1 | `crates/color-transforms/src/icc/synth.rs:45` | - |  |
+| `impl Reader<'a>::u32` | 2 | `crates/color-transforms/src/icc/profile.rs:311` | - |  |
+| `impl Reader<'a>::s15f16` | 2 | `crates/color-transforms/src/icc/profile.rs:315` | - |  |
+| `impl Reader<'a>::xyz` | 2 | `crates/color-transforms/src/icc/profile.rs:318` | - |  |
+| `parse_profile` | 1 | `crates/color-transforms/src/icc/profile.rs:323` | - |  |
+| `parse_desc` | 1 | `crates/color-transforms/src/icc/profile.rs:417` | - |  |
+| `parse_xyz` | 1 | `crates/color-transforms/src/icc/profile.rs:449` | - |  |
+| `parse_curve` | 1 | `crates/color-transforms/src/icc/profile.rs:457` | - |  |
+| `parse_lut` | 2 | `crates/color-transforms/src/icc/profile.rs:504` | - |  |
+| `impl Default for CmykParams::default` | 0 | `crates/color-transforms/src/icc/synth.rs:26` | - |  |
+| `coated_cmyk` | 0 | `crates/color-transforms/src/icc/synth.rs:40` | - |  |
+| `synth_cmyk` | 1 | `crates/color-transforms/src/icc/synth.rs:44` | - |  |
 | `impl Default for TransformOptions::default` | 0 | `crates/color-transforms/src/icc/transform.rs:20` | - |  |
 | `impl Transform::new` | 4 | `crates/color-transforms/src/icc/transform.rs:49` | - |  |
 | `impl Transform::with_options` | 3 | `crates/color-transforms/src/icc/transform.rs:53` | - |  |
@@ -131,11 +130,11 @@ built-in standard profiles, and out-of-gamut detection._
 | `link_stages` | 4 | `crates/color-transforms/src/icc/transform.rs:160` | - |  |
 | `connection` | 4 | `crates/color-transforms/src/icc/transform.rs:197` | - |  |
 | `black_point` | 2 | `crates/color-transforms/src/icc/transform.rs:230` | - |  |
-| `s15` | 1 | `crates/color-transforms/src/icc/write.rs:7` | - |  |
-| `xyz_type` | 1 | `crates/color-transforms/src/icc/write.rs:11` | - |  |
-| `mluc` | 1 | `crates/color-transforms/src/icc/write.rs:19` | - |  |
-| `curve_elem` | 1 | `crates/color-transforms/src/icc/write.rs:33` | - |  |
-| `write_profile` | 1 | `crates/color-transforms/src/icc/write.rs:68` | - |  |
+| `s15` | 1 | `crates/color-transforms/src/icc/write.rs:6` | - |  |
+| `xyz_type` | 1 | `crates/color-transforms/src/icc/write.rs:10` | - |  |
+| `mluc` | 1 | `crates/color-transforms/src/icc/write.rs:18` | - |  |
+| `curve_elem` | 1 | `crates/color-transforms/src/icc/write.rs:32` | - |  |
+| `write_profile` | 1 | `crates/color-transforms/src/icc/write.rs:67` | - |  |
 | `impl Matrix::kr_kb` | 1 | `crates/color-transforms/src/lib.rs:39` | - | (Kr, Kb) luma coefficients. |
 | `impl Matrix::from_code` | 1 | `crates/color-transforms/src/lib.rs:47` | numerics | From an ISO/IEC 23091-2 `matrix_coefficients` code. |
 | `impl Transfer::from_code` | 1 | `crates/color-transforms/src/lib.rs:72` | - |  |

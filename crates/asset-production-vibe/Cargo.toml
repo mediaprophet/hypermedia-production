@@ -30,7 +30,10 @@ raster-layer-mask-adapter = { path = "../raster-layer-mask-adapter" }
 terrain-brushes = { path = "../terrain-brushes" }
 timeline-editing = { path = "../timeline-editing" }
 media-isobmff = { path = "../media-isobmff" }
+media-ogg = { path = "../media-ogg" }
+audio-opus-codec = { path = "../audio-opus-codec" }
 audio-aac-codec = { path = "../audio-aac-codec" }
+video-h264-codec = { path = "../video-h264-codec", default-features = false }
 video-h264-preview = { path = "../video-h264-preview" }
 video-prores-codec = { path = "../video-prores-codec" }
 audio-timebase = { path = "../audio-timebase" }

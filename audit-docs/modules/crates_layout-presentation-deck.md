@@ -71,8 +71,8 @@ Grounded in UDHR Articles 19 & 27 and Informatics Fiduciary standards._
 | `impl ShowState::next` | 3 | `crates/layout-presentation-deck/src/timeline/show.rs:70` | - |  |
 | `impl ShowState::prev` | 2 | `crates/layout-presentation-deck/src/timeline/show.rs:101` | - |  |
 | `impl Timeline::compile` | 1 | `crates/layout-presentation-deck/src/timeline/timeline.rs:21` | - |  |
-| `impl Timeline::duration_of_step` | 2 | `crates/layout-presentation-deck/src/timeline/timeline.rs:90` | - |  |
-| `impl Timeline::is_shape_visible` | 4 | `crates/layout-presentation-deck/src/timeline/timeline.rs:95` | - | Check if shape is visible at a given step and progress t. |
+| `impl Timeline::duration_of_step` | 2 | `crates/layout-presentation-deck/src/timeline/timeline.rs:89` | - |  |
+| `impl Timeline::is_shape_visible` | 4 | `crates/layout-presentation-deck/src/timeline/timeline.rs:94` | - | Check if shape is visible at a given step and progress t. |
 | `test_placeholder_inheritance` | 0 | `crates/layout-presentation-deck/tests/deck_tests.rs:4` | - |  |
 | `test_morph_matching_and_interpolation` | 0 | `crates/layout-presentation-deck/tests/deck_tests.rs:50` | - |  |
 | `test_motion_path_spline` | 0 | `crates/layout-presentation-deck/tests/deck_tests.rs:82` | - |  |

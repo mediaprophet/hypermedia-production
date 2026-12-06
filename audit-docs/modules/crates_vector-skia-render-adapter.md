@@ -56,39 +56,39 @@
 | `impl SkiaScenePainter<'_>::get_or_cache_font` | 5 | `crates/vector-skia-render-adapter/src/scene.rs:248` | - |  |
 | `impl SkiaScenePainter<'_>::get_or_cache_normalized_typeface` | 3 | `crates/vector-skia-render-adapter/src/scene.rs:291` | - |  |
 | `f2dot14_to_f32` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:296` | - |  |
-| `impl SkiaScenePainter<'_>::get_or_cache_typeface` | 3 | `crates/vector-skia-render-adapter/src/scene.rs:363` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::reset` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:424` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::push_layer` | 8 | `crates/vector-skia-render-adapter/src/scene.rs:428` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::push_clip_layer` | 4 | `crates/vector-skia-render-adapter/src/scene.rs:462` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::pop_layer` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:475` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::stroke` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:480` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::fill` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:496` | - |  |
-| `impl PaintScene for SkiaScenePainter<'_>::draw_glyphs` | 13 | `crates/vector-skia-render-adapter/src/scene.rs:512` | 2d |  |
-| `impl PaintScene for SkiaScenePainter<'_>::draw_box_shadow` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:562` | 2d |  |
-| `lerp_f32` | 3 | `crates/vector-skia-render-adapter/src/scene.rs:599` | - |  |
-| `convert_filter` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:603` | - |  |
-| `resolve_input` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:607` | - |  |
-| `convert_filter_effect` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:614` | - |  |
-| `map_transfer_function` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:645` | - |  |
-| `to_sk_color_channel` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:906` | - | Convert an anyrender displacement-map [`ColorChannel`] to the corresponding Skia channel. |
-| `distant_light_direction` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:918` | - | Compute the direction vector towards a distant light source from its azimuth and elevation. |
-| `shader_from_image_brush` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:952` | 3d |  |
-| `shader_from_gradient` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:1002` | 3d |  |
-| `rad_to_deg` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1006` | - |  |
-| `path_fill_type_from_fill` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1144` | - |  |
-| `color4f_from_alpha_color` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1151` | - |  |
-| `color4f_from_dynamic_color` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1160` | - |  |
-| `gradient_shader_cs_from_cs_tag` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1170` | 3d |  |
-| `gradient_shader_hue_method_from_hue_direction` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1190` | 3d |  |
-| `tile_mode_from_extend` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1202` | - |  |
-| `blend_mode_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1210` | - |  |
-| `rect_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1262` | 2d |  |
-| `rrect_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1271` | - |  |
-| `m44_from_affine` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1286` | - |  |
-| `matrix_from_affine` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1315` | numerics |  |
-| `pt_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1337` | - |  |
-| `path_from_shape` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1341` | - |  |
-| `append_path_el_to_sk_path` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:1357` | - |  |
+| `impl SkiaScenePainter<'_>::get_or_cache_typeface` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:363` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::reset` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:427` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::push_layer` | 8 | `crates/vector-skia-render-adapter/src/scene.rs:431` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::push_clip_layer` | 4 | `crates/vector-skia-render-adapter/src/scene.rs:465` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::pop_layer` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:478` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::stroke` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:483` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::fill` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:499` | - |  |
+| `impl PaintScene for SkiaScenePainter<'_>::draw_glyphs` | 12 | `crates/vector-skia-render-adapter/src/scene.rs:515` | 2d |  |
+| `impl PaintScene for SkiaScenePainter<'_>::draw_box_shadow` | 6 | `crates/vector-skia-render-adapter/src/scene.rs:565` | 2d |  |
+| `lerp_f32` | 3 | `crates/vector-skia-render-adapter/src/scene.rs:602` | - |  |
+| `convert_filter` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:606` | - |  |
+| `resolve_input` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:610` | - |  |
+| `convert_filter_effect` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:617` | - |  |
+| `map_transfer_function` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:648` | - |  |
+| `to_sk_color_channel` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:909` | - | Convert an anyrender displacement-map [`ColorChannel`] to the corresponding Skia channel. |
+| `distant_light_direction` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:921` | - | Compute the direction vector towards a distant light source from its azimuth and elevation. |
+| `shader_from_image_brush` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:955` | 3d |  |
+| `shader_from_gradient` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:1005` | 3d |  |
+| `rad_to_deg` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1009` | - |  |
+| `path_fill_type_from_fill` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1147` | - |  |
+| `color4f_from_alpha_color` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1154` | - |  |
+| `color4f_from_dynamic_color` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1163` | - |  |
+| `gradient_shader_cs_from_cs_tag` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1173` | 3d |  |
+| `gradient_shader_hue_method_from_hue_direction` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1193` | 3d |  |
+| `tile_mode_from_extend` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1205` | - |  |
+| `blend_mode_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1213` | - |  |
+| `rect_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1265` | 2d |  |
+| `rrect_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1274` | - |  |
+| `m44_from_affine` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1289` | - |  |
+| `matrix_from_affine` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1318` | numerics |  |
+| `pt_from` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1340` | - |  |
+| `path_from_shape` | 1 | `crates/vector-skia-render-adapter/src/scene.rs:1344` | - |  |
+| `append_path_el_to_sk_path` | 2 | `crates/vector-skia-render-adapter/src/scene.rs:1360` | - |  |
 | `impl VulkanBackend::new` | 4 | `crates/vector-skia-render-adapter/src/vulkan.rs:79` | - |  |
 | `impl VulkanBackend::recreate_swapchain` | 1 | `crates/vector-skia-render-adapter/src/vulkan.rs:195` | - |  |
 | `impl VulkanBackend::prepare_intermediate_surface` | 1 | `crates/vector-skia-render-adapter/src/vulkan.rs:240` | - | Prepares a Skia-allocated intermediate surface. |

@@ -51,28 +51,28 @@ See the crate README for supported boxes and limitations._
 | `impl Cur<'a>::count` | 2 | `crates/media-isobmff/src/bytes.rs:132` | - | Read a count and verify that `count * entry_size` bytes remain (allocation guard). |
 | `impl Cur<'a>::check_count` | 3 | `crates/media-isobmff/src/bytes.rs:137` | - |  |
 | `parse_box_header` | 1 | `crates/media-isobmff/src/bytes.rs:157` | - | Parse a box header from `buf` (needs up to 32 bytes; fewer if available). |
-| `boxes` | 1 | `crates/media-isobmff/src/bytes.rs:201` | - |  |
-| `impl Iterator for Boxes<'a>::next` | 1 | `crates/media-isobmff/src/bytes.rs:207` | - |  |
-| `find` | 2 | `crates/media-isobmff/src/bytes.rs:244` | - | Find the first child of the given type (malformed trailing children are ignored). |
-| `impl BoxBuf::new` | 0 | `crates/media-isobmff/src/bytes.rs:255` | - |  |
-| `impl BoxBuf::start` | 2 | `crates/media-isobmff/src/bytes.rs:259` | - | Begin a box; returns a marker to pass to [`end`](Self::end). |
-| `impl BoxBuf::start_full` | 4 | `crates/media-isobmff/src/bytes.rs:265` | - |  |
-| `impl BoxBuf::end` | 2 | `crates/media-isobmff/src/bytes.rs:270` | - |  |
-| `impl BoxBuf::leaf` | 3 | `crates/media-isobmff/src/bytes.rs:275` | - | Append a complete box with the given payload. |
-| `impl BoxBuf::u8` | 2 | `crates/media-isobmff/src/bytes.rs:280` | - |  |
-| `impl BoxBuf::u16` | 2 | `crates/media-isobmff/src/bytes.rs:283` | - |  |
-| `impl BoxBuf::i16` | 2 | `crates/media-isobmff/src/bytes.rs:286` | - |  |
-| `impl BoxBuf::u32` | 2 | `crates/media-isobmff/src/bytes.rs:289` | - |  |
-| `impl BoxBuf::i32` | 2 | `crates/media-isobmff/src/bytes.rs:292` | - |  |
-| `impl BoxBuf::u64` | 2 | `crates/media-isobmff/src/bytes.rs:295` | - |  |
-| `impl BoxBuf::i64` | 2 | `crates/media-isobmff/src/bytes.rs:298` | - |  |
-| `impl BoxBuf::f64` | 2 | `crates/media-isobmff/src/bytes.rs:301` | - |  |
-| `impl BoxBuf::bytes` | 2 | `crates/media-isobmff/src/bytes.rs:304` | - |  |
-| `impl BoxBuf::zeros` | 2 | `crates/media-isobmff/src/bytes.rs:307` | - |  |
-| `impl BoxBuf::len` | 1 | `crates/media-isobmff/src/bytes.rs:310` | - |  |
-| `header_forms` | 0 | `crates/media-isobmff/src/bytes.rs:320` | - |  |
-| `iterate_children` | 0 | `crates/media-isobmff/src/bytes.rs:338` | - |  |
-| `cursor_bounds` | 0 | `crates/media-isobmff/src/bytes.rs:355` | - |  |
+| `boxes` | 1 | `crates/media-isobmff/src/bytes.rs:199` | - |  |
+| `impl Iterator for Boxes<'a>::next` | 1 | `crates/media-isobmff/src/bytes.rs:205` | - |  |
+| `find` | 2 | `crates/media-isobmff/src/bytes.rs:242` | - | Find the first child of the given type (malformed trailing children are ignored). |
+| `impl BoxBuf::new` | 0 | `crates/media-isobmff/src/bytes.rs:253` | - |  |
+| `impl BoxBuf::start` | 2 | `crates/media-isobmff/src/bytes.rs:257` | - | Begin a box; returns a marker to pass to [`end`](Self::end). |
+| `impl BoxBuf::start_full` | 4 | `crates/media-isobmff/src/bytes.rs:263` | - |  |
+| `impl BoxBuf::end` | 2 | `crates/media-isobmff/src/bytes.rs:268` | - |  |
+| `impl BoxBuf::leaf` | 3 | `crates/media-isobmff/src/bytes.rs:273` | - | Append a complete box with the given payload. |
+| `impl BoxBuf::u8` | 2 | `crates/media-isobmff/src/bytes.rs:278` | - |  |
+| `impl BoxBuf::u16` | 2 | `crates/media-isobmff/src/bytes.rs:281` | - |  |
+| `impl BoxBuf::i16` | 2 | `crates/media-isobmff/src/bytes.rs:284` | - |  |
+| `impl BoxBuf::u32` | 2 | `crates/media-isobmff/src/bytes.rs:287` | - |  |
+| `impl BoxBuf::i32` | 2 | `crates/media-isobmff/src/bytes.rs:290` | - |  |
+| `impl BoxBuf::u64` | 2 | `crates/media-isobmff/src/bytes.rs:293` | - |  |
+| `impl BoxBuf::i64` | 2 | `crates/media-isobmff/src/bytes.rs:296` | - |  |
+| `impl BoxBuf::f64` | 2 | `crates/media-isobmff/src/bytes.rs:299` | - |  |
+| `impl BoxBuf::bytes` | 2 | `crates/media-isobmff/src/bytes.rs:302` | - |  |
+| `impl BoxBuf::zeros` | 2 | `crates/media-isobmff/src/bytes.rs:305` | - |  |
+| `impl BoxBuf::len` | 1 | `crates/media-isobmff/src/bytes.rs:308` | - |  |
+| `header_forms` | 0 | `crates/media-isobmff/src/bytes.rs:318` | - |  |
+| `iterate_children` | 0 | `crates/media-isobmff/src/bytes.rs:336` | - |  |
+| `cursor_bounds` | 0 | `crates/media-isobmff/src/bytes.rs:353` | - |  |
 | `impl MasteringDisplay::bt2020` | 2 | `crates/media-isobmff/src/codec.rs:62` | - | BT.2020 primaries, D65, with the given peak and black in cd/m². |
 | `impl MasteringDisplay::max_nits` | 1 | `crates/media-isobmff/src/codec.rs:71` | - |  |
 | `impl MasteringDisplay::to_bytes` | 1 | `crates/media-isobmff/src/codec.rs:75` | - | The 24-byte payload shared by `mdcv` and the SEI message. |

@@ -1,6 +1,6 @@
 # hypermedia-production — audit docs
 
-Generated 2026-11-15T03:55:25.1861484Z · 939 files · 8997 functions · 69 modules
+Generated 2026-12-06T23:38:29.44949605Z · 1400 files · 13582 functions · 71 modules
 
 > **GENERATED — do not edit.** Regenerate with `audit docs`.
 >
@@ -26,6 +26,7 @@ Generated 2026-11-15T03:55:25.1861484Z · 939 files · 8997 functions · 69 modu
   - [`crates/audio-device-cpal`](modules/crates_audio-device-cpal.md)
   - [`crates/audio-opus-codec`](modules/crates_audio-opus-codec.md)
   - [`crates/audio-timebase`](modules/crates_audio-timebase.md)
+  - [`crates/biosphere-authoring-forge`](modules/crates_biosphere-authoring-forge.md)
   - [`crates/bitstream-codec`](modules/crates_bitstream-codec.md)
   - [`crates/chronicle-broadcast-containers`](modules/crates_chronicle-broadcast-containers.md)
   - [`crates/chronicle-fiduciary-ledger`](modules/crates_chronicle-fiduciary-ledger.md)
@@ -61,6 +62,7 @@ Generated 2026-11-15T03:55:25.1861484Z · 939 files · 8997 functions · 69 modu
   - [`crates/pixel-buffer-output`](modules/crates_pixel-buffer-output.md)
   - [`crates/pixel-window-render-adapter`](modules/crates_pixel-window-render-adapter.md)
   - [`crates/profile-authoring`](modules/crates_profile-authoring.md)
+  - [`crates/provenance-stego-physical`](modules/crates_provenance-stego-physical.md)
   - [`crates/radiance-camera-raw`](modules/crates_radiance-camera-raw.md)
   - [`crates/radiance-color-grading`](modules/crates_radiance-color-grading.md)
   - [`crates/raster-blend-operators`](modules/crates_raster-blend-operators.md)

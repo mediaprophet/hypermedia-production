@@ -32,9 +32,9 @@ pub fn parse_landxml(xml_text: &str) -> (Vec<CivilAlignment>, Vec<TinSurface>) {
     let mut alignments = Vec::new();
     let mut surfaces = Vec::new();
 
-    // Simple robust tag-based parser
+    // Simple robust tag-based parser (skip plural wrapper tags like <Alignments>/<Surfaces>)
     let mut pos = 0;
-    while let Some(start_align) = xml_text[pos..].find("<Alignment") {
+    while let Some(start_align) = find_exact_open_tag(&xml_text[pos..], "<Alignment") {
         let align_pos = pos + start_align;
         let end_align = match xml_text[align_pos..].find("</Alignment>") {
             Some(e) => align_pos + e + 12,
@@ -50,7 +50,7 @@ pub fn parse_landxml(xml_text: &str) -> (Vec<CivilAlignment>, Vec<TinSurface>) {
 
     // Parse surfaces
     pos = 0;
-    while let Some(start_surf) = xml_text[pos..].find("<Surface") {
+    while let Some(start_surf) = find_exact_open_tag(&xml_text[pos..], "<Surface") {
         let surf_pos = pos + start_surf;
         let end_surf = match xml_text[surf_pos..].find("</Surface>") {
             Some(e) => surf_pos + e + 10,
@@ -65,6 +65,20 @@ pub fn parse_landxml(xml_text: &str) -> (Vec<CivilAlignment>, Vec<TinSurface>) {
     }
 
     (alignments, surfaces)
+}
+
+fn find_exact_open_tag(haystack: &str, tag_prefix: &str) -> Option<usize> {
+    let mut offset = 0;
+    while let Some(rel) = haystack[offset..].find(tag_prefix) {
+        let idx = offset + rel;
+        let after = idx + tag_prefix.len();
+        let next_byte = haystack.as_bytes().get(after).copied();
+        if matches!(next_byte, Some(b' ' | b'\t' | b'\r' | b'\n' | b'>' | b'/')) {
+            return Some(idx);
+        }
+        offset = after;
+    }
+    None
 }
 
 fn extract_attr(tag: &str, attr: &str) -> Option<String> {

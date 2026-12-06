@@ -21,12 +21,23 @@ and Informatics Fiduciary duties._
 
 | function | arity | location | domains | doc |
 |---|---|---|---|---|
-| `impl Default for BakeSettings::default` | 0 | `crates/surface-pbr-studio/src/bake.rs:33` | - |  |
-| `impl SurfaceAttributes::build` | 3 | `crates/surface-pbr-studio/src/bake.rs:55` | computational geometry |  |
-| `impl SurfaceAttributes::rasterize_triangle` | 11 | `crates/surface-pbr-studio/src/bake.rs:97` | 3d, 2d |  |
-| `bake_map` | 4 | `crates/surface-pbr-studio/src/bake.rs:147` | computational geometry | Bake a mesh map using BVH raycasting. |
-| `hemisphere_sample` | 4 | `crates/surface-pbr-studio/src/bake.rs:243` | 3d |  |
-| `hsv_to_rgb` | 3 | `crates/surface-pbr-studio/src/bake.rs:264` | - |  |
+| `impl Default for BakeSettings::default` | 0 | `crates/surface-pbr-studio/src/bake.rs:37` | - |  |
+| `impl Default for HighToLowBakeConfig::default` | 0 | `crates/surface-pbr-studio/src/bake.rs:62` | - |  |
+| `mikkt_tangents_for_mesh` | 1 | `crates/surface-pbr-studio/src/bake.rs:86` | computational geometry, 3d | Derive MikkTSpace-compatible per-vertex orthogonal tangent frames `[tx, ty, tz, sign]` |
+| `fallback_tangent` | 1 | `crates/surface-pbr-studio/src/bake.rs:195` | 3d |  |
+| `triangle_tangent_frame` | 7 | `crates/surface-pbr-studio/src/bake.rs:201` | 3d, 2d |  |
+| `project_world_normal_to_tangent_space` | 3 | `crates/surface-pbr-studio/src/bake.rs:245` | 3d |  |
+| `impl SurfaceAttributes::build` | 3 | `crates/surface-pbr-studio/src/bake.rs:277` | computational geometry |  |
+| `impl SurfaceAttributes::rasterize_triangle` | 15 | `crates/surface-pbr-studio/src/bake.rs:344` | 3d, 2d |  |
+| `normal_gated_cage_raycast` | 6 | `crates/surface-pbr-studio/src/bake.rs:422` | computational geometry, 3d | Two-pass normal-gated bidirectional cage raycast against `high_mesh`: |
+| `dilate_uv_gutter_jfa` | 3 | `crates/surface-pbr-studio/src/bake.rs:466` | computational geometry | Jump-Flood Voronoi UV gutter dilation (`dilate_uv_gutter_jfa`) filling invalid exterior texels |
+| `guard_pbr_semantic_drift` | 3 | `crates/surface-pbr-studio/src/bake.rs:578` | semantics, numerics | Guard linear PBR albedo and optional glTF ORM (`R=AO, G=Roughness, B=Metallic`) against |
+| `bake_map` | 4 | `crates/surface-pbr-studio/src/bake.rs:656` | computational geometry, 3d, 2d | Bake a single-mesh PBR map using BVH raycasting, MikkTSpace tangent normal projection, |
+| `bake_map_high_to_low` | 6 | `crates/surface-pbr-studio/src/bake.rs:668` | computational geometry, 3d | Bake a PBR map onto `low_mesh`'s UV space using two-pass normal-gated BVH raycasting against |
+| `hemisphere_sample` | 4 | `crates/surface-pbr-studio/src/bake.rs:806` | 3d |  |
+| `hsv_to_rgb` | 3 | `crates/surface-pbr-studio/src/bake.rs:826` | - |  |
+| `tangent_normal_bake_is_not_stub_and_rejects_thin_wall_backface_bleed` | 0 | `crates/surface-pbr-studio/src/bake.rs:847` | 3d |  |
+| `jfa_gutter_dilation_and_semantic_pbr_drift_guard` | 0 | `crates/surface-pbr-studio/src/bake.rs:923` | semantics |  |
 | `impl Bvh::build` | 1 | `crates/surface-pbr-studio/src/bvh.rs:29` | computational geometry | Build a BVH for a mesh. An empty mesh yields an empty tree. |
 | `impl Bvh::bounds` | 1 | `crates/surface-pbr-studio/src/bvh.rs:50` | - |  |
 | `impl Bvh::node_count` | 1 | `crates/surface-pbr-studio/src/bvh.rs:54` | graph |  |

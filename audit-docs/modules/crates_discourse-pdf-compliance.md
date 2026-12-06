@@ -62,8 +62,8 @@ _PDF/UA and WCAG accessibility compliance module._
 | `impl ByteRange::to_pdf_string` | 1 | `crates/discourse-pdf-compliance/src/sign/pades.rs:50` | - |  |
 | `verify_pades_byte_range` | 3 | `crates/discourse-pdf-compliance/src/sign/pades.rs:77` | - | Verifies that a signed document's byte range digest matches the signed content. |
 | `verify_rfc3161_timestamp` | 2 | `crates/discourse-pdf-compliance/src/sign/timestamp.rs:25` | - |  |
-| `test_a11y_32_rules_and_report` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:26` | - |  |
-| `test_redaction_pii_and_zero_residue` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:87` | - |  |
-| `test_pades_signatures_and_timestamps` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:132` | - |  |
-| `test_forms_validation_flattening_and_xfdf` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:157` | - |  |
-| `test_preflight_pdfa_and_pdfx` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:204` | - |  |
+| `test_a11y_32_rules_and_report` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:25` | - |  |
+| `test_redaction_pii_and_zero_residue` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:86` | - |  |
+| `test_pades_signatures_and_timestamps` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:131` | - |  |
+| `test_forms_validation_flattening_and_xfdf` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:156` | - |  |
+| `test_preflight_pdfa_and_pdfx` | 0 | `crates/discourse-pdf-compliance/src/tests.rs:203` | - |  |

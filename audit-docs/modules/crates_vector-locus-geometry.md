@@ -150,7 +150,7 @@ Coordinates are document points (1/72 in), y pointing down._
 | `impl PerspectiveGrid::to_page` | 3 | `crates/vector-locus-geometry/src/perspective.rs:258` | - | Project a 2D point on `plane` (in plane coordinates, points) to page coordinates. |
 | `impl PerspectiveGrid::from_page` | 3 | `crates/vector-locus-geometry/src/perspective.rs:263` | - | Map a page coordinate point to plane coordinates. |
 | `perspective_grid_preset_and_projections` | 0 | `crates/vector-locus-geometry/src/perspective.rs:273` | - |  |
-| `plane_offsets` | 0 | `crates/vector-locus-geometry/src/perspective.rs:299` | - |  |
+| `plane_offsets` | 0 | `crates/vector-locus-geometry/src/perspective.rs:301` | - |  |
 | `impl Homography::from_cols` | 3 | `crates/vector-locus-geometry/src/projective.rs:13` | - | From the images of (1,0,0), (0,1,0) and (0,0,1). |
 | `impl Homography::from_affine` | 1 | `crates/vector-locus-geometry/src/projective.rs:18` | - | The affine map `a` as a homography. |
 | `impl Homography::from_array` | 1 | `crates/vector-locus-geometry/src/projective.rs:24` | - | From nine row-major numbers; `None` unless all are finite and the map is invertible. |

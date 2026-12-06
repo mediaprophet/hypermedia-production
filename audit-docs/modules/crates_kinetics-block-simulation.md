@@ -250,9 +250,9 @@ _Standard simulation blocks library._
 | `impl Document::parse` | 1 | `crates/kinetics-block-simulation/src/document.rs:40` | - |  |
 | `impl Document::to_model` | 2 | `crates/kinetics-block-simulation/src/document.rs:108` | - |  |
 | `impl fmt::Display for SimError::fmt` | 2 | `crates/kinetics-block-simulation/src/lib.rs:42` | - |  |
-| `test_integrator_simulation` | 0 | `crates/kinetics-block-simulation/src/lib.rs:66` | physics |  |
-| `test_algebraic_loop_detection` | 0 | `crates/kinetics-block-simulation/src/lib.rs:101` | - |  |
-| `test_json_document_parse_and_run` | 0 | `crates/kinetics-block-simulation/src/lib.rs:123` | - |  |
+| `test_integrator_simulation` | 0 | `crates/kinetics-block-simulation/src/lib.rs:65` | physics |  |
+| `test_algebraic_loop_detection` | 0 | `crates/kinetics-block-simulation/src/lib.rs:100` | - |  |
+| `test_json_document_parse_and_run` | 0 | `crates/kinetics-block-simulation/src/lib.rs:122` | - |  |
 | `impl Default for Model::default` | 0 | `crates/kinetics-block-simulation/src/model.rs:24` | - |  |
 | `impl Model::new` | 0 | `crates/kinetics-block-simulation/src/model.rs:30` | - |  |
 | `impl Model::add_block` | 3 | `crates/kinetics-block-simulation/src/model.rs:39` | - |  |
@@ -262,6 +262,7 @@ _Standard simulation blocks library._
 | `impl Model::block` | 2 | `crates/kinetics-block-simulation/src/model.rs:94` | - |  |
 | `impl Model::block_mut` | 2 | `crates/kinetics-block-simulation/src/model.rs:99` | - |  |
 | `impl Model::compile` | 1 | `crates/kinetics-block-simulation/src/model.rs:104` | - |  |
+| `impl std::fmt::Debug for CompiledModel::fmt` | 2 | `crates/kinetics-block-simulation/src/model.rs:278` | - |  |
 | `impl SigMeta::real` | 1 | `crates/kinetics-block-simulation/src/signal.rs:20` | - |  |
 | `impl SigMeta::boolean` | 1 | `crates/kinetics-block-simulation/src/signal.rs:27` | - |  |
 | `impl PortReq::fixed` | 1 | `crates/kinetics-block-simulation/src/signal.rs:71` | - |  |
@@ -281,3 +282,4 @@ _Standard simulation blocks library._
 | `impl Sim::log_sinks` | 2 | `crates/kinetics-block-simulation/src/sim.rs:141` | - |  |
 | `impl Sim::update_discrete` | 2 | `crates/kinetics-block-simulation/src/sim.rs:156` | - |  |
 | `impl Sim::run` | 1 | `crates/kinetics-block-simulation/src/sim.rs:175` | - |  |
+| `impl Sim::run_with_state_observer` | 2 | `crates/kinetics-block-simulation/src/sim.rs:180` | - | Observe each sampled state, including the initial and terminal states. |

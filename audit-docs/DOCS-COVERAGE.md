@@ -13,33 +13,33 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 
 | module | functions | documented | coverage | undocumented | undocumented public |
 |---|---|---|---|---|---|
-| `crates/asset-production-vibe` | 1065 | 206 | 19% | 859 | 214 |
+| `crates/asset-production-vibe` | 5238 | 924 | 18% | 4314 | 824 |
 | `crates/chronicle-tabular-engine` | 274 | 17 | 6% | 257 | 195 |
 | `crates/vector-compute-shaders` | 259 | 7 | 3% | 252 | 172 |
-| `crates/color-transforms` | 288 | 91 | 32% | 197 | 123 |
+| `crates/color-transforms` | 287 | 91 | 32% | 196 | 123 |
 | `crates/drafting-geometry` | 264 | 62 | 23% | 202 | 122 |
-| `crates/vector-hybrid-renderer` | 802 | 209 | 26% | 593 | 120 |
+| `crates/vector-hybrid-renderer` | 804 | 209 | 26% | 595 | 120 |
 | `crates/radiance-color-grading` | 175 | 40 | 23% | 135 | 86 |
+| `crates/chronicle-broadcast-containers` | 150 | 27 | 18% | 123 | 81 |
 | `crates/audio-device-cpal` | 539 | 86 | 16% | 453 | 79 |
-| `crates/chronicle-broadcast-containers` | 148 | 27 | 18% | 121 | 79 |
 | `crates/media-isobmff` | 255 | 71 | 28% | 184 | 69 |
-| `crates/kinetics-block-simulation` | 267 | 0 | 0% | 267 | 65 |
+| `crates/kinetics-block-simulation` | 269 | 1 | 0% | 268 | 65 |
 | `crates/kinetics-schedule-cpm` | 99 | 2 | 2% | 97 | 61 |
-| `crates/surface-pbr-studio` | 108 | 17 | 16% | 91 | 60 |
+| `crates/surface-pbr-studio` | 119 | 22 | 18% | 97 | 60 |
 | `crates/terrain-brushes` | 104 | 13 | 12% | 91 | 49 |
 | `crates/acoustics-daw-session` | 81 | 27 | 33% | 54 | 45 |
-| `crates/multimodal-synthesis-schema` | 66 | 6 | 9% | 60 | 45 |
+| `crates/multimodal-synthesis-schema` | 67 | 7 | 10% | 60 | 45 |
 | `crates/video-h264-codec` | 332 | 144 | 43% | 188 | 44 |
 | `crates/audio-opus-codec` | 203 | 77 | 38% | 126 | 43 |
 | `crates/discourse-scientific-matlang` | 77 | 7 | 9% | 70 | 42 |
-| `crates/manifold-bim-csg` | 84 | 11 | 13% | 73 | 41 |
+| `crates/manifold-bim-csg` | 99 | 21 | 21% | 78 | 42 |
 | `crates/chronicle-timeline-interchange` | 90 | 21 | 23% | 69 | 40 |
 | `crates/layout-presentation-deck` | 63 | 11 | 17% | 52 | 38 |
 | `crates/layout-paged-typesetter` | 61 | 9 | 15% | 52 | 34 |
 | `crates/audio-aac-codec` | 190 | 82 | 43% | 108 | 33 |
+| `crates/geodesy-spatial-analysis` | 177 | 95 | 54% | 82 | 33 |
 | `crates/chronicle-office-codecs` | 83 | 22 | 27% | 61 | 32 |
 | `crates/vector-compute-renderer` | 161 | 77 | 48% | 84 | 31 |
-| `crates/geodesy-spatial-analysis` | 83 | 38 | 46% | 45 | 30 |
 | `crates/kinetics-garment-draping` | 76 | 8 | 11% | 68 | 29 |
 | `crates/vector-locus-geometry` | 226 | 109 | 48% | 117 | 29 |
 | `crates/vector-skia-render-adapter` | 109 | 7 | 6% | 102 | 29 |
@@ -57,16 +57,17 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 | `crates/vector-hybrid-render-adapter` | 57 | 1 | 2% | 56 | 18 |
 | `crates/vector-radiance-trace` | 99 | 18 | 18% | 81 | 18 |
 | `crates/video-prores-codec` | 88 | 29 | 33% | 59 | 18 |
-| `crates/discourse-academic-tex` | 208 | 44 | 21% | 164 | 17 |
+| `crates/discourse-academic-tex` | 215 | 46 | 21% | 169 | 17 |
 | `crates/gpu-device-context` | 48 | 21 | 44% | 27 | 17 |
 | `crates/raster-layer-mask-adapter` | 60 | 19 | 32% | 41 | 17 |
+| `crates/biosphere-authoring-forge` | 266 | 159 | 60% | 107 | 15 |
 | `crates/profile-authoring` | 48 | 2 | 4% | 46 | 14 |
 | `crates/electromagnetics-rf-sensing` | 41 | 16 | 39% | 25 | 13 |
 | `crates/kinetics-continuum-multiphysics` | 95 | 55 | 58% | 40 | 13 |
 | `crates/radiance-camera-raw` | 35 | 14 | 40% | 21 | 12 |
 | `crates/vector-gpu-render-adapter` | 44 | 2 | 5% | 42 | 12 |
 | `crates/video-h264-preview` | 99 | 21 | 21% | 78 | 12 |
-| `crates/locus-geospatial-codecs` | 60 | 21 | 35% | 39 | 11 |
+| `crates/locus-geospatial-codecs` | 61 | 21 | 34% | 40 | 11 |
 | `crates/timeline-editing` | 43 | 16 | 37% | 27 | 11 |
 | `crates/pcm-device-output` | 31 | 2 | 6% | 29 | 10 |
 | `crates/raster-blend-operators` | 62 | 23 | 37% | 39 | 10 |
@@ -76,48 +77,49 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 | `crates/vector-cpu-render-adapter` | 45 | 8 | 18% | 37 | 6 |
 | `crates/vector-glyph-shaping` | 49 | 16 | 33% | 33 | 6 |
 | `crates/media-test-support` | 52 | 28 | 54% | 24 | 5 |
-| `crates/raster-spatial-operators` | 62 | 24 | 39% | 38 | 4 |
+| `crates/raster-spatial-operators` | 62 | 24 | 39% | 38 | 5 |
 | `crates/media-ogg` | 43 | 12 | 28% | 31 | 2 |
+| `crates/provenance-stego-physical` | 12 | 2 | 17% | 10 | 2 |
 | `crates/raster-selection-morphology` | 46 | 20 | 43% | 26 | 1 |
 | `crates/vector-hybrid-shaders` | 51 | 19 | 37% | 32 | 1 |
 | `checks/consumer-smoke` | 1 | 0 | 0% | 1 | 0 |
 | `crates/terrain-erosion-solvers` | 50 | 18 | 36% | 32 | 0 |
-| **total** | **8997** | **2232** | **25%** | **6765** | **2593** |
+| **total** | **13582** | **3187** | **23%** | **10395** | **3227** |
 
-**Public-surface coverage: 1859/4452 (42%)** — the KPI worth tracking.
+**Public-surface coverage: 2505/5732 (44%)** — the KPI worth tracking.
 
 ## Undocumented-public worklist
 
 Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
-### `crates/asset-production-vibe` (214 undocumented public)
+### `crates/asset-production-vibe` (824 undocumented public)
 
+- `impl AssetHost<'_>::solve_continuum_wave_3d` — `crates/asset-production-vibe/src/acoustics_continuum_wave.rs:160`
 - `impl AssetHost<'_>::route_bus_dag` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/acoustics_bus_spatial.rs:10`
 - `impl AssetHost<'_>::spatialize_pga_zone` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/acoustics_bus_spatial.rs:338`
 - `impl AssetHost<'_>::inspect_engine_telemetry` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/discourse_chronicle.rs:98`
 - `impl AssetHost<'_>::verify_fiduciary_rid` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/discourse_chronicle.rs:205`
 - `impl AssetHost<'_>::capture_deterministic_movie` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/discourse_chronicle.rs:275`
-- `impl AssetHost<'_>::sync_spatial_motors` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/discourse_chronicle.rs:327`
-- `closed_oriented` — `crates/asset-production-vibe/src/boolean_conforming.rs:5`
-- `impl AssetHost<'_>::chronicle_op` — `crates/asset-production-vibe/src/chronicle_ops.rs:13`
-- `impl AssetHost<'_>::capture_png_sequence` — `crates/asset-production-vibe/src/chronicle_sequence.rs:24`
-- `impl AssetHost<'_>::compile_prose_docx` — `crates/asset-production-vibe/src/discourse_docs/docx_pptx.rs:20`
-- `impl AssetHost<'_>::compile_deck_pptx` — `crates/asset-production-vibe/src/discourse_docs/docx_pptx.rs:158`
-- `impl ZipArchiveWriter::new` — `crates/asset-production-vibe/src/discourse_docs/mod.rs:49`
-- `impl ZipArchiveWriter::add_file` — `crates/asset-production-vibe/src/discourse_docs/mod.rs:55`
-- `impl ZipArchiveWriter::finish` — `crates/asset-production-vibe/src/discourse_docs/mod.rs:62`
-- `impl AssetHost<'_>::compile_pdf` — `crates/asset-production-vibe/src/discourse_docs/mod.rs:294`
-- `impl AssetHost<'_>::render_chart_svg` — `crates/asset-production-vibe/src/discourse_docs/pdf_chart.rs:26`
-- `impl AssetHost<'_>::compile_emf` — `crates/asset-production-vibe/src/electromagnetics_compile.rs:4`
-- `from_f64_epoch` — `crates/asset-production-vibe/src/electromagnetics_current/clock.rs:9`
-- `impl AssetHost<'_>::compile_emf_current` — `crates/asset-production-vibe/src/electromagnetics_current/compile_host.rs:130`
-- `read_memory_bound` — `crates/asset-production-vibe/src/electromagnetics_current/document.rs:18`
-- `impl CurrentDocument<'a>::host_work_used` — `crates/asset-production-vibe/src/electromagnetics_current/document.rs:162`
-- `impl CurrentDocument<'a>::open` — `crates/asset-production-vibe/src/electromagnetics_current/document.rs:184`
-- `generate_peak` — `crates/asset-production-vibe/src/electromagnetics_current/model.rs:31`
-- `generate_work` — `crates/asset-production-vibe/src/electromagnetics_current/model.rs:41`
-- `compile_generated` — `crates/asset-production-vibe/src/electromagnetics_current/model.rs:53`
-- _…189 more in `modules/crates_asset-production-vibe.md`_
+- `impl AssetHost<'_>::sync_spatial_motors` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/discourse_chronicle.rs:338`
+- `impl AssetHost<'_>::solve_inverse_rir_prb_and_bss` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/inverse.rs:19`
+- `impl AssetHost<'_>::master_opus_flac_and_stems` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/master.rs:21`
+- `impl AssetHost<'_>::transcode_musicxml_and_mei_scores` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/score.rs:89`
+- `impl AssetHost<'_>::synthesize_midi_sf2` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/sf2.rs:98`
+- `impl AssetHost<'_>::synthesize_articulatory_speech_and_holosonic` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/tract.rs:38`
+- `seal_pcm` — `crates/asset-production-vibe/src/acoustics_synthesis_mastering/tract.rs:350`
+- `impl AssetHost<'_>::certify_dfm_manifold` — `crates/asset-production-vibe/src/additive_and_cam_fabrication.rs:508`
+- `impl AssetHost<'_>::orient_nest_tree_support` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/bed.rs:33`
+- `impl AssetHost<'_>::plan_cnc_subtractive_multiaxis` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/cam_preview.rs:14`
+- `impl AssetHost<'_>::invert_flux_balance_and_rates` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/flux_network.rs:21`
+- `impl AssetHost<'_>::inverse_normalized_exchange` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/flux_network/exchange.rs:30`
+- `impl AssetHost<'_>::split_joinery_assembly` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/joinery.rs:28`
+- `impl AssetHost<'_>::synth_tpms_lattice` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/lattice.rs:31`
+- `impl AssetHost<'_>::certify_cmm_metrology_gdt` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/metrology.rs:38`
+- `impl AssetHost<'_>::export_print_package` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/package.rs:38`
+- `impl AssetHost<'_>::slice_and_toolpath` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/slice.rs:53`
+- `impl AssetHost<'_>::solve_m64_thermochem_electro` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/thermal.rs:20`
+- `impl AssetHost<'_>::step_fspm_vascular_and_leaf` — `crates/asset-production-vibe/src/anatomy_and_botany_mechanics/fspm_vascular_and_phyllotaxis.rs:21`
+- _…799 more in `modules/crates_asset-production-vibe.md`_
 
 ### `crates/chronicle-tabular-engine` (195 undocumented public)
 
@@ -293,6 +295,35 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `hlg_inverse_oetf` — `crates/radiance-color-grading/src/matrix.rs:318`
 - _…61 more in `modules/crates_radiance-color-grading.md`_
 
+### `crates/chronicle-broadcast-containers` (81 undocumented public)
+
+- `impl Reader<'a>::new` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:15`
+- `impl Reader<'a>::consumed` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:53`
+- `impl Reader<'a>::overrun` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:58`
+- `impl Reader<'a>::read` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:63`
+- `impl Reader<'a>::vlc` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:74`
+- `impl Writer::new` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:97`
+- `impl Writer::write` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:102`
+- `impl Writer::flush` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:116`
+- `impl Frame::new` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:29`
+- `impl Frame::chroma_width` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:63`
+- `impl Frame::chroma_height` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:70`
+- `probe` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:83`
+- `decode_frame` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:87`
+- `decode_frame_with` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:91`
+- `impl FrameHeader::rgb_planes` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:56`
+- `impl FrameHeader::mb_width` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:60`
+- `impl FrameHeader::coding_unit_size` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:64`
+- `parse_frame_header` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:99`
+- `header_size_for` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:206`
+- `write_frame_header` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:214`
+- `cid_info` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:120`
+- `ri_frame_size` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:124`
+- `vlc` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:260`
+- `demux_matroska` — `crates/chronicle-broadcast-containers/src/matroska/demux.rs:35`
+- `vint_len` — `crates/chronicle-broadcast-containers/src/matroska/ebml.rs:4`
+- _…56 more in `modules/crates_chronicle-broadcast-containers.md`_
+
 ### `crates/audio-device-cpal` (79 undocumented public)
 
 - `run` — `crates/audio-device-cpal/examples/beep.rs:97`
@@ -322,35 +353,6 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Host::new` — `crates/audio-device-cpal/src/host/emscripten/mod.rs:55`
 - _…54 more in `modules/crates_audio-device-cpal.md`_
 
-### `crates/chronicle-broadcast-containers` (79 undocumented public)
-
-- `impl Reader<'a>::new` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:15`
-- `impl Reader<'a>::consumed` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:53`
-- `impl Reader<'a>::overrun` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:58`
-- `impl Reader<'a>::read` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:63`
-- `impl Reader<'a>::vlc` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:74`
-- `impl Writer::new` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:97`
-- `impl Writer::write` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:102`
-- `impl Writer::flush` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:116`
-- `impl Frame::new` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:29`
-- `impl Frame::chroma_width` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:63`
-- `impl Frame::chroma_height` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:70`
-- `probe` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:83`
-- `decode_frame` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:87`
-- `decode_frame_with` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:91`
-- `impl FrameHeader::rgb_planes` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:56`
-- `impl FrameHeader::mb_width` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:60`
-- `impl FrameHeader::coding_unit_size` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:64`
-- `parse_frame_header` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:99`
-- `header_size_for` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:206`
-- `write_frame_header` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:214`
-- `cid_info` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:120`
-- `ri_frame_size` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:124`
-- `vlc` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:260`
-- `demux_matroska` — `crates/chronicle-broadcast-containers/src/matroska/demux.rs:35`
-- `vint_len` — `crates/chronicle-broadcast-containers/src/matroska/ebml.rs:4`
-- _…54 more in `modules/crates_chronicle-broadcast-containers.md`_
-
 ### `crates/media-isobmff` (69 undocumented public)
 
 - `impl FourCc::new` — `crates/media-isobmff/src/bytes.rs:12`
@@ -372,12 +374,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Cur<'a>::f64` — `crates/media-isobmff/src/bytes.rs:120`
 - `impl Cur<'a>::fourcc` — `crates/media-isobmff/src/bytes.rs:123`
 - `impl Cur<'a>::check_count` — `crates/media-isobmff/src/bytes.rs:137`
-- `boxes` — `crates/media-isobmff/src/bytes.rs:201`
-- `impl BoxBuf::new` — `crates/media-isobmff/src/bytes.rs:255`
-- `impl BoxBuf::start_full` — `crates/media-isobmff/src/bytes.rs:265`
-- `impl BoxBuf::end` — `crates/media-isobmff/src/bytes.rs:270`
-- `impl BoxBuf::u8` — `crates/media-isobmff/src/bytes.rs:280`
-- `impl BoxBuf::u16` — `crates/media-isobmff/src/bytes.rs:283`
+- `boxes` — `crates/media-isobmff/src/bytes.rs:199`
+- `impl BoxBuf::new` — `crates/media-isobmff/src/bytes.rs:253`
+- `impl BoxBuf::start_full` — `crates/media-isobmff/src/bytes.rs:263`
+- `impl BoxBuf::end` — `crates/media-isobmff/src/bytes.rs:268`
+- `impl BoxBuf::u8` — `crates/media-isobmff/src/bytes.rs:278`
+- `impl BoxBuf::u16` — `crates/media-isobmff/src/bytes.rs:281`
 - _…44 more in `modules/crates_media-isobmff.md`_
 
 ### `crates/kinetics-block-simulation` (65 undocumented public)
@@ -440,7 +442,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/surface-pbr-studio` (60 undocumented public)
 
-- `impl SurfaceAttributes::build` — `crates/surface-pbr-studio/src/bake.rs:55`
+- `impl SurfaceAttributes::build` — `crates/surface-pbr-studio/src/bake.rs:277`
 - `impl Bvh::bounds` — `crates/surface-pbr-studio/src/bvh.rs:50`
 - `impl Bvh::node_count` — `crates/surface-pbr-studio/src/bvh.rs:54`
 - `impl Bvh::is_empty` — `crates/surface-pbr-studio/src/bvh.rs:58`
@@ -527,31 +529,31 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/multimodal-synthesis-schema` (45 undocumented public)
 
-- `impl MediaKind::label` — `crates/multimodal-synthesis-schema/src/catalog.rs:49`
-- `impl AudioCaps::has_tuning` — `crates/multimodal-synthesis-schema/src/catalog.rs:121`
-- `impl AudioCaps::sample_rate` — `crates/multimodal-synthesis-schema/src/catalog.rs:125`
-- `impl ModelInfo::batch_options` — `crates/multimodal-synthesis-schema/src/catalog.rs:134`
-- `impl ModelInfo::valid_batch` — `crates/multimodal-synthesis-schema/src/catalog.rs:142`
-- `impl ModelInfo::resolve` — `crates/multimodal-synthesis-schema/src/catalog.rs:153`
-- `impl ModelInfo::supports_reference_mode` — `crates/multimodal-synthesis-schema/src/catalog.rs:163`
-- `impl ModelInfo::duration_range` — `crates/multimodal-synthesis-schema/src/catalog.rs:167`
-- `impl ModelInfo::resolve_duration` — `crates/multimodal-synthesis-schema/src/catalog.rs:183`
-- `impl Catalog::set_image` — `crates/multimodal-synthesis-schema/src/catalog.rs:228`
-- `impl Catalog::set_video` — `crates/multimodal-synthesis-schema/src/catalog.rs:233`
-- `impl Catalog::set_audio` — `crates/multimodal-synthesis-schema/src/catalog.rs:238`
-- `impl Catalog::find` — `crates/multimodal-synthesis-schema/src/catalog.rs:243`
-- `impl Catalog::display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:251`
-- `impl Catalog::creator` — `crates/multimodal-synthesis-schema/src/catalog.rs:256`
-- `display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:262`
-- `default_prompt_max` — `crates/multimodal-synthesis-schema/src/catalog.rs:313`
-- `description` — `crates/multimodal-synthesis-schema/src/catalog.rs:337`
-- `expected_secs` — `crates/multimodal-synthesis-schema/src/catalog.rs:365`
-- `creator_for` — `crates/multimodal-synthesis-schema/src/catalog.rs:381`
-- `family` — `crates/multimodal-synthesis-schema/src/catalog.rs:408`
-- `family_rank` — `crates/multimodal-synthesis-schema/src/catalog.rs:440`
-- `grouped` — `crates/multimodal-synthesis-schema/src/catalog.rs:472`
-- `aspect_label` — `crates/multimodal-synthesis-schema/src/catalog.rs:511`
-- `aspect_proportion` — `crates/multimodal-synthesis-schema/src/catalog.rs:536`
+- `impl MediaKind::label` — `crates/multimodal-synthesis-schema/src/catalog.rs:54`
+- `impl AudioCaps::has_tuning` — `crates/multimodal-synthesis-schema/src/catalog.rs:126`
+- `impl AudioCaps::sample_rate` — `crates/multimodal-synthesis-schema/src/catalog.rs:130`
+- `impl ModelInfo::batch_options` — `crates/multimodal-synthesis-schema/src/catalog.rs:139`
+- `impl ModelInfo::valid_batch` — `crates/multimodal-synthesis-schema/src/catalog.rs:147`
+- `impl ModelInfo::resolve` — `crates/multimodal-synthesis-schema/src/catalog.rs:158`
+- `impl ModelInfo::supports_reference_mode` — `crates/multimodal-synthesis-schema/src/catalog.rs:168`
+- `impl ModelInfo::duration_range` — `crates/multimodal-synthesis-schema/src/catalog.rs:172`
+- `impl ModelInfo::resolve_duration` — `crates/multimodal-synthesis-schema/src/catalog.rs:188`
+- `impl Catalog::set_image` — `crates/multimodal-synthesis-schema/src/catalog.rs:233`
+- `impl Catalog::set_video` — `crates/multimodal-synthesis-schema/src/catalog.rs:238`
+- `impl Catalog::set_audio` — `crates/multimodal-synthesis-schema/src/catalog.rs:243`
+- `impl Catalog::find` — `crates/multimodal-synthesis-schema/src/catalog.rs:248`
+- `impl Catalog::display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:256`
+- `impl Catalog::creator` — `crates/multimodal-synthesis-schema/src/catalog.rs:261`
+- `display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:267`
+- `default_prompt_max` — `crates/multimodal-synthesis-schema/src/catalog.rs:318`
+- `description` — `crates/multimodal-synthesis-schema/src/catalog.rs:342`
+- `expected_secs` — `crates/multimodal-synthesis-schema/src/catalog.rs:370`
+- `creator_for` — `crates/multimodal-synthesis-schema/src/catalog.rs:386`
+- `family` — `crates/multimodal-synthesis-schema/src/catalog.rs:413`
+- `family_rank` — `crates/multimodal-synthesis-schema/src/catalog.rs:445`
+- `grouped` — `crates/multimodal-synthesis-schema/src/catalog.rs:477`
+- `aspect_label` — `crates/multimodal-synthesis-schema/src/catalog.rs:516`
+- `aspect_proportion` — `crates/multimodal-synthesis-schema/src/catalog.rs:541`
 - _…20 more in `modules/crates_multimodal-synthesis-schema.md`_
 
 ### `crates/video-h264-codec` (44 undocumented public)
@@ -641,8 +643,9 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Matrix::as_scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:153`
 - _…17 more in `modules/crates_discourse-scientific-matlang.md`_
 
-### `crates/manifold-bim-csg` (41 undocumented public)
+### `crates/manifold-bim-csg` (42 undocumented public)
 
+- `impl HalfSpacePlane::new` — `crates/manifold-bim-csg/src/brushes.rs:20`
 - `add` — `crates/manifold-bim-csg/src/csg.rs:10`
 - `sub` — `crates/manifold-bim-csg/src/csg.rs:15`
 - `mul` — `crates/manifold-bim-csg/src/csg.rs:20`
@@ -663,12 +666,11 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl IfcWriter::new` — `crates/manifold-bim-csg/src/ifc.rs:54`
 - `impl IfcWriter::next_id` — `crates/manifold-bim-csg/src/ifc.rs:61`
 - `impl IfcWriter::write_entity` — `crates/manifold-bim-csg/src/ifc.rs:67`
-- `dist_2d` — `crates/manifold-bim-csg/src/parametric.rs:16`
-- `sub_2d` — `crates/manifold-bim-csg/src/parametric.rs:21`
-- `add_2d` — `crates/manifold-bim-csg/src/parametric.rs:26`
-- `mul_2d` — `crates/manifold-bim-csg/src/parametric.rs:31`
-- `unit_2d` — `crates/manifold-bim-csg/src/parametric.rs:36`
-- _…16 more in `modules/crates_manifold-bim-csg.md`_
+- `dist_2d` — `crates/manifold-bim-csg/src/parametric.rs:15`
+- `sub_2d` — `crates/manifold-bim-csg/src/parametric.rs:20`
+- `add_2d` — `crates/manifold-bim-csg/src/parametric.rs:25`
+- `mul_2d` — `crates/manifold-bim-csg/src/parametric.rs:30`
+- _…17 more in `modules/crates_manifold-bim-csg.md`_
 
 ### `crates/chronicle-timeline-interchange` (40 undocumented public)
 
@@ -786,9 +788,38 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl WindowShape::from_bit` — `crates/audio-aac-codec/src/mdct.rs:155`
 - _…8 more in `modules/crates_audio-aac-codec.md`_
 
+### `crates/geodesy-spatial-analysis` (33 undocumented public)
+
+- `impl RgbaColor::new` — `crates/geodesy-spatial-analysis/src/cartography.rs:30`
+- `impl PageSize::dimensions_mm` — `crates/geodesy-spatial-analysis/src/cartography.rs:274`
+- `impl CorridorWaypoint::new` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:23`
+- `impl CubicHermiteCorridorSpline::waypoints` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:191`
+- `impl CubicHermiteCorridorSpline::config` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:196`
+- `impl Coord::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:31`
+- `impl Coord::is_finite` — `crates/geodesy-spatial-analysis/src/geodesy.rs:35`
+- `impl Extent::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:70`
+- `impl Extent::from_points` — `crates/geodesy-spatial-analysis/src/geodesy.rs:74`
+- `impl Extent::contains` — `crates/geodesy-spatial-analysis/src/geodesy.rs:83`
+- `impl Extent::width` — `crates/geodesy-spatial-analysis/src/geodesy.rs:87`
+- `impl Extent::height` — `crates/geodesy-spatial-analysis/src/geodesy.rs:91`
+- `impl Body::find` — `crates/geodesy-spatial-analysis/src/geodesy.rs:128`
+- `impl Body::get` — `crates/geodesy-spatial-analysis/src/geodesy.rs:133`
+- `impl Body::is_earth` — `crates/geodesy-spatial-analysis/src/geodesy.rs:137`
+- `impl Body::b` — `crates/geodesy-spatial-analysis/src/geodesy.rs:141`
+- `impl Body::mean_radius_m` — `crates/geodesy-spatial-analysis/src/geodesy.rs:145`
+- `impl Body::ratio` — `crates/geodesy-spatial-analysis/src/geodesy.rs:149`
+- `impl Body::length` — `crates/geodesy-spatial-analysis/src/geodesy.rs:153`
+- `impl Body::area` — `crates/geodesy-spatial-analysis/src/geodesy.rs:157`
+- `impl Aeqd::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:373`
+- `impl Sinusoidal::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:411`
+- `impl Sinusoidal::wgs84` — `crates/geodesy-spatial-analysis/src/geodesy.rs:423`
+- `impl VariogramParams::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:30`
+- `impl SamplePoint::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:74`
+- _…8 more in `modules/crates_geodesy-spatial-analysis.md`_
+
 ### `crates/chronicle-office-codecs` (32 undocumented public)
 
-- `escape_latex` — `crates/chronicle-office-codecs/src/document/latex.rs:156`
+- `escape_latex` — `crates/chronicle-office-codecs/src/document/latex.rs:153`
 - `impl FlowInline::plain_text` — `crates/chronicle-office-codecs/src/flow/model.rs:28`
 - `impl FlowInline::text_content` — `crates/chronicle-office-codecs/src/flow/model.rs:32`
 - `impl FlowPara::new` — `crates/chronicle-office-codecs/src/flow/model.rs:68`
@@ -843,35 +874,6 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `render_full` — `crates/vector-compute-renderer/src/render.rs:84`
 - `impl Render::new` — `crates/vector-compute-renderer/src/render.rs:121`
 - _…6 more in `modules/crates_vector-compute-renderer.md`_
-
-### `crates/geodesy-spatial-analysis` (30 undocumented public)
-
-- `impl RgbaColor::new` — `crates/geodesy-spatial-analysis/src/cartography.rs:32`
-- `impl PageSize::dimensions_mm` — `crates/geodesy-spatial-analysis/src/cartography.rs:276`
-- `impl Coord::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:31`
-- `impl Coord::is_finite` — `crates/geodesy-spatial-analysis/src/geodesy.rs:35`
-- `impl Extent::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:70`
-- `impl Extent::from_points` — `crates/geodesy-spatial-analysis/src/geodesy.rs:74`
-- `impl Extent::contains` — `crates/geodesy-spatial-analysis/src/geodesy.rs:83`
-- `impl Extent::width` — `crates/geodesy-spatial-analysis/src/geodesy.rs:87`
-- `impl Extent::height` — `crates/geodesy-spatial-analysis/src/geodesy.rs:91`
-- `impl Body::find` — `crates/geodesy-spatial-analysis/src/geodesy.rs:128`
-- `impl Body::get` — `crates/geodesy-spatial-analysis/src/geodesy.rs:133`
-- `impl Body::is_earth` — `crates/geodesy-spatial-analysis/src/geodesy.rs:137`
-- `impl Body::b` — `crates/geodesy-spatial-analysis/src/geodesy.rs:141`
-- `impl Body::mean_radius_m` — `crates/geodesy-spatial-analysis/src/geodesy.rs:145`
-- `impl Body::ratio` — `crates/geodesy-spatial-analysis/src/geodesy.rs:149`
-- `impl Body::length` — `crates/geodesy-spatial-analysis/src/geodesy.rs:153`
-- `impl Body::area` — `crates/geodesy-spatial-analysis/src/geodesy.rs:157`
-- `impl Aeqd::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:373`
-- `impl Sinusoidal::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:411`
-- `impl Sinusoidal::wgs84` — `crates/geodesy-spatial-analysis/src/geodesy.rs:423`
-- `impl VariogramParams::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:30`
-- `impl SamplePoint::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:74`
-- `impl DemGrid::new` — `crates/geodesy-spatial-analysis/src/morphometry.rs:23`
-- `impl DemGrid::get` — `crates/geodesy-spatial-analysis/src/morphometry.rs:36`
-- `impl DemGrid::get_or_edge` — `crates/geodesy-spatial-analysis/src/morphometry.rs:50`
-- _…5 more in `modules/crates_geodesy-spatial-analysis.md`_
 
 ### `crates/kinetics-garment-draping` (29 undocumented public)
 
@@ -941,21 +943,21 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl MetalBackend::new` — `crates/vector-skia-render-adapter/src/metal.rs:27`
 - `impl OpenGLBackend::new` — `crates/vector-skia-render-adapter/src/opengl.rs:30`
 - `impl SkiaScenePainter<'_>::new` — `crates/vector-skia-render-adapter/src/scene.rs:82`
-- `shader_from_image_brush` — `crates/vector-skia-render-adapter/src/scene.rs:952`
-- `shader_from_gradient` — `crates/vector-skia-render-adapter/src/scene.rs:1002`
-- `path_fill_type_from_fill` — `crates/vector-skia-render-adapter/src/scene.rs:1144`
-- `color4f_from_alpha_color` — `crates/vector-skia-render-adapter/src/scene.rs:1151`
-- `color4f_from_dynamic_color` — `crates/vector-skia-render-adapter/src/scene.rs:1160`
-- `gradient_shader_cs_from_cs_tag` — `crates/vector-skia-render-adapter/src/scene.rs:1170`
-- `gradient_shader_hue_method_from_hue_direction` — `crates/vector-skia-render-adapter/src/scene.rs:1190`
-- `tile_mode_from_extend` — `crates/vector-skia-render-adapter/src/scene.rs:1202`
-- `blend_mode_from` — `crates/vector-skia-render-adapter/src/scene.rs:1210`
-- `rect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1262`
-- `rrect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1271`
-- `m44_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1286`
-- `matrix_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1315`
-- `pt_from` — `crates/vector-skia-render-adapter/src/scene.rs:1337`
-- `path_from_shape` — `crates/vector-skia-render-adapter/src/scene.rs:1341`
+- `shader_from_image_brush` — `crates/vector-skia-render-adapter/src/scene.rs:955`
+- `shader_from_gradient` — `crates/vector-skia-render-adapter/src/scene.rs:1005`
+- `path_fill_type_from_fill` — `crates/vector-skia-render-adapter/src/scene.rs:1147`
+- `color4f_from_alpha_color` — `crates/vector-skia-render-adapter/src/scene.rs:1154`
+- `color4f_from_dynamic_color` — `crates/vector-skia-render-adapter/src/scene.rs:1163`
+- `gradient_shader_cs_from_cs_tag` — `crates/vector-skia-render-adapter/src/scene.rs:1173`
+- `gradient_shader_hue_method_from_hue_direction` — `crates/vector-skia-render-adapter/src/scene.rs:1193`
+- `tile_mode_from_extend` — `crates/vector-skia-render-adapter/src/scene.rs:1205`
+- `blend_mode_from` — `crates/vector-skia-render-adapter/src/scene.rs:1213`
+- `rect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1265`
+- `rrect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1274`
+- `m44_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1289`
+- `matrix_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1318`
+- `pt_from` — `crates/vector-skia-render-adapter/src/scene.rs:1340`
+- `path_from_shape` — `crates/vector-skia-render-adapter/src/scene.rs:1344`
 - `impl VulkanBackend::new` — `crates/vector-skia-render-adapter/src/vulkan.rs:79`
 - `impl SkiaRendererOptions::new` — `crates/vector-skia-render-adapter/src/window_renderer.rs:44`
 - _…4 more in `modules/crates_vector-skia-render-adapter.md`_
@@ -1313,9 +1315,9 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Page::new` — `crates/discourse-academic-tex/src/texpdf.rs:287`
 - `impl Page::text` — `crates/discourse-academic-tex/src/texpdf.rs:290`
 - `impl Page::rule` — `crates/discourse-academic-tex/src/texpdf.rs:293`
-- `impl Doc::new` — `crates/discourse-academic-tex/src/texpdf.rs:306`
-- `impl Doc::font` — `crates/discourse-academic-tex/src/texpdf.rs:310`
-- `impl Doc::add_page` — `crates/discourse-academic-tex/src/texpdf.rs:315`
+- `impl Doc::new` — `crates/discourse-academic-tex/src/texpdf.rs:323`
+- `impl Doc::font` — `crates/discourse-academic-tex/src/texpdf.rs:327`
+- `impl Doc::add_page` — `crates/discourse-academic-tex/src/texpdf.rs:332`
 
 ### `crates/gpu-device-context` (17 undocumented public)
 
@@ -1356,6 +1358,24 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl NQuin48::precondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:19`
 - `impl NQuin48::postcondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:23`
 - `impl NQuin48::invariant` — `crates/raster-layer-mask-adapter/src/ontology.rs:27`
+
+### `crates/biosphere-authoring-forge` (15 undocumented public)
+
+- `impl BotanicalRecipe::validate` — `crates/biosphere-authoring-forge/src/botanical_junction.rs:61`
+- `impl MultiJunctionSpec::estimated_voxels` — `crates/biosphere-authoring-forge/src/botanical_junction.rs:425`
+- `impl TerrainOperation::parse` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:191`
+- `impl TerrainOperation::code` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:201`
+- `impl TerrainFalloff::parse` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:222`
+- `impl TerrainFalloff::code` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:231`
+- `project_metres_f32_checked` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:266`
+- `impl TerrainStrokeDraft::validate` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:296`
+- `impl SoilLayerParameters::humic_root_mat` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:942`
+- `impl SoilLayerParameters::loam` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:953`
+- `impl SoilLayerParameters::illuvial_clay` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:964`
+- `impl SoilLayerParameters::saprolite` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:975`
+- `impl SoilLayerParameters::bedrock` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:986`
+- `impl BarycentricUvEnthesis::validate` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:171`
+- `impl AdmittedSkl2Rig::admit` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:395`
 
 ### `crates/profile-authoring` (14 undocumented public)
 
@@ -1563,17 +1583,23 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `write_png` — `crates/media-test-support/src/golden.rs:84`
 - `impl Tolerance::accepts` — `crates/media-test-support/src/golden.rs:165`
 
-### `crates/raster-spatial-operators` (4 undocumented public)
+### `crates/raster-spatial-operators` (5 undocumented public)
 
 - `impl Kernel2D::new` — `crates/raster-spatial-operators/src/convolve.rs:17`
 - `impl Kernel2D::with_origin` — `crates/raster-spatial-operators/src/convolve.rs:28`
-- `impl OctreeQuantizer::new` — `crates/raster-spatial-operators/src/octree.rs:72`
-- `impl OctreeQuantizer::insert` — `crates/raster-spatial-operators/src/octree.rs:79`
+- `impl OctreeQuantizer::new` — `crates/raster-spatial-operators/src/octree.rs:73`
+- `impl OctreeQuantizer::insert` — `crates/raster-spatial-operators/src/octree.rs:80`
+- `impl OctreeQuantizer::leaf_count` — `crates/raster-spatial-operators/src/octree.rs:86`
 
 ### `crates/media-ogg` (2 undocumented public)
 
 - `impl Codec::name` — `crates/media-ogg/src/lib.rs:148`
 - `impl VorbisInfo::parse` — `crates/media-ogg/src/lib.rs:473`
+
+### `crates/provenance-stego-physical` (2 undocumented public)
+
+- `impl CreationTreeAnchor::to_bytes` — `crates/provenance-stego-physical/src/lib.rs:41`
+- `impl CreationTreeAnchor::from_bytes` — `crates/provenance-stego-physical/src/lib.rs:55`
 
 ### `crates/raster-selection-morphology` (1 undocumented public)
 

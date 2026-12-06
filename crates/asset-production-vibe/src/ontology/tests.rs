@@ -43,3 +43,39 @@ fn zero_craft_names_in_canonical_categories_or_morphism_ids() {
         }
     }
 }
+
+#[test]
+fn wp50_wp51_all_726_new_morphisms_have_explicit_params_and_all_1186_have_valid_qudt_bounds() {
+    assert_eq!(MORPHISMS.len(), 1186);
+    assert_eq!(CATEGORIES.len(), 84);
+    for m in MORPHISMS {
+        for b in morphism_param_qudt_bounds(m.id) {
+            assert!(
+                vibescript_abi::qudt_units::normalize_qudt_unit(b.qudt_unit_iri).is_some(),
+                "{} param '{}' has unnormalized QUDT unit IRI '{}'",
+                m.id,
+                b.name,
+                b.qudt_unit_iri
+            );
+        }
+    }
+    for m in &MORPHISMS[460..] {
+        assert!(
+            !m.abi_descriptor.params.is_empty(),
+            "{} missing explicit ParamSpec entries",
+            m.id
+        );
+        assert!(
+            !(m.abi_descriptor.params.len() == 1 && m.abi_descriptor.params[0].name == "args_record"),
+            "{} still uses DEFAULT_PARAMS placeholder",
+            m.id
+        );
+        let bounds = morphism_param_qudt_bounds(m.id);
+        assert!(
+            !bounds.is_empty(),
+            "{} missing static ParamQudtBoundsSpec entries",
+            m.id
+        );
+    }
+}
+
