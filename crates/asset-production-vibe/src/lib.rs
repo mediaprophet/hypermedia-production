@@ -123,6 +123,7 @@ mod raster;
 mod sound;
 mod surface_bsdf_uv;
 mod surface_procedural_and_bake;
+mod parametric_cad_and_multibody;
 
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
@@ -1434,6 +1435,26 @@ impl AssetHost<'_> {
             self.validate_pbr_albedo(args)
         } else if canonical_id == "hypermedia.surface.export_packed_texture_set" {
             self.export_packed_texture_set(args)
+        } else if canonical_id == "hypermedia.locus.plan_cell_grid" {
+            self.plan_cell_grid(args)
+        } else if canonical_id == "hypermedia.manifold.synthesize_shaft_spline" {
+            self.synthesize_shaft_spline(args)
+        } else if canonical_id == "hypermedia.manifold.reconstruct_parametric_brep" {
+            self.reconstruct_parametric_brep(args)
+        } else if canonical_id == "hypermedia.manifold.compile_structural_frame" {
+            self.compile_structural_frame(args)
+        } else if canonical_id == "hypermedia.fabrication.plan_joinery_and_dogbones" {
+            self.plan_joinery_and_dogbones(args)
+        } else if canonical_id == "hypermedia.fabrication.drill_hole_stack_and_thread" {
+            self.drill_hole_stack_and_thread(args)
+        } else if canonical_id == "hypermedia.fabrication.synthesize_enclosure_features" {
+            self.synthesize_enclosure_features(args)
+        } else if canonical_id == "hypermedia.kinetics.solve_multibody_joints" {
+            self.solve_multibody_joints(args)
+        } else if canonical_id == "hypermedia.interchange.export_urdf_and_iges" {
+            self.export_urdf_and_iges(args)
+        } else if canonical_id == "hypermedia.discourse.compile_weld_and_gdt_drawing" {
+            self.compile_weld_and_gdt_drawing(args)
         } else if matches!(
             canonical_id,
             "hypermedia.locus.solve_parametric_sketch"

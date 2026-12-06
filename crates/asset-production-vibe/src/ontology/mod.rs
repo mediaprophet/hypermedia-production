@@ -691,6 +691,7 @@ mod expansion_stego_immunology_and_sar;
 mod expansion_emf_impostor_and_multibackend;
 mod expansion_cad_tsdf_enclosure;
 mod expansion_surface_procedural_and_bake;
+mod expansion_parametric_cad_and_multibody;
 mod nquins;
 mod vibe_descriptors;
 
@@ -723,6 +724,7 @@ pub(crate) const EXPANSION: &[AgenticMorphismSpec] = &concat_morphisms::<{
         + expansion_emf_impostor_and_multibackend::BATCH.len()
         + expansion_cad_tsdf_enclosure::BATCH.len()
         + expansion_surface_procedural_and_bake::BATCH.len()
+        + expansion_parametric_cad_and_multibody::BATCH.len()
 }>(&[
     expansion_holographic_skl2_and_qualia_bridges::BATCH,
     expansion_multiphase_gtop_p64_ethogram::BATCH,
@@ -746,6 +748,7 @@ pub(crate) const EXPANSION: &[AgenticMorphismSpec] = &concat_morphisms::<{
     expansion_emf_impostor_and_multibackend::BATCH,
     expansion_cad_tsdf_enclosure::BATCH,
     expansion_surface_procedural_and_bake::BATCH,
+    expansion_parametric_cad_and_multibody::BATCH,
 ]);
 
 const fn concat_morphisms<const N: usize>(batches: &[&[AgenticMorphismSpec]]) -> [AgenticMorphismSpec; N] {
