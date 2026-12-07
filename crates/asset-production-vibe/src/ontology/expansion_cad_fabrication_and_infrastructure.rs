@@ -1,8 +1,8 @@
 //! Reviewed production adapters appended without moving existing NQuin spans.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_anatomy_botany_and_cosmos::START + super::expansion_anatomy_botany_and_cosmos::BATCH.len();
 
@@ -25,7 +25,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "seal_qecp_and_work_graph", "https://qualiadb.org/ext/qualia/rights#seal_qecp_and_work_graph",
             40, 177, "(PinnedDetachedWorkGraphQuorum) -> WorkGraphStatementOrQ42Receipt", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("asset", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("work_graph", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("members", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("required_signatures", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("not_before_epoch", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("expires_at_epoch", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -47,7 +48,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "route_pcb_and_wire_harness", "https://qualiadb.org/ext/hypermedia/fabrication#route_pcb_and_wire_harness",
             50, 225, "(OrderedAuthoredHarnessAnchors) -> WireCutScheduleAndEvidence", START + 1,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -69,7 +71,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_microgrid_and_lca_commons", "https://qualiadb.org/ext/qualia/infrastructure#solve_microgrid_and_lca_commons",
             52, 230, "(AuthoredLoadSolarAndBatteryLedger) -> PowerEnergyAndImpactTable", START + 2,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("duration_s", PrimitiveKind::F64), ParamSpec::scalar("irradiance_w_m2", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -91,7 +94,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "bridge_iec61131_plc_and_ros2_hil", "https://qualiadb.org/ext/hypermedia/control#bridge_iec61131_plc_and_ros2_hil",
             53, 300, "(OfflineBooleanScanProgram) -> BooleanCycleTraceAndEvidence", START + 3,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -113,7 +117,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_multimodal_transit_and_crowd", "https://qualiadb.org/ext/hypermedia/infrastructure#solve_multimodal_transit_and_crowd",
             52, 305, "(CivilianSingleLaneTrafficState) -> SingleLaneTrafficTraceAndEvidence", START + 4,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -135,7 +140,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_hydraulic_pipe_and_stormwater", "https://qualiadb.org/ext/hypermedia/infrastructure#solve_hydraulic_pipe_and_stormwater",
             52, 306, "(SteadyLaminarPipeNetwork) -> FlowHeadAndResidualEvidence", START + 5,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("nodes", PrimitiveKind::U64), ParamSpec::scalar("pipes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("density_kg_m3", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("viscosity_pa_s", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -157,7 +163,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "calibrate_icvfx_led_volume_stage", "https://qualiadb.org/ext/hypermedia/chronicle#calibrate_icvfx_led_volume_stage",
             12, 310, "(AuthoredLensAndClockObservations) -> CalibrationTableAndEvidence", START + 6,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -179,7 +186,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "transcode_eda_spice_touchstone_odb", "https://qualiadb.org/ext/hypermedia/interchange#transcode_eda_spice_touchstone_odb",
             44, 323, "(RetainedLinearSpiceOrTouchstone) -> CircuitAnalysisTableAndEvidence", START + 7,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("operation", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -201,7 +209,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "certify_dfm_manifold", "https://qualiadb.org/ext/hypermedia/fabrication#certify_dfm_manifold",
             50, 191, "(AdmittedMeshAndManufacturingLimits) -> GeometryScreeningReceipt", START + 8,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("process", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("minimum_wall_mm", PrimitiveKind::F64), ParamSpec::scalar("max_overhang_deg", PrimitiveKind::F64), ParamSpec::scalar("build_envelope_mm", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -223,7 +232,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "synth_tpms_lattice", "https://qualiadb.org/ext/hypermedia/fabrication#synth_tpms_lattice",
             50, 193, "(AuthoredTpmsCellAndShellGrid) -> NativeTpmsMeshFieldAndEvidence", START + 9,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("lattice_kind", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("unit_cell_mm", PrimitiveKind::F64), ParamSpec::scalar("wall_thickness_mm", PrimitiveKind::F64), ParamSpec::scalar("sample_spacing_mm", PrimitiveKind::F64), ParamSpec::scalar("box_dimensions_mm", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -245,7 +255,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "orient_nest_tree_support", "https://qualiadb.org/ext/hypermedia/fabrication#orient_nest_tree_support",
             50, 194, "(CivilianPartsAndBuildPlate) -> BuildPlacementsAndScreeningEvidence", START + 10,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("parts", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("build_plate_mm", PrimitiveKind::F64), ParamSpec::scalar("max_overhang_deg", PrimitiveKind::F64), ParamSpec::scalar("clearance_mm", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -267,7 +278,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "slice_and_toolpath", "https://qualiadb.org/ext/hypermedia/fabrication#slice_and_toolpath",
             50, 195, "(AdmittedClosedMeshAndLayerGrid) -> SlaGeometryMasksAndEvidence", START + 11,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("process", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("layer_height_mm", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -289,7 +301,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "export_print_package", "https://qualiadb.org/ext/hypermedia/fabrication#export_print_package",
             50, 196, "(AdmittedPlacedCivilianMeshes) -> ThreeMfOrStlAndQ42Receipt", START + 12,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("parts", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("license_q42", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("license_sha256", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -311,7 +324,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "certify_cmm_metrology_gdt", "https://qualiadb.org/ext/hypermedia/fabrication#certify_cmm_metrology_gdt",
             50, 298, "(NominalAndMeasuredDatumProbes) -> RegisteredProbeDistancesAndEvidence", START + 13,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("nominal_mesh", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("nominal_datum_m", PrimitiveKind::F64), ParamSpec::scalar("measured_datum_m", PrimitiveKind::F64), ParamSpec::scalar("probes_m", PrimitiveKind::F64), ParamSpec::scalar("tolerance_zone_m", PrimitiveKind::F64), ParamSpec::scalar("expanded_uncertainty_m", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -333,7 +347,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "transcode_layered_raster", "https://qualiadb.org/ext/hypermedia/surface#transcode_layered_raster",
             3, 205, "(BoundedLayeredRasterStack) -> LayerStackOrPsdAndReport", START + 14,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -355,7 +370,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "check_cic_dependent_proof_kernel", "https://qualiadb.org/ext/qualia/logic#check_cic_dependent_proof_kernel",
             49, 313, "(ClosedDependentPiProofAndType) -> BoundedKernelVerificationEvidence", START + 15,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("expression", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_expr_terms", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("reduction_fuel", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -377,7 +393,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "step_fire_and_soil_coupled", "https://qualiadb.org/ext/qualia/environment#step_fire_and_soil_coupled",
             54, 143, "(AuthoredUniformEcotopeAndWeather) -> EcotopeDiagnosticsAndCoverField", START + 16,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("fuel", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("weather", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("space_weather", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("soil", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -399,7 +416,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_mueller_polarimetry_and_thin_film", "https://qualiadb.org/ext/hypermedia/radiance#solve_mueller_polarimetry_and_thin_film",
             4, 291, "(AuthoredIsotropicFilmAndWavelengths) -> MuellerAndReflectedStokesFields", START + 17,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("wavelengths_nm", PrimitiveKind::F64), ParamSpec::scalar("film_thickness_nm", PrimitiveKind::F64), ParamSpec::scalar("film_ior", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("substrate_ior", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ambient_ior", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("angle_deg", PrimitiveKind::F64), ParamSpec::scalar("basis_rotation_deg", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -421,7 +439,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "synthesize_cgh_wave_diffraction", "https://qualiadb.org/ext/hypermedia/radiance#synthesize_cgh_wave_diffraction",
             4, 290, "(AdmittedComplexPupilAndPropagationGrid) -> DiffractedFieldImageAndReceipt", START + 18,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("wavelength_nm", PrimitiveKind::F64), ParamSpec::scalar("slm_pitch_m", PrimitiveKind::F64), ParamSpec::scalar("propagation_dist_m", PrimitiveKind::F64), ParamSpec::scalar("synthesis_iterations", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -443,7 +462,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "bake_refractive_caustics", "https://qualiadb.org/ext/hypermedia/radiance#bake_refractive_caustics",
             4, 156, "(AuthoredWaterAndBedReceiver) -> CausticIrradianceMapAndReceipt", START + 19,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("water_mesh", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bed", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bed_origin_xz_m", PrimitiveKind::F64), ParamSpec::scalar("bed_spacing_xz_m", PrimitiveKind::F64), ParamSpec::scalar("sun_direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("photon_budget", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64), ParamSpec::scalar("incident_irradiance_rgb", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("white_irradiance", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -465,7 +485,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "validate_topological_body", "https://qualiadb.org/ext/qualia/anatomy#validate_topological_body",
             27, 135, "(Body layer evidence) -> Topological checks", START + 20,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("samples", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -487,7 +508,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "step_fspm_vascular_and_leaf", "https://qualiadb.org/ext/qualia/botany#step_fspm_vascular_and_leaf",
             55, 138, "(Metamer growth state) -> Plant topology and mesh", START + 21,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("state", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("temperature_min_c", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("temperature_max_c", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("days", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("light", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("moisture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wind_m_s", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },

@@ -1,8 +1,7 @@
 //! Admitted expansion operations and their production contracts.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind,
-    ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -21,12 +20,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "fit_holographic_v2",
-            "https://qualiadb.org/ext/hypermedia/manifold#fit_holographic_v2",
-            2,
-            112,
-            "(Mesh | AttributedMesh) -> Encoded{10d}",
-            150
+            "fit_holographic_v2", "https://qualiadb.org/ext/hypermedia/manifold#fit_holographic_v2",
+            2, 112, "(Mesh | AttributedMesh) -> Encoded{10d}", 150,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -45,12 +44,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "compile_skl2_rig",
-            "https://qualiadb.org/ext/hypermedia/kinetics#compile_skl2_rig",
-            7,
-            120,
-            "(Encoded{10d} × JointRecords) -> {rig: SkeletalRig, container_10d: Encoded{10d}}",
-            151
+            "compile_skl2_rig", "https://qualiadb.org/ext/hypermedia/kinetics#compile_skl2_rig",
+            7, 120, "(Encoded{10d} × JointRecords) -> {rig: SkeletalRig, container_10d: Encoded{10d}}", 151,
+            &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("joints", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("loop_closures", PrimitiveKind::Bool), ParamSpec::scalar("ssm_basis", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -69,12 +68,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "seal_sdf_brick_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#seal_sdf_brick_10d",
-            2,
-            179,
-            "(Mesh | AttributedMesh | DenseSignedDistanceField) -> {asset: Encoded{10d}, field: Encoded{SDFB}}",
-            152
+            "seal_sdf_brick_10d", "https://qualiadb.org/ext/hypermedia/manifold#seal_sdf_brick_10d",
+            2, 179, "(Mesh | AttributedMesh | DenseSignedDistanceField) -> {asset: Encoded{10d}, field: Encoded{SDFB}}", 152,
+            &[ParamSpec::scalar("base_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wall_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("lumen_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("resolution", PrimitiveKind::U64), ParamSpec::scalar("padding", PrimitiveKind::F64), ParamSpec::scalar("narrow_band_voxels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("refinement_bounds", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -93,12 +92,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "seal_leaf_assembly_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#seal_leaf_assembly_10d",
-            2,
-            180,
-            "(Encoded{10d} × OrderedExternalLeaves) -> {scene: SceneGraph10d, assembly: Encoded{10d}}",
-            153
+            "seal_leaf_assembly_10d", "https://qualiadb.org/ext/hypermedia/manifold#seal_leaf_assembly_10d",
+            2, 180, "(Encoded{10d} × OrderedExternalLeaves) -> {scene: SceneGraph10d, assembly: Encoded{10d}}", 153,
+            &[ParamSpec::scalar("assembly_frame", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("leaves", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -117,12 +116,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "pack_and_diff_hmc",
-            "https://qualiadb.org/ext/qualia/container#pack_and_diff_hmc",
-            13,
-            215,
-            "(HmcBundle | List{EncodedResource}) -> {hmc: Encoded{HMC}, semantic_model_key, ranges, delta?: Encoded{Q42}}",
-            154
+            "pack_and_diff_hmc", "https://qualiadb.org/ext/qualia/container#pack_and_diff_hmc",
+            13, 215, "(HmcBundle | List{EncodedResource}) -> {hmc: Encoded{HMC}, semantic_model_key, ranges, delta?: Encoded{Q42}}", 154,
+            &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("merit_order", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("baseline", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -141,12 +140,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned resource or receipt.",
         abi_descriptor: morphism_func!(
-            "solve_symbolic_cas_and_ode",
-            "https://qualiadb.org/ext/qualia/math#solve_symbolic_cas_and_ode",
-            14,
-            238,
-            "(CasExpression | CasParameters | Encoded{Q42}) -> CasResult{expression?, citation_hash?, model?: Encoded{Q42}, result?}",
-            155
+            "solve_symbolic_cas_and_ode", "https://qualiadb.org/ext/qualia/math#solve_symbolic_cas_and_ode",
+            14, 238, "(CasExpression | CasParameters | Encoded{Q42}) -> CasResult{expression?, citation_hash?, model?: Encoded{Q42}, result?}", 155,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("to_quins", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("from_quins", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("simplify", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("simplify_trig", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("differentiate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("integrate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("integrate_definite", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("limit", PrimitiveKind::U64), ParamSpec::scalar("limit_at_infinity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("taylor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("factor_quadratic", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -165,12 +164,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "evaluate_inference_and_econometrics",
-            "https://qualiadb.org/ext/qualia/statistics#evaluate_inference_and_econometrics",
-            15,
-            239,
-            "(NumericRecord | TabularCube | Encoded{Q42}) -> {result, table: TabularCube, receipt: Encoded{Q42}}",
-            156
+            "evaluate_inference_and_econometrics", "https://qualiadb.org/ext/qualia/statistics#evaluate_inference_and_econometrics",
+            15, 239, "(NumericRecord | TabularCube | Encoded{Q42}) -> {result, table: TabularCube, receipt: Encoded{Q42}}", 156,
+            &[ParamSpec::scalar("task", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("parameters", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("one_sample_t", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("two_sample_t", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("paired_t", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mann_whitney_u", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("chi_square_gof", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("chi_square_independence", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("one_way_anova", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("friedman", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fisher_distance", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -189,12 +188,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "evaluate_epistemic_jural_and_blackboard",
-            "https://qualiadb.org/ext/qualia/knowledge#evaluate_epistemic_jural_and_blackboard",
-            16,
-            240,
-            "(Encoded{Q42} × NamedGraph × ModalityInput) -> {receipt: Encoded{Q42}, derived_nquins, verdict}",
-            157
+            "evaluate_epistemic_jural_and_blackboard", "https://qualiadb.org/ext/qualia/knowledge#evaluate_epistemic_jural_and_blackboard",
+            16, 240, "(Encoded{Q42} × NamedGraph × ModalityInput) -> {receipt: Encoded{Q42}, derived_nquins, verdict}", 157,
+            &[ParamSpec::scalar("model", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dung_argumentation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("abductive_evidential_etau", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dl_subsumption", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("type2_fuzzy", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wordnet_cili_epistemic_stance", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("socratic_degradation_gate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hohfeldian_jural_correlatives", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stit_agency_mens_rea", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("delegation_contract_accrual", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -213,12 +212,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "synthesize_corridor_and_isogloss",
-            "https://qualiadb.org/ext/qualia/geospatial#synthesize_corridor_and_isogloss",
-            17,
-            242,
-            "(M64GeoRaster | Heightfield | LectSpec | RetainedQAC | HilbertCell | RetainedGeoJson) -> GeospatialResult{m64?, scene_10d?, qac?, model?, key?, xy?, units?}",
-            158
+            "synthesize_corridor_and_isogloss", "https://qualiadb.org/ext/qualia/geospatial#synthesize_corridor_and_isogloss",
+            17, 242, "(M64GeoRaster | Heightfield | LectSpec | RetainedQAC | HilbertCell | RetainedGeoJson) -> GeospatialResult{m64?, scene_10d?, qac?, model?, key?, xy?, units?}", 158,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hermite_corridor_cut_fill", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("diachronic_isogloss_boundary", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sonic_toponym_stream", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hilbert_dggs_index", PrimitiveKind::U64), ParamSpec::scalar("geologic_wfs_layer", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -237,12 +236,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "compile_conditioning_and_q42_journal",
-            "https://qualiadb.org/ext/qualia/inference#compile_conditioning_and_q42_journal",
-            18,
-            243,
-            "(Encoded{Q42} × JournalOperation | ConditioningProfile) -> JournalOrConditioningResult{q42?, journal?, cplan?, receipt}",
-            159
+            "compile_conditioning_and_q42_journal", "https://qualiadb.org/ext/qualia/inference#compile_conditioning_and_q42_journal",
+            18, 243, "(Encoded{Q42} × JournalOperation | ConditioningProfile) -> JournalOrConditioningResult{q42?, journal?, cplan?, receipt}", 159,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("journal_commit", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("journal_rollback", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("journal_recover", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("conditioning_validate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("conditioning_compile", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hybrid_graph_logit_bias", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("kv_dictionary_roundtrip", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -261,12 +260,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "audit_research_and_grounding",
-            "https://qualiadb.org/ext/qualia/epistemics#audit_research_and_grounding",
-            19,
-            241,
-            "(Encoded{Q42|HMC} × NamedGraph × AuditTask) -> {report: Encoded{Q42}, grounded_nquins}",
-            160
+            "audit_research_and_grounding", "https://qualiadb.org/ext/qualia/epistemics#audit_research_and_grounding",
+            19, 241, "(Encoded{Q42|HMC} × NamedGraph × AuditTask) -> {report: Encoded{Q42}, grounded_nquins}", 160,
+            &[ParamSpec::scalar("model", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("task", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hypothesis_graph", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("infer_dark_links", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("reconcile_perspectives", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("verify_hybrid_graph_grounding", PrimitiveKind::Bool)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -285,12 +284,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "author_dmx_hbbtv_and_portal_world",
-            "https://qualiadb.org/ext/hypermedia/live#author_dmx_hbbtv_and_portal_world",
-            20,
-            244,
-            "(HmcBundle | SceneGraph10d | Encoded{HMC|10d}) -> {hmc: Encoded{HMC}, manifest: Encoded{JSON}, manifest_key}",
-            161
+            "author_dmx_hbbtv_and_portal_world", "https://qualiadb.org/ext/hypermedia/live#author_dmx_hbbtv_and_portal_world",
+            20, 244, "(HmcBundle | SceneGraph10d | Encoded{HMC|10d}) -> {hmc: Encoded{HMC}, manifest: Encoded{JSON}, manifest_key}", 161,
+            &[ParamSpec::scalar("domain", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("artifact_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dmx512_cue_stack", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hbbtv_second_screen", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("portal_world_avatar", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spatial_xr_bindings", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -309,12 +308,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned receipt and output resources.",
         abi_descriptor: morphism_func!(
-            "sync_solid_pod_and_qdnf_peer",
-            "https://qualiadb.org/ext/qualia/network#sync_solid_pod_and_qdnf_peer",
-            21,
-            245,
-            "(RetainedTurtle | Encoded{QFrame|QNYM|HMC|Q42}) -> NetworkResult{q42?, artifact?, ranking?, receipt: Encoded{Q42}}",
-            162
+            "sync_solid_pod_and_qdnf_peer", "https://qualiadb.org/ext/qualia/network#sync_solid_pod_and_qdnf_peer",
+            21, 245, "(RetainedTurtle | Encoded{QFrame|QNYM|HMC|Q42}) -> NetworkResult{q42?, artifact?, ranking?, receipt: Encoded{Q42}}", 162,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("solid_turtle_import", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("qdnf_nym_envelope", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("qdnf_nym_unwrap", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("corpus_rank", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];

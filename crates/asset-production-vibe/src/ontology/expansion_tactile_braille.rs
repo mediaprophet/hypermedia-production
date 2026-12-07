@@ -1,8 +1,8 @@
 //! WP-35 inclusion, trust and accessibility descriptors.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_category_kan::START + super::expansion_category_kan::BATCH.len();
 
@@ -23,11 +23,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect tactile geometry, packed distances and accessible text before physical assessment.",
         abi_descriptor: morphism_func!(
-            "synthesize_iso17049_tactile_braille",
-            "https://qualiadb.org/ext/qualia/accessibility#synthesize_iso17049_tactile_braille",
+            "synthesize_iso17049_tactile_braille", "https://qualiadb.org/ext/qualia/accessibility#synthesize_iso17049_tactile_braille",
             46, 318, "(AuthoredBrailleCellsAndPhysicalPlateParameters) -> SdfbTactilePlateAndAccessibleSourceReceipt", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("braille_lines", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("accessible_text", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dot_diameter_mm", PrimitiveKind::F64), ParamSpec::scalar("dot_height_mm", PrimitiveKind::F64), ParamSpec::scalar("plate_thickness_mm", PrimitiveKind::F64), ParamSpec::scalar("spacing", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
 ];

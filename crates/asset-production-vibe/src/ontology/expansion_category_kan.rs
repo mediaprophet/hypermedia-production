@@ -1,8 +1,8 @@
 //! WP-31 categorical and formal kernel descriptors.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_p64_and_datacube::START + super::expansion_p64_and_datacube::BATCH.len();
 
@@ -23,11 +23,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the composed graph and its admitted projection or injection maps.",
         abi_descriptor: morphism_func!(
-            "compute_pushout_pullback_and_kan_extension",
-            "https://qualiadb.org/ext/qualia/category#compute_pushout_pullback_and_kan_extension",
+            "compute_pushout_pullback_and_kan_extension", "https://qualiadb.org/ext/qualia/category#compute_pushout_pullback_and_kan_extension",
             45, 281, "(FiniteAttributedMultigraphDiagram) -> UniversalConstructionAndQ42MapWitness", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("operation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("base", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("left", PrimitiveKind::U64), ParamSpec::scalar("right", PrimitiveKind::U64), ParamSpec::scalar("left_map", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("right_map", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("arena_budget_bytes", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
 ];

@@ -1,8 +1,8 @@
 //! WP-38 production descriptors.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_scientific_qudt::START + super::expansion_scientific_qudt::BATCH.len();
 
@@ -23,11 +23,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect retimed motors and their authored effort phrases and beat bindings.",
         abi_descriptor: morphism_func!(
-            "synthesize_laban_choreography",
-            "https://qualiadb.org/ext/hypermedia/kinetics#synthesize_laban_choreography",
+            "synthesize_laban_choreography", "https://qualiadb.org/ext/hypermedia/kinetics#synthesize_laban_choreography",
             7, 309, "(AdmittedSkeletalClipAndAuthoredBeatPhrases) -> RetimedSkeletalClipAndQ42EffortReceipt", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("rig", PrimitiveKind::U64), ParamSpec::scalar("clip_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("beat_times_s", PrimitiveKind::F64), ParamSpec::scalar("phrases", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("samples_per_phrase", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_root_path_delta_m", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
 ];

@@ -3,10 +3,8 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 const START_36: usize = 424;
 
@@ -27,16 +25,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d_pbr", "hypermedia.manifold.compile_two_tier_forest_assembly"],
         human_preview_affordance: "Binary .glb resource and glTF scene summary",
         abi_descriptor: morphism_func!(
-            "export_gltf_glb_10d",
-            "https://qualiadb.org/ext/hypermedia/interchange#export_gltf_glb_10d",
-            44,
-            375,
-            "(Source .10d or mesh handle) -> Khronos binary glTF 2.0 (.glb) resource",
-            START_36,
-            DEFAULT_PARAMS,
+            "export_gltf_glb_10d", "https://qualiadb.org/ext/hypermedia/interchange#export_gltf_glb_10d",
+            44, 375, "(Source .10d or mesh handle) -> Khronos binary glTF 2.0 (.glb) resource", START_36,
+            &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("archetypes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scene_name", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("include_tangents", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("include_cbld_extras", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -55,16 +48,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_halfspace_convex_10d", "hypermedia.manifold.audit_deadload_structural_equilibrium"],
         human_preview_affordance: "Assembly clearance classification matrix and witness report",
         abi_descriptor: morphism_func!(
-            "audit_assembly_clearance",
-            "https://qualiadb.org/ext/hypermedia/manifold#audit_assembly_clearance",
-            2,
-            376,
-            "(.10d AREF/INST assembly or articulated solids) -> Per-pair clearance regimes and witness receipt",
-            START_36 + 1,
-            DEFAULT_PARAMS,
+            "audit_assembly_clearance", "https://qualiadb.org/ext/hypermedia/manifold#audit_assembly_clearance",
+            2, 376, "(.10d AREF/INST assembly or articulated solids) -> Per-pair clearance regimes and witness receipt", START_36 + 1,
+            &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("assembly_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("archetypes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("parts", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("contact_tolerance_mm", PrimitiveKind::F64), ParamSpec::scalar("near_gap_mm", PrimitiveKind::F64), ParamSpec::scalar("receipt_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -83,16 +71,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.verify_cavity_enclosure_witness", "hypermedia.manifold.audit_assembly_clearance"],
         human_preview_affordance: "Watertight half-space .10d assembly and volume/area summary",
         abi_descriptor: morphism_func!(
-            "compile_halfspace_convex_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#compile_halfspace_convex_10d",
-            2,
-            377,
-            "(Half-space planes, brushes, or .map text) -> Watertight f64 polyhedra and two-tier .10d assembly",
-            START_36 + 2,
-            DEFAULT_PARAMS,
+            "compile_halfspace_convex_10d", "https://qualiadb.org/ext/hypermedia/manifold#compile_halfspace_convex_10d",
+            2, 377, "(Half-space planes, brushes, or .map text) -> Watertight f64 polyhedra and two-tier .10d assembly", START_36 + 2,
+            &[ParamSpec::scalar("planes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("brushes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("preset", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("map_text", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mirror_plane", PrimitiveKind::Bool), ParamSpec::scalar("mirror_append", PrimitiveKind::Bool), ParamSpec::scalar("uv_scale", PrimitiveKind::F64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("class_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emit_map", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emit_usda", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("world_bound_m", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -111,16 +94,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_halfspace_convex_10d", "hypermedia.manifold.audit_assembly_clearance"],
         human_preview_affordance: "Cavity enclosure seal verdict and leak-witness polyline",
         abi_descriptor: morphism_func!(
-            "verify_cavity_enclosure_witness",
-            "https://qualiadb.org/ext/hypermedia/manifold#verify_cavity_enclosure_witness",
-            2,
-            378,
-            "(Shell geometry and interior seeds) -> Enclosure verdict and volume or shortest 3D leak witness",
-            START_36 + 3,
-            DEFAULT_PARAMS,
+            "verify_cavity_enclosure_witness", "https://qualiadb.org/ext/hypermedia/manifold#verify_cavity_enclosure_witness",
+            2, 378, "(Shell geometry and interior seeds) -> Enclosure verdict and volume or shortest 3D leak witness", START_36 + 3,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("positions", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("triangles", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("brushes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64), ParamSpec::scalar("seeds", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("voxel_size_m", PrimitiveKind::F64), ParamSpec::scalar("padding_voxels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_voxels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_axis", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -139,16 +117,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.consolidate_anisotropic_surfels_10d", "hypermedia.interchange.export_gltf_glb_10d"],
         human_preview_affordance: "Dual-contoured mesh and sealed SDFB+HOLO .10d handle",
         abi_descriptor: morphism_func!(
-            "fuse_sparse_colored_tsdf_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#fuse_sparse_colored_tsdf_10d",
-            2,
-            379,
-            "(Calibrated depth/normal/RGB or silhouette views) -> Sparse 8^3 TSDF mesh and SDFB+HOLO .10d",
-            START_36 + 4,
-            DEFAULT_PARAMS,
+            "fuse_sparse_colored_tsdf_10d", "https://qualiadb.org/ext/hypermedia/manifold#fuse_sparse_colored_tsdf_10d",
+            2, 379, "(Calibrated depth/normal/RGB or silhouette views) -> Sparse 8^3 TSDF mesh and SDFB+HOLO .10d", START_36 + 4,
+            &[ParamSpec::scalar("views", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("bounds_min_m", PrimitiveKind::F64), ParamSpec::scalar("bounds_max_m", PrimitiveKind::F64), ParamSpec::scalar("voxel_size_m", PrimitiveKind::F64), ParamSpec::scalar("truncation_m", PrimitiveKind::F64), ParamSpec::scalar("resolution", PrimitiveKind::U64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -167,16 +140,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.bake_gaussian_surfels_10d", "hypermedia.manifold.audit_deadload_structural_equilibrium"],
         human_preview_affordance: "Consolidated SURF count and covariance error metrics",
         abi_descriptor: morphism_func!(
-            "consolidate_anisotropic_surfels_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#consolidate_anisotropic_surfels_10d",
-            2,
-            380,
-            "(Source .10d with SURF section and merge tolerances) -> Consolidated SURF .10d and metrics",
-            START_36 + 5,
-            DEFAULT_PARAMS,
+            "consolidate_anisotropic_surfels_10d", "https://qualiadb.org/ext/hypermedia/manifold#consolidate_anisotropic_surfels_10d",
+            2, 380, "(Source .10d with SURF section and merge tolerances) -> Consolidated SURF .10d and metrics", START_36 + 5,
+            &[ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("surfels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clusters", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("knn", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("floater_radius_factor", PrimitiveKind::F64), ParamSpec::scalar("min_density_neighbors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("snap_strength", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("visibility_grid_res", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("enable_visibility_filter", PrimitiveKind::Bool), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -195,16 +163,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.audit_assembly_clearance", "hypermedia.discourse.project_hlr_blueprint_svg"],
         human_preview_affordance: "Static dead-load equilibrium and support margin table",
         abi_descriptor: morphism_func!(
-            "audit_deadload_structural_equilibrium",
-            "https://qualiadb.org/ext/hypermedia/manifold#audit_deadload_structural_equilibrium",
-            2,
-            381,
-            "(Assembly .10d or structural parts) -> Static dead-load equilibrium and support reactions",
-            START_36 + 6,
-            DEFAULT_PARAMS,
+            "audit_deadload_structural_equilibrium", "https://qualiadb.org/ext/hypermedia/manifold#audit_deadload_structural_equilibrium",
+            2, 381, "(Assembly .10d or structural parts) -> Static dead-load equilibrium and support reactions", START_36 + 6,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("parts", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("density_kg_m3", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("gravity_mps2", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ground_plane_elevation_m", PrimitiveKind::F64), ParamSpec::scalar("contact_tolerance_m", PrimitiveKind::F64), ParamSpec::scalar("min_tipping_safety_factor", PrimitiveKind::F64), ParamSpec::scalar("max_cantilever_ratio", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -223,16 +186,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_halfspace_convex_10d", "hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Multi-view orthographic HLR blueprint SVG",
         abi_descriptor: morphism_func!(
-            "project_hlr_blueprint_svg",
-            "https://qualiadb.org/ext/hypermedia/discourse#project_hlr_blueprint_svg",
-            11,
-            382,
-            "(Mesh or .10d asset and orthographic view list) -> Hidden-Line-Removed blueprint SVG",
-            START_36 + 7,
-            DEFAULT_PARAMS,
+            "project_hlr_blueprint_svg", "https://qualiadb.org/ext/hypermedia/discourse#project_hlr_blueprint_svg",
+            11, 382, "(Mesh or .10d asset and orthographic view list) -> Hidden-Line-Removed blueprint SVG", START_36 + 7,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("views", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("unit_scale", PrimitiveKind::F64), ParamSpec::scalar("unit_label", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("show_hidden_lines", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact,
-            ReversibilityKind::PureNoState,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
 ];

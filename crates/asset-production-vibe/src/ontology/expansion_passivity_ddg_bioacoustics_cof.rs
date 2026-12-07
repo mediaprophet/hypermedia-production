@@ -1,9 +1,7 @@
 //! WP-29 production descriptors.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 const START: usize = super::BASE_MORPHISM_COUNT
     + super::expansion_holographic_skl2_and_qualia_bridges::BATCH.len()
@@ -27,11 +25,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the evaluated result and any emitted evidence.",
         abi_descriptor: morphism_func!(
-            "validate_c02_passivity_and_oracles",
-            "https://qualiadb.org/ext/qualia/science#validate_c02_passivity_and_oracles",
+            "validate_c02_passivity_and_oracles", "https://qualiadb.org/ext/qualia/science#validate_c02_passivity_and_oracles",
             29, 261, "(ScientificParameters) -> ScientificMetricsAndReceipt", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("task", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("poynting_balance", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("yee_cfl", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scattering_passivity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("haptic_mechanics", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ultrasound_mode07", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bioelectric_dipole", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("beer_lambert", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dose_from_deposition", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ece_brier", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mahalanobis_nees_3d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("yee_f32_reference_parity", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -50,11 +48,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the evaluated result and any emitted evidence.",
         abi_descriptor: morphism_func!(
-            "repair_polygon_soup_and_ddg_poisson",
-            "https://qualiadb.org/ext/qualia/geometry#repair_polygon_soup_and_ddg_poisson",
+            "repair_polygon_soup_and_ddg_poisson", "https://qualiadb.org/ext/qualia/geometry#repair_polygon_soup_and_ddg_poisson",
             26, 266, "(MeshOrGeometryParameters) -> GeometryResultAndReceipt", START + 1,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("repair_polygon_soup", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cotangent_poisson", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("laplace_natural_neighbour", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("alpha_shape_2d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("alpha_shape_3d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("power_diagram_2d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("monge_curvature", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("orient_normals", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("geometric_median", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("enclosing_sphere", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("orient_3d_sos", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -73,11 +71,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the evaluated result and any emitted evidence.",
         abi_descriptor: morphism_func!(
-            "encode_spatial_predicates_and_situated_place_time",
-            "https://qualiadb.org/ext/qualia/q42#encode_spatial_predicates_and_situated_place_time",
+            "encode_spatial_predicates_and_situated_place_time", "https://qualiadb.org/ext/qualia/q42#encode_spatial_predicates_and_situated_place_time",
             30, 268, "(SpatialParametersOrRetainedResources) -> SpatialFactsOrVerifiedResource", START + 2,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("pack_coordinate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("pack_link", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("situated_render", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("compose_substrate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("verify_car_block", PrimitiveKind::Bool)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -96,11 +94,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the evaluated result and any emitted evidence.",
         abi_descriptor: morphism_func!(
-            "evaluate_graph_opt_active_learning_and_special_fns",
-            "https://qualiadb.org/ext/qualia/solvers#evaluate_graph_opt_active_learning_and_special_fns",
+            "evaluate_graph_opt_active_learning_and_special_fns", "https://qualiadb.org/ext/qualia/solvers#evaluate_graph_opt_active_learning_and_special_fns",
             31, 269, "(SolverParametersOrTabularCube) -> SolverResultCubeAndReceipt", START + 3,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spreading_activation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("committee_disagreement", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("kohonen_som", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("regression_diagnostic", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("special_function", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tensor_commitment", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("alignment_guard", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -119,11 +117,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned scenario or resource.",
         abi_descriptor: morphism_func!(
-            "bridge_qac_ultrasound_haptic_and_bioacoustics",
-            "https://qualiadb.org/ext/hypermedia/acoustics#bridge_qac_ultrasound_haptic_and_bioacoustics",
+            "bridge_qac_ultrasound_haptic_and_bioacoustics", "https://qualiadb.org/ext/hypermedia/acoustics#bridge_qac_ultrasound_haptic_and_bioacoustics",
             8, 262, "(AcousticParametersOrRetainedResources) -> AcousticObservationsOrQacResource", START + 4,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ultrasound_write", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ultrasound_read", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("haptic_measurement_write", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("haptic_read", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bioacoustic_vocalizations", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("migrate_q4au_v3_hrir", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("zwicker_sones", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("biot_dispersion", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("epistemic_tensor_voice", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -142,11 +140,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned scenario or resource.",
         abi_descriptor: morphism_func!(
-            "solve_macro_market_portfolio_and_engineering",
-            "https://qualiadb.org/ext/qualia/economics#solve_macro_market_portfolio_and_engineering",
+            "solve_macro_market_portfolio_and_engineering", "https://qualiadb.org/ext/qualia/economics#solve_macro_market_portfolio_and_engineering",
             32, 265, "(MarketOrEngineeringParameters) -> ScenarioResult", START + 5,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stable_matching", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vickrey_auction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("double_auction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("uniform_price_auction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("interbank_clearing", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("survival_floor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("black_scholes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("historical_risk", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("basquin_miner", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -165,11 +163,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the terrain metrics, decoded field, or sealed 10D.",
         abi_descriptor: morphism_func!(
-            "evaluate_gis_gp_terrain_and_datacubes",
-            "https://qualiadb.org/ext/qualia/geospatial#evaluate_gis_gp_terrain_and_datacubes",
+            "evaluate_gis_gp_terrain_and_datacubes", "https://qualiadb.org/ext/qualia/geospatial#evaluate_gis_gp_terrain_and_datacubes",
             17, 263, "(GeospatialOperation, Parameters) -> GeospatialResult", START + 6,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("geomorph_qa", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("geomorphons", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("d8_basins", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rusle_soil_loss", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("moran_lisa_getis_ord", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("gwr", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ordinary_kriging", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("saaty_ahp", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("edmonds_karp", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("brandes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decode_zarr_f32", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -188,11 +186,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the resampled image, volume metadata, or measured optical quantities.",
         abi_descriptor: morphism_func!(
-            "super_resolve_and_compile_10d_observations",
-            "https://qualiadb.org/ext/qualia/vision#super_resolve_and_compile_10d_observations",
+            "super_resolve_and_compile_10d_observations", "https://qualiadb.org/ext/qualia/vision#super_resolve_and_compile_10d_observations",
             33, 267, "(VisionOperation, Parameters) -> VisionResult", START + 7,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("super_resolve_tiled", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spectral_unmix", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("isotropic_volume_nn", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("positive_od_index", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -211,9 +209,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned result and any reported constraints.",
         abi_descriptor: morphism_func!(
-            "enact_safeguards_dead_mans_and_accountability",
-            "https://qualiadb.org/ext/qualia/wellfair#enact_safeguards_dead_mans_and_accountability",
-            34, 264, "(CohortScenario | BranchingTimeModel) -> PolicyOrModelVerdict", START + 8
+            "enact_safeguards_dead_mans_and_accountability", "https://qualiadb.org/ext/qualia/wellfair#enact_safeguards_dead_mans_and_accountability",
+            34, 264, "(CohortScenario | BranchingTimeModel) -> PolicyOrModelVerdict", START + 8,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cohort_access_gate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exists_next", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("always_next", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exists_finally", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("all_finally", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exists_globally", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("always_globally", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exists_until", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("all_until", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fair_globally", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -232,11 +233,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the returned result and any reported constraints.",
         abi_descriptor: morphism_func!(
-            "decompile_merge_and_legislate_cof",
-            "https://qualiadb.org/ext/qualia/vibe#decompile_merge_and_legislate_cof",
+            "decompile_merge_and_legislate_cof", "https://qualiadb.org/ext/qualia/vibe#decompile_merge_and_legislate_cof",
             35, 270, "(RetainedVibeOrKtx2 | OrbitalParameters) -> SourceToolingOrTextureResult", START + 9,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decompile_vibe_ast", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("compile_vibe_bytecode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decompile_vibe_bytecode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("merge_vibe_ast", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hydrogenic_orbital", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("transcode_ktx2", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("plan_texture_mip", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
 ];

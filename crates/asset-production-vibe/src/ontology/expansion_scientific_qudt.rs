@@ -1,8 +1,8 @@
 //! WP-32 scientific and studio interchange descriptors.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::BASE_MORPHISM_COUNT
     + super::expansion_holographic_skl2_and_qualia_bridges::BATCH.len()
@@ -30,11 +30,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect canonical unit and dimension IRIs and the corresponding Q42 receipt.",
         abi_descriptor: morphism_func!(
-            "transcode_scientific_cae_bio_and_qudt",
-            "https://qualiadb.org/ext/qualia/interchange#transcode_scientific_cae_bio_and_qudt",
+            "transcode_scientific_cae_bio_and_qudt", "https://qualiadb.org/ext/qualia/interchange#transcode_scientific_cae_bio_and_qudt",
             44, 322, "(DeclaredQudtUnitDimensionAndMultiplier) -> CanonicalQudtDeclarationsAndQ42Receipt", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("units", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
 ];

@@ -1,8 +1,8 @@
 //! WP-39 production descriptors.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_laban_choreography::START + super::expansion_laban_choreography::BATCH.len();
 
@@ -23,11 +23,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the native tensor directory and source digest before reading an optional decoded archive.",
         abi_descriptor: morphism_func!(
-            "inspect_and_dequantize_p64",
-            "https://qualiadb.org/ext/qualia/compute#inspect_and_dequantize_p64",
+            "inspect_and_dequantize_p64", "https://qualiadb.org/ext/qualia/compute#inspect_and_dequantize_p64",
             42, 340, "(DigestPinnedP64AndTensorOrdinals) -> TensorDirectoryQ42ReceiptAndOptionalSafeTensors", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("source_sha256", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -46,11 +46,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect archive keys, axis metadata and the digest-bound export receipt.",
         abi_descriptor: morphism_func!(
-            "export_cog_zarr_netcdf4",
-            "https://qualiadb.org/ext/hypermedia/geodesy#export_cog_zarr_netcdf4",
+            "export_cog_zarr_netcdf4", "https://qualiadb.org/ext/hypermedia/geodesy#export_cog_zarr_netcdf4",
             10, 333, "(AdmittedScalarFieldAndExplicitAxes) -> ZarrV3ArrayArchiveAndQ42Receipt", START + 1,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("axes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("dense_axis_order", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source_sha256", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("field_id", PrimitiveKind::U64), ParamSpec::scalar("field_index", PrimitiveKind::U64), ParamSpec::scalar("coordinate_reference_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("chunk_size_bytes", PrimitiveKind::U64), ParamSpec::scalar("chunk_shape", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
 ];

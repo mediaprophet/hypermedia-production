@@ -731,7 +731,6 @@ pub struct AgenticMorphismSpec {
     pub abi_descriptor: FuncDescriptor,
 }
 
-pub(super) const DEFAULT_PARAMS: &[ParamSpec] = &[ParamSpec::slice("args_record", PrimitiveKind::U8, 0, u32::MAX)];
 pub(super) const DEFAULT_ENVELOPE: ResourceEnvelope = ResourceEnvelope {
     max_ticks: 50_000_000,
     max_scratch_bytes: 64 * 1024 * 1024,
@@ -742,20 +741,6 @@ pub(super) const DEFAULT_ENVELOPE: ResourceEnvelope = ResourceEnvelope {
 };
 
 macro_rules! morphism_func {
-    ($name:expr, $iri:expr, $sub_id:expr, $func_id:expr, $sig:expr, $span_idx:expr $(,)?) => {
-        morphism_func!(
-            $name,
-            $iri,
-            $sub_id,
-            $func_id,
-            $sig,
-            $span_idx,
-            DEFAULT_PARAMS,
-            EffectSet::PURE_COMPUTE,
-            DeterminismGuarantee::DeterministicExact,
-            ReversibilityKind::PureNoState,
-        )
-    };
     (
         $name:expr, $iri:expr, $sub_id:expr, $func_id:expr, $sig:expr, $span_idx:expr,
         $params:expr, $effects:expr, $determinism:expr, $reversibility:expr $(,)?

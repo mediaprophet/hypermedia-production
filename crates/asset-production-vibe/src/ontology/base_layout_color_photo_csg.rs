@@ -1,9 +1,7 @@
 ﻿//! Ontological and agentic utility specifications for morphisms 32..47.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -22,12 +20,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Directly viewable as image/svg+xml in browsers and hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "project_svg",
-            "https://qualiadb.org/ext/hypermedia/glyph#project_svg",
-            5,
-            3,
-            "(String, f64, f64, Rgba8) -> SvgResource",
-            32
+            "project_svg", "https://qualiadb.org/ext/hypermedia/glyph#project_svg",
+            5, 3, "(String, f64, f64, Rgba8) -> SvgResource", 32,
+            &[ParamSpec::scalar("origin_x", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("origin_y", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("line_height", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tracking", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("padding", PrimitiveKind::F64), ParamSpec::scalar("stroke_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("color", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("background", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -50,12 +48,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "rasterize_rgba",
-            "https://qualiadb.org/ext/hypermedia/glyph#rasterize_rgba",
-            5,
-            4,
-            "(Dimensions2D, String, f64, Rgba8) -> RadianceLatticeRgba8",
-            33
+            "rasterize_rgba", "https://qualiadb.org/ext/hypermedia/glyph#rasterize_rgba",
+            5, 4, "(Dimensions2D, String, f64, Rgba8) -> RadianceLatticeRgba8", 33,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("origin_x", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("origin_y", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("line_height", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tracking", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("color", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("background", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stroke_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -77,12 +75,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Pass the solved layout into hypermedia.layout.render_ui_sheet or hypermedia.layout.project_ui_svg.",
         abi_descriptor: morphism_func!(
-            "solve_box_tree",
-            "https://qualiadb.org/ext/hypermedia/layout#solve_box_tree",
-            6,
-            1,
-            "(Dimensions2D, LayoutSpec) -> SolvedLayoutTreeRecord",
-            34
+            "solve_box_tree", "https://qualiadb.org/ext/hypermedia/layout#solve_box_tree",
+            6, 1, "(Dimensions2D, LayoutSpec) -> SolvedLayoutTreeRecord", 34,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("padding", PrimitiveKind::F64), ParamSpec::scalar("gap", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("grid_columns", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("boxes", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -104,12 +102,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Render with a solved box tree via hypermedia.layout.render_ui_sheet or hypermedia.layout.project_ui_svg.",
         abi_descriptor: morphism_func!(
-            "bind_theme_scope",
-            "https://qualiadb.org/ext/hypermedia/layout#bind_theme_scope",
-            6,
-            2,
-            "(WebizenScope, ThemeMode) -> ThemeTokenRecord",
-            35
+            "bind_theme_scope", "https://qualiadb.org/ext/hypermedia/layout#bind_theme_scope",
+            6, 2, "(WebizenScope, ThemeMode) -> ThemeTokenRecord", 35,
+            &[ParamSpec::scalar("scope", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("accent", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("surface", PrimitiveKind::U64), ParamSpec::scalar("corner_radius", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -132,12 +130,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "render_ui_sheet",
-            "https://qualiadb.org/ext/hypermedia/layout#render_ui_sheet",
-            6,
-            3,
-            "(SolvedLayoutTreeRecord, ThemeTokenRecord) -> RadianceLatticeRgba8",
-            36
+            "render_ui_sheet", "https://qualiadb.org/ext/hypermedia/layout#render_ui_sheet",
+            6, 3, "(SolvedLayoutTreeRecord, ThemeTokenRecord) -> RadianceLatticeRgba8", 36,
+            &[ParamSpec::scalar("layout", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("theme", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("font", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -156,12 +154,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Directly viewable as image/svg+xml in browsers and hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "project_ui_svg",
-            "https://qualiadb.org/ext/hypermedia/layout#project_ui_svg",
-            6,
-            4,
-            "(SolvedLayoutTreeRecord, ThemeTokenRecord) -> SvgResource",
-            37
+            "project_ui_svg", "https://qualiadb.org/ext/hypermedia/layout#project_ui_svg",
+            6, 4, "(SolvedLayoutTreeRecord, ThemeTokenRecord) -> SvgResource", 37,
+            &[ParamSpec::scalar("layout", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("theme", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("font", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -183,12 +181,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "modify_mask",
-            "https://qualiadb.org/ext/hypermedia/radiance#modify_mask",
-            4,
-            14,
-            "(RadianceLatticeRgba8, MorphologyMode, f32, Channel) -> RadianceLatticeRgba8",
-            38
+            "modify_mask", "https://qualiadb.org/ext/hypermedia/radiance#modify_mask",
+            4, 14, "(RadianceLatticeRgba8, MorphologyMode, f32, Channel) -> RadianceLatticeRgba8", 38,
+            &[ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("channel", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -211,12 +209,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "apply_lut",
-            "https://qualiadb.org/ext/hypermedia/radiance#apply_lut",
-            4,
-            15,
-            "(RadianceLatticeRgba8, LutSpec, f32) -> RadianceLatticeRgba8",
-            39
+            "apply_lut", "https://qualiadb.org/ext/hypermedia/radiance#apply_lut",
+            4, 15, "(RadianceLatticeRgba8, LutSpec, f32) -> RadianceLatticeRgba8", 39,
+            &[ParamSpec::scalar("preset", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("intensity", PrimitiveKind::F64), ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -239,12 +237,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "grade_color",
-            "https://qualiadb.org/ext/hypermedia/radiance#grade_color",
-            4,
-            16,
-            "(RadianceLatticeRgba8, GradeSpaceParams) -> RadianceLatticeRgba8",
-            40
+            "grade_color", "https://qualiadb.org/ext/hypermedia/radiance#grade_color",
+            4, 16, "(RadianceLatticeRgba8, GradeSpaceParams) -> RadianceLatticeRgba8", 40,
+            &[ParamSpec::scalar("working_space", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hdr_white_nits", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("lift", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("gamma", PrimitiveKind::F64), ParamSpec::scalar("gain", PrimitiveKind::F64), ParamSpec::scalar("saturation", PrimitiveKind::F64), ParamSpec::scalar("contrast", PrimitiveKind::F64), ParamSpec::scalar("pivot", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -266,12 +264,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "convert_transfer",
-            "https://qualiadb.org/ext/hypermedia/radiance#convert_transfer",
-            4,
-            17,
-            "(RadianceLatticeRgba8, Transfer, Transfer) -> RadianceLatticeRgba8",
-            41
+            "convert_transfer", "https://qualiadb.org/ext/hypermedia/radiance#convert_transfer",
+            4, 17, "(RadianceLatticeRgba8, Transfer, Transfer) -> RadianceLatticeRgba8", 41,
+            &[ParamSpec::scalar("image", PrimitiveKind::U64), ParamSpec::scalar("source_transfer", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("target_transfer", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -295,12 +293,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "develop_photo",
-            "https://qualiadb.org/ext/hypermedia/radiance#develop_photo",
-            4,
-            18,
-            "(RadianceLatticeRgba8, PhotoDevelopParams) -> RadianceLatticeRgba8",
-            42
+            "develop_photo", "https://qualiadb.org/ext/hypermedia/radiance#develop_photo",
+            4, 18, "(RadianceLatticeRgba8, PhotoDevelopParams) -> RadianceLatticeRgba8", 42,
+            &[ParamSpec::scalar("exposure", PrimitiveKind::F64), ParamSpec::scalar("temperature", PrimitiveKind::F64), ParamSpec::scalar("tint", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("highlights", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("shadows", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("whites", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("blacks", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clarity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vibrance", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("denoise", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -322,12 +320,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Import composite or individual layers via hypermedia.radiance.import_psd and encode to PNG.",
         abi_descriptor: morphism_func!(
-            "encode_psd",
-            "https://qualiadb.org/ext/hypermedia/radiance#encode_psd",
-            4,
-            19,
-            "(Dimensions2D, NamedLayerList) -> PsdResource",
-            43
+            "encode_psd", "https://qualiadb.org/ext/hypermedia/radiance#encode_psd",
+            4, 19, "(Dimensions2D, NamedLayerList) -> PsdResource", 43,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("layers", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -350,12 +348,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "import_psd",
-            "https://qualiadb.org/ext/hypermedia/radiance#import_psd",
-            4,
-            20,
-            "(PsdInput, OptionalU64) -> RadianceLatticeRgba8",
-            44
+            "import_psd", "https://qualiadb.org/ext/hypermedia/radiance#import_psd",
+            4, 20, "(PsdInput, OptionalU64) -> RadianceLatticeRgba8", 44,
+            &[ParamSpec::scalar("input", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("layer_index", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -379,12 +377,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Compile to `.10d` and render 2048x2048 preview via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "boolean_3d",
-            "https://qualiadb.org/ext/hypermedia/manifold#boolean_3d",
-            2,
-            5,
-            "(Manifold3D, Manifold3D, Boolean3Op) -> Manifold3D",
-            45
+            "boolean_3d", "https://qualiadb.org/ext/hypermedia/manifold#boolean_3d",
+            2, 5, "(Manifold3D, Manifold3D, Boolean3Op) -> Manifold3D", 45,
+            &[ParamSpec::scalar("b", PrimitiveKind::U64), ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -406,12 +404,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "simplify",
-            "https://qualiadb.org/ext/hypermedia/manifold#simplify",
-            2,
-            6,
-            "(Manifold3D, u64, f64) -> Manifold3D",
-            46
+            "simplify", "https://qualiadb.org/ext/hypermedia/manifold#simplify",
+            2, 6, "(Manifold3D, u64, f64) -> Manifold3D", 46,
+            &[ParamSpec::scalar("max_error", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decimate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("admitted", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("optimisation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("metric", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("target_triangles", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decimate_semantic_admitted_3", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("simplify_coplanar_regions", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("decimate_semantic_qem_3", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("anisotropic", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -434,12 +432,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Compile to `.10d` and inspect via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "import_mesh",
-            "https://qualiadb.org/ext/hypermedia/manifold#import_mesh",
-            2,
-            7,
-            "(RetainedResourceKey, OptionalFormat) -> Manifold3D",
-            47
+            "import_mesh", "https://qualiadb.org/ext/hypermedia/manifold#import_mesh",
+            2, 7, "(RetainedResourceKey, OptionalFormat) -> Manifold3D", 47,
+            &[ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("input", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];

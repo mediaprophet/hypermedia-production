@@ -1,9 +1,7 @@
 ﻿//! Ontological and agentic utility specifications for morphisms 48..63.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -22,12 +20,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Inspect in any CAD viewer or bundle in `.hmc`.",
         abi_descriptor: morphism_func!(
-            "project_dxf",
-            "https://qualiadb.org/ext/hypermedia/manifold#project_dxf",
-            2,
-            8,
-            "(OptionalLocus2D, OptionalManifold3D, String) -> DxfResource",
-            48
+            "project_dxf", "https://qualiadb.org/ext/hypermedia/manifold#project_dxf",
+            2, 8, "(OptionalLocus2D, OptionalManifold3D, String) -> DxfResource", 48,
+            &[ParamSpec::scalar("layer", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -46,12 +44,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Render 2048x2048 PNG preview via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "compile_10d_pbr",
-            "https://qualiadb.org/ext/hypermedia/manifold#compile_10d_pbr",
-            2,
-            9,
-            "(Manifold3D, OptionalRgba8, bool, bool) -> Container10DResource",
-            49
+            "compile_10d_pbr", "https://qualiadb.org/ext/hypermedia/manifold#compile_10d_pbr",
+            2, 9, "(Manifold3D, OptionalRgba8, bool, bool) -> Container10DResource", 49,
+            &[ParamSpec::scalar("coat_weight", PrimitiveKind::F64), ParamSpec::scalar("thin_film_nm", PrimitiveKind::F64), ParamSpec::scalar("ior", PrimitiveKind::F64), ParamSpec::scalar("topology", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spatial_index", PrimitiveKind::U64), ParamSpec::scalar("camera_fov", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("camera_near", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("albedo", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tangents", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -76,12 +74,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Render a 2D spectral preview via hypermedia.electromagnetics.render_spectral_slice and encode to PNG.",
         abi_descriptor: morphism_func!(
-            "compile_emf",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#compile_emf",
-            9,
-            1,
-            "(Origin3D, f32, GridDims3D, f64, EmitterList, OptionalDipoles, OptionalConstitutive) -> EmfContainerV4Resource",
-            50
+            "compile_emf", "https://qualiadb.org/ext/hypermedia/electromagnetics#compile_emf",
+            9, 1, "(Origin3D, f32, GridDims3D, f64, EmitterList, OptionalDipoles, OptionalConstitutive) -> EmfContainerV4Resource", 50,
+            &[ParamSpec::scalar("origin", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("voxel_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("grid_dims", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("epoch_s", PrimitiveKind::F64), ParamSpec::scalar("wavelength_nm", PrimitiveKind::F64), ParamSpec::scalar("phase", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("epsilon_relative", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mu_relative", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("conductivity_s_per_m", PrimitiveKind::F64), ParamSpec::scalar("sources", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("e_amplitude", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stokes", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -104,12 +102,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Inspect returned format_profile, dipole/constitutive record counts, max |E|, and slice preview.",
         abi_descriptor: morphism_func!(
-            "verify_emf",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#verify_emf",
-            9,
-            2,
-            "EmfContainerResource -> EmfVerificationV4Record",
-            51
+            "verify_emf", "https://qualiadb.org/ext/hypermedia/electromagnetics#verify_emf",
+            9, 2, "EmfContainerResource -> EmfVerificationV4Record", 51,
+            &[ParamSpec::scalar("emf", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -131,12 +129,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and view in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "render_spectral_slice",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#render_spectral_slice",
-            9,
-            3,
-            "(EmfContainerResource, Axis, u64, Dimensions2D, f64) -> RadianceLatticeRgba8",
-            52
+            "render_spectral_slice", "https://qualiadb.org/ext/hypermedia/electromagnetics#render_spectral_slice",
+            9, 3, "(EmfContainerResource, Axis, u64, Dimensions2D, f64) -> RadianceLatticeRgba8", 52,
+            &[ParamSpec::scalar("axis", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("slice_index", PrimitiveKind::U64), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("exposure", PrimitiveKind::F64), ParamSpec::scalar("time_slice", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emf", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -158,12 +156,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode `result.relief_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "sculpt_terrain",
-            "https://qualiadb.org/ext/hypermedia/geodesy#sculpt_terrain",
-            10,
-            1,
-            "(TerrainTileSpec, BrushStrokeList) -> TerrainSculptRecord",
-            53
+            "sculpt_terrain", "https://qualiadb.org/ext/hypermedia/geodesy#sculpt_terrain",
+            10, 1, "(TerrainTileSpec, BrushStrokeList) -> TerrainSculptRecord", 53,
+            &[ParamSpec::scalar("tile_resolution", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cell_spacing_m", PrimitiveKind::F64), ParamSpec::scalar("origin_m", PrimitiveKind::F64), ParamSpec::scalar("base_height_m", PrimitiveKind::F64), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("strokes", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -185,12 +183,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Verify via hypermedia.geodesy.verify_m64 and pair with hypermedia.geodesy.sculpt_terrain relief PNG.",
         abi_descriptor: morphism_func!(
-            "compile_m64",
-            "https://qualiadb.org/ext/hypermedia/geodesy#compile_m64",
-            10,
-            2,
-            "(GeodeticOrigin2D, f32, u64, BrushStrokeList) -> M64ContainerResource",
-            54
+            "compile_m64", "https://qualiadb.org/ext/hypermedia/geodesy#compile_m64",
+            10, 2, "(GeodeticOrigin2D, f32, u64, BrushStrokeList) -> M64ContainerResource", 54,
+            &[ParamSpec::scalar("origin_lat_lon", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("heightfield", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("height_units", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("no_data", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("base_elevation_m", PrimitiveKind::F64), ParamSpec::scalar("grid_side", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("record_mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cell_spacing_m", PrimitiveKind::F64), ParamSpec::scalar("origin_m", PrimitiveKind::F64), ParamSpec::scalar("strokes", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -209,12 +207,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect returned verification telemetry record.",
         abi_descriptor: morphism_func!(
-            "verify_m64",
-            "https://qualiadb.org/ext/hypermedia/geodesy#verify_m64",
-            10,
-            3,
-            "M64ContainerResource -> M64VerificationRecord",
-            55
+            "verify_m64", "https://qualiadb.org/ext/hypermedia/geodesy#verify_m64",
+            10, 3, "M64ContainerResource -> M64VerificationRecord", 55,
+            &[ParamSpec::scalar("m64", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -236,12 +234,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Use solved joint positions to drive 3D manifold placement or keyframe tracks.",
         abi_descriptor: morphism_func!(
-            "solve_two_bone_ik",
-            "https://qualiadb.org/ext/hypermedia/kinetics#solve_two_bone_ik",
-            7,
-            2,
-            "(Point3D, Point3D, Point3D, f64, f64) -> TwoBoneIkRecord",
-            56
+            "solve_two_bone_ik", "https://qualiadb.org/ext/hypermedia/kinetics#solve_two_bone_ik",
+            7, 2, "(Point3D, Point3D, Point3D, f64, f64) -> TwoBoneIkRecord", 56,
+            &[ParamSpec::scalar("pole", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("upper_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("lower_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("root", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("target", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -263,12 +261,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Drive frame-by-frame rendering into hypermedia.chronicle.mux_mp4 or hypermedia.kinetics.export_lottie.",
         abi_descriptor: morphism_func!(
-            "interpolate_keyframes",
-            "https://qualiadb.org/ext/hypermedia/kinetics#interpolate_keyframes",
-            7,
-            3,
-            "(KeyframeList, u32, f64, EasingMode) -> AnimationSampleRecord",
-            57
+            "interpolate_keyframes", "https://qualiadb.org/ext/hypermedia/kinetics#interpolate_keyframes",
+            7, 3, "(KeyframeList, u32, f64, EasingMode) -> AnimationSampleRecord", 57,
+            &[ParamSpec::scalar("fps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("duration", PrimitiveKind::F64), ParamSpec::scalar("easing", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("property", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("keyframes", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -287,12 +285,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Package as `.lottie.json` in `.hmc` candidate.",
         abi_descriptor: morphism_func!(
-            "export_lottie",
-            "https://qualiadb.org/ext/hypermedia/kinetics#export_lottie",
-            7,
-            4,
-            "(Dimensions2D, u32, u32, LottieShapeList) -> LottieJsonResource",
-            58
+            "export_lottie", "https://qualiadb.org/ext/hypermedia/kinetics#export_lottie",
+            7, 4, "(Dimensions2D, u32, u32, LottieShapeList) -> LottieJsonResource", 58,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("fps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("frames", PrimitiveKind::U64), ParamSpec::scalar("name", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("shapes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("start_pos", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("end_pos", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("size", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -315,12 +313,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.acoustics.encode_wav and play in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "filter_biquad",
-            "https://qualiadb.org/ext/hypermedia/acoustics#filter_biquad",
-            8,
-            4,
-            "(PressureWave1D, BiquadMode, f64, f64, f64) -> PressureWave1D",
-            59
+            "filter_biquad", "https://qualiadb.org/ext/hypermedia/acoustics#filter_biquad",
+            8, 4, "(PressureWave1D, BiquadMode, f64, f64, f64) -> PressureWave1D", 59,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cutoff_hz", PrimitiveKind::F64), ParamSpec::scalar("q", PrimitiveKind::F64), ParamSpec::scalar("gain_db", PrimitiveKind::F64), ParamSpec::scalar("audio", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -343,12 +341,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.acoustics.encode_wav or hypermedia.acoustics.encode_aac.",
         abi_descriptor: morphism_func!(
-            "mix_tracks",
-            "https://qualiadb.org/ext/hypermedia/acoustics#mix_tracks",
-            8,
-            5,
-            "(AudioTrackSpecList, f64) -> PressureWave1D",
-            60
+            "mix_tracks", "https://qualiadb.org/ext/hypermedia/acoustics#mix_tracks",
+            8, 5, "(AudioTrackSpecList, f64) -> PressureWave1D", 60,
+            &[ParamSpec::scalar("master_gain", PrimitiveKind::F64), ParamSpec::scalar("tracks", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -370,12 +368,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Package as `.aac` alongside `.wav` preview in `.hmc`, or inspect `.qac` via hypermedia.acoustics.analyze_ebu_r128_camelot_daw(qac=...).",
         abi_descriptor: morphism_func!(
-            "encode_aac",
-            "https://qualiadb.org/ext/hypermedia/acoustics#encode_aac",
-            8,
-            6,
-            "(PressureWave1D, u32, OptionalFormat, OptionalSpeciesId, OptionalCueProfile) -> EncodedAudioResource",
-            61
+            "encode_aac", "https://qualiadb.org/ext/hypermedia/acoustics#encode_aac",
+            8, 6, "(PressureWave1D, u32, OptionalFormat, OptionalSpeciesId, OptionalCueProfile) -> EncodedAudioResource", 61,
+            &[ParamSpec::scalar("bitrate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("audio", PrimitiveKind::U64), ParamSpec::scalar("species_id", PrimitiveKind::U64), ParamSpec::scalar("cue_profile", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -397,12 +395,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Decode preview frames via hypermedia.chronicle.decode_mp4_frame and package `.mp4` in `.hmc`.",
         abi_descriptor: morphism_func!(
-            "mux_mp4",
-            "https://qualiadb.org/ext/hypermedia/chronicle#mux_mp4",
-            12,
-            1,
-            "(RgbaFrameList, u32) -> Mp4VideoResource",
-            62
+            "mux_mp4", "https://qualiadb.org/ext/hypermedia/chronicle#mux_mp4",
+            12, 1, "(RgbaFrameList, u32) -> Mp4VideoResource", 62,
+            &[ParamSpec::scalar("fps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("frames", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -424,12 +422,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode extracted frame via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "decode_mp4_frame",
-            "https://qualiadb.org/ext/hypermedia/chronicle#decode_mp4_frame",
-            12,
-            2,
-            "(Mp4VideoResource, usize) -> RadianceLatticeRgba8",
-            63
+            "decode_mp4_frame", "https://qualiadb.org/ext/hypermedia/chronicle#decode_mp4_frame",
+            12, 2, "(Mp4VideoResource, usize) -> RadianceLatticeRgba8", 63,
+            &[ParamSpec::scalar("frame_index", PrimitiveKind::U64), ParamSpec::scalar("source", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];

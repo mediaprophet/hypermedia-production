@@ -1,8 +1,7 @@
 //! WP-28 production morphism descriptors.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind,
-    ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 const START: usize = super::BASE_MORPHISM_COUNT + super::expansion_holographic_skl2_and_qualia_bridges::BATCH.len() + super::expansion_multiphase_gtop_p64_ethogram::BATCH.len();
 
@@ -23,8 +22,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the result and verify the input evidence or artifact.",
         abi_descriptor: morphism_func!(
-            "evaluate_semantic_instruments_and_tk_bc", "https://qualiadb.org/ext/qualia/governance#evaluate_semantic_instruments_and_tk_bc", 24, 256,
-            "(InstrumentOrPolicyParameters | HmcBundle) -> InstrumentOrPolicyResult", START
+            "evaluate_semantic_instruments_and_tk_bc", "https://qualiadb.org/ext/qualia/governance#evaluate_semantic_instruments_and_tk_bc",
+            24, 256, "(InstrumentOrPolicyParameters | HmcBundle) -> InstrumentOrPolicyResult", START,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rpl", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tk_bc", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("collectable_build", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("collectable_open", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("consent_snapshot", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("steward_unlock", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("location_triggers", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -43,8 +46,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the result and verify the input evidence or artifact.",
         abi_descriptor: morphism_func!(
-            "evaluate_nine_stage_lifecycle_and_abac", "https://qualiadb.org/ext/qualia/cooperative#evaluate_nine_stage_lifecycle_and_abac", 25, 257,
-            "(ContributionLedgerOrDelegationParameters) -> CooperativeEvaluation", START + 1
+            "evaluate_nine_stage_lifecycle_and_abac", "https://qualiadb.org/ext/qualia/cooperative#evaluate_nine_stage_lifecycle_and_abac",
+            25, 257, "(ContributionLedgerOrDelegationParameters) -> CooperativeEvaluation", START + 1,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("compile_stages", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("derive_obligation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("transition_readiness", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("merge_ledger", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("agency_permits", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("harm_trace", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bankers_round", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -64,7 +71,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inspect the sealed companion resources or the observed-work report.",
         abi_descriptor: morphism_func!(
             "seal_cardiac_m64_emf_and_work_graph", "https://qualiadb.org/ext/qualia/anatomy#seal_cardiac_m64_emf_and_work_graph",
-            27, 260, "(CardiacOrWorkGraphOperation, Parameters) -> AnatomyResult", START + 2
+            27, 260, "(CardiacOrWorkGraphOperation, Parameters) -> AnatomyResult", START + 2,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cardiac_seal", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("heart_m64", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bone_m64", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("work_graph_present", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -83,9 +94,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the fixture projection or computed chemistry quantities.",
         abi_descriptor: morphism_func!(
-            "evaluate_personal_health_and_guardianship",
-            "https://qualiadb.org/ext/qualia/wellfair#evaluate_personal_health_and_guardianship",
-            34, 258, "(FixtureOrChemistryOperation, Parameters) -> FixtureOrChemistryResult", START + 3
+            "evaluate_personal_health_and_guardianship", "https://qualiadb.org/ext/qualia/wellfair#evaluate_personal_health_and_guardianship",
+            34, 258, "(FixtureOrChemistryOperation, Parameters) -> FixtureOrChemistryResult", START + 3,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sleep_debt_fixture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clinical_claim_fixture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("therapy_note_fixture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("guardianship_veto_fixture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("organic_descriptors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("green_mass_metrics", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -104,9 +118,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the policy verdict or verify the sealed raster asset.",
         abi_descriptor: morphism_func!(
-            "dispatch_qdnf_ilp_ebpf_and_os_services",
-            "https://qualiadb.org/ext/qualia/network#dispatch_qdnf_ilp_ebpf_and_os_services",
-            21, 259, "(ScenarioOrRaster, Parameters) -> DecisionOrAsset", START + 4
+            "dispatch_qdnf_ilp_ebpf_and_os_services", "https://qualiadb.org/ext/qualia/network#dispatch_qdnf_ilp_ebpf_and_os_services",
+            21, 259, "(ScenarioOrRaster, Parameters) -> DecisionOrAsset", START + 4,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("geotiff_to_10d_fiel", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("qdnf_dns_front_door", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("qdnf_contact_gate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("identifier_fabric_guard", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("identifier_referent_guard", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("identifier_locator_guard", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];

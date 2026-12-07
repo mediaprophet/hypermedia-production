@@ -1,8 +1,8 @@
 //! Reviewed production adapters appended without moving existing NQuin spans.
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const START: usize = super::expansion_clinical_biosphere_and_neuro::START + super::expansion_clinical_biosphere_and_neuro::BATCH.len();
 
@@ -25,7 +25,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "invert_flux_balance_and_rates", "https://qualiadb.org/ext/qualia/chemistry#invert_flux_balance_and_rates",
             63, 332, "(Unlabelled directed capacity network) -> Conserved exact integral edge fluxes", START + 0,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("sink", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("edges", PrimitiveKind::U64), ParamSpec::scalar("inverse_normalized_exchange", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("solve_reaction_network", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -47,7 +48,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "step_molecular_dynamics", "https://qualiadb.org/ext/qualia/chemistry#step_molecular_dynamics",
             63, 132, "(Dimensionless generic periodic particles) -> Particle trajectories and conservation metrics", START + 1,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("solver", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("particles", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("steps", PrimitiveKind::U64), ParamSpec::scalar("box_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("interaction_radius", PrimitiveKind::F64), ParamSpec::scalar("step_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sample_every", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("energy_drift_tolerance", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -69,7 +71,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_adjoint_fdtd_inverse_design", "https://qualiadb.org/ext/hypermedia/electromagnetics#solve_adjoint_fdtd_inverse_design",
             9, 326, "(Retained passive 1D dielectric slab trial) -> Probe and permittivity derivative", START + 2,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("trial", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("relative_permittivity", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -91,7 +94,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "segment_volume_to_10d", "https://qualiadb.org/ext/qualia/medical#segment_volume_to_10d",
             59, 171, "(Authored synthetic scalar phantom with seed) -> Standalone semantic SDFB volume", START + 3,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("synthetic_phantom", PrimitiveKind::Bool), ParamSpec::scalar("method", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("volume", PrimitiveKind::U64), ParamSpec::scalar("seed", PrimitiveKind::U64), ParamSpec::scalar("threshold", PrimitiveKind::F64), ParamSpec::scalar("spacing_m", PrimitiveKind::F64), ParamSpec::scalar("origin_m", PrimitiveKind::F64), ParamSpec::scalar("resolution", PrimitiveKind::U64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wall_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("lumen_iri", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -113,7 +117,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "analyze_histopathology_and_radiomics", "https://qualiadb.org/ext/qualia/medical#analyze_histopathology_and_radiomics",
             59, 172, "(Authored synthetic binary mask) -> Synthetic component labels and texture measures", START + 4,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("synthetic_phantom", PrimitiveKind::Bool), ParamSpec::scalar("mask", PrimitiveKind::U64), ParamSpec::scalar("quantization_levels", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -135,7 +140,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "prove_zk_deontic_pq_and_sanctuary", "https://qualiadb.org/ext/qualia/crypto#prove_zk_deontic_pq_and_sanctuary",
             62, 252, "(Retained QBDL descriptor and pinned dual proof) -> Offline dual signature verification", START + 5,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("descriptor_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("proof_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ml_dsa_65_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ed25519_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("expected_descriptor_id", PrimitiveKind::U64), ParamSpec::scalar("pinned_ml_dsa_65_id", PrimitiveKind::U64), ParamSpec::scalar("pinned_ed25519_id", PrimitiveKind::U64), ParamSpec::scalar("controller_epoch", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("audience", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -157,7 +163,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_pbpk_pd_adme_clearance", "https://qualiadb.org/ext/qualia/bio#solve_pbpk_pd_adme_clearance",
             64, 294, "(Fixed dimensionless mass balance fixture) -> Reservoir and capture time series", START + 6,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("operation", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -179,7 +186,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "step_funga_and_trophic_web", "https://qualiadb.org/ext/qualia/biosphere#step_funga_and_trophic_web",
             65, 139, "(Closed normalized compartment graph) -> Pool balances and simulated flux facts", START + 7,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("compartments", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("links", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rounds", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -201,7 +209,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "simulate_pathology_regime", "https://qualiadb.org/ext/qualia/anatomy#simulate_pathology_regime",
             27, 137, "(Authored synthetic membrane and scalar state) -> Vertex-aligned bistable visual field", START + 8,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("solver", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vertices", PrimitiveKind::U64), ParamSpec::scalar("triangles", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("initial_phase", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("steps", PrimitiveKind::U64), ParamSpec::scalar("step_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("diffusivity", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -223,7 +232,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_hodgkin_huxley_connectome_gtop", "https://qualiadb.org/ext/qualia/neuro#solve_hodgkin_huxley_connectome_gtop",
             66, 293, "(Fixed published scalar membrane benchmark) -> Sampled voltage and gate trajectories", START + 9,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("arena_budget_bytes", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -245,7 +255,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "synthesize_organ_system_10d", "https://qualiadb.org/ext/qualia/anatomy#synthesize_organ_system_10d",
             27, 168, "(Authored synthetic chamber geometry) -> Holographic chamber assembly and package", START + 10,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("container_half_extents_m", PrimitiveKind::F64), ParamSpec::scalar("chambers", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clearance_m", PrimitiveKind::F64), ParamSpec::scalar("grid_resolution", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -267,7 +278,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "evaluate_clinical_burden_and_vault", "https://qualiadb.org/ext/qualia/wellfare#evaluate_clinical_burden_and_vault",
             67, 175, "(Fixed abstract system-weight fixture) -> WellFair model-weight projection and evidence", START + 11,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fixture", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -289,7 +301,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "incise_resect_and_suture", "https://qualiadb.org/ext/qualia/anatomy#incise_resect_and_suture",
             27, 169, "(Authored synthetic rectangular solid and planar interval) -> Geometric resection result and package", START + 12,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("half_extents_m", PrimitiveKind::F64), ParamSpec::scalar("axis", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("interval_m", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -311,7 +324,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "bind_pulse_aura_hypermedia", "https://qualiadb.org/ext/qualia/poet#bind_pulse_aura_hypermedia",
             68, 218, "(Pinned HMC, retained Aura facts and signed event grant) -> Verified offline binding and motion-trigger receipt", START + 13,
-            DEFAULT_PARAMS, EffectSet::GRAPH_READ,
+            &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("asset_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("trusted_hmc_root_digest", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("trusted_authority_key_digest", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("authority_ed25519_public_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("event_grant", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("actor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("action", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("signature_hex", PrimitiveKind::Utf8Bytes)],
+            EffectSet::GRAPH_READ,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -333,7 +347,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "export_dicom_seg_rtstruct", "https://qualiadb.org/ext/qualia/medical#export_dicom_seg_rtstruct",
             59, 334, "(Explicitly synthetic binary mask lattice or semantic SDFB) -> Synthetic DICOM binary SEG and verification evidence", START + 14,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("synthetic_phantom", PrimitiveKind::Bool), ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("binary_seg", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fractional_seg", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spacing_um", PrimitiveKind::F64), ParamSpec::scalar("origin_um", PrimitiveKind::F64), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -355,7 +370,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "fold_macromolecule_and_cell_sheet", "https://qualiadb.org/ext/qualia/biology#fold_macromolecule_and_cell_sheet",
             69, 227, "(Synthetic dimensionless inert bead chain) -> Exposed probe-shell area and evidence", START + 15,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("solver", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("centers", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bead_radius", PrimitiveKind::F64), ParamSpec::scalar("probe_radius", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -377,7 +393,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "solve_grn_epigenetic_morphogenesis", "https://qualiadb.org/ext/qualia/bio#solve_grn_epigenetic_morphogenesis",
             64, 296, "(Generic numbered Boolean nodes and truth tables) -> Terminal state components and evidence", START + 16,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("rules", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("arena_budget_bytes", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -399,7 +416,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "embed_digital_mesh_stego", "https://qualiadb.org/ext/hypermedia/fabrication#embed_digital_mesh_stego",
             50, 234, "(Fixed synthetic SDFB attribution fixture and pinned detached creation anchor) -> Publicly marked fixture or independently verified attribution", START + 17,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("embed_public_sdfb_anchor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("embedding", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("creation_graph", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("anchor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("watermarked_asset", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -421,7 +439,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "step_funga_microbial_trophic_coupling", "https://qualiadb.org/ext/qualia/biosphere#step_funga_microbial_trophic_coupling",
             65, 246, "(Fixed dimensionless directed exchange fixture) -> Conserved abstract pools and native parity-protected flux facts", START + 18,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -443,7 +462,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "embed_physical_print_stego", "https://qualiadb.org/ext/hypermedia/fabrication#embed_physical_print_stego",
             50, 235, "(Fixed calibration coupon and an independently pinned detached creation anchor) -> 3MF coupon, public finish profile, and Q42 attribution evidence", START + 19,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("embed_public_print_anchor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("verify_public_print_anchor", PrimitiveKind::Bool), ParamSpec::scalar("creation_graph", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("anchor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("trusted_anchor_sha256", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("print_archive", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("finish_profile", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
@@ -465,7 +485,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "simulate_immunology_wound_and_seir_network", "https://qualiadb.org/ext/qualia/bio#simulate_immunology_wound_and_seir_network",
             64, 295, "(Dimensionless archived numerical rows or a fixed sterile relaxation fixture) -> Verified numerical field, report, and parity-checked Q42 receipt", START + 20,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("step_sterile_wound_repair_fixture", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },
@@ -487,7 +508,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "evaluate_zk_mpc_and_vole_psi", "https://qualiadb.org/ext/qualia/crypto#evaluate_zk_mpc_and_vole_psi",
             62, 415, "(Signed host-private cohort policy and authenticated party transcripts) -> Intersection cardinality, modular sum and aggregate-only Q42 receipt", START + 21,
-            DEFAULT_PARAMS, EffectSet::CRYPTO_VAULT,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("verify_local_authenticated_cohort", PrimitiveKind::Bool), ParamSpec::scalar("expected_epoch_sha256", PrimitiveKind::Utf8Bytes)],
+            EffectSet::CRYPTO_VAULT,
             DeterminismGuarantee::NonDeterministicExternal, ReversibilityKind::PureNoState,
         ),
     },
@@ -509,7 +531,8 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         abi_descriptor: morphism_func!(
             "reconstruct_sar_isar_tomography", "https://qualiadb.org/ext/hypermedia/electromagnetics#reconstruct_sar_isar_tomography",
             9, 339, "(Fixed synthetic classroom frequency transfer fixture) -> Matched delay-power profile, path-length residuals, and Q42 receipt", START + 22,
-            DEFAULT_PARAMS, EffectSet::PURE_COMPUTE,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("surface_model", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("probe_count", PrimitiveKind::U64), ParamSpec::scalar("frequency_bins", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("delay_bins", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
             DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
         ),
     },

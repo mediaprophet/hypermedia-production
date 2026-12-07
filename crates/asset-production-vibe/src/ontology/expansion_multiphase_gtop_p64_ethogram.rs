@@ -1,8 +1,7 @@
 //! WP-27 production morphism descriptors.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind,
-    ReversibilityKind, StableFuncId};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -21,9 +20,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the physical properties, resulting state and Q42 receipt.",
         abi_descriptor: morphism_func!(
-            "homogenize_multiphase_and_cartoon_kinetics",
-            "https://qualiadb.org/ext/hypermedia/physics#homogenize_multiphase_and_cartoon_kinetics",
-            22, 249, "(PhysicsTask, Parameters) -> (PhysicsRecord, EncodedQ42)", 163
+            "homogenize_multiphase_and_cartoon_kinetics", "https://qualiadb.org/ext/hypermedia/physics#homogenize_multiphase_and_cartoon_kinetics",
+            22, 249, "(PhysicsTask, Parameters) -> (PhysicsRecord, EncodedQ42)", 163,
+            &[ParamSpec::scalar("task", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cartoon_wafer_floor", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cartoon_anharmonic_step", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cartoon_apex_aerodynamics", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("voigt_reuss_hill", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("drucker_prager", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bachmann_wetting", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("kubelka_munk_pigment", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("crim_permittivity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("biot_velocities", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("kozeny_carman", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exner_sediment", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -42,8 +44,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the result and verify the input evidence or artifact.",
         abi_descriptor: morphism_func!(
-            "harbour_gtop_geometry_graphs", "https://qualiadb.org/ext/qualia/topology#harbour_gtop_geometry_graphs", 23, 248,
-            "(AttributedMesh | DenseFieldLattice) -> {gtop: Encoded{GTOP}, cbld: Encoded{CBLD}, graphs, cell_hops}", 164
+            "harbour_gtop_geometry_graphs", "https://qualiadb.org/ext/qualia/topology#harbour_gtop_geometry_graphs",
+            23, 248, "(AttributedMesh | DenseFieldLattice) -> {gtop: Encoded{GTOP}, cbld: Encoded{CBLD}, graphs, cell_hops}", 164,
+            &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("geometry_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("metric_regime", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("graphs", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("evidence", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mutations", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("active_graph_slot", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hops", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -62,8 +68,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the result and verify the input evidence or artifact.",
         abi_descriptor: morphism_func!(
-            "transcode_p64_ternary_and_sieve", "https://qualiadb.org/ext/qualia/inference#transcode_p64_ternary_and_sieve", 18, 251,
-            "(RetainedSafetensors | P64 | TernaryTensor | NumericWeights) -> P64OrTernaryResult{p64?, tensor?, receipt: Encoded{Q42}}", 165
+            "transcode_p64_ternary_and_sieve", "https://qualiadb.org/ext/qualia/inference#transcode_p64_ternary_and_sieve",
+            18, 251, "(RetainedSafetensors | P64 | TernaryTensor | NumericWeights) -> P64OrTernaryResult{p64?, tensor?, receipt: Encoded{Q42}}", 165,
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("quantize_ternary", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("transcode_safetensors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rebake_tensor_2bit", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sieve_nquin", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -83,7 +93,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inspect the generated mesh, arrangement topology or boundary certificate.",
         abi_descriptor: morphism_func!(
             "advanced_cg_arrangements_and_meshing", "https://qualiadb.org/ext/qualia/geometry#advanced_cg_arrangements_and_meshing",
-            26, 250, "(GeometryKernel, Source, Parameters) -> GeometryResult", 166
+            26, 250, "(GeometryKernel, Source, Parameters) -> GeometryResult", 166,
+            &[ParamSpec::scalar("kernel", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("advancing_front_2d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("advancing_front_3d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("corefine_weiler_3d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fem_boundary_cert", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("snap_round_3d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("balanced_octree_hex_tet", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tet_quality_sliver_exude", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("nary_boolean_csg_section", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("kirkpatrick_point_location", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -103,7 +117,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inspect the reasoned decision, semantic receipt and retained clip reference.",
         abi_descriptor: morphism_func!(
             "evaluate_ethogram_and_entity_affordance", "https://qualiadb.org/ext/qualia/twin#evaluate_ethogram_and_entity_affordance",
-            28, 247, "(Entity, Event, ObserverScenario) -> EthogramOrAffordanceDecision", 167
+            28, 247, "(Entity, Event, ObserverScenario) -> EthogramOrAffordanceDecision", 167,
+            &[ParamSpec::scalar("entity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("event", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("observer", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("state", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scene", PrimitiveKind::U64), ParamSpec::scalar("behaviors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("export_ai_tools", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clip_source", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("intent", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -122,11 +140,11 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the proof, temporal events, or resulting semantic facts.",
         abi_descriptor: morphism_func!(
-            "prove_equivalence_scrub_and_rdf_star",
-            "https://qualiadb.org/ext/qualia/graph#prove_equivalence_scrub_and_rdf_star",
+            "prove_equivalence_scrub_and_rdf_star", "https://qualiadb.org/ext/qualia/graph#prove_equivalence_scrub_and_rdf_star",
             36, 253, "(GraphOperation, Parameters) -> GraphProofOrDerivedNQuins", 168,
-            DEFAULT_PARAMS, EffectSet::GRAPH_READ,
-            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState
+            &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("prove_rdf_q42_equivalence", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("temporal_replay", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("temporal_frame_diff", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rdf_star_annotate", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("resolve_nquin_crdt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("filter_nquins", PrimitiveKind::Utf8Bytes)],
+            EffectSet::GRAPH_READ,
+            DeterminismGuarantee::DeterministicExact, ReversibilityKind::PureNoState,
         ),
     },
 ];

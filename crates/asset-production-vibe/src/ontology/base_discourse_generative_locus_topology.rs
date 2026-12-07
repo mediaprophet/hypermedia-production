@@ -1,9 +1,7 @@
 ﻿//! Ontological and agentic utility specifications for morphisms 64..79.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -22,12 +20,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Package as `.pdf` in `.hmc` candidate.",
         abi_descriptor: morphism_func!(
-            "compile_pdf",
-            "https://qualiadb.org/ext/hypermedia/discourse#compile_pdf",
-            11,
-            2,
-            "(String, PageSizePt, PageSpecList) -> PdfDocumentResource",
-            64
+            "compile_pdf", "https://qualiadb.org/ext/hypermedia/discourse#compile_pdf",
+            11, 2, "(String, PageSizePt, PageSpecList) -> PdfDocumentResource", 64,
+            &[ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("author", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width_pt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("height_pt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("pages", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rects", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -46,12 +44,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Package as `.docx` in `.hmc` candidate.",
         abi_descriptor: morphism_func!(
-            "compile_prose_docx",
-            "https://qualiadb.org/ext/hypermedia/discourse#compile_prose_docx",
-            11,
-            3,
-            "(String, ProseSectionList, OptionalTableGrid) -> DocxDocumentResource",
-            65
+            "compile_prose_docx", "https://qualiadb.org/ext/hypermedia/discourse#compile_prose_docx",
+            11, 3, "(String, ProseSectionList, OptionalTableGrid) -> DocxDocumentResource", 65,
+            &[ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sections", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("table", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -70,12 +68,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Package as `.pptx` in `.hmc` candidate.",
         abi_descriptor: morphism_func!(
-            "compile_deck_pptx",
-            "https://qualiadb.org/ext/hypermedia/discourse#compile_deck_pptx",
-            11,
-            4,
-            "(String, SlideSpecList) -> PptxPresentationResource",
-            66
+            "compile_deck_pptx", "https://qualiadb.org/ext/hypermedia/discourse#compile_deck_pptx",
+            11, 4, "(String, SlideSpecList) -> PptxPresentationResource", 66,
+            &[ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("slides", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -94,12 +92,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Directly viewable as image/svg+xml in browsers and hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "render_chart_svg",
-            "https://qualiadb.org/ext/hypermedia/discourse#render_chart_svg",
-            11,
-            5,
-            "(ChartType, String, Dimensions2D, DataSeriesList) -> ChartSvgResource",
-            67
+            "render_chart_svg", "https://qualiadb.org/ext/hypermedia/discourse#render_chart_svg",
+            11, 5, "(ChartType, String, Dimensions2D, DataSeriesList) -> ChartSvgResource", 67,
+            &[ParamSpec::scalar("chart_type", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("labels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("series", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -118,12 +116,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.project_svg", "hypermedia.manifold.extrude"],
         human_preview_affordance: "Project via hypermedia.locus.project_svg or extrude via hypermedia.manifold.extrude.",
         abi_descriptor: morphism_func!(
-            "fillet",
-            "https://qualiadb.org/ext/hypermedia/locus#fillet",
-            1,
-            8,
-            "(Locus2D, f64, u32, bool) -> Locus2D",
-            68
+            "fillet", "https://qualiadb.org/ext/hypermedia/locus#fillet",
+            1, 8, "(Locus2D, f64, u32, bool) -> Locus2D", 68,
+            &[ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("segments", PrimitiveKind::U64), ParamSpec::scalar("closed", PrimitiveKind::Bool), ParamSpec::scalar("profile", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -142,12 +140,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.fillet", "hypermedia.manifold.loft"],
         human_preview_affordance: "Project via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "resample",
-            "https://qualiadb.org/ext/hypermedia/locus#resample",
-            1,
-            9,
-            "(Locus2D, ResampleMode, u32, f64) -> Locus2D",
-            69
+            "resample", "https://qualiadb.org/ext/hypermedia/locus#resample",
+            1, 9, "(Locus2D, ResampleMode, u32, f64) -> Locus2D", 69,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("count", PrimitiveKind::U64), ParamSpec::scalar("step_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("closed", PrimitiveKind::Bool), ParamSpec::scalar("profile", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -166,12 +164,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.stroke_to_locus", "hypermedia.locus.project_svg"],
         human_preview_affordance: "Project via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "trim",
-            "https://qualiadb.org/ext/hypermedia/locus#trim",
-            1,
-            10,
-            "(Locus2D, f64, f64, bool) -> Locus2D",
-            70
+            "trim", "https://qualiadb.org/ext/hypermedia/locus#trim",
+            1, 10, "(Locus2D, f64, f64, bool) -> Locus2D", 70,
+            &[ParamSpec::scalar("start", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("end", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("close_chord", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -190,12 +188,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.extrude", "hypermedia.manifold.fspm_vascular_grow"],
         human_preview_affordance: "Inspect frame sequence and holonomy_defect_rad telemetry.",
         abi_descriptor: morphism_func!(
-            "bishop_rmf_cyclic",
-            "https://qualiadb.org/ext/hypermedia/locus#bishop_rmf_cyclic",
-            1,
-            11,
-            "(Path3D, bool, OptionalVec3) -> BishopRmfRecord",
-            71
+            "bishop_rmf_cyclic", "https://qualiadb.org/ext/hypermedia/locus#bishop_rmf_cyclic",
+            1, 11, "(Path3D, bool, OptionalVec3) -> BishopRmfRecord", 71,
+            &[ParamSpec::scalar("closed", PrimitiveKind::Bool), ParamSpec::scalar("path", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("initial_normal", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -214,12 +212,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.fillet", "hypermedia.manifold.extrude"],
         human_preview_affordance: "Project `result.profile_2d` via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "shortest_edge_path",
-            "https://qualiadb.org/ext/hypermedia/locus#shortest_edge_path",
-            1,
-            12,
-            "(Manifold3D, usize, usize) -> ShortestEdgePathRecord",
-            72
+            "shortest_edge_path", "https://qualiadb.org/ext/hypermedia/locus#shortest_edge_path",
+            1, 12, "(Manifold3D, usize, usize) -> ShortestEdgePathRecord", 72,
+            &[ParamSpec::scalar("start_vertex", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("end_vertex", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -238,12 +236,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d_pbr", "hypermedia.manifold.subdivide_catmull_clark"],
         human_preview_affordance: "Compile `result.mesh` to `.10d` and package `result.shell_m64`.",
         abi_descriptor: morphism_func!(
-            "radial_euler",
-            "https://qualiadb.org/ext/hypermedia/manifold#radial_euler",
-            2,
-            10,
-            "(Manifold3D, EulerOpList, f64) -> RadialEulerRecord",
-            73
+            "radial_euler", "https://qualiadb.org/ext/hypermedia/manifold#radial_euler",
+            2, 10, "(Manifold3D, EulerOpList, f64) -> RadialEulerRecord", 73,
+            &[ParamSpec::scalar("crease_sharpness", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("ops", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -262,12 +260,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.subdivide_catmull_clark", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "bevel",
-            "https://qualiadb.org/ext/hypermedia/manifold#bevel",
-            2,
-            11,
-            "(Manifold3D, f64, u32) -> Manifold3D",
-            74
+            "bevel", "https://qualiadb.org/ext/hypermedia/manifold#bevel",
+            2, 11, "(Manifold3D, f64, u32) -> Manifold3D", 74,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("segments", PrimitiveKind::U64), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -286,12 +284,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.bevel", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "inset",
-            "https://qualiadb.org/ext/hypermedia/manifold#inset",
-            2,
-            12,
-            "(Manifold3D, f64, f64) -> Manifold3D",
-            75
+            "inset", "https://qualiadb.org/ext/hypermedia/manifold#inset",
+            2, 12, "(Manifold3D, f64, f64) -> Manifold3D", 75,
+            &[ParamSpec::scalar("thickness", PrimitiveKind::F64), ParamSpec::scalar("depth", PrimitiveKind::U64), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -310,12 +308,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.bevel", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "solidify",
-            "https://qualiadb.org/ext/hypermedia/manifold#solidify",
-            2,
-            13,
-            "(Manifold3D, f64, f64) -> Manifold3D",
-            76
+            "solidify", "https://qualiadb.org/ext/hypermedia/manifold#solidify",
+            2, 13, "(Manifold3D, f64, f64) -> Manifold3D", 76,
+            &[ParamSpec::scalar("thickness", PrimitiveKind::F64), ParamSpec::scalar("offset", PrimitiveKind::U64), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -334,12 +332,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d_pbr", "hypermedia.manifold.project_dxf"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "bisect_plane",
-            "https://qualiadb.org/ext/hypermedia/manifold#bisect_plane",
-            2,
-            14,
-            "(Manifold3D, Point3D, Vec3D, bool, bool, bool) -> Manifold3D",
-            77
+            "bisect_plane", "https://qualiadb.org/ext/hypermedia/manifold#bisect_plane",
+            2, 14, "(Manifold3D, Point3D, Vec3D, bool, bool, bool) -> Manifold3D", 77,
+            &[ParamSpec::scalar("plane_origin", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("plane_normal", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clear_inner", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clear_outer", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fill_cap", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -358,12 +356,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.evaluate_field", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "subdivide_catmull_clark",
-            "https://qualiadb.org/ext/hypermedia/manifold#subdivide_catmull_clark",
-            2,
-            15,
-            "(Manifold3D, u32, f64) -> Manifold3D",
-            78
+            "subdivide_catmull_clark", "https://qualiadb.org/ext/hypermedia/manifold#subdivide_catmull_clark",
+            2, 15, "(Manifold3D, u32, f64) -> Manifold3D", 78,
+            &[ParamSpec::scalar("levels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("crease", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -382,12 +380,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.mesh_to_sdf_brick", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile `result.mesh` to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "evaluate_field",
-            "https://qualiadb.org/ext/hypermedia/manifold#evaluate_field",
-            2,
-            16,
-            "(Manifold3D, FieldDomain, FieldExpr, f64, f64, bool) -> FieldEvalRecord",
-            79
+            "evaluate_field", "https://qualiadb.org/ext/hypermedia/manifold#evaluate_field",
+            2, 16, "(Manifold3D, FieldDomain, FieldExpr, f64, f64, bool) -> FieldEvalRecord", 79,
+            &[ParamSpec::scalar("domain", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("expression", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("amplitude", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("frequency", PrimitiveKind::F64), ParamSpec::scalar("apply_displacement", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clay_mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("brush_center", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("strength", PrimitiveKind::F64), ParamSpec::scalar("falloff", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];

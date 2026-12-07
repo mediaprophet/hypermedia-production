@@ -1,9 +1,7 @@
 ﻿//! Ontological and agentic utility specifications for morphisms 0..15.
 
-use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE, DEFAULT_PARAMS};
-use vibescript_abi::{
-    DeterminismGuarantee, EffectSet, FuncDescriptor, PrimitiveKind, ReversibilityKind, StableFuncId,
-};
+use super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
 
 pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
@@ -27,12 +25,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Project via hypermedia.locus.project_svg or rasterize via hypermedia.radiance.rasterize_loci and embed in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "construct",
-            "https://qualiadb.org/ext/hypermedia/locus#construct",
-            1,
-            1,
-            "LocusParameters -> Locus2D",
-            0
+            "construct", "https://qualiadb.org/ext/hypermedia/locus#construct",
+            1, 1, "LocusParameters -> Locus2D", 0,
+            &[ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("segments", PrimitiveKind::U64), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("wall", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("shape", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rectangle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("channel", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("polygon", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -55,12 +53,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Inspect via hypermedia.locus.project_svg or composite in hypermedia.radiance.rasterize_loci.",
         abi_descriptor: morphism_func!(
-            "transform",
-            "https://qualiadb.org/ext/hypermedia/locus#transform",
-            1,
-            2,
-            "(Locus2D, Affine2D) -> Locus2D",
-            1
+            "transform", "https://qualiadb.org/ext/hypermedia/locus#transform",
+            1, 2, "(Locus2D, Affine2D) -> Locus2D", 1,
+            &[ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("matrix", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -79,12 +77,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Directly viewable as image/svg+xml in browsers and hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "project_svg",
-            "https://qualiadb.org/ext/hypermedia/locus#project_svg",
-            1,
-            3,
-            "(Locus2D, Rgba8, f64) -> SvgResource",
-            2
+            "project_svg", "https://qualiadb.org/ext/hypermedia/locus#project_svg",
+            1, 3, "(Locus2D, Rgba8, f64) -> SvgResource", 2,
+            &[ParamSpec::scalar("padding", PrimitiveKind::F64), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("fill", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -108,12 +106,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Compile to .10d via hypermedia.manifold.compile_10d and render a 2048x2048 contact sheet via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "extrude",
-            "https://qualiadb.org/ext/hypermedia/manifold#extrude",
-            2,
-            1,
-            "(Locus2D, Path3D, bool) -> Manifold3D",
-            3
+            "extrude", "https://qualiadb.org/ext/hypermedia/manifold#extrude",
+            2, 1, "(Locus2D, Path3D, bool) -> Manifold3D", 3,
+            &[ParamSpec::scalar("caps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("path", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -137,12 +135,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Compile to .10d via hypermedia.manifold.compile_10d and render via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "revolve",
-            "https://qualiadb.org/ext/hypermedia/manifold#revolve",
-            2,
-            2,
-            "(RadialContour2D, u32) -> Manifold3D",
-            4
+            "revolve", "https://qualiadb.org/ext/hypermedia/manifold#revolve",
+            2, 2, "(RadialContour2D, u32) -> Manifold3D", 4,
+            &[ParamSpec::scalar("segments", PrimitiveKind::U64), ParamSpec::scalar("interpolation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("samples", PrimitiveKind::U64), ParamSpec::scalar("caps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("points", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -161,12 +159,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d"],
         human_preview_affordance: "Compile to .10d via hypermedia.manifold.compile_10d and render via `synth preview`.",
         abi_descriptor: morphism_func!(
-            "loft",
-            "https://qualiadb.org/ext/hypermedia/manifold#loft",
-            2,
-            3,
-            "(Curve3D, Curve3D) -> Manifold3D",
-            5
+            "loft", "https://qualiadb.org/ext/hypermedia/manifold#loft",
+            2, 3, "(Curve3D, Curve3D) -> Manifold3D", 5,
+            &[ParamSpec::scalar("interpolation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("samples", PrimitiveKind::U64), ParamSpec::scalar("caps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("b", PrimitiveKind::U64), ParamSpec::scalar("sections", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -185,12 +183,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Render 2048x2048 PNG preview via `synth preview <bundle.hmc> <out_dir>`.",
         abi_descriptor: morphism_func!(
-            "compile_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#compile_10d",
-            2,
-            4,
-            "Manifold3D -> Container10DResource",
-            6
+            "compile_10d", "https://qualiadb.org/ext/hypermedia/manifold#compile_10d",
+            2, 4, "Manifold3D -> Container10DResource", 6,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -215,12 +213,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgb_png and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "rasterize_loci",
-            "https://qualiadb.org/ext/hypermedia/radiance#rasterize_loci",
-            4,
-            1,
-            "(Dimensions2D, Rgba8, LocusLayerList) -> RadianceLatticeRgb8",
-            7
+            "rasterize_loci", "https://qualiadb.org/ext/hypermedia/radiance#rasterize_loci",
+            4, 1, "(Dimensions2D, Rgba8, LocusLayerList) -> RadianceLatticeRgb8", 7,
+            &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("background", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("layers", PrimitiveKind::U64), ParamSpec::scalar("matrix", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -243,12 +241,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgb_png.",
         abi_descriptor: morphism_func!(
-            "convolve_blur",
-            "https://qualiadb.org/ext/hypermedia/radiance#convolve_blur",
-            4,
-            2,
-            "RadianceLatticeRgb8 -> RadianceLatticeRgb8",
-            8
+            "convolve_blur", "https://qualiadb.org/ext/hypermedia/radiance#convolve_blur",
+            4, 2, "RadianceLatticeRgb8 -> RadianceLatticeRgb8", 8,
+            &[ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -270,12 +268,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgb_png.",
         abi_descriptor: morphism_func!(
-            "blend_rgb",
-            "https://qualiadb.org/ext/hypermedia/radiance#blend_rgb",
-            4,
-            3,
-            "(RadianceLatticeRgb8, RadianceLatticeRgb8, BlendMode) -> RadianceLatticeRgb8",
-            9
+            "blend_rgb", "https://qualiadb.org/ext/hypermedia/radiance#blend_rgb",
+            4, 3, "(RadianceLatticeRgb8, RadianceLatticeRgb8, BlendMode) -> RadianceLatticeRgb8", 9,
+            &[ParamSpec::scalar("image", PrimitiveKind::U64), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -297,12 +295,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgb_png.",
         abi_descriptor: morphism_func!(
-            "transform_exposure",
-            "https://qualiadb.org/ext/hypermedia/radiance#transform_exposure",
-            4,
-            4,
-            "(RadianceLatticeRgb8, f64) -> RadianceLatticeRgb8",
-            10
+            "transform_exposure", "https://qualiadb.org/ext/hypermedia/radiance#transform_exposure",
+            4, 4, "(RadianceLatticeRgb8, f64) -> RadianceLatticeRgb8", 10,
+            &[ParamSpec::scalar("stops", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -321,12 +319,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.encode_rgb_png"],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgb_png.",
         abi_descriptor: morphism_func!(
-            "morphology_mask",
-            "https://qualiadb.org/ext/hypermedia/radiance#morphology_mask",
-            4,
-            5,
-            "(RadianceLatticeRgb8, MorphologyOp, f32, f64) -> RadianceLatticeRgb8",
-            11
+            "morphology_mask", "https://qualiadb.org/ext/hypermedia/radiance#morphology_mask",
+            4, 5, "(RadianceLatticeRgb8, MorphologyOp, f32, f64) -> RadianceLatticeRgb8", 11,
+            &[ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("threshold", PrimitiveKind::F64), ParamSpec::scalar("image", PrimitiveKind::U64), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -345,12 +343,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Directly viewable as image/png in browsers and hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "encode_rgb_png",
-            "https://qualiadb.org/ext/hypermedia/radiance#encode_rgb_png",
-            4,
-            6,
-            "RadianceLatticeRgb8 -> PngResource",
-            12
+            "encode_rgb_png", "https://qualiadb.org/ext/hypermedia/radiance#encode_rgb_png",
+            4, 6, "RadianceLatticeRgb8 -> PngResource", 12,
+            &[ParamSpec::scalar("image", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -374,12 +372,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode transformed result via hypermedia.radiance.encode_rgb_png.",
         abi_descriptor: morphism_func!(
-            "import_rgb_png",
-            "https://qualiadb.org/ext/hypermedia/radiance#import_rgb_png",
-            4,
-            7,
-            "RetainedResourceKey -> RadianceLatticeRgb8",
-            13
+            "import_rgb_png", "https://qualiadb.org/ext/hypermedia/radiance#import_rgb_png",
+            4, 7, "RetainedResourceKey -> RadianceLatticeRgb8", 13,
+            &[ParamSpec::scalar("input", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -403,12 +401,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.acoustics.encode_wav or hypermedia.acoustics.encode_aac and play in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "synthesize_tone",
-            "https://qualiadb.org/ext/hypermedia/acoustics#synthesize_tone",
-            8,
-            1,
-            "(f64, u32, usize, f64, OptionalEmfResource) -> PressureWave1D",
-            14
+            "synthesize_tone", "https://qualiadb.org/ext/hypermedia/acoustics#synthesize_tone",
+            8, 1, "(f64, u32, usize, f64, OptionalEmfResource) -> PressureWave1D", 14,
+            &[ParamSpec::scalar("frequency", PrimitiveKind::F64), ParamSpec::scalar("sample_rate", PrimitiveKind::U64), ParamSpec::scalar("frames", PrimitiveKind::U64), ParamSpec::scalar("amplitude", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emf", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
     AgenticMorphismSpec {
@@ -427,12 +425,12 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.acoustics.encode_wav"],
         human_preview_affordance: "Encode via hypermedia.acoustics.encode_wav.",
         abi_descriptor: morphism_func!(
-            "scale_gain",
-            "https://qualiadb.org/ext/hypermedia/acoustics#scale_gain",
-            8,
-            2,
-            "(PressureWave1D, f64) -> PressureWave1D",
-            15
+            "scale_gain", "https://qualiadb.org/ext/hypermedia/acoustics#scale_gain",
+            8, 2, "(PressureWave1D, f64) -> PressureWave1D", 15,
+            &[ParamSpec::scalar("gain", PrimitiveKind::F64), ParamSpec::scalar("audio", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicExact,
+            ReversibilityKind::PureNoState,
         ),
     },
 ];
