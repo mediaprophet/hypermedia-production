@@ -1,4 +1,13 @@
 //! Compact, error-corrected creation-tree anchors for manufacture and inspection.
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+#![no_std]
+
+pub mod anchor_v2;
+pub mod carriers;
+pub mod dihedral_sync;
+pub mod fountain_tile;
+pub mod polar_256;
 
 pub const ANCHOR_BYTES: usize = 23;
 pub const CODEWORD_BYTES: usize = 64;
@@ -38,6 +47,12 @@ fn crc8(bytes: &[u8]) -> u8 {
 }
 
 impl CreationTreeAnchor {
+    /// Return the top 12 bits of `self.digest_128` (`0..=4095`), matching the
+    /// Profile B (`Anchor92`) K-anonymous shard routing prefix.
+    pub const fn shard_id(&self) -> u16 {
+        ((self.digest_128[0] as u16) << 4) | ((self.digest_128[1] as u16) >> 4)
+    }
+
     pub fn to_bytes(self) -> Result<[u8; ANCHOR_BYTES], AnchorError> {
         if !(1..=6).contains(&self.carrier) {
             return Err(AnchorError::InvalidCarrier);
@@ -245,5 +260,70 @@ mod tests {
         let mut observed = encode_anchor(SAMPLE).unwrap().map(Some);
         observed[..33].fill(None);
         assert_eq!(decode_anchor(&observed), Err(AnchorError::TooManyErasures));
+    }
+
+    #[test]
+    fn shared_12bit_shard_id_aligns_profile_a_and_profile_b() {
+        let mut digest = [0u8; 16];
+        digest[0] = 0xAB;
+        digest[1] = 0xCD;
+        let anchor_a = CreationTreeAnchor {
+            carrier: 2,
+            digest_128: digest,
+            bom_slot: 7,
+            governance_flags: 0x01,
+        };
+        // Top 12 bits of [0xAB, 0xCD, ...] = 0xABC.
+        assert_eq!(anchor_a.shard_id(), 0xABC);
+        let anchor_b = anchor_v2::Anchor92::from_digest_128_prefix(
+            anchor_v2::AnchorMode::Physical3D,
+            anchor_a.digest_128,
+        );
+        assert_eq!(anchor_b.shard_id, anchor_a.shard_id());
+    }
+
+    #[test]
+    fn end_to_end_dihedral_orient_scratch_and_decode() {
+        use anchor_v2::{Anchor92, AnchorMode};
+        use dihedral_sync::{
+            deorient_16x16, detect_4x4, orient_16x16, orient_4x4, pilot_4x4_bipolar,
+            D4Orientation, Mirror, Rotation, SyncTopology,
+        };
+        use polar_256::{decode_anchor92_scl8, encode_anchor92};
+
+        let anchor = Anchor92::new(
+            AnchorMode::Public,
+            SAMPLE.shard_id(),
+            [0x31, 0x41, 0x59, 0x26, 0x53, 0x58, 0x97, 0x93, 0x23, 0x84],
+        )
+        .unwrap();
+        let cw = encode_anchor92(&anchor);
+        let mut llrs = [0.0f32; 256];
+        for (dst, &b) in llrs.iter_mut().zip(cw.iter()) {
+            *dst = if b == 0 { 9.0 } else { -9.0 };
+        }
+        let orientation = D4Orientation {
+            rotation: Rotation::Deg270,
+            mirror: Mirror::Mirrored,
+        };
+        let rotated_pilot = orient_4x4(
+            &pilot_4x4_bipolar(
+                SyncTopology::Coset4x4Balanced,
+                D4Orientation {
+                    rotation: Rotation::Deg0,
+                    mirror: Mirror::Normal,
+                },
+            ),
+            orientation,
+        );
+        let mut rotated_grid = orient_16x16(&llrs, orientation);
+        // Apply 120/256 contiguous scratch erasure on the rotated grid.
+        for slot in &mut rotated_grid[30..150] {
+            *slot = 0.0;
+        }
+        let det = detect_4x4(&rotated_pilot);
+        assert_eq!(det.orientation, orientation);
+        let restored = deorient_16x16(&rotated_grid, det.orientation);
+        assert_eq!(decode_anchor92_scl8(&restored), Ok(anchor));
     }
 }
