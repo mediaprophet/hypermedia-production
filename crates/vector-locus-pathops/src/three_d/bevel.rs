@@ -85,9 +85,14 @@ pub fn extrude(path: &PathData, options: Extrude) -> Result<Vec<Face>, String> {
             .collect();
 
         // Front face
-        let front_2d: Vec<Point> = front_pts.iter().map(|v| Point::new(c.x + v.0, c.y + v.1)).collect();
+        let front_2d: Vec<Point> = front_pts
+            .iter()
+            .map(|v| Point::new(c.x + v.0, c.y + v.1))
+            .collect();
         let front_normal = options.rotate(V3(0.0, 0.0, 1.0));
-        let front_bright = (options.ambient + options.light_intensity * front_normal.dot(light).max(0.0)).clamp(0.0, 1.0);
+        let front_bright = (options.ambient
+            + options.light_intensity * front_normal.dot(light).max(0.0))
+        .clamp(0.0, 1.0);
         let front_depth = front_pts.iter().map(|v| v.2).sum::<f64>() / front_pts.len() as f64;
         faces.push(Face {
             points: front_2d,
@@ -96,10 +101,15 @@ pub fn extrude(path: &PathData, options: Extrude) -> Result<Vec<Face>, String> {
         });
 
         // Back face
-        let mut back_2d: Vec<Point> = back_pts.iter().map(|v| Point::new(c.x + v.0, c.y + v.1)).collect();
+        let mut back_2d: Vec<Point> = back_pts
+            .iter()
+            .map(|v| Point::new(c.x + v.0, c.y + v.1))
+            .collect();
         back_2d.reverse();
         let back_normal = options.rotate(V3(0.0, 0.0, -1.0));
-        let back_bright = (options.ambient + options.light_intensity * back_normal.dot(light).max(0.0)).clamp(0.0, 1.0);
+        let back_bright = (options.ambient
+            + options.light_intensity * back_normal.dot(light).max(0.0))
+        .clamp(0.0, 1.0);
         let back_depth = back_pts.iter().map(|v| v.2).sum::<f64>() / back_pts.len() as f64;
         faces.push(Face {
             points: back_2d,
@@ -118,7 +128,8 @@ pub fn extrude(path: &PathData, options: Extrude) -> Result<Vec<Face>, String> {
             let edge1 = f1.sub(f0);
             let edge2 = b0.sub(f0);
             let normal = edge1.cross(edge2).unit();
-            let bright = (options.ambient + options.light_intensity * normal.dot(light).max(0.0)).clamp(0.0, 1.0);
+            let bright = (options.ambient + options.light_intensity * normal.dot(light).max(0.0))
+                .clamp(0.0, 1.0);
             let depth = (f0.2 + f1.2 + b1.2 + b0.2) * 0.25;
 
             let pts_2d = vec![

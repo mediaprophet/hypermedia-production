@@ -6,10 +6,21 @@ use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MatError {
-    DimensionMismatch { a: (usize, usize), b: (usize, usize) },
+    DimensionMismatch {
+        a: (usize, usize),
+        b: (usize, usize),
+    },
     Singular,
-    OutOfBounds { r: usize, c: usize, rows: usize, cols: usize },
-    BadData { len: usize, expected: usize },
+    OutOfBounds {
+        r: usize,
+        c: usize,
+        rows: usize,
+        cols: usize,
+    },
+    BadData {
+        len: usize,
+        expected: usize,
+    },
     Other(String),
 }
 
@@ -93,14 +104,20 @@ impl Matrix {
 
     pub fn from_col_major(rows: usize, cols: usize, data: Vec<f64>) -> Result<Self, MatError> {
         if data.len() != rows * cols {
-            return Err(MatError::BadData { len: data.len(), expected: rows * cols });
+            return Err(MatError::BadData {
+                len: data.len(),
+                expected: rows * cols,
+            });
         }
         Ok(Self { rows, cols, data })
     }
 
     pub fn from_row_major(rows: usize, cols: usize, data: &[f64]) -> Result<Self, MatError> {
         if data.len() != rows * cols {
-            return Err(MatError::BadData { len: data.len(), expected: rows * cols });
+            return Err(MatError::BadData {
+                len: data.len(),
+                expected: rows * cols,
+            });
         }
         let mut m = Self::zeros(rows, cols);
         for r in 0..rows {
@@ -134,7 +151,12 @@ impl Matrix {
             self.data[c * self.rows + r] = v;
             Ok(())
         } else {
-            Err(MatError::OutOfBounds { r, c, rows: self.rows, cols: self.cols })
+            Err(MatError::OutOfBounds {
+                r,
+                c,
+                rows: self.rows,
+                cols: self.cols,
+            })
         }
     }
 
@@ -159,7 +181,13 @@ impl Matrix {
     }
 
     /// 2D slicing: extracts submatrix over [r_start..r_end] x [c_start..c_end] (0-based, half-open).
-    pub fn slice(&self, r_start: usize, r_end: usize, c_start: usize, c_end: usize) -> Result<Self, MatError> {
+    pub fn slice(
+        &self,
+        r_start: usize,
+        r_end: usize,
+        c_start: usize,
+        c_end: usize,
+    ) -> Result<Self, MatError> {
         if r_end > self.rows || c_end > self.cols || r_start > r_end || c_start > c_end {
             return Err(MatError::Other(format!(
                 "invalid slice [{}..{}]x[{}..{}] for {}x{} matrix",
@@ -208,7 +236,10 @@ impl Matrix {
 
     pub fn elem_add(&self, other: &Self) -> Result<Self, MatError> {
         if self.shape() != other.shape() {
-            return Err(MatError::DimensionMismatch { a: self.shape(), b: other.shape() });
+            return Err(MatError::DimensionMismatch {
+                a: self.shape(),
+                b: other.shape(),
+            });
         }
         let mut out = self.clone();
         for (a, &b) in out.data.iter_mut().zip(&other.data) {
@@ -219,7 +250,10 @@ impl Matrix {
 
     pub fn elem_sub(&self, other: &Self) -> Result<Self, MatError> {
         if self.shape() != other.shape() {
-            return Err(MatError::DimensionMismatch { a: self.shape(), b: other.shape() });
+            return Err(MatError::DimensionMismatch {
+                a: self.shape(),
+                b: other.shape(),
+            });
         }
         let mut out = self.clone();
         for (a, &b) in out.data.iter_mut().zip(&other.data) {
@@ -230,7 +264,10 @@ impl Matrix {
 
     pub fn elem_mul(&self, other: &Self) -> Result<Self, MatError> {
         if self.shape() != other.shape() {
-            return Err(MatError::DimensionMismatch { a: self.shape(), b: other.shape() });
+            return Err(MatError::DimensionMismatch {
+                a: self.shape(),
+                b: other.shape(),
+            });
         }
         let mut out = self.clone();
         for (a, &b) in out.data.iter_mut().zip(&other.data) {
@@ -467,7 +504,10 @@ pub fn chol(a: &Matrix) -> Result<Matrix, MatError> {
 pub fn qr(a: &Matrix) -> Result<(Matrix, Matrix), MatError> {
     let (m, n) = (a.rows, a.cols);
     if m < n {
-        return Err(MatError::DimensionMismatch { a: (m, n), b: (m, m) });
+        return Err(MatError::DimensionMismatch {
+            a: (m, n),
+            b: (m, m),
+        });
     }
 
     let mut r_raw = vec![0.0f64; m * n];
@@ -600,7 +640,11 @@ pub fn svd(a: &Matrix) -> Result<(Matrix, Matrix, Matrix), MatError> {
 
     // Singular values are sqrt of eigenvalues (sorted descending)
     let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by(|&i, &j| eigvals[j].partial_cmp(&eigvals[i]).unwrap_or(std::cmp::Ordering::Equal));
+    order.sort_by(|&i, &j| {
+        eigvals[j]
+            .partial_cmp(&eigvals[i])
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
     let mut vsort = Matrix::zeros(n, n);
     let mut svals = Vec::with_capacity(n);

@@ -19,19 +19,19 @@ pub mod psd;
 pub mod xcf_ora;
 
 pub use affinity::{
-    extract_affinity_preview, parse_affinity_archive, read_affinity_header, AffinityArchive,
-    AffinityEntry, AffinityHeader, AffinityPreview,
+    AffinityArchive, AffinityEntry, AffinityHeader, AffinityPreview, extract_affinity_preview,
+    parse_affinity_archive, read_affinity_header,
 };
 pub use ontology::{
-    get_descriptors, get_morphism_specs, AgenticMorphismSpec, FuncDescriptor, NQuin48,
-    OntologicalContract,
+    AgenticMorphismSpec, FuncDescriptor, NQuin48, OntologicalContract, get_descriptors,
+    get_morphism_specs,
 };
 pub use psd::{
-    packbits, parse_abr, AbrBrush, AbrFile, AbrSampledTip, AbrTip, PsdBlendMode, PsdChannelInfo,
-    PsdColorMode, PsdCompression, PsdDocument, PsdHeader, PsdLayer, PsdVersion,
+    AbrBrush, AbrFile, AbrSampledTip, AbrTip, PsdBlendMode, PsdChannelInfo, PsdColorMode,
+    PsdCompression, PsdDocument, PsdHeader, PsdLayer, PsdVersion, packbits, parse_abr,
 };
 pub use xcf_ora::{
-    parse_ora, parse_xcf, OraDocument, OraLayer, XcfColorType, XcfDocument, XcfLayer,
+    OraDocument, OraLayer, XcfColorType, XcfDocument, XcfLayer, parse_ora, parse_xcf,
 };
 
 #[cfg(test)]
@@ -43,16 +43,20 @@ mod tests {
     fn test_packbits_rle_round_trip() {
         let input = vec![
             10, 10, 10, 10, 10, // 5 identical bytes -> run packet
-            1, 2, 3, 4, 5,       // 5 distinct bytes -> literal packet
+            1, 2, 3, 4, 5, // 5 distinct bytes -> literal packet
             255, 255, 255, 255, // 4 identical bytes -> run packet
-            42,                 // single byte -> literal packet
+            42,  // single byte -> literal packet
         ];
 
         let encoded = packbits::encode(&input);
         assert!(!encoded.is_empty());
 
-        let decoded = packbits::decode(&encoded, input.len()).expect("Packbits decode should succeed");
-        assert_eq!(decoded, input, "Decoded PackBits output must match original input");
+        let decoded =
+            packbits::decode(&encoded, input.len()).expect("Packbits decode should succeed");
+        assert_eq!(
+            decoded, input,
+            "Decoded PackBits output must match original input"
+        );
     }
 
     #[test]
@@ -88,7 +92,10 @@ mod tests {
         doc.layers.push(layer);
 
         let encoded = doc.encode();
-        assert!(encoded.len() > 26, "Encoded PSD file must contain valid sections");
+        assert!(
+            encoded.len() > 26,
+            "Encoded PSD file must contain valid sections"
+        );
 
         let decoded = PsdDocument::decode(&encoded).expect("PSD decode should succeed");
         assert_eq!(decoded.header.version, PsdVersion::Psd);
@@ -159,7 +166,9 @@ mod tests {
         assert_eq!(parsed.version, 1);
         assert_eq!(parsed.brushes.len(), 1);
         match &parsed.brushes[0].tip {
-            AbrTip::Computed { diameter, hardness, .. } => {
+            AbrTip::Computed {
+                diameter, hardness, ..
+            } => {
                 assert_eq!(*diameter, 45);
                 assert_eq!(*hardness, 80);
             }

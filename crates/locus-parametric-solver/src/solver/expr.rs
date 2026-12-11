@@ -69,7 +69,11 @@ impl Parser<'_> {
     }
     fn enter(&mut self) -> Result<(), ExprError> {
         self.depth += 1;
-        if self.depth > MAX_DEPTH { Err(ExprError::TooDeep) } else { Ok(()) }
+        if self.depth > MAX_DEPTH {
+            Err(ExprError::TooDeep)
+        } else {
+            Ok(())
+        }
     }
     fn sum(&mut self) -> Result<Expr, ExprError> {
         self.enter()?;
@@ -132,19 +136,31 @@ impl Parser<'_> {
     }
     fn number(&mut self) -> Result<Expr, ExprError> {
         let start = self.i;
-        while self.s.get(self.i).is_some_and(|c| c.is_ascii_digit() || *c == b'.') {
+        while self
+            .s
+            .get(self.i)
+            .is_some_and(|c| c.is_ascii_digit() || *c == b'.')
+        {
             self.i += 1;
         }
-        let text = std::str::from_utf8(&self.s[start..self.i]).map_err(|_| ExprError::Syntax("invalid utf-8".into()))?;
-        let v: f64 = text.parse().map_err(|_| ExprError::Syntax(format!("bad number `{text}`")))?;
+        let text = std::str::from_utf8(&self.s[start..self.i])
+            .map_err(|_| ExprError::Syntax("invalid utf-8".into()))?;
+        let v: f64 = text
+            .parse()
+            .map_err(|_| ExprError::Syntax(format!("bad number `{text}`")))?;
         Ok(Expr::Num(v))
     }
     fn name(&mut self) -> Result<Expr, ExprError> {
         let start = self.i;
-        while self.s.get(self.i).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+        while self
+            .s
+            .get(self.i)
+            .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+        {
             self.i += 1;
         }
-        let text = std::str::from_utf8(&self.s[start..self.i]).map_err(|_| ExprError::Syntax("invalid utf-8".into()))?;
+        let text = std::str::from_utf8(&self.s[start..self.i])
+            .map_err(|_| ExprError::Syntax("invalid utf-8".into()))?;
         if text.eq_ignore_ascii_case("pi") {
             return Ok(Expr::Num(std::f64::consts::PI));
         }
@@ -160,7 +176,11 @@ pub fn parse(s: &str) -> Result<Expr, ExprError> {
     if t.len() > MAX_LEN {
         return Err(ExprError::TooDeep);
     }
-    let mut p = Parser { s: t.as_bytes(), i: 0, depth: 0 };
+    let mut p = Parser {
+        s: t.as_bytes(),
+        i: 0,
+        depth: 0,
+    };
     let e = p.sum()?;
     p.ws();
     if p.i != p.s.len() {
@@ -192,7 +212,11 @@ impl Env {
         }
         match e {
             Expr::Num(n) => {
-                if n.is_finite() { Ok(*n) } else { Err(ExprError::NotFinite) }
+                if n.is_finite() {
+                    Ok(*n)
+                } else {
+                    Err(ExprError::NotFinite)
+                }
             }
             Expr::Var(v) => {
                 if visiting.iter().any(|name| name == v) {
@@ -210,7 +234,11 @@ impl Env {
             Expr::Neg(inner) => {
                 let v = self.eval_ast(inner, visiting)?;
                 let res = -v;
-                if res.is_finite() { Ok(res) } else { Err(ExprError::NotFinite) }
+                if res.is_finite() {
+                    Ok(res)
+                } else {
+                    Err(ExprError::NotFinite)
+                }
             }
             Expr::Bin(op, l, r) => {
                 let lv = self.eval_ast(l, visiting)?;
@@ -227,7 +255,11 @@ impl Env {
                     }
                     _ => return Err(ExprError::Syntax(format!("unsupported operator `{op}`"))),
                 };
-                if res.is_finite() { Ok(res) } else { Err(ExprError::NotFinite) }
+                if res.is_finite() {
+                    Ok(res)
+                } else {
+                    Err(ExprError::NotFinite)
+                }
             }
         }
     }

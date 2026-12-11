@@ -42,7 +42,10 @@ pub struct Polygon2D {
 
 impl Polygon2D {
     pub fn new(exterior: Vec<Point2D>, interiors: Vec<Vec<Point2D>>) -> Self {
-        Self { exterior, interiors }
+        Self {
+            exterior,
+            interiors,
+        }
     }
 }
 

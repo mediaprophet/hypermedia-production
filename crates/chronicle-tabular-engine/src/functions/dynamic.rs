@@ -1,8 +1,8 @@
 //! Dynamic array operators: FILTER, SORT, UNIQUE, SEQUENCE, TAKE, DROP, etc.
 
-use std::sync::Arc;
 use crate::core::value::{Array, CellError, Value, sort_compare};
 use crate::functions::util::{R, as_array, num, opt_num};
+use std::sync::Arc;
 
 pub fn sequence(args: &[Value]) -> R<Value> {
     let rows = num(args, 0)?.trunc() as i64;
@@ -30,7 +30,10 @@ pub fn sequence(args: &[Value]) -> R<Value> {
 pub fn filter(args: &[Value]) -> R<Value> {
     let arr = as_array(args.get(0).ok_or(CellError::Value)?);
     let inc = as_array(args.get(1).ok_or(CellError::Value)?);
-    let if_empty = args.get(2).cloned().unwrap_or(Value::Error(CellError::Calc));
+    let if_empty = args
+        .get(2)
+        .cloned()
+        .unwrap_or(Value::Error(CellError::Calc));
 
     if inc.rows != arr.rows && inc.cols != arr.cols {
         return Err(CellError::Value);
@@ -100,7 +103,9 @@ pub fn unique(args: &[Value]) -> R<Value> {
         // Unique rows
         let mut rows: Vec<Vec<Value>> = Vec::new();
         for r in 0..arr.rows {
-            let row_vals: Vec<Value> = (0..arr.cols).map(|c| arr.get(r, c).cloned().unwrap_or(Value::Empty)).collect();
+            let row_vals: Vec<Value> = (0..arr.cols)
+                .map(|c| arr.get(r, c).cloned().unwrap_or(Value::Empty))
+                .collect();
             rows.push(row_vals);
         }
         let mut filtered = Vec::new();
@@ -126,7 +131,9 @@ pub fn unique(args: &[Value]) -> R<Value> {
         // Unique columns
         let mut cols: Vec<Vec<Value>> = Vec::new();
         for c in 0..arr.cols {
-            let col_vals: Vec<Value> = (0..arr.rows).map(|r| arr.get(r, c).cloned().unwrap_or(Value::Empty)).collect();
+            let col_vals: Vec<Value> = (0..arr.rows)
+                .map(|r| arr.get(r, c).cloned().unwrap_or(Value::Empty))
+                .collect();
             cols.push(col_vals);
         }
         let mut filtered = Vec::new();

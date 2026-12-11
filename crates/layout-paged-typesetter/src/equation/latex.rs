@@ -22,7 +22,12 @@ pub fn to_latex(nodes: &[MNode]) -> String {
                 out.push_str(&to_latex(den));
                 out.push('}');
             }
-            MNode::Script { kind, base, sub, sup } => {
+            MNode::Script {
+                kind,
+                base,
+                sub,
+                sup,
+            } => {
                 out.push_str(&to_latex(base));
                 match kind {
                     ScriptKind::Sup => {
@@ -55,7 +60,9 @@ pub fn to_latex(nodes: &[MNode]) -> String {
                 out.push_str(&to_latex(e));
                 out.push('}');
             }
-            MNode::Nary { chr, sub, sup, e, .. } => {
+            MNode::Nary {
+                chr, sub, sup, e, ..
+            } => {
                 let cmd = match *chr {
                     '∑' => "\\sum",
                     '∫' => "\\int",
@@ -250,7 +257,14 @@ impl Parser {
             } else {
                 let mut text = String::new();
                 while let Some(ch) = self.peek() {
-                    if ch.is_whitespace() || ch == '\\' || ch == '{' || ch == '}' || ch == '^' || ch == '_' || ch == '&' {
+                    if ch.is_whitespace()
+                        || ch == '\\'
+                        || ch == '{'
+                        || ch == '}'
+                        || ch == '^'
+                        || ch == '_'
+                        || ch == '&'
+                    {
                         break;
                     }
                     text.push(ch);

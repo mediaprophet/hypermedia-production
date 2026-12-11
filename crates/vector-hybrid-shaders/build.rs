@@ -4,7 +4,7 @@
 //! Build-time shader pipeline.
 //!
 //! Every top-level file in `shaders` is treated as a root module. WESL links each root with its
-//! imports. By default, the linked WGSL is parsed into Naga IR, named declarations are
+//! imports. By default, the linked WGSL is parsed into Prism IR, named declarations are
 //! deterministically shortened while renderer-facing entry-point names remain unchanged, and
 //! redundant comments and whitespace are removed from the serialized WGSL. The `unminified`
 //! feature preserves the linked source for local inspection.

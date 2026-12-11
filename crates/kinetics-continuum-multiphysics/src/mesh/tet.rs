@@ -30,8 +30,7 @@ pub fn tet_volume(p0: Point3D, p1: Point3D, p2: Point3D, p3: Point3D) -> f64 {
     let b = [p2.x - p0.x, p2.y - p0.y, p2.z - p0.z];
     let c = [p3.x - p0.x, p3.y - p0.y, p3.z - p0.z];
 
-    let det = a[0] * (b[1] * c[2] - b[2] * c[1])
-        - a[1] * (b[0] * c[2] - b[2] * c[0])
+    let det = a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
         + a[2] * (b[0] * c[1] - b[1] * c[0]);
 
     det / 6.0
@@ -40,11 +39,21 @@ pub fn tet_volume(p0: Point3D, p1: Point3D, p2: Point3D, p3: Point3D) -> f64 {
 /// Generate 5 or 6 tetrahedra from a hexahedral bounding box.
 pub fn hex_to_tets(hex_nodes: [usize; 8]) -> [Tetrahedron; 5] {
     [
-        Tetrahedron { nodes: [hex_nodes[0], hex_nodes[1], hex_nodes[3], hex_nodes[4]] },
-        Tetrahedron { nodes: [hex_nodes[1], hex_nodes[2], hex_nodes[3], hex_nodes[6]] },
-        Tetrahedron { nodes: [hex_nodes[4], hex_nodes[5], hex_nodes[6], hex_nodes[1]] },
-        Tetrahedron { nodes: [hex_nodes[4], hex_nodes[6], hex_nodes[7], hex_nodes[3]] },
-        Tetrahedron { nodes: [hex_nodes[1], hex_nodes[3], hex_nodes[4], hex_nodes[6]] },
+        Tetrahedron {
+            nodes: [hex_nodes[0], hex_nodes[1], hex_nodes[3], hex_nodes[4]],
+        },
+        Tetrahedron {
+            nodes: [hex_nodes[1], hex_nodes[2], hex_nodes[3], hex_nodes[6]],
+        },
+        Tetrahedron {
+            nodes: [hex_nodes[4], hex_nodes[5], hex_nodes[6], hex_nodes[1]],
+        },
+        Tetrahedron {
+            nodes: [hex_nodes[4], hex_nodes[6], hex_nodes[7], hex_nodes[3]],
+        },
+        Tetrahedron {
+            nodes: [hex_nodes[1], hex_nodes[3], hex_nodes[4], hex_nodes[6]],
+        },
     ]
 }
 

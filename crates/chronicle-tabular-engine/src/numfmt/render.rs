@@ -49,7 +49,10 @@ pub fn render_date(sec: &Section, v: f64, sys: DateSystem) -> Option<Out> {
     }
     let dt = datetime_from_serial(sys, v)?;
     let mut out = Out::default();
-    let month_name = MONTHS.get((dt.month as usize).saturating_sub(1)).copied().unwrap_or("");
+    let month_name = MONTHS
+        .get((dt.month as usize).saturating_sub(1))
+        .copied()
+        .unwrap_or("");
     let day_name = WEEKDAYS.get(dt.weekday as usize).copied().unwrap_or("");
 
     for t in &sec.toks {

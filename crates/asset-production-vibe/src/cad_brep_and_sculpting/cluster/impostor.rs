@@ -235,24 +235,24 @@ fn bake_ortho_emf_tile(@builtin(global_invocation_id) gid: vec3<u32>) {
 }
 "#;
 
-/// Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Naga
+/// Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism
 /// frontend and `Capabilities::RAY_QUERY`.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn validate_impostor_rayquery_wgsl() -> Result<(), String> {
-    let module = etalon::naga::front::wgsl::parse_str(IMPOSTOR_ORTHO_RAYQUERY_WGSL).map_err(|err| {
-        let wrapped = etalon::naga::error::ShaderError {
+    let module = etalon::prism::front::wgsl::parse_str(IMPOSTOR_ORTHO_RAYQUERY_WGSL).map_err(|err| {
+        let wrapped = etalon::prism::error::ShaderError {
             source: IMPOSTOR_ORTHO_RAYQUERY_WGSL.to_owned(),
             label: Some("IMPOSTOR_ORTHO_RAYQUERY_WGSL".to_owned()),
             inner: Box::new(err),
         };
         format!("{wrapped}")
     })?;
-    let mut validator = etalon::naga::valid::Validator::new(
-        etalon::naga::valid::ValidationFlags::all(),
-        etalon::naga::valid::Capabilities::RAY_QUERY,
+    let mut validator = etalon::prism::valid::Validator::new(
+        etalon::prism::valid::ValidationFlags::all(),
+        etalon::prism::valid::Capabilities::RAY_QUERY,
     );
     validator.validate(&module).map_err(|err| {
-        let wrapped = etalon::naga::error::ShaderError {
+        let wrapped = etalon::prism::error::ShaderError {
             source: IMPOSTOR_ORTHO_RAYQUERY_WGSL.to_owned(),
             label: Some("IMPOSTOR_ORTHO_RAYQUERY_WGSL".to_owned()),
             inner: err,
@@ -4143,7 +4143,7 @@ mod tests {
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn wgsl_rayquery_impostor_baker_validates_with_naga() {
-        validate_impostor_rayquery_wgsl().expect("IMPOSTOR_ORTHO_RAYQUERY_WGSL must pass Naga RAY_QUERY validation");
+    fn wgsl_rayquery_impostor_baker_validates_with_prism() {
+        validate_impostor_rayquery_wgsl().expect("IMPOSTOR_ORTHO_RAYQUERY_WGSL must pass Prism RAY_QUERY validation");
     }
 }

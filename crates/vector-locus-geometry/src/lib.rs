@@ -20,14 +20,17 @@ pub mod units;
 
 pub use arc::ArcPath;
 pub use kurbo;
-pub use kurbo::{Affine, BezPath, CubicBez, Line, ParamCurve, PathEl, PathSeg, Point, Rect, Shape, Size, Vec2};
+pub use kurbo::{
+    Affine, BezPath, CubicBez, Line, ParamCurve, PathEl, PathSeg, Point, Rect, Shape, Size, Vec2,
+};
 pub use path::{Anchor, AnchorKind, FillRule, PathData, SubPath};
 pub use perspective::{Axis as PerspectiveAxis, PerspectiveGrid, Plane};
 pub use projective::Homography;
 pub use recognize::{Recognized, recognize, recognize_shape, simplify, simplify_freehand};
 pub use shapes::{
-    CornerKind, CornerKind as CornerStyle, KAPPA, arc, ellipse, ellipse_pie, fitted_corner_radius, line, max_corner_radius, polar_grid,
-    polygon, rectangle, rectangle_with_corners, rectangular_grid, rounded_rectangle, spiral, star, straight_star_inner_radius,
+    CornerKind, CornerKind as CornerStyle, KAPPA, arc, ellipse, ellipse_pie, fitted_corner_radius,
+    line, max_corner_radius, polar_grid, polygon, rectangle, rectangle_with_corners,
+    rectangular_grid, rounded_rectangle, spiral, star, straight_star_inner_radius,
 };
 pub use snap::{Axis as SnapAxis, closest, snap_point, snap_point_to_grid, snap_to_grid};
 pub use units::Unit;
@@ -124,7 +127,10 @@ mod tests {
     fn union_options() {
         let a = Rect::new(0.0, 0.0, 1.0, 1.0);
         let b = Rect::new(2.0, 2.0, 3.0, 3.0);
-        assert_eq!(union_opt(Some(a), Some(b)), Some(Rect::new(0.0, 0.0, 3.0, 3.0)));
+        assert_eq!(
+            union_opt(Some(a), Some(b)),
+            Some(Rect::new(0.0, 0.0, 3.0, 3.0))
+        );
         assert_eq!(union_opt(None, Some(b)), Some(b));
         assert_eq!(union_opt(None, None), None);
     }

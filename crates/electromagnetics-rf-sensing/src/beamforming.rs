@@ -38,7 +38,10 @@ impl UniformLinearArray {
 }
 
 /// Computes the $M \times M$ complex spatial covariance matrix $R_{xx} = \frac{1}{K} \sum x_k x_k^H$.
-pub fn compute_spatial_covariance(snapshots: &[Vec<Complex32>], num_antennas: usize) -> Vec<Complex32> {
+pub fn compute_spatial_covariance(
+    snapshots: &[Vec<Complex32>],
+    num_antennas: usize,
+) -> Vec<Complex32> {
     let mut r = vec![Complex32::ZERO; num_antennas * num_antennas];
     if snapshots.is_empty() {
         return r;
@@ -71,7 +74,8 @@ pub fn music_aoa_spectrum(
     snapshots: &[Vec<Complex32>],
     num_signals: usize,
     angular_step_deg: f32,
-) -> Vec<(f32, f32)> { // (angle_deg, pseudospectrum_power)
+) -> Vec<(f32, f32)> {
+    // (angle_deg, pseudospectrum_power)
     let m = array.num_elements;
     let r_xx = compute_spatial_covariance(snapshots, m);
 
@@ -125,7 +129,11 @@ pub fn find_dominant_aoa_peak(spectrum: &[(f32, f32)]) -> Option<f32> {
     Some(best_angle)
 }
 
-fn extract_dominant_eigenvectors(r: &[Complex32], m: usize, num_signals: usize) -> Vec<Vec<Complex32>> {
+fn extract_dominant_eigenvectors(
+    r: &[Complex32],
+    m: usize,
+    num_signals: usize,
+) -> Vec<Vec<Complex32>> {
     let mut e_sigs = Vec::new();
     let mut current_r = r.to_vec();
 
@@ -139,7 +147,12 @@ fn extract_dominant_eigenvectors(r: &[Complex32], m: usize, num_signals: usize) 
                     next_v[i] = next_v[i].add(current_r[i * m + j].mul(v[j]));
                 }
             }
-            let norm = next_v.iter().map(|c| c.norm_sq()).sum::<f32>().sqrt().max(1e-6);
+            let norm = next_v
+                .iter()
+                .map(|c| c.norm_sq())
+                .sum::<f32>()
+                .sqrt()
+                .max(1e-6);
             for x in &mut next_v {
                 *x = x.scale(1.0 / norm);
             }

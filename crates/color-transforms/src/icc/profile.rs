@@ -148,7 +148,12 @@ impl ColorSpace {
             Self::Hls => *b"HLS ",
             Self::Cmyk => *b"CMYK",
             Self::Cmy => *b"CMY ",
-            Self::Color(n) => [if n < 10 { b'0' + n } else { b'A' + n - 10 }, b'C', b'L', b'R'],
+            Self::Color(n) => [
+                if n < 10 { b'0' + n } else { b'A' + n - 10 },
+                b'C',
+                b'L',
+                b'R',
+            ],
             Self::Unknown(s) => return s,
         })
     }
@@ -236,24 +241,44 @@ impl Profile {
         match self.color_space {
             ColorSpace::Rgb => {
                 let (Some(m), Some(trc)) = (&self.matrix, &self.trc) else {
-                    return Err(CmsError::Unsupported("RGB profile without matrix/TRC or AToB tags".into()));
+                    return Err(CmsError::Unsupported(
+                        "RGB profile without matrix/TRC or AToB tags".into(),
+                    ));
                 };
-                Ok((vec![Stage::Curves(trc.to_vec()), Stage::matrix3(m)], Pcs::Xyz))
+                Ok((
+                    vec![Stage::Curves(trc.to_vec()), Stage::matrix3(m)],
+                    Pcs::Xyz,
+                ))
             }
             ColorSpace::Gray => {
-                let c = self.gray_trc.clone().ok_or_else(|| CmsError::Unsupported("gray profile without kTRC".into()))?;
+                let c = self
+                    .gray_trc
+                    .clone()
+                    .ok_or_else(|| CmsError::Unsupported("gray profile without kTRC".into()))?;
                 if self.pcs == Pcs::Lab {
-                    let m = Stage::Matrix { rows: 3, cols: 1, m: vec![100.0, 0.0, 0.0], offset: vec![0.0; 3] };
+                    let m = Stage::Matrix {
+                        rows: 3,
+                        cols: 1,
+                        m: vec![100.0, 0.0, 0.0],
+                        offset: vec![0.0; 3],
+                    };
                     Ok((vec![Stage::Curves(vec![c]), m], Pcs::Lab))
                 } else {
                     let w = math::D50;
-                    let m = Stage::Matrix { rows: 3, cols: 1, m: w.to_vec(), offset: vec![0.0; 3] };
+                    let m = Stage::Matrix {
+                        rows: 3,
+                        cols: 1,
+                        m: w.to_vec(),
+                        offset: vec![0.0; 3],
+                    };
                     Ok((vec![Stage::Curves(vec![c]), m], Pcs::Xyz))
                 }
             }
             ColorSpace::Lab => Ok((vec![Stage::DecodeLabV4], Pcs::Lab)),
             ColorSpace::Xyz => Ok((vec![Stage::DecodeXyz], Pcs::Xyz)),
-            cs => Err(CmsError::Unsupported(format!("{cs:?} profile without AToB tags"))),
+            cs => Err(CmsError::Unsupported(format!(
+                "{cs:?} profile without AToB tags"
+            ))),
         }
     }
 
@@ -270,24 +295,45 @@ impl Profile {
         match self.color_space {
             ColorSpace::Rgb => {
                 let (Some(m), Some(trc)) = (&self.matrix, &self.trc) else {
-                    return Err(CmsError::Unsupported("RGB profile without matrix/TRC or BToA tags".into()));
+                    return Err(CmsError::Unsupported(
+                        "RGB profile without matrix/TRC or BToA tags".into(),
+                    ));
                 };
-                let inv = math::invert(m).ok_or_else(|| CmsError::Invalid("singular colorant matrix".into()))?;
-                Ok((vec![Stage::matrix3(&inv), Stage::InvCurves(trc.to_vec())], Pcs::Xyz))
+                let inv = math::invert(m)
+                    .ok_or_else(|| CmsError::Invalid("singular colorant matrix".into()))?;
+                Ok((
+                    vec![Stage::matrix3(&inv), Stage::InvCurves(trc.to_vec())],
+                    Pcs::Xyz,
+                ))
             }
             ColorSpace::Gray => {
-                let c = self.gray_trc.clone().ok_or_else(|| CmsError::Unsupported("gray profile without kTRC".into()))?;
+                let c = self
+                    .gray_trc
+                    .clone()
+                    .ok_or_else(|| CmsError::Unsupported("gray profile without kTRC".into()))?;
                 if self.pcs == Pcs::Lab {
-                    let m = Stage::Matrix { rows: 1, cols: 3, m: vec![0.01, 0.0, 0.0], offset: vec![0.0] };
+                    let m = Stage::Matrix {
+                        rows: 1,
+                        cols: 3,
+                        m: vec![0.01, 0.0, 0.0],
+                        offset: vec![0.0],
+                    };
                     Ok((vec![m, Stage::InvCurves(vec![c])], Pcs::Lab))
                 } else {
-                    let m = Stage::Matrix { rows: 1, cols: 3, m: vec![0.0, 1.0, 0.0], offset: vec![0.0] };
+                    let m = Stage::Matrix {
+                        rows: 1,
+                        cols: 3,
+                        m: vec![0.0, 1.0, 0.0],
+                        offset: vec![0.0],
+                    };
                     Ok((vec![m, Stage::InvCurves(vec![c])], Pcs::Xyz))
                 }
             }
             ColorSpace::Lab => Ok((vec![Stage::EncodeLabV4], Pcs::Lab)),
             ColorSpace::Xyz => Ok((vec![Stage::EncodeXyz], Pcs::Xyz)),
-            cs => Err(CmsError::Unsupported(format!("{cs:?} profile without BToA tags"))),
+            cs => Err(CmsError::Unsupported(format!(
+                "{cs:?} profile without BToA tags"
+            ))),
         }
     }
 
@@ -303,7 +349,9 @@ struct Reader<'a> {
 
 impl<'a> Reader<'a> {
     fn slice(&self, off: usize, len: usize) -> Result<&'a [u8], CmsError> {
-        off.checked_add(len).and_then(|end| self.b.get(off..end)).ok_or(CmsError::Truncated)
+        off.checked_add(len)
+            .and_then(|end| self.b.get(off..end))
+            .ok_or(CmsError::Truncated)
     }
     fn u8(&self, off: usize) -> Result<u8, CmsError> {
         self.b.get(off).copied().ok_or(CmsError::Truncated)
@@ -316,7 +364,11 @@ impl<'a> Reader<'a> {
         Ok(self.u32(off)? as i32 as f64 / 65536.0)
     }
     fn xyz(&self, off: usize) -> Result<[f64; 3], CmsError> {
-        Ok([self.s15f16(off)?, self.s15f16(off + 4)?, self.s15f16(off + 8)?])
+        Ok([
+            self.s15f16(off)?,
+            self.s15f16(off + 4)?,
+            self.s15f16(off + 8)?,
+        ])
     }
 }
 
@@ -329,7 +381,11 @@ fn parse_profile(bytes: &[u8]) -> Result<Profile, CmsError> {
         return Err(CmsError::BadSignature);
     }
     let declared = r.u32(0)? as usize;
-    let end = if declared >= 132 && declared <= bytes.len() { declared } else { bytes.len() };
+    let end = if declared >= 132 && declared <= bytes.len() {
+        declared
+    } else {
+        bytes.len()
+    };
     let r = Reader { b: &bytes[..end] };
     let version = (r.u8(8)?, r.u8(9)?);
     let class = ProfileClass::from_sig(r.u32(12)?);
@@ -386,11 +442,12 @@ fn parse_profile(bytes: &[u8]) -> Result<Profile, CmsError> {
         }
     }
 
-    let matrix = if let (Some(r), Some(g), Some(b)) = (matrix_cols[0], matrix_cols[1], matrix_cols[2]) {
-        Some([[r[0], g[0], b[0]], [r[1], g[1], b[1]], [r[2], g[2], b[2]]])
-    } else {
-        None
-    };
+    let matrix =
+        if let (Some(r), Some(g), Some(b)) = (matrix_cols[0], matrix_cols[1], matrix_cols[2]) {
+            Some([[r[0], g[0], b[0]], [r[1], g[1], b[1]], [r[2], g[2], b[2]]])
+        } else {
+            None
+        };
 
     let trc = if let (Some(r), Some(g), Some(b)) = (trc[0].take(), trc[1].take(), trc[2].take()) {
         Some([r, g, b])
@@ -425,7 +482,9 @@ fn parse_desc(d: &[u8]) -> Result<String, CmsError> {
                 return Err(CmsError::Truncated);
             }
             let s = &d[12..12 + len.saturating_sub(1)];
-            Ok(String::from_utf8_lossy(s).trim_end_matches('\0').to_string())
+            Ok(String::from_utf8_lossy(s)
+                .trim_end_matches('\0')
+                .to_string())
         }
         b"mluc" => {
             if d.len() < 28 {
@@ -440,7 +499,9 @@ fn parse_desc(d: &[u8]) -> Result<String, CmsError> {
                 .chunks_exact(2)
                 .map(|c| u16::from_be_bytes([c[0], c[1]]))
                 .collect();
-            Ok(String::from_utf16_lossy(&units).trim_end_matches('\0').to_string())
+            Ok(String::from_utf16_lossy(&units)
+                .trim_end_matches('\0')
+                .to_string())
         }
         _ => Err(CmsError::Invalid("unknown desc tag type".into())),
     }
@@ -493,7 +554,8 @@ pub fn parse_curve(d: &[u8]) -> Result<(Curve, usize), CmsError> {
             let mut p = [0.0; 7];
             for i in 0..n {
                 let off = 12 + i * 4;
-                p[i] = i32::from_be_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]) as f64 / 65536.0;
+                p[i] = i32::from_be_bytes([d[off], d[off + 1], d[off + 2], d[off + 3]]) as f64
+                    / 65536.0;
             }
             Ok((Curve::Parametric { kind, p }, total))
         }
@@ -514,7 +576,11 @@ fn parse_lut(d: &[u8], _a2b: bool) -> Result<Lut, CmsError> {
                 return Err(CmsError::Invalid("bad lut dimensions".into()));
             }
             let (n_in, n_out, mut off) = if wide {
-                (u16::from_be_bytes([d[48], d[49]]) as usize, u16::from_be_bytes([d[50], d[51]]) as usize, 52)
+                (
+                    u16::from_be_bytes([d[48], d[49]]) as usize,
+                    u16::from_be_bytes([d[50], d[51]]) as usize,
+                    52,
+                )
             } else {
                 (256, 256, 48)
             };

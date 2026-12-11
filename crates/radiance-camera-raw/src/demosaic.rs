@@ -114,7 +114,12 @@ pub fn interpolate_dual_illuminant_matrix(
 }
 
 /// Bilinear demosaicing for Bayer sensor data.
-pub fn demosaic_bilinear(raw: &[f32], width: usize, height: usize, pattern: CfaPattern) -> Vec<f32> {
+pub fn demosaic_bilinear(
+    raw: &[f32],
+    width: usize,
+    height: usize,
+    pattern: CfaPattern,
+) -> Vec<f32> {
     assert_eq!(raw.len(), width * height);
     let mut rgb = vec![0.0f32; width * height * 3];
 
@@ -244,13 +249,18 @@ pub fn demosaic_ahd(raw: &[f32], width: usize, height: usize, pattern: CfaPatter
                     // Green site
                     rgb[out_idx + 1] = val;
                     // Red from horizontal or vertical neighbors
-                    let (r, b) = if pattern.color_at(x - 1, y) == 0 || pattern.color_at(x + 1, y) == 0 {
-                        ((raw[row_off + x - 1] + raw[row_off + x + 1]) * 0.5,
-                         (raw[row_off - width + x] + raw[row_off + width + x]) * 0.5)
-                    } else {
-                        ((raw[row_off - width + x] + raw[row_off + width + x]) * 0.5,
-                         (raw[row_off + x - 1] + raw[row_off + x + 1]) * 0.5)
-                    };
+                    let (r, b) =
+                        if pattern.color_at(x - 1, y) == 0 || pattern.color_at(x + 1, y) == 0 {
+                            (
+                                (raw[row_off + x - 1] + raw[row_off + x + 1]) * 0.5,
+                                (raw[row_off - width + x] + raw[row_off + width + x]) * 0.5,
+                            )
+                        } else {
+                            (
+                                (raw[row_off - width + x] + raw[row_off + width + x]) * 0.5,
+                                (raw[row_off + x - 1] + raw[row_off + x + 1]) * 0.5,
+                            )
+                        };
                     rgb[out_idx] = r;
                     rgb[out_idx + 2] = b;
                 }
@@ -356,9 +366,21 @@ pub fn demosaic_xtrans(raw: &[f32], width: usize, height: usize) -> Vec<f32> {
             }
 
             let out_idx = (row_off + x) * 3;
-            rgb[out_idx] = if r_weight > 0.0 { r_sum / r_weight } else { val };
-            rgb[out_idx + 1] = if g_weight > 0.0 { g_sum / g_weight } else { val };
-            rgb[out_idx + 2] = if b_weight > 0.0 { b_sum / b_weight } else { val };
+            rgb[out_idx] = if r_weight > 0.0 {
+                r_sum / r_weight
+            } else {
+                val
+            };
+            rgb[out_idx + 1] = if g_weight > 0.0 {
+                g_sum / g_weight
+            } else {
+                val
+            };
+            rgb[out_idx + 2] = if b_weight > 0.0 {
+                b_sum / b_weight
+            } else {
+                val
+            };
         }
     }
 
@@ -377,7 +399,9 @@ pub fn demosaic_raw(
 ) -> Vec<f32> {
     let normalized = normalize_raw(raw, black, white);
     match (pattern, algo) {
-        (CfaPattern::XTrans, _) | (_, DemosaicAlgo::XTrans) => demosaic_xtrans(&normalized, width, height),
+        (CfaPattern::XTrans, _) | (_, DemosaicAlgo::XTrans) => {
+            demosaic_xtrans(&normalized, width, height)
+        }
         (_, DemosaicAlgo::Bilinear) => demosaic_bilinear(&normalized, width, height, pattern),
         (_, DemosaicAlgo::Ahd) => demosaic_ahd(&normalized, width, height, pattern),
         (_, DemosaicAlgo::Rcd) => demosaic_rcd(&normalized, width, height, pattern),

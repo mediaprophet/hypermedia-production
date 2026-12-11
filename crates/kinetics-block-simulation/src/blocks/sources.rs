@@ -1,9 +1,9 @@
 //! Signal source blocks: Constant, Step, Sine, Ramp, Clock.
 
+use crate::SimError;
 use crate::block::{Block, Params};
 use crate::blocks::params;
 use crate::signal::{PortReq, SigMeta, SigVal};
-use crate::SimError;
 use std::any::Any;
 
 pub struct Constant {
@@ -29,7 +29,13 @@ impl Block for Constant {
     fn resolve_out(&mut self, _port: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(self.v.len()))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.clone_from(&self.v);
         }
@@ -72,8 +78,18 @@ impl Block for Step {
     fn resolve_out(&mut self, _port: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
-        let val = if t < self.time { self.before } else { self.after };
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
+        let val = if t < self.time {
+            self.before
+        } else {
+            self.after
+        };
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out[0] = val;
         }
@@ -118,7 +134,13 @@ impl Block for Sine {
     fn resolve_out(&mut self, _port: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let val = self.bias + self.amplitude * (self.frequency * t + self.phase).sin();
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out[0] = val;
@@ -162,7 +184,13 @@ impl Block for Ramp {
     fn resolve_out(&mut self, _port: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let val = if t < self.start_time {
             self.initial_output
         } else {
@@ -202,7 +230,13 @@ impl Block for Clock {
     fn resolve_out(&mut self, _port: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out[0] = t;
         }

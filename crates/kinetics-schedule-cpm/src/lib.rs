@@ -13,18 +13,20 @@ pub mod format;
 pub mod model;
 pub mod schedule;
 
-pub use change_dag::{ChangeDag, ChangeEnvelope, SemanticConflict, SyncError, SyncRole, TaskComment};
+pub use change_dag::{
+    ChangeDag, ChangeEnvelope, SemanticConflict, SyncError, SyncRole, TaskComment,
+};
 pub use format::{
-    from_csv, from_json, from_mspdi_xml, from_primavera_xer, render_gantt_svg,
-    to_csv, to_jira_json, to_json, to_mspdi_xml, to_primavera_xer, FormatError,
+    FormatError, from_csv, from_json, from_mspdi_xml, from_primavera_xer, render_gantt_svg, to_csv,
+    to_jira_json, to_json, to_mspdi_xml, to_primavera_xer,
 };
 pub use model::{
     Assignment, Baseline, BaselineTask, Calendar, CoreError, DepKind, Dependency, FieldValue,
     ItemKind, Priority, Project, RateEntry, Resource, Sprint, Task, TaskConstraint, TaskStatus,
 };
 pub use schedule::{
+    EvmCurvePoint, EvmMetrics, LevelAction, LevelResult, MonteCarloReport, ResourceWorkload,
+    SchedError, ScheduleSummary, TaskCriticality, TaskVariance, WorkloadReport,
     compute_baseline_variance, compute_evm, compute_workload, level_resources, run_monte_carlo,
-    schedule_project, topological_sort, EvmCurvePoint, EvmMetrics, LevelAction, LevelResult,
-    MonteCarloReport, ResourceWorkload, SchedError, ScheduleSummary, TaskCriticality, TaskVariance,
-    WorkloadReport,
+    schedule_project, topological_sort,
 };

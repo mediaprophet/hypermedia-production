@@ -148,7 +148,8 @@ pub fn evaluate_3d_wind_pressure_field_zero_heap(
     let uy = speed_horiz * s_parallel.clamp(-0.6, 0.6) * (-z_agl / l_ridge).exp();
     let total_speed = (ux * ux + uy * uy + uz * uz).sqrt();
     let q_pa = 0.5 * rho * total_speed * total_speed;
-    let turb = (0.11 + wake_turbulence_boost + if in_lee_eddy { 0.32 } else { 0.0 }).clamp(0.05, 0.85);
+    let turb =
+        (0.11 + wake_turbulence_boost + if in_lee_eddy { 0.32 } else { 0.0 }).clamp(0.05, 0.85);
 
     LocalWindPressureField {
         velocity_m_s: [ux, uy, uz],
@@ -300,10 +301,13 @@ pub fn evaluate_honami_meadow_wave_at(
     let along_wind = x_m * dir[0] + z_m * dir[1];
     let cross_wind = -x_m * dir[1] + z_m * dir[0];
 
-    let kh_envelope =
-        0.5 + 0.5 * (k * (along_wind - phase_speed * time_sec) + 0.35 * (cross_wind * k * 0.5).sin()).sin();
-    let mean_pressure_ratio =
-        (wind_field.dynamic_pressure_pa / (12.0 + 80.0 * stalk_stiffness.clamp(0.05, 1.0))).clamp(0.0, 1.25);
+    let kh_envelope = 0.5
+        + 0.5
+            * (k * (along_wind - phase_speed * time_sec) + 0.35 * (cross_wind * k * 0.5).sin())
+                .sin();
+    let mean_pressure_ratio = (wind_field.dynamic_pressure_pa
+        / (12.0 + 80.0 * stalk_stiffness.clamp(0.05, 1.0)))
+    .clamp(0.0, 1.25);
     let tilt_rad = (mean_pressure_ratio * (0.45 + 0.55 * kh_envelope)).clamp(0.0, 1.18);
     let horiz_disp = h * tilt_rad.sin();
     ([dir[0] * horiz_disp, dir[1] * horiz_disp], tilt_rad)
@@ -333,8 +337,10 @@ pub fn evaluate_fauna_wind_posture_compensation(
 
     // Arthropods exhibit a sharp anemotactic crouch reflex when dynamic pressure exceeds ~8 Pa (~3.6 m/s)
     let (crouch_mult, widen_mult) = if is_arthropod {
-        let crouch = (1.0 - (wind_field.dynamic_pressure_pa / 65.0).clamp(0.0, 0.65)).clamp(0.35, 1.0);
-        let widen = (1.0 + (wind_field.dynamic_pressure_pa / 90.0).clamp(0.0, 0.35)).clamp(1.0, 1.35);
+        let crouch =
+            (1.0 - (wind_field.dynamic_pressure_pa / 65.0).clamp(0.0, 0.65)).clamp(0.35, 1.0);
+        let widen =
+            (1.0 + (wind_field.dynamic_pressure_pa / 90.0).clamp(0.0, 0.35)).clamp(1.0, 1.35);
         (crouch, widen)
     } else {
         let crouch = (1.0 - 0.25 * lean_ratio).clamp(0.75, 1.0);
@@ -403,7 +409,10 @@ mod tests {
         // Arthropod wind-crouch reflex lowers body clearance and widens stance
         let (_lean, crouch, widen) =
             evaluate_fauna_wind_posture_compensation(&crest_wind, 0.015, 0.0012, 0.018, true);
-        assert!(crouch < 0.60, "arthropod must crouch low against ridge gale");
+        assert!(
+            crouch < 0.60,
+            "arthropod must crouch low against ridge gale"
+        );
         assert!(widen > 1.15);
     }
 }

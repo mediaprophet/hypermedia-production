@@ -201,7 +201,10 @@ pub fn revolve(path: &PathData, bounds: Rect, options: Revolve) -> Result<Vec<Fa
             let [a, b] = pair else {
                 continue;
             };
-            if ![a.x, a.y, b.x, b.y].iter().all(|v| v.is_finite() && v.abs() <= 1e8) {
+            if ![a.x, a.y, b.x, b.y]
+                .iter()
+                .all(|v| v.is_finite() && v.abs() <= 1e8)
+            {
                 return Err("Revolve profile contains invalid coordinates".into());
             }
             for j in 0..steps {
@@ -209,10 +212,21 @@ pub fn revolve(path: &PathData, bounds: Rect, options: Revolve) -> Result<Vec<Fa
                     let (s, c) = (sweep * step as f64 / steps as f64).sin_cos();
                     o.rotate(V3((p.x - axis) * c, p.y - center_y, (p.x - axis) * s))
                 };
-                let vertices = [vertex(*a, j), vertex(*b, j), vertex(*b, j + 1), vertex(*a, j + 1)];
-                let mut normal = vertices[1].sub(vertices[0]).cross(vertices[2].sub(vertices[0])).unit();
+                let vertices = [
+                    vertex(*a, j),
+                    vertex(*b, j),
+                    vertex(*b, j + 1),
+                    vertex(*a, j + 1),
+                ];
+                let mut normal = vertices[1]
+                    .sub(vertices[0])
+                    .cross(vertices[2].sub(vertices[0]))
+                    .unit();
                 if normal.dot(normal) < 0.5 {
-                    normal = vertices[2].sub(vertices[0]).cross(vertices[3].sub(vertices[0])).unit();
+                    normal = vertices[2]
+                        .sub(vertices[0])
+                        .cross(vertices[3].sub(vertices[0]))
+                        .unit();
                 }
                 if normal.dot(normal) < 0.5 {
                     continue;
@@ -267,7 +281,10 @@ mod tests {
         let mut bp = BezPath::new();
         bp.move_to((40.0, 10.0));
         bp.line_to((40.0, 90.0));
-        (PathData::from_bezpath(&bp), Rect::new(0.0, 10.0, 40.0, 90.0))
+        (
+            PathData::from_bezpath(&bp),
+            Rect::new(0.0, 10.0, 40.0, 90.0),
+        )
     }
 
     #[test]

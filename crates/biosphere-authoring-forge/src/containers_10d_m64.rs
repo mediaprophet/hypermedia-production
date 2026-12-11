@@ -295,8 +295,10 @@ fn project_weight_f32(value: f64) -> Result<f32, String> {
 impl TerrainStrokeDraft {
     pub fn validate(&self) -> Result<(), String> {
         let radius = project_metres_f32_checked(self.radius_m, "radius")?;
-        let strength = if matches!(self.operation, TerrainOperation::Raise | TerrainOperation::Lower)
-        {
+        let strength = if matches!(
+            self.operation,
+            TerrainOperation::Raise | TerrainOperation::Lower
+        ) {
             project_metres_f32_checked(self.strength, "raise/lower strength")?
         } else {
             project_weight_f32(self.strength)?
@@ -322,8 +324,10 @@ impl TerrainStrokeDraft {
                     .into(),
             );
         }
-        if !matches!(self.operation, TerrainOperation::Raise | TerrainOperation::Lower)
-            && strength > 1.0
+        if !matches!(
+            self.operation,
+            TerrainOperation::Raise | TerrainOperation::Lower
+        ) && strength > 1.0
         {
             return Err("Flatten, smooth and terrace strength must be in 0..=1".into());
         }
@@ -332,9 +336,7 @@ impl TerrainStrokeDraft {
                 project_metres_f32_checked(v, "flatten target height")?;
             }
             (TerrainOperation::Flatten, None) => {
-                return Err(
-                    "Flatten requires an explicit absolute target height in metres".into(),
-                );
+                return Err("Flatten requires an explicit absolute target height in metres".into());
             }
             (_, None) => {}
             (_, Some(_)) => return Err("Target height applies only to flatten".into()),

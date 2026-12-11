@@ -31,7 +31,8 @@ impl WigglySelector {
     /// Evaluate wiggly weight for unit `i` at time `t_sec`.
     pub fn evaluate_unit(&self, i: usize, t_sec: f64) -> f64 {
         let time_arg = t_sec * self.wiggles_per_sec + self.temporal_phase / 360.0;
-        let space_arg = i as f64 * (1.0 - self.correlation.clamp(0.0, 1.0)) + self.spatial_phase / 360.0;
+        let space_arg =
+            i as f64 * (1.0 - self.correlation.clamp(0.0, 1.0)) + self.spatial_phase / 360.0;
 
         let n = smooth_noise_2d(space_arg, time_arg, self.random_seed);
         // Normalize noise [-1, 1] -> [min_amount, max_amount]

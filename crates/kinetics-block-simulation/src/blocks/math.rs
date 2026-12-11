@@ -1,9 +1,9 @@
 //! Math and routing blocks: Gain, Sum, Product, Saturation, DeadZone, Switch, Relational, LogicalOperator, Abs.
 
+use crate::SimError;
 use crate::block::{Block, Params};
 use crate::blocks::params;
-use crate::signal::{in_bool, in_real, PortReq, SigMeta, SigVal};
-use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal, in_bool, in_real};
 use std::any::Any;
 
 pub struct Gain {
@@ -33,7 +33,13 @@ impl Block for Gain {
         let m = ins.first().copied().flatten().unwrap_or(SigMeta::real(1));
         Ok(m)
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         if let Some(SigVal::Real(v)) = y.get_mut(0) {
             for (i, o) in v.iter_mut().enumerate() {
@@ -65,7 +71,9 @@ impl Sum {
             .map(|c| match c {
                 '+' => Ok(true),
                 '-' => Ok(false),
-                _ => Err(SimError::Msg(format!("sum signs must be '+' or '-', got {c}"))),
+                _ => Err(SimError::Msg(format!(
+                    "sum signs must be '+' or '-', got {c}"
+                ))),
             })
             .collect::<Result<_, _>>()?;
         let n = signs.len().max(1);
@@ -84,10 +92,21 @@ impl Block for Sum {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.iter().filter_map(|m| *m).map(|m| m.width).max().unwrap_or(1);
+        let w = ins
+            .iter()
+            .filter_map(|m| *m)
+            .map(|m| m.width)
+            .max()
+            .unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.fill(0.0);
             for (p_idx, &sign) in self.signs.iter().enumerate() {
@@ -127,7 +146,9 @@ impl Product {
             .map(|c| match c {
                 '*' => Ok(true),
                 '/' => Ok(false),
-                _ => Err(SimError::Msg(format!("product ops must be '*' or '/', got {c}"))),
+                _ => Err(SimError::Msg(format!(
+                    "product ops must be '*' or '/', got {c}"
+                ))),
             })
             .collect::<Result<_, _>>()?;
         let n = ops.len().max(1);
@@ -146,10 +167,21 @@ impl Block for Product {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.iter().filter_map(|m| *m).map(|m| m.width).max().unwrap_or(1);
+        let w = ins
+            .iter()
+            .filter_map(|m| *m)
+            .map(|m| m.width)
+            .max()
+            .unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.fill(1.0);
             for (p_idx, &is_mul) in self.ops.iter().enumerate() {
@@ -203,7 +235,13 @@ impl Block for Saturation {
         let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             for (i, o) in out.iter_mut().enumerate() {
@@ -249,7 +287,13 @@ impl Block for DeadZone {
         let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             for (i, o) in out.iter_mut().enumerate() {
@@ -296,10 +340,19 @@ impl Block for Switch {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins[0].map(|m| m.width).or_else(|| ins[2].map(|m| m.width)).unwrap_or(1);
+        let w = ins[0]
+            .map(|m| m.width)
+            .or_else(|| ins[2].map(|m| m.width))
+            .unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let in1 = in_real(u, 0)?;
         let in2 = in_real(u, 2)?;
 
@@ -346,10 +399,21 @@ impl Block for Relational {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.iter().filter_map(|m| *m).map(|m| m.width).max().unwrap_or(1);
+        let w = ins
+            .iter()
+            .filter_map(|m| *m)
+            .map(|m| m.width)
+            .max()
+            .unwrap_or(1);
         Ok(SigMeta::boolean(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let in1 = in_real(u, 0)?;
         let in2 = in_real(u, 1)?;
         if let Some(SigVal::Bool(out)) = y.get_mut(0) {
@@ -406,10 +470,21 @@ impl Block for LogicalOperator {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.iter().filter_map(|m| *m).map(|m| m.width).max().unwrap_or(1);
+        let w = ins
+            .iter()
+            .filter_map(|m| *m)
+            .map(|m| m.width)
+            .max()
+            .unwrap_or(1);
         Ok(SigMeta::boolean(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Bool(out)) = y.get_mut(0) {
             if self.operator.eq_ignore_ascii_case("NOT") {
                 let b = in_bool(u, 0)?;
@@ -468,7 +543,13 @@ impl Block for Abs {
         let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             for (i, o) in out.iter_mut().enumerate() {

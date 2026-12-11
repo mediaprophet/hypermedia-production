@@ -526,7 +526,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga"
+name = "prism"
 version = "30.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a616d2fb8c89516ac2723a581f69d6c18576046bed761bd6b305e5618e6ae130"
@@ -542,7 +542,7 @@ dependencies = [
  "indexmap",
  "libm",
  "log",
- "naga-types",
+ "prism-types",
  "num-traits",
  "once_cell",
  "rustc-hash 1.1.0",
@@ -552,7 +552,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga-types"
+name = "prism-types"
 version = "30.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "590afbf58a6f4f62873cd5cff4468061844bafa1cdf399cc954537c22d768d49"
@@ -1068,7 +1068,7 @@ checksum = "2e653222cee49f2571729c3e4b0fa99bc4f826c6bb9487dbb88b825d552b3a27"
 dependencies = [
  "bytemuck",
  "log",
- "naga",
+ "prism",
  "thiserror",
  "vello_encoding",
 ]
@@ -1171,7 +1171,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "js-sys",
  "log",
- "naga",
+ "prism",
  "parking_lot",
  "portable-atomic",
  "profiling",
@@ -1202,8 +1202,8 @@ dependencies = [
  "hashbrown 0.17.1",
  "indexmap",
  "log",
- "naga",
- "naga-types",
+ "prism",
+ "prism-types",
  "once_cell",
  "parking_lot",
  "portable-atomic",
@@ -1216,7 +1216,7 @@ dependencies = [
  "wgpu-core-deps-emscripten",
  "wgpu-core-deps-windows-linux-android",
  "wgpu-hal",
- "wgpu-naga-bridge",
+ "wgpu-prism-bridge",
  "wgpu-types",
 ]
 
@@ -1271,8 +1271,8 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga",
- "naga-types",
+ "prism",
+ "prism-types",
  "ndk-sys",
  "objc2",
  "objc2-core-foundation",
@@ -1296,7 +1296,7 @@ dependencies = [
  "wasm-bindgen",
  "wayland-sys",
  "web-sys",
- "wgpu-naga-bridge",
+ "wgpu-prism-bridge",
  "wgpu-types",
  "windows",
  "windows-core",
@@ -1304,12 +1304,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "wgpu-naga-bridge"
+name = "wgpu-prism-bridge"
 version = "30.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2f62e73117bb7a62bfd9c5a5841438a823f6566c6442a808ee269d2d055c081"
 dependencies = [
- "naga",
+ "prism",
  "wgpu-types",
 ]
 
@@ -1323,7 +1323,7 @@ dependencies = [
  "bytemuck",
  "js-sys",
  "log",
- "naga-types",
+ "prism-types",
  "raw-window-handle",
  "static_assertions",
  "web-sys",

@@ -1,7 +1,7 @@
 //! Shape, text, table, and transition data models.
 
-use serde::{Deserialize, Serialize};
 use super::types::{ColorRef, Fill, Line, PhType, Rect, ShapeId, ShapeKind, Xfrm};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Placeholder {
@@ -81,7 +81,11 @@ pub struct TextBody {
 
 impl TextBody {
     pub fn text(&self) -> String {
-        self.paragraphs.iter().map(|p| p.text()).collect::<Vec<_>>().join("\n")
+        self.paragraphs
+            .iter()
+            .map(|p| p.text())
+            .collect::<Vec<_>>()
+            .join("\n")
     }
 }
 

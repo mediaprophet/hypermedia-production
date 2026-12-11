@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 /// divisible by 24, 25, 30, 48, 50, 60, 1000, 44100, 48000, 96000, 192000.
 pub const TICKS_PER_SECOND: i64 = 254_016_000_000;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub struct Tick(pub i64);
 
 impl Tick {
@@ -75,13 +77,22 @@ impl Default for FrameRate {
 }
 
 impl FrameRate {
-    pub const FPS_23_976: Self = Self { num: 24000, den: 1001 };
+    pub const FPS_23_976: Self = Self {
+        num: 24000,
+        den: 1001,
+    };
     pub const FPS_24: Self = Self { num: 24, den: 1 };
     pub const FPS_25: Self = Self { num: 25, den: 1 };
-    pub const FPS_29_97: Self = Self { num: 30000, den: 1001 };
+    pub const FPS_29_97: Self = Self {
+        num: 30000,
+        den: 1001,
+    };
     pub const FPS_30: Self = Self { num: 30, den: 1 };
     pub const FPS_50: Self = Self { num: 50, den: 1 };
-    pub const FPS_59_94: Self = Self { num: 60000, den: 1001 };
+    pub const FPS_59_94: Self = Self {
+        num: 60000,
+        den: 1001,
+    };
     pub const FPS_60: Self = Self { num: 60, den: 1 };
 
     pub fn as_f64(self) -> f64 {
@@ -152,9 +163,14 @@ pub fn parse_timecode(s: &str, rate: FrameRate) -> Option<(i64, bool)> {
     let f: i64 = parts[3].parse().ok()?;
 
     if is_df && rate.is_drop_frame_compatible() {
-        let (fps_int, drop) = if rate == FrameRate::FPS_59_94 { (60, 4) } else { (30, 2) };
+        let (fps_int, drop) = if rate == FrameRate::FPS_59_94 {
+            (60, 4)
+        } else {
+            (30, 2)
+        };
         let total_minutes = h * 60 + m;
-        let total_frames = ((total_minutes * 60 + sec) * fps_int + f) - drop * (total_minutes - total_minutes / 10);
+        let total_frames = ((total_minutes * 60 + sec) * fps_int + f)
+            - drop * (total_minutes - total_minutes / 10);
         Some((total_frames, true))
     } else {
         let fps = (rate.as_f64().round() as i64).max(1);
@@ -171,7 +187,11 @@ pub fn parse_clock(s: &str) -> Option<Tick> {
         return None;
     }
     let (h, m, sec_part) = if parts.len() == 3 {
-        (parts[0].parse::<i64>().ok()?, parts[1].parse::<i64>().ok()?, parts[2])
+        (
+            parts[0].parse::<i64>().ok()?,
+            parts[1].parse::<i64>().ok()?,
+            parts[2],
+        )
     } else {
         (0, parts[0].parse::<i64>().ok()?, parts[1])
     };

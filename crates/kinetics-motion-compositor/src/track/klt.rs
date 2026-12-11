@@ -175,8 +175,11 @@ pub fn track_klt_point(
         let ix_center = p_x.round() as isize;
         let iy_center = p_y.round() as isize;
 
-        if ix_center < win as isize || ix_center + win as isize >= w as isize ||
-           iy_center < win as isize || iy_center + win as isize >= h as isize {
+        if ix_center < win as isize
+            || ix_center + win as isize >= w as isize
+            || iy_center < win as isize
+            || iy_center + win as isize >= h as isize
+        {
             continue;
         }
 

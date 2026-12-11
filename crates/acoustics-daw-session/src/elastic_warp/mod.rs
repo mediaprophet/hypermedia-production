@@ -37,7 +37,10 @@ pub struct WarpPoint {
 
 impl WarpPoint {
     pub const fn new(source_sec: f64, dest_sec: f64) -> Self {
-        Self { source_sec, dest_sec }
+        Self {
+            source_sec,
+            dest_sec,
+        }
     }
 }
 
@@ -51,7 +54,8 @@ pub fn evaluate_warp_timeline(points: &[WarpPoint], dest_sec: f64) -> f64 {
     }
 
     if dest_sec <= points[0].dest_sec {
-        let slope = (points[1].source_sec - points[0].source_sec) / (points[1].dest_sec - points[0].dest_sec).max(1e-6);
+        let slope = (points[1].source_sec - points[0].source_sec)
+            / (points[1].dest_sec - points[0].dest_sec).max(1e-6);
         return points[0].source_sec + (dest_sec - points[0].dest_sec) * slope;
     }
 
@@ -124,7 +128,9 @@ impl WsolaTimeStretch {
             if delta_max > 0 && syn_pos >= hop_syn && ideal_ana_pos + win_size <= input.len() {
                 let mut best_corr = -f32::INFINITY;
                 for shift in -(delta_max as isize)..=(delta_max as isize) {
-                    let cand_pos = (ideal_ana_pos as isize + shift).clamp(0, (input.len() - win_size) as isize) as usize;
+                    let cand_pos = (ideal_ana_pos as isize + shift)
+                        .clamp(0, (input.len() - win_size) as isize)
+                        as usize;
                     let mut corr = 0.0f32;
                     for j in 0..win_size {
                         let prev_out = output[syn_pos + j];
@@ -138,7 +144,9 @@ impl WsolaTimeStretch {
                 }
             }
 
-            let actual_ana_pos = ((ideal_ana_pos as isize + best_offset).clamp(0, (input.len().saturating_sub(win_size)) as isize)) as usize;
+            let actual_ana_pos = ((ideal_ana_pos as isize + best_offset)
+                .clamp(0, (input.len().saturating_sub(win_size)) as isize))
+                as usize;
 
             // Overlap-add with Hann window
             for j in 0..win_size {

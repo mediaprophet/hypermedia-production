@@ -11,7 +11,10 @@ use super::model::AcroForm;
 pub fn export_xfdf(form: &AcroForm) -> String {
     let mut out = String::new();
     let _ = writeln!(out, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-    let _ = writeln!(out, "<xfdf xmlns=\"http://ns.adobe.com/xfdf/\" xml:space=\"preserve\">");
+    let _ = writeln!(
+        out,
+        "<xfdf xmlns=\"http://ns.adobe.com/xfdf/\" xml:space=\"preserve\">"
+    );
     let _ = writeln!(out, "  <fields>");
 
     for f in &form.fields {
@@ -51,7 +54,9 @@ fn parse_xfdf_fields(xml: &str) -> Result<BTreeMap<String, String>, String> {
 
     while let Some(field_start) = xml[pos..].find("<field ") {
         let abs_field_start = pos + field_start;
-        let field_header_end = xml[abs_field_start..].find('>').ok_or("Unclosed field tag")?;
+        let field_header_end = xml[abs_field_start..]
+            .find('>')
+            .ok_or("Unclosed field tag")?;
         let header = &xml[abs_field_start..abs_field_start + field_header_end];
 
         let name = extract_attr(header, "name").ok_or("Missing name attribute in XFDF field")?;
@@ -60,7 +65,10 @@ fn parse_xfdf_fields(xml: &str) -> Result<BTreeMap<String, String>, String> {
         let val_end_tag = "</value>";
 
         let field_end_tag = "</field>";
-        let abs_field_end = xml[abs_field_start..].find(field_end_tag).ok_or("Unclosed field block")? + abs_field_start;
+        let abs_field_end = xml[abs_field_start..]
+            .find(field_end_tag)
+            .ok_or("Unclosed field block")?
+            + abs_field_start;
 
         let block = &xml[abs_field_start..abs_field_end];
         let val = if let Some(vs) = block.find(val_start_tag) {

@@ -5,7 +5,11 @@
 
 fn vivid_light_ps(cb: f32, cs: f32) -> f32 {
     if cs <= 0.5 {
-        if cs <= 0.0 { 0.0 } else { 1.0 - ((1.0 - cb) / (2.0 * cs)).min(1.0) }
+        if cs <= 0.0 {
+            0.0
+        } else {
+            1.0 - ((1.0 - cb) / (2.0 * cs)).min(1.0)
+        }
     } else if cs >= 1.0 {
         1.0
     } else {
@@ -57,20 +61,30 @@ fn vivid_light_generic(cb: f32, cs: f32) -> f32 {
 }
 
 fn hard_mix_ps(cb: f32, cs: f32) -> f32 {
-    if vivid_light_generic(cb, cs) >= 0.5 - 1e-6 { 1.0 } else { 0.0 }
+    if vivid_light_generic(cb, cs) >= 0.5 - 1e-6 {
+        1.0
+    } else {
+        0.0
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{color_burn, color_dodge, hard_mix_ps, vivid_light_ps, EDGE};
-    use crate::{blend_channel, BlendOperator};
+    use super::{EDGE, color_burn, color_dodge, hard_mix_ps, vivid_light_ps};
+    use crate::{BlendOperator, blend_channel};
 
     #[test]
     fn selected_operators_are_bit_equal_to_source_on_normalized_grid() {
         let operators = [
             (BlendOperator::ColorBurn, color_burn as fn(f32, f32) -> f32),
-            (BlendOperator::ColorDodge, color_dodge as fn(f32, f32) -> f32),
-            (BlendOperator::VividLight, vivid_light_ps as fn(f32, f32) -> f32),
+            (
+                BlendOperator::ColorDodge,
+                color_dodge as fn(f32, f32) -> f32,
+            ),
+            (
+                BlendOperator::VividLight,
+                vivid_light_ps as fn(f32, f32) -> f32,
+            ),
             (BlendOperator::HardMix, hard_mix_ps as fn(f32, f32) -> f32),
         ];
 
@@ -103,8 +117,14 @@ mod tests {
         ];
         let operators = [
             (BlendOperator::ColorBurn, color_burn as fn(f32, f32) -> f32),
-            (BlendOperator::ColorDodge, color_dodge as fn(f32, f32) -> f32),
-            (BlendOperator::VividLight, vivid_light_ps as fn(f32, f32) -> f32),
+            (
+                BlendOperator::ColorDodge,
+                color_dodge as fn(f32, f32) -> f32,
+            ),
+            (
+                BlendOperator::VividLight,
+                vivid_light_ps as fn(f32, f32) -> f32,
+            ),
             (BlendOperator::HardMix, hard_mix_ps as fn(f32, f32) -> f32),
         ];
 

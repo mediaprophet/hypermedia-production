@@ -63,7 +63,10 @@ pub static TABULAR_DAG_RECALCULATE: AgenticMorphismSpec = AgenticMorphismSpec {
     morphism_kind: "Endomorphism",
     teleology: "Evaluates dependency graph topologically, resolving formulas, closures and dynamic spills while isolating cycles as #CIRC!",
     units_and_frames: "CellCoordinates(row: 0..1048576, col: 0..16384), LamportClock",
-    composable_with: &["hypermedia.chronicle.formula_parse", "hypermedia.chronicle.number_format"],
+    composable_with: &[
+        "hypermedia.chronicle.formula_parse",
+        "hypermedia.chronicle.number_format",
+    ],
     human_preview_affordance: "Interactive spreadsheet grid display with dynamic spill bounds and instant recalculation indicators",
     contract: OntologicalContract {
         precondition: OntologicalTriple::new(0x1001, 0x0001, 0x0010, 0x0000),

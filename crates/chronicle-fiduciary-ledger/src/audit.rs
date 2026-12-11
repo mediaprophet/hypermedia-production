@@ -156,7 +156,11 @@ impl FiduciaryAuditTrail {
         Ok(())
     }
 
-    pub fn filter_by_entity(&self, entity_type: &str, entity_id: &str) -> Vec<&FiduciaryAuditEntry> {
+    pub fn filter_by_entity(
+        &self,
+        entity_type: &str,
+        entity_id: &str,
+    ) -> Vec<&FiduciaryAuditEntry> {
         self.entries
             .iter()
             .filter(|e| e.entity_type == entity_type && e.entity_id == entity_id)
@@ -204,9 +208,11 @@ mod tests {
         assert!(trail.verify_chain().is_ok());
 
         // Assert citation contains UDHR and ICCPR grounding
-        assert!(trail.entries[0]
-            .fiduciary_citation
-            .contains("UDHR Art. 12, 18, 19, 27"));
+        assert!(
+            trail.entries[0]
+                .fiduciary_citation
+                .contains("UDHR Art. 12, 18, 19, 27")
+        );
     }
 
     #[test]

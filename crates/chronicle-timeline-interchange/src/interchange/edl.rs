@@ -74,18 +74,27 @@ pub fn parse_edl(text: &str, default_rate: FrameRate) -> Result<TimelineSequence
             let _trans = parts[3];
 
             // In/out indices depend on whether dissolve/wipe length is present
-            let (src_in_s, src_out_s, rec_in_s, rec_out_s) = if parts.len() >= 9 && parts[4].chars().all(|c| c.is_ascii_digit()) {
-                (parts[5], parts[6], parts[7], parts[8])
-            } else if parts.len() >= 8 {
-                (parts[4], parts[5], parts[6], parts[7])
-            } else {
-                continue;
-            };
+            let (src_in_s, src_out_s, rec_in_s, rec_out_s) =
+                if parts.len() >= 9 && parts[4].chars().all(|c| c.is_ascii_digit()) {
+                    (parts[5], parts[6], parts[7], parts[8])
+                } else if parts.len() >= 8 {
+                    (parts[4], parts[5], parts[6], parts[7])
+                } else {
+                    continue;
+                };
 
-            let src_in_frames = parse_timecode(src_in_s, seq.frame_rate).map(|(f, _)| f).unwrap_or(0);
-            let src_out_frames = parse_timecode(src_out_s, seq.frame_rate).map(|(f, _)| f).unwrap_or(0);
-            let rec_in_frames = parse_timecode(rec_in_s, seq.frame_rate).map(|(f, _)| f).unwrap_or(0);
-            let rec_out_frames = parse_timecode(rec_out_s, seq.frame_rate).map(|(f, _)| f).unwrap_or(0);
+            let src_in_frames = parse_timecode(src_in_s, seq.frame_rate)
+                .map(|(f, _)| f)
+                .unwrap_or(0);
+            let src_out_frames = parse_timecode(src_out_s, seq.frame_rate)
+                .map(|(f, _)| f)
+                .unwrap_or(0);
+            let rec_in_frames = parse_timecode(rec_in_s, seq.frame_rate)
+                .map(|(f, _)| f)
+                .unwrap_or(0);
+            let rec_out_frames = parse_timecode(rec_out_s, seq.frame_rate)
+                .map(|(f, _)| f)
+                .unwrap_or(0);
 
             let dur_frames = (rec_out_frames - rec_in_frames).max(0);
             let name = if !current_clip_name.is_empty() {
@@ -155,12 +164,32 @@ pub fn write_edl(seq: &TimelineSequence) -> String {
 
     for track in &seq.video_tracks {
         for clip in &track.clips {
-            let reel = if clip.reel.is_empty() { "AX" } else { &clip.reel };
-            let src_in = format_timecode(seq.frame_rate.frame_at(clip.source_in), seq.frame_rate, seq.drop_frame);
-            let src_out = format_timecode(seq.frame_rate.frame_at(clip.source_out), seq.frame_rate, seq.drop_frame);
-            let rec_in = format_timecode(seq.frame_rate.frame_at(clip.timeline_start), seq.frame_rate, seq.drop_frame);
+            let reel = if clip.reel.is_empty() {
+                "AX"
+            } else {
+                &clip.reel
+            };
+            let src_in = format_timecode(
+                seq.frame_rate.frame_at(clip.source_in),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
+            let src_out = format_timecode(
+                seq.frame_rate.frame_at(clip.source_out),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
+            let rec_in = format_timecode(
+                seq.frame_rate.frame_at(clip.timeline_start),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
             let rec_end = clip.timeline_start + clip.timeline_duration;
-            let rec_out = format_timecode(seq.frame_rate.frame_at(rec_end), seq.frame_rate, seq.drop_frame);
+            let rec_out = format_timecode(
+                seq.frame_rate.frame_at(rec_end),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
 
             let _ = writeln!(
                 out,
@@ -178,12 +207,32 @@ pub fn write_edl(seq: &TimelineSequence) -> String {
 
     for track in &seq.audio_tracks {
         for clip in &track.clips {
-            let reel = if clip.reel.is_empty() { "AX" } else { &clip.reel };
-            let src_in = format_timecode(seq.frame_rate.frame_at(clip.source_in), seq.frame_rate, seq.drop_frame);
-            let src_out = format_timecode(seq.frame_rate.frame_at(clip.source_out), seq.frame_rate, seq.drop_frame);
-            let rec_in = format_timecode(seq.frame_rate.frame_at(clip.timeline_start), seq.frame_rate, seq.drop_frame);
+            let reel = if clip.reel.is_empty() {
+                "AX"
+            } else {
+                &clip.reel
+            };
+            let src_in = format_timecode(
+                seq.frame_rate.frame_at(clip.source_in),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
+            let src_out = format_timecode(
+                seq.frame_rate.frame_at(clip.source_out),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
+            let rec_in = format_timecode(
+                seq.frame_rate.frame_at(clip.timeline_start),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
             let rec_end = clip.timeline_start + clip.timeline_duration;
-            let rec_out = format_timecode(seq.frame_rate.frame_at(rec_end), seq.frame_rate, seq.drop_frame);
+            let rec_out = format_timecode(
+                seq.frame_rate.frame_at(rec_end),
+                seq.frame_rate,
+                seq.drop_frame,
+            );
 
             let _ = writeln!(
                 out,

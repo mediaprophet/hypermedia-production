@@ -145,7 +145,11 @@ pub fn step_thixotropic_mire_contact(
         let rf = foot_radii_m[i].max(0.01);
         let z_sink = sink_depths_m[i].max(0.0);
         let vz = lift_velocities_m_s[i];
-        let f_vent = vent_fractions.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0);
+        let f_vent = vent_fractions
+            .get(i)
+            .copied()
+            .unwrap_or(0.0)
+            .clamp(0.0, 1.0);
         let csr = cyclic_csr.get(i).copied().unwrap_or(0.0).max(0.0);
 
         // 1. Exact exponential step for Coussot thixotropic structure parameter lambda
@@ -161,13 +165,17 @@ pub fn step_thixotropic_mire_contact(
 
         // Herschel-Bulkley thixotropic apparent viscosity eta(lambda) = eta_0 * (1 + omega * lambda^n)
         let eta = cell.eta_zero_pa_s.max(0.01)
-            * (1.0 + cell.omega_struct.max(0.0) * cell.lambda_struct.powf(cell.hb_index_n.clamp(0.3, 1.0)));
+            * (1.0
+                + cell.omega_struct.max(0.0)
+                    * cell.lambda_struct.powf(cell.hb_index_n.clamp(0.3, 1.0)));
 
         // 2. Seed-Idriss cyclic pore-pressure buildup r_u vs. Darcy drainage
-        let drain_rate = (cell.hydraulic_k_m_s.max(1e-9) * 1.0e4) / cell.clay_thickness_m.max(0.05).powi(2);
+        let drain_rate =
+            (cell.hydraulic_k_m_s.max(1e-9) * 1.0e4) / cell.clay_thickness_m.max(0.05).powi(2);
         let buildup = 2.5 * (csr - 0.12).max(0.0) * (1.0 - cell.pore_ratio_ru);
-        cell.pore_ratio_ru =
-            (cell.pore_ratio_ru + (buildup - drain_rate * cell.pore_ratio_ru) * dt).clamp(0.0, 0.98);
+        cell.pore_ratio_ru = (cell.pore_ratio_ru
+            + (buildup - drain_rate * cell.pore_ratio_ru) * dt)
+            .clamp(0.0, 0.98);
 
         // 3. Upward foot extraction suction mire force (Darcy cavity suction + thixotropic Stefan film + wall shear)
         if vz > 0.0 && z_sink > 0.002 && cell.sat_effective > 0.55 {
@@ -281,9 +289,18 @@ mod tests {
             &mut m64_delta,
         );
         assert_eq!(mired, 1);
-        assert!(soil[0].lambda_struct < 12.0, "foot extraction shear must break down thixotropic structure");
-        assert!(pullout[0] > 150.0 && pullout[0] < 1500.0, "suction force must be strong yet bounded by cavitation");
-        assert!(m64_delta[0] < -20, "must stamp millimetre depression into M64 grid");
+        assert!(
+            soil[0].lambda_struct < 12.0,
+            "foot extraction shear must break down thixotropic structure"
+        );
+        assert!(
+            pullout[0] > 150.0 && pullout[0] < 1500.0,
+            "suction force must be strong yet bounded by cavitation"
+        );
+        assert!(
+            m64_delta[0] < -20,
+            "must stamp millimetre depression into M64 grid"
+        );
 
         let mut cracks = [DesiccationCrackNode {
             pos_xz_m: [0.0, 0.0],

@@ -1,4 +1,4 @@
-//! Flanagan-Belytschko hourglass stabilization for reduced-integration elements.
+//! Flaprismn-Belytschko hourglass stabilization for reduced-integration elements.
 //!
 //! Grounded in numerical rank-sufficiency and volumetric preservation (UDHR Art. 19, 27).
 
@@ -10,8 +10,8 @@ pub const GAMMA_HOURGLASS: [[f64; 8]; 4] = [
     [-1.0, 1.0, -1.0, 1.0, 1.0, -1.0, 1.0, -1.0],
 ];
 
-/// Compute Flanagan-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs).
-pub fn flanagan_belytschko_hex8(
+/// Compute Flaprismn-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs).
+pub fn flaprismn_belytschko_hex8(
     nodal_velocities: &[[f64; 3]; 8],
     element_volume: f64,
     density: f64,
@@ -52,7 +52,7 @@ mod tests {
     #[test]
     fn hourglass_zero_for_rigid_translation() {
         let v = [[1.0, 2.0, 3.0]; 8];
-        let f_hg = flanagan_belytschko_hex8(&v, 1.0, 7800.0, 5000.0, 0.1);
+        let f_hg = flaprismn_belytschko_hex8(&v, 1.0, 7800.0, 5000.0, 0.1);
         for node in &f_hg {
             assert!(node[0].abs() < 1e-10);
             assert!(node[1].abs() < 1e-10);

@@ -161,12 +161,20 @@ fn apply_ease(v: f64, high: f64, low: f64) -> f64 {
     let mut out = v;
     if high != 0.0 && v > 0.5 {
         let t = (v - 0.5) * 2.0;
-        let p = if high > 0.0 { 1.0 + high * 2.0 } else { 1.0 / (1.0 - high * 2.0) };
+        let p = if high > 0.0 {
+            1.0 + high * 2.0
+        } else {
+            1.0 / (1.0 - high * 2.0)
+        };
         out = 0.5 + 0.5 * t.powf(p);
     }
     if low != 0.0 && v < 0.5 {
         let t = v * 2.0;
-        let p = if low > 0.0 { 1.0 + low * 2.0 } else { 1.0 / (1.0 - low * 2.0) };
+        let p = if low > 0.0 {
+            1.0 + low * 2.0
+        } else {
+            1.0 / (1.0 - low * 2.0)
+        };
         out = 0.5 * t.powf(p);
     }
     out

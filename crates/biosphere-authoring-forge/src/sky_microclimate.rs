@@ -47,7 +47,11 @@ pub fn evaluate_spectral_sky_dome_and_polarization_zero_heap(
     let v_len = (view_dir[0] * view_dir[0] + view_dir[1] * view_dir[1] + view_dir[2] * view_dir[2])
         .sqrt()
         .max(1e-6);
-    let v = [view_dir[0] / v_len, view_dir[1] / v_len, view_dir[2] / v_len];
+    let v = [
+        view_dir[0] / v_len,
+        view_dir[1] / v_len,
+        view_dir[2] / v_len,
+    ];
 
     let cos_gamma = (s[0] * v[0] + s[1] * v[1] + s[2] * v[2]).clamp(-1.0, 1.0);
     let sin_gamma_sq = (1.0 - cos_gamma * cos_gamma).max(0.0);
@@ -55,7 +59,8 @@ pub fn evaluate_spectral_sky_dome_and_polarization_zero_heap(
     // Relative optical air mass (Kasten-Young approximation) for sun and view ray
     let sun_elev_sin = s[1].max(-0.15);
     let view_elev_sin = v[1].max(0.03);
-    let air_mass_sun = 1.0 / (sun_elev_sin.max(0.02) + 0.15 * (sun_elev_sin.max(0.0) * 57.3 + 3.885).powf(-1.253));
+    let air_mass_sun =
+        1.0 / (sun_elev_sin.max(0.02) + 0.15 * (sun_elev_sin.max(0.0) * 57.3 + 3.885).powf(-1.253));
     let air_mass_view = 1.0 / view_elev_sin;
     let turbidity = aerosol_turbidity.clamp(1.0, 12.0);
     let ozone_scale = (ozone_dobson_units.clamp(150.0, 500.0)) / 300.0;
@@ -68,7 +73,8 @@ pub fn evaluate_spectral_sky_dome_and_polarization_zero_heap(
     let rayleigh_phase = 0.75 * (1.0 + cos_gamma * cos_gamma);
     // Henyey-Greenstein Mie forward-scattering phase function (g = 0.78)
     let g = 0.78f32;
-    let mie_phase = (1.0 - g * g) / (4.0 * core::f32::consts::PI * (1.0 + g * g - 2.0 * g * cos_gamma).powf(1.5));
+    let mie_phase = (1.0 - g * g)
+        / (4.0 * core::f32::consts::PI * (1.0 + g * g - 2.0 * g * cos_gamma).powf(1.5));
 
     let mut bands = [0.0f32; 6];
     let daylight_gate = ((s[1] + 0.12) / 0.22).clamp(0.002, 1.0);
@@ -184,8 +190,11 @@ pub fn evaluate_topographic_microclimate_zero_heap(
 
     // Penman-Monteith evapotranspiration cooling inside moist, high-LAI forest gullies
     let evap_cooling_c = if is_daytime {
-        (canopy_lai.clamp(0.0, 7.0) * 0.65 * soil_moisture.clamp(0.0, 1.0) * (1.0 - ambient_rh.clamp(0.1, 0.98)))
-            .clamp(0.0, 6.5)
+        (canopy_lai.clamp(0.0, 7.0)
+            * 0.65
+            * soil_moisture.clamp(0.0, 1.0)
+            * (1.0 - ambient_rh.clamp(0.1, 0.98)))
+        .clamp(0.0, 6.5)
     } else {
         0.0
     };
@@ -249,14 +258,19 @@ mod tests {
         let sun = [0.0, 1.0, 0.0]; // Zenith sun
         let view_90 = [1.0, 0.05, 0.0]; // 90 deg from zenith
         let view_0 = [0.0, 1.0, 0.0]; // Looking straight at sun
-        let sample_90 = evaluate_spectral_sky_dome_and_polarization_zero_heap(sun, view_90, 2.0, 300.0);
-        let sample_0 = evaluate_spectral_sky_dome_and_polarization_zero_heap(sun, view_0, 2.0, 300.0);
+        let sample_90 =
+            evaluate_spectral_sky_dome_and_polarization_zero_heap(sun, view_90, 2.0, 300.0);
+        let sample_0 =
+            evaluate_spectral_sky_dome_and_polarization_zero_heap(sun, view_0, 2.0, 300.0);
         assert!(
             sample_90.degree_of_linear_polarization > 0.65,
             "Rayleigh polarization must peak orthogonal to sun direction for arthropod sky-compass"
         );
         assert!(sample_0.degree_of_linear_polarization < 0.05);
-        assert!(sample_90.spectral_bands_w_m2_sr[1] > sample_90.spectral_bands_w_m2_sr[3], "clear sky blue > red");
+        assert!(
+            sample_90.spectral_bands_w_m2_sr[1] > sample_90.spectral_bands_w_m2_sr[3],
+            "clear sky blue > red"
+        );
 
         // Nighttime valley floor vs. exposed ridge at +2.5°C regional air temperature
         let valley_night = evaluate_topographic_microclimate_zero_heap(

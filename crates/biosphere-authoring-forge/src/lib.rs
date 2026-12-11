@@ -98,130 +98,127 @@ pub mod taxa_catalog_compiler;
 pub mod wind_pressure_fsi;
 
 pub use arthropod::{
-    evaluate_arthropod_gait_zero_heap, synthesize_cuticle_emf_field_zero_heap, ArthropodBodyPlan,
-    ArthropodGaitError, CuticleEmfSpectralCell, CuticleOpticalError, CuticleOpticalProfile,
-    ExoskeletonJointKind, ExoskeletonJointLimit, ExoskeletonSegment,
+    ArthropodBodyPlan, ArthropodGaitError, CuticleEmfSpectralCell, CuticleOpticalError,
+    CuticleOpticalProfile, ExoskeletonJointKind, ExoskeletonJointLimit, ExoskeletonSegment,
+    evaluate_arthropod_gait_zero_heap, synthesize_cuticle_emf_field_zero_heap,
 };
 pub use atmo_electricity_aeolian::{
+    AeolianSaltationCell, AtmoElectroFieldCell, AtmoOpticsWavefront, DustDevilVortex,
     eval_atmo_electro_field_cell, eval_atmo_optics_wavefront, sample_dust_devil_wind_and_dp,
-    step_aeolian_saltation_field, AeolianSaltationCell, AtmoElectroFieldCell, AtmoOpticsWavefront,
-    DustDevilVortex,
+    step_aeolian_saltation_field,
 };
 pub use bio_acoustics::{
-    eval_acoustic_refraction_loss_db, step_bio_acoustic_emitters, AcousticRayProfile,
-    BioAcousticEmitter,
+    AcousticRayProfile, BioAcousticEmitter, eval_acoustic_refraction_loss_db,
+    step_bio_acoustic_emitters,
 };
 pub use biosphere_horizons::{
-    eval_brewster_polarization_and_nocturnal_sky, eval_underwater_cdom_and_snell_window,
-    step_eucalypt_bvoc_blue_haze, step_hygromorph_bilayers, step_wet_sand_dilatancy,
     BrewsterNocturnalSky, BvocBlueHazeCell, HygromorphBilayerOrgan, PlantElectrophysNode,
     ThermalFrostRockCell, UnderwaterBioOpticsCell, WetSandDilatancyCell,
+    eval_brewster_polarization_and_nocturnal_sky, eval_underwater_cdom_and_snell_window,
+    step_eucalypt_bvoc_blue_haze, step_hygromorph_bilayers, step_wet_sand_dilatancy,
 };
 pub use botanical_junction::{
-    compute_pipe_model_radii_zero_heap, evaluate_botanical_growth, weld_multi_junction,
     BotanicalGrowthResult, BotanicalLimits, BotanicalOrgan, BotanicalRecipe, BotanicalSolvedNode,
     ChildBranchAttachment, MultiJunctionBudget, MultiJunctionError, MultiJunctionSpec,
-    WeldedMultiJunctionMesh,
+    WeldedMultiJunctionMesh, compute_pipe_model_radii_zero_heap, evaluate_botanical_growth,
+    weld_multi_junction,
 };
 pub use botanical_morph_hydraulics::{
-    eval_prospect_leaf_emf_bands, evaluate_vogel_phyllotaxis_and_vernation_zero_heap,
-    step_xylem_cavitation_and_wilt, BarkRhytidomePatch, LeafSpectralPigments,
-    PhyllotaxisPrimordium, PulvinusMotorJoint, XylemHydraulicNode, GOLDEN_ANGLE_RAD,
+    BarkRhytidomePatch, GOLDEN_ANGLE_RAD, LeafSpectralPigments, PhyllotaxisPrimordium,
+    PulvinusMotorJoint, XylemHydraulicNode, eval_prospect_leaf_emf_bands,
+    evaluate_vogel_phyllotaxis_and_vernation_zero_heap, step_xylem_cavitation_and_wilt,
 };
 pub use capillary_intertidal::{
-    step_dinoflagellate_bioluminescence, step_water_strider_meniscus, CapillaryMeniscusLeg,
-    DinoflagellateWakeCell, IntertidalZonationCell, SplashCrownEvent, ViscidSilkCaptureStrand,
+    CapillaryMeniscusLeg, DinoflagellateWakeCell, IntertidalZonationCell, SplashCrownEvent,
+    ViscidSilkCaptureStrand, step_dinoflagellate_bioluminescence, step_water_strider_meniscus,
 };
 pub use containers_10d_m64::{
-    inspect_holographic_10d_v2, project_metres_f32_checked,
-    replace_10d_section_preserving_holo_v2, Holographic10dEditLimits, Holographic10dInspection,
-    SectionSpan10d, TerrainFalloff, TerrainOperation, TerrainStrokeDraft,
+    Holographic10dEditLimits, Holographic10dInspection, SectionSpan10d, TerrainFalloff,
+    TerrainOperation, TerrainStrokeDraft, inspect_holographic_10d_v2, project_metres_f32_checked,
+    replace_10d_section_preserving_holo_v2,
 };
 pub use corridor_continuum_e64::{
-    crc32c_castagnoli, crc32c_castagnoli_update, hilbert_to_xy, xy_to_hilbert,
     ContinuumExplorationSession, CorridorSiteNode, E64ChunkDirectoryEntry, E64Header,
     E64HoloRecord, E64LutEntry, E64PointRecord, ExplorationCameraMode, ExplorationMode,
     ExplorationTelemetrySnapshot, ExplorationTickInput, LoupeDissectionState,
     RegionalCorridorWorld, SoilLayerParameters, SoilProfile, SpecimenLoupeDissection,
     SpecimenOrganPart, StreamingChunkSlot, StudySiteDescriptor, SurfaceMaterialKind, TerrainLod,
+    crc32c_castagnoli, crc32c_castagnoli_update, hilbert_to_xy, xy_to_hilbert,
 };
 pub use ecological_persistence::{
-    step_pelage_debris_and_epizoochory, step_plant_wound_kino_and_galls,
-    step_vegetation_trampling, PelageDebrisAttachment, PlantWoundKinoGall,
-    TramplingPersistenceCell,
+    PelageDebrisAttachment, PlantWoundKinoGall, TramplingPersistenceCell,
+    step_pelage_debris_and_epizoochory, step_plant_wound_kino_and_galls, step_vegetation_trampling,
 };
 pub use fauna_flora_extensions::{
-    evaluate_fauna_cpg_locomotion_zero_heap, evaluate_isochoric_muscle_belly_deformation,
-    evaluate_pelage_plumage_hydro_thermal_response, evaluate_root_buttress_and_epiphyte_ecology,
-    evaluate_undulatory_spine_curvature, CoatSurfaceResponse, FaunaCpgKinematicFrame,
-    FaunaGaitArchetype, IsochoricMuscleBellyState, RootButtressEpiphyteReport,
+    CoatSurfaceResponse, FaunaCpgKinematicFrame, FauprismitArchetype, IsochoricMuscleBellyState,
+    RootButtressEpiphyteReport, evaluate_fauna_cpg_locomotion_zero_heap,
+    evaluate_isochoric_muscle_belly_deformation, evaluate_pelage_plumage_hydro_thermal_response,
+    evaluate_root_buttress_and_epiphyte_ecology, evaluate_undulatory_spine_curvature,
 };
 pub use fauna_physio_sensory::{
-    eval_bio_adhesive_pad_capacity, eval_quantum_and_emf_receptors, step_fauna_respiration,
-    step_vascular_thermoregulation_lwir, BioAdhesivePadContact, FaunaRespirationState,
-    HydrostatSegment, QuantumSensoryReceptor, VascularThermoZone,
+    BioAdhesivePadContact, FaunaRespirationState, HydrostatSegment, QuantumSensoryReceptor,
+    VascularThermoZone, eval_bio_adhesive_pad_capacity, eval_quantum_and_emf_receptors,
+    step_fauna_respiration, step_vascular_thermoregulation_lwir,
 };
 pub use funga_mycelium::{
-    evaluate_fungal_wood_decay_modulus, step_mycelium_foraging_and_anastomosis_zero_heap,
     FungalEcologicalGuild, FungalFruitingBodySpec, HymenophoreMorphology, HyphalEdge, HyphalNode,
-    MyceliumNetworkReceipt, MycorrhizalAttractor, MAX_HYPHAL_EDGES, MAX_HYPHAL_NODES,
-    MAX_MYCORRHIZAL_ATTRACTORS,
+    MAX_HYPHAL_EDGES, MAX_HYPHAL_NODES, MAX_MYCORRHIZAL_ATTRACTORS, MyceliumNetworkReceipt,
+    MycorrhizalAttractor, evaluate_fungal_wood_decay_modulus,
+    step_mycelium_foraging_and_anastomosis_zero_heap,
 };
 pub use funga_slime_lichen::{
-    step_fairy_ring_and_lichen_grid, step_physarum_network, step_splash_cup_peridioles,
-    FungalVocLichenCell, PhysarumVeinEdge, SplashCupPeridiole,
+    FungalVocLichenCell, PhysarumVeinEdge, SplashCupPeridiole, step_fairy_ring_and_lichen_grid,
+    step_physarum_network, step_splash_cup_peridioles,
 };
 pub use hydro_surface_coupling::{
+    PorousMaterialClass, PorousWettingOpticalResult, ShallowWaterObstacleReport,
     evaluate_shallow_water_obstacle_interaction_zero_heap,
-    evaluate_washburn_porous_wetting_and_optics, PorousMaterialClass, PorousWettingOpticalResult,
-    ShallowWaterObstacleReport,
+    evaluate_washburn_porous_wetting_and_optics,
 };
 pub use hydrometeor_cryosphere::{
-    evaluate_hydrometeor_cryosphere_effects_zero_heap, CryosphereAssetEffects, HydrometeorState,
-    NakayaCrystalHabit,
+    CryosphereAssetEffects, HydrometeorState, NakayaCrystalHabit,
+    evaluate_hydrometeor_cryosphere_effects_zero_heap,
 };
 pub use ik_contact::{
-    solve_arthropod_terrain_ik_batch_zero_heap, solve_terrain_foot_contact_zero_heap,
     FootContactTarget, IkContactError, IkContactResult, LimbChainSpec,
+    solve_arthropod_terrain_ik_batch_zero_heap, solve_terrain_foot_contact_zero_heap,
 };
 pub use pedology_thixotropy::{
-    step_desiccation_fracture_network, step_thixotropic_mire_contact, BioturbationAgent,
-    DesiccationCrackNode, ThixotropicSoilCell,
+    BioturbationAgent, DesiccationCrackNode, ThixotropicSoilCell,
+    step_desiccation_fracture_network, step_thixotropic_mire_contact,
 };
 pub use pyro_botany::{
-    evaluate_pyrocumulus_column_zero_heap, step_pyro_botany_stems, step_serotinous_follicles,
     PyroBotanyStemState, PyroPlumeColumn, SerotinousFolliclePod,
+    evaluate_pyrocumulus_column_zero_heap, step_pyro_botany_stems, step_serotinous_follicles,
 };
 pub use sector_scene_holosonic::{
-    emit_sonic_token, synthesize_biome_pbr_maps, AcousticGuildBand, AcousticStemEmitter,
-    ArchetypeRefEntry, BandOccupancyCollision, BiomeSurfaceMaterialKind,
-    BiosphereHolosonicSoundscape, BiospherePackStreamer, BiosphereSectorSceneGraph,
-    ChunkHydrationEntry, CullFrustum, HydrationChunkState, HydrationReceipt,
-    PhysiologicalOverrideRecord, ProceduralPbrMaterialSet, SonicTokenPacket,
+    AcousticGuildBand, AcousticStemEmitter, ArchetypeRefEntry, BandOccupancyCollision,
+    BiomeSurfaceMaterialKind, BiosphereHolosonicSoundscape, BiospherePackStreamer,
+    BiosphereSectorSceneGraph, ChunkHydrationEntry, CullFrustum, HydrationChunkState,
+    HydrationReceipt, PhysiologicalOverrideRecord, ProceduralPbrMaterialSet, SonicTokenPacket,
     SoundscapeEnvironmentState, SoundscapeMixSummary, StreamPriorityTier, TransformInstance6Dof,
-    VisibleInstanceDraw,
+    VisibleInstanceDraw, emit_sonic_token, synthesize_biome_pbr_maps,
 };
 pub use skeletal_admission::{
-    normalize_skin_weights_checked, remap_skin_weights_by_lineage_zero_heap,
-    validate_skin_weights, AdmittedSkl2Rig, BarycentricUvEnthesis, JointLimitSpec,
-    LimitEnforcementMode, MorphCategory, MorphTargetDescriptor, PgaMotor6Dof,
-    RetinacularPulleySpec, SkeletalAdmissionError, SkeletalHierarchyValidator, SkinWeight4,
-    MAX_SKL_JOINTS,
+    AdmittedSkl2Rig, BarycentricUvEnthesis, JointLimitSpec, LimitEnforcementMode, MAX_SKL_JOINTS,
+    MorphCategory, MorphTargetDescriptor, PgaMotor6Dof, RetinacularPulleySpec,
+    SkeletalAdmissionError, SkeletalHierarchyValidator, SkinWeight4,
+    normalize_skin_weights_checked, remap_skin_weights_by_lineage_zero_heap, validate_skin_weights,
 };
 pub use sky_microclimate::{
+    SpectralSkySample, TopographicMicroclimateReport,
     evaluate_spectral_sky_dome_and_polarization_zero_heap,
-    evaluate_topographic_microclimate_zero_heap, SpectralSkySample, TopographicMicroclimateReport,
+    evaluate_topographic_microclimate_zero_heap,
 };
 pub use taxa_catalog_compiler::{
-    build_default_review_checklist, compile_fauna_catalog_manifest,
-    compile_flora_catalog_manifest, fnv1a_64, parse_fauna_catalog_json, parse_flora_catalog_json,
-    verify_species_authored_review, AuthoredReviewVerificationReport, CompiledTaxonCatalog,
-    FaunaTaxonManifestEntry, FloraTaxonManifestEntry, SpeciesAuthoredReviewChecklist,
-    TaxonBiophysicalProfile, TaxonKingdom,
+    AuthoredReviewVerificationReport, CompiledTaxonCatalog, FaunaTaxonManifestEntry,
+    FloraTaxonManifestEntry, SpeciesAuthoredReviewChecklist, TaxonBiophysicalProfile, TaxonKingdom,
+    build_default_review_checklist, compile_fauna_catalog_manifest, compile_flora_catalog_manifest,
+    fnv1a_64, parse_fauna_catalog_json, parse_flora_catalog_json, verify_species_authored_review,
 };
 pub use wind_pressure_fsi::{
+    HierarchicalFloraWindResponse, LocalWindPressureField, WindWakeObstacle,
     evaluate_3d_wind_pressure_field_zero_heap, evaluate_fauna_wind_posture_compensation,
     evaluate_hierarchical_flora_wind_response, evaluate_honami_meadow_wave_at,
-    evaluate_surface_pressure_coefficient_cp, HierarchicalFloraWindResponse,
-    LocalWindPressureField, WindWakeObstacle,
+    evaluate_surface_pressure_coefficient_cp,
 };

@@ -30,11 +30,19 @@ pub struct Magic {
 impl Magic {
     /// Normalised build engine hinted by `program`/`ts-program`, falling back to `% !BIB program`.
     pub fn engine_hint(&self) -> Option<&str> {
-        let raw = self.program.as_deref().or(self.bibliography.as_deref())?.trim();
+        let raw = self
+            .program
+            .as_deref()
+            .or(self.bibliography.as_deref())?
+            .trim();
         if raw.is_empty() {
             return None;
         }
-        let mut name = raw.split_whitespace().next().unwrap_or(raw).to_ascii_lowercase();
+        let mut name = raw
+            .split_whitespace()
+            .next()
+            .unwrap_or(raw)
+            .to_ascii_lowercase();
         if name.ends_with(".exe") {
             name.truncate(name.len() - ".exe".len());
         }
@@ -56,7 +64,12 @@ impl Magic {
 pub fn parse(src: &str) -> Magic {
     let mut magic = Magic::default();
     let mut bytes = 0usize;
-    for (i, raw) in src.strip_prefix('\u{feff}').unwrap_or(src).lines().enumerate() {
+    for (i, raw) in src
+        .strip_prefix('\u{feff}')
+        .unwrap_or(src)
+        .lines()
+        .enumerate()
+    {
         if i >= MAX_LINES || bytes >= MAX_BYTES {
             break;
         }
@@ -80,7 +93,9 @@ pub fn parse(src: &str) -> Magic {
 fn directive(line: &str) -> Option<(String, String, bool)> {
     let rest = line.strip_prefix('%')?.trim_start();
     let rest = rest.strip_prefix('!')?.trim_start();
-    let name_len = rest.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(rest.len());
+    let name_len = rest
+        .find(|c: char| !c.is_ascii_alphabetic())
+        .unwrap_or(rest.len());
     let (name, kv) = rest.split_at(name_len);
     let is_bib = match name.to_ascii_lowercase().as_str() {
         "tex" => false,
@@ -115,7 +130,11 @@ fn assign(m: &mut Magic, key: &str, value: &str, is_bib: bool) {
             return;
         }
     };
-    *slot = if value.is_empty() { None } else { Some(value.to_string()) };
+    *slot = if value.is_empty() {
+        None
+    } else {
+        Some(value.to_string())
+    };
 }
 
 fn floor_boundary(s: &str, limit: usize) -> usize {
@@ -132,7 +151,9 @@ mod tests {
 
     #[test]
     fn tex_directives() {
-        let m = parse("% !TeX program = xelatex\n% !TeX root = main.tex\n% !TeX encoding = UTF-8\n% !TeX jobname = draft\n% !TeX spellcheck = en_US\n\\documentclass{article}\n");
+        let m = parse(
+            "% !TeX program = xelatex\n% !TeX root = main.tex\n% !TeX encoding = UTF-8\n% !TeX jobname = draft\n% !TeX spellcheck = en_US\n\\documentclass{article}\n",
+        );
         assert_eq!(m.program.as_deref(), Some("xelatex"));
         assert_eq!(m.root.as_deref(), Some("main.tex"));
         assert_eq!(m.encoding.as_deref(), Some("UTF-8"));

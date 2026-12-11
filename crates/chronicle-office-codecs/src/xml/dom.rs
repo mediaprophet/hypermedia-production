@@ -192,7 +192,11 @@ impl fmt::Display for XmlParseError {
             XmlParseError::UnexpectedEof => write!(f, "unexpected end of XML document"),
             XmlParseError::MalformedTag => write!(f, "malformed XML tag"),
             XmlParseError::MismatchedTag { expected, found } => {
-                write!(f, "mismatched XML closing tag: expected {}, found {}", expected, found)
+                write!(
+                    f,
+                    "mismatched XML closing tag: expected {}, found {}",
+                    expected, found
+                )
             }
         }
     }
@@ -315,7 +319,10 @@ fn parse_element(
                 if chars.peek().map(|&(_, c)| c) == Some('=') {
                     chars.next();
                     skip_whitespace(chars, input);
-                    let quote = chars.next().map(|(_, c)| c).ok_or(XmlParseError::UnexpectedEof)?;
+                    let quote = chars
+                        .next()
+                        .map(|(_, c)| c)
+                        .ok_or(XmlParseError::UnexpectedEof)?;
                     if quote == '"' || quote == '\'' {
                         let mut val = String::new();
                         while let Some((_, c)) = chars.next() {

@@ -61,7 +61,12 @@ pub fn noise(seed: u64, a: u64, b: u64, c: u64) -> f64 {
 pub fn seg_cubic(sp: &SubPath, i: usize) -> CubicBez {
     let c = sp.segment(i);
     if sp.segment_is_line(i) {
-        CubicBez::new(c.p0, c.p0.lerp(c.p3, 1.0 / 3.0), c.p0.lerp(c.p3, 2.0 / 3.0), c.p3)
+        CubicBez::new(
+            c.p0,
+            c.p0.lerp(c.p3, 1.0 / 3.0),
+            c.p0.lerp(c.p3, 2.0 / 3.0),
+            c.p3,
+        )
     } else {
         c
     }
@@ -80,20 +85,12 @@ pub fn catmull_rom(pts: &[Point], closed: bool, tension: f64) -> SubPath {
     let anchors = (0..n)
         .map(|i| {
             let prev = if i == 0 {
-                if closed {
-                    pts[n - 1]
-                } else {
-                    pts[0]
-                }
+                if closed { pts[n - 1] } else { pts[0] }
             } else {
                 pts[i - 1]
             };
             let next = if i == n - 1 {
-                if closed {
-                    pts[0]
-                } else {
-                    pts[n - 1]
-                }
+                if closed { pts[0] } else { pts[n - 1] }
             } else {
                 pts[i + 1]
             };
@@ -105,7 +102,11 @@ pub fn catmull_rom(pts: &[Point], closed: bool, tension: f64) -> SubPath {
 }
 
 /// Non-linear path mapping subdividing segments into pieces of at most `max_piece` length.
-pub fn map_nonlinear(path: &vector_locus_geometry::PathData, max_piece: f64, f: impl Fn(Point) -> Point) -> vector_locus_geometry::PathData {
+pub fn map_nonlinear(
+    path: &vector_locus_geometry::PathData,
+    max_piece: f64,
+    f: impl Fn(Point) -> Point,
+) -> vector_locus_geometry::PathData {
     let max_piece = max_piece.max(1e-3);
     let mut subs = Vec::with_capacity(path.subpaths.len());
     for sp in &path.subpaths {
@@ -153,7 +154,10 @@ pub fn map_nonlinear(path: &vector_locus_geometry::PathData, max_piece: f64, f: 
                 }
             }
         }
-        let anchors = res.into_iter().map(|a| Anchor::with_handles(a.p, a.h_in, a.h_out)).collect();
+        let anchors = res
+            .into_iter()
+            .map(|a| Anchor::with_handles(a.p, a.h_in, a.h_out))
+            .collect();
         subs.push(SubPath::new(anchors, sp.closed));
     }
     vector_locus_geometry::PathData::new(subs)

@@ -405,7 +405,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `aref_inst_crown_over_500k_effective_tris_reduces_to_lod5_within_2_percent_silhouette` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3558` | - |  |
 | `disconnected_canopy_mesh_classifies_stems_vs_cards_and_preserves_uv_quadrants` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3613` | computational geometry |  |
 | `host_op_seals_10d_holo_from_aref_inst_tensor_population` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3675` | - |  |
-| `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:241` | 3d | Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Naga |
+| `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:241` | 3d | Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism |
 | `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:266` | - |  |
 | `impl TextureRgba8::sample_bilinear` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:331` | - |  |
 | `impl OrganMaterialEmf::from_biophysics` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:370` | - | Construct a constitutive biophysical leaf material directly from [`LeafOpticalBiophysicsParams`]. |
@@ -482,7 +482,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `phyllotactic_instances` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3873` | - |  |
 | `two_level_bvh_supports_250k_instances_2m_tris_under_50_mib_and_bakes_500k_crown` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3911` | - |  |
 | `lifts_legacy_material_limits_and_distinguishes_epistemic_srgb_uplift` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4026` | - |  |
-| `wgsl_rayquery_impostor_baker_validates_with_naga` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4146` | - |  |
+| `wgsl_rayquery_impostor_baker_validates_with_prism` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4146` | - |  |
 | `impl AssetHost<'_>::export_step_ap242_brep` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:26` | - |  |
 | `impl AssetHost<'_>::step_cad_brep` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:100` | - |  |
 | `read_step_handle_mesh` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:170` | computational geometry |  |

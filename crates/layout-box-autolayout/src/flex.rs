@@ -28,7 +28,14 @@ pub fn main_offsets(align: MainAlign, inner: f64, total: f64, n: usize, gap: f64
         MainAlign::Min => (0.0, gap),
         MainAlign::Center => ((free - gaps) / 2.0, gap),
         MainAlign::Max => (free - gaps, gap),
-        MainAlign::SpaceBetween => (0.0, if n > 1 { (free / (n - 1) as f64).max(0.0) } else { 0.0 }),
+        MainAlign::SpaceBetween => (
+            0.0,
+            if n > 1 {
+                (free / (n - 1) as f64).max(0.0)
+            } else {
+                0.0
+            },
+        ),
         MainAlign::SpaceAround => {
             let g = (free / k).max(0.0);
             (g / 2.0, g)
@@ -47,10 +54,18 @@ pub fn distribute(items: &mut [FlexItem], mut open: Vec<usize>, mut free: f64) {
         let share = free / open.len() as f64;
         let sized: Vec<(usize, f64)> = open
             .iter()
-            .filter_map(|&i| items.get(i).map(|it| (i, clamp_size(share, it.min_main, it.max_main))))
+            .filter_map(|&i| {
+                items
+                    .get(i)
+                    .map(|it| (i, clamp_size(share, it.min_main, it.max_main)))
+            })
             .collect();
         let violation: f64 = sized.iter().map(|(_, v)| v - share).sum();
-        let frozen = |v: f64| violation.abs() < 1e-9 || (violation > 0.0 && v > share + 1e-9) || (violation < 0.0 && v < share - 1e-9);
+        let frozen = |v: f64| {
+            violation.abs() < 1e-9
+                || (violation > 0.0 && v > share + 1e-9)
+                || (violation < 0.0 && v < share - 1e-9)
+        };
         for (i, v) in &sized {
             if frozen(*v) {
                 if let Some(it) = items.get_mut(*i) {
@@ -60,14 +75,26 @@ pub fn distribute(items: &mut [FlexItem], mut open: Vec<usize>, mut free: f64) {
             }
         }
         free = free.max(0.0);
-        open = sized.into_iter().filter(|(_, v)| !frozen(*v)).map(|(i, _)| i).collect();
+        open = sized
+            .into_iter()
+            .filter(|(_, v)| !frozen(*v))
+            .map(|(i, _)| i)
+            .collect();
     }
 }
 
 pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f64) -> (f64, f64) {
     let horizontal = frame.direction == LayoutDirection::Horizontal;
-    let hug_main = if horizontal { frame.sizing_h == SizingMode::Hug } else { frame.sizing_v == SizingMode::Hug };
-    let hug_cross = if horizontal { frame.sizing_v == SizingMode::Hug } else { frame.sizing_h == SizingMode::Hug };
+    let hug_main = if horizontal {
+        frame.sizing_h == SizingMode::Hug
+    } else {
+        frame.sizing_v == SizingMode::Hug
+    };
+    let hug_cross = if horizontal {
+        frame.sizing_v == SizingMode::Hug
+    } else {
+        frame.sizing_h == SizingMode::Hug
+    };
 
     let pt = frame.padding.top;
     let pr = frame.padding.right;
@@ -77,10 +104,22 @@ pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
     let pad_main = if horizontal { pl + pr } else { pt + pb };
     let pad_cross = if horizontal { pt + pb } else { pl + pr };
 
-    let mut inner_main_avail = if horizontal { available_w - pad_main } else { available_h - pad_main };
-    let mut inner_cross_avail = if horizontal { available_h - pad_cross } else { available_w - pad_cross };
-    if inner_main_avail < 0.0 { inner_main_avail = 0.0; }
-    if inner_cross_avail < 0.0 { inner_cross_avail = 0.0; }
+    let mut inner_main_avail = if horizontal {
+        available_w - pad_main
+    } else {
+        available_h - pad_main
+    };
+    let mut inner_cross_avail = if horizontal {
+        available_h - pad_cross
+    } else {
+        available_w - pad_cross
+    };
+    if inner_main_avail < 0.0 {
+        inner_main_avail = 0.0;
+    }
+    if inner_cross_avail < 0.0 {
+        inner_cross_avail = 0.0;
+    }
 
     let mut items = Vec::new();
     let flow_indices: Vec<usize> = frame
@@ -94,7 +133,11 @@ pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
     for &idx in &flow_indices {
         let child = &frame.children[idx];
         let (cw, ch) = (child.rect.width, child.rect.height);
-        let (sm, sc) = if horizontal { (child.sizing_h, child.sizing_v) } else { (child.sizing_v, child.sizing_h) };
+        let (sm, sc) = if horizontal {
+            (child.sizing_h, child.sizing_v)
+        } else {
+            (child.sizing_v, child.sizing_h)
+        };
         let (min_main, max_main, min_cross, max_cross) = if horizontal {
             (child.min_w, child.max_w, child.min_h, child.max_h)
         } else {
@@ -206,8 +249,16 @@ pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
     let total_lines_c = line_extents.iter().map(|l| l.1).sum::<f64>()
         + cross_gap * lines.len().saturating_sub(1) as f64;
 
-    let final_inner_main = if hug_main { max_line_m } else { inner_main_avail };
-    let final_inner_cross = if hug_cross { total_lines_c } else { inner_cross_avail };
+    let final_inner_main = if hug_main {
+        max_line_m
+    } else {
+        inner_main_avail
+    };
+    let final_inner_cross = if hug_cross {
+        total_lines_c
+    } else {
+        inner_cross_avail
+    };
 
     // Positioning
     let mut cross_cursor = if horizontal { pt } else { pl };
@@ -220,7 +271,14 @@ pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
             ContentAlign::Min => (0.0, cross_gap),
             ContentAlign::Center => ((free_c - cross_gap * (n_lines - 1) as f64) * 0.5, cross_gap),
             ContentAlign::Max => (free_c - cross_gap * (n_lines - 1) as f64, cross_gap),
-            ContentAlign::SpaceBetween => (0.0, if n_lines > 1 { free_c / (n_lines - 1) as f64 } else { 0.0 }),
+            ContentAlign::SpaceBetween => (
+                0.0,
+                if n_lines > 1 {
+                    free_c / (n_lines - 1) as f64
+                } else {
+                    0.0
+                },
+            ),
             ContentAlign::SpaceAround => {
                 let g = free_c / n_lines as f64;
                 (g * 0.5, g)
@@ -237,7 +295,8 @@ pub fn solve_flex(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
 
     for (li, line) in lines.iter().enumerate() {
         let (used_m, line_c) = line_extents.get(li).copied().unwrap_or((0.0, 0.0));
-        let (mut main_pos, step_gap) = main_offsets(frame.main_align, final_inner_main, used_m, line.len(), gap);
+        let (mut main_pos, step_gap) =
+            main_offsets(frame.main_align, final_inner_main, used_m, line.len(), gap);
         main_pos += if horizontal { pl } else { pt };
 
         for &i in line {

@@ -117,7 +117,8 @@ pub fn newton_step(mesh: &mut ClothMesh, settings: &NewtonSettings) -> NewtonMet
         let mut res_sq = 0.0f64;
         for i in 0..n {
             if mesh.pins[i].is_none() {
-                res_sq += g[3 * i] * g[3 * i] + g[3 * i + 1] * g[3 * i + 1] + g[3 * i + 2] * g[3 * i + 2];
+                res_sq +=
+                    g[3 * i] * g[3 * i] + g[3 * i + 1] * g[3 * i + 1] + g[3 * i + 2] * g[3 * i + 2];
             }
         }
         let res_norm = res_sq.sqrt();
@@ -141,14 +142,22 @@ pub fn newton_step(mesh: &mut ClothMesh, settings: &NewtonSettings) -> NewtonMet
             }
         }
 
-        let mut z: Vec<f64> = r.iter().enumerate().map(|(idx, &rv)| rv / h_diag[idx].max(1e-6)).collect();
+        let mut z: Vec<f64> = r
+            .iter()
+            .enumerate()
+            .map(|(idx, &rv)| rv / h_diag[idx].max(1e-6))
+            .collect();
         let mut p = z.clone();
         let mut rz = dot_vec(&r, &z);
 
         for _pcg in 0..settings.max_pcg_iters {
             metrics.pcg_iters += 1;
             // Matrix-vector multiply approx: Ap ~ H_diag * p
-            let ap: Vec<f64> = p.iter().enumerate().map(|(idx, &pv)| h_diag[idx] * pv).collect();
+            let ap: Vec<f64> = p
+                .iter()
+                .enumerate()
+                .map(|(idx, &pv)| h_diag[idx] * pv)
+                .collect();
             let pap = dot_vec(&p, &ap);
             if pap.abs() < 1e-18 {
                 break;
@@ -165,7 +174,11 @@ pub fn newton_step(mesh: &mut ClothMesh, settings: &NewtonSettings) -> NewtonMet
                 break;
             }
 
-            z = r.iter().enumerate().map(|(idx, &rv)| rv / h_diag[idx].max(1e-6)).collect();
+            z = r
+                .iter()
+                .enumerate()
+                .map(|(idx, &rv)| rv / h_diag[idx].max(1e-6))
+                .collect();
             let new_rz = dot_vec(&r, &z);
             let beta = new_rz / rz;
             rz = new_rz;

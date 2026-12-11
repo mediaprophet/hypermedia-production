@@ -48,7 +48,13 @@ impl NumberFormat {
                     s.clone()
                 }
             }
-            Value::Bool(b) => if *b { "TRUE".into() } else { "FALSE".into() },
+            Value::Bool(b) => {
+                if *b {
+                    "TRUE".into()
+                } else {
+                    "FALSE".into()
+                }
+            }
             Value::Error(e) => e.as_str().into(),
             Value::Number(n) => {
                 let sec = if *n < 0.0 && self.sections.len() >= 2 {
@@ -61,7 +67,8 @@ impl NumberFormat {
 
                 match sec.kind {
                     SecKind::General => render::render_general(sec, *n, 11).text,
-                    SecKind::Date => render::render_date(sec, *n, sys).map_or_else(|| "########".into(), |o| o.text),
+                    SecKind::Date => render::render_date(sec, *n, sys)
+                        .map_or_else(|| "########".into(), |o| o.text),
                     SecKind::Number => {
                         let mut out = render::render_number(sec, n.abs());
                         if *n < 0.0 && self.sections.len() < 2 {

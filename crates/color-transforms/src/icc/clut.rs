@@ -22,7 +22,10 @@ impl Clut {
     /// Builds a table from node data.
     pub fn new(grid: Vec<usize>, outputs: usize, data: Vec<f32>) -> Self {
         let inputs = grid.len();
-        assert!((1..=MAX_CHANNELS).contains(&inputs) && (1..=MAX_CHANNELS).contains(&outputs), "bad CLUT dimensions");
+        assert!(
+            (1..=MAX_CHANNELS).contains(&inputs) && (1..=MAX_CHANNELS).contains(&outputs),
+            "bad CLUT dimensions"
+        );
         let mut strides = vec![0usize; inputs];
         let mut s = outputs;
         for i in (0..inputs).rev() {
@@ -30,7 +33,13 @@ impl Clut {
             s *= grid[i].max(1);
         }
         assert_eq!(data.len(), s, "CLUT data length mismatch");
-        Clut { inputs, outputs, grid, data, strides }
+        Clut {
+            inputs,
+            outputs,
+            grid,
+            data,
+            strides,
+        }
     }
 
     /// Number of nodes in the grid.
@@ -52,7 +61,11 @@ impl Clut {
                 rem /= grid[d];
             }
             for d in 0..inputs {
-                inp[d] = if grid[d] > 1 { idx[d] as f32 / (grid[d] - 1) as f32 } else { 0.0 };
+                inp[d] = if grid[d] > 1 {
+                    idx[d] as f32 / (grid[d] - 1) as f32
+                } else {
+                    0.0
+                };
             }
             f(&inp, &mut data[node * outputs..(node + 1) * outputs]);
         }
@@ -91,7 +104,12 @@ impl Clut {
                 self.tetra(base, [s1, s2, s3], [r1, r2, r3], &mut lo[..self.outputs]);
                 if r0 > 0.0 && s0 > 0 {
                     let mut hi = [0.0f32; MAX_CHANNELS];
-                    self.tetra(base + s0, [s1, s2, s3], [r1, r2, r3], &mut hi[..self.outputs]);
+                    self.tetra(
+                        base + s0,
+                        [s1, s2, s3],
+                        [r1, r2, r3],
+                        &mut hi[..self.outputs],
+                    );
                     for (o, (l, h)) in out.iter_mut().zip(lo.iter().zip(&hi)) {
                         *o = l + (h - l) * r0;
                     }

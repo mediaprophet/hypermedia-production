@@ -3,7 +3,13 @@ use raster_selection_morphology::{Limits, try_border, try_contract, try_expand};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (width, height) = (9, 7);
     let mask: Vec<f32> = (0..width * height)
-        .map(|i| if (2..7).contains(&(i % width)) && (1..6).contains(&(i / width)) { 1.0 } else { 0.0 })
+        .map(|i| {
+            if (2..7).contains(&(i % width)) && (1..6).contains(&(i / width)) {
+                1.0
+            } else {
+                0.0
+            }
+        })
         .collect();
     let limits = Limits {
         max_pixels: 1_000,
@@ -21,4 +27,3 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(outline.len(), mask.len());
     Ok(())
 }
-

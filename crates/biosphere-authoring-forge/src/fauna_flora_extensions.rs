@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 
 /// Vertebrate and non-arthropod locomotion gait archetype.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum FaunaGaitArchetype {
+pub enum FauprismitArchetype {
     /// Lateral-sequence tetrapod walk (duty factor $\beta \approx 0.68$).
     TetrapodWalk,
     /// Diagonal-pair synchronized trot ($\beta \approx 0.48$).
@@ -61,7 +61,7 @@ pub struct FaunaCpgKinematicFrame {
 /// Evaluates zero-heap Central Pattern Generator (`CPG`) kinematics for tetrapods, saltatorial
 /// macropods (kangaroos/wallabies), undulatory movers, and flapping birds/bats.
 pub fn evaluate_fauna_cpg_locomotion_zero_heap(
-    gait: FaunaGaitArchetype,
+    gait: FauprismitArchetype,
     phase_01: f32,
     forward_speed_m_s: f32,
     hip_height_m: f32,
@@ -73,20 +73,26 @@ pub fn evaluate_fauna_cpg_locomotion_zero_heap(
     let traction = (surface_friction_mu / 0.65).clamp(0.25, 1.0);
 
     let (offsets, duty): ([f32; 4], f32) = match gait {
-        FaunaGaitArchetype::TetrapodWalk => ([0.0, 0.50, 0.25, 0.75], (0.68 / traction).clamp(0.55, 0.88)),
-        FaunaGaitArchetype::TetrapodTrot => ([0.0, 0.50, 0.50, 0.0], (0.48 / traction).clamp(0.38, 0.72)),
-        FaunaGaitArchetype::TetrapodGallop => ([0.0, 0.12, 0.55, 0.68], (0.28 / traction).clamp(0.22, 0.52)),
+        FauprismitArchetype::TetrapodWalk => {
+            ([0.0, 0.50, 0.25, 0.75], (0.68 / traction).clamp(0.55, 0.88))
+        }
+        FauprismitArchetype::TetrapodTrot => {
+            ([0.0, 0.50, 0.50, 0.0], (0.48 / traction).clamp(0.38, 0.72))
+        }
+        FauprismitArchetype::TetrapodGallop => {
+            ([0.0, 0.12, 0.55, 0.68], (0.28 / traction).clamp(0.22, 0.52))
+        }
         // Macropod hop: forelimbs [0,1] tucked during fast hopping; hindlimbs [2,3] fire in phase (0.0, 0.0)
-        FaunaGaitArchetype::MacropodSaltatorialHop => ([0.0, 0.0, 0.0, 0.0], 0.36),
-        FaunaGaitArchetype::SerpentineUndulation => ([0.0, 0.25, 0.50, 0.75], 0.95),
-        FaunaGaitArchetype::AvianWingbeat => ([0.0, 0.0, 0.5, 0.5], 0.55),
+        FauprismitArchetype::MacropodSaltatorialHop => ([0.0, 0.0, 0.0, 0.0], 0.36),
+        FauprismitArchetype::SerpentineUndulation => ([0.0, 0.25, 0.50, 0.75], 0.95),
+        FauprismitArchetype::AvianWingbeat => ([0.0, 0.0, 0.5, 0.5], 0.55),
     };
 
     let mut stance = [false; 4];
     let mut lift = [0.0f32; 4];
     for i in 0..4 {
         let lp = (p + offsets[i]).rem_euclid(1.0);
-        if gait == FaunaGaitArchetype::MacropodSaltatorialHop && i < 2 && forward_speed_m_s > 1.8 {
+        if gait == FauprismitArchetype::MacropodSaltatorialHop && i < 2 && forward_speed_m_s > 1.8 {
             // Forepaws remain off ground during bipedal hopping
             stance[i] = false;
             lift[i] = 0.65;
@@ -101,7 +107,7 @@ pub fn evaluate_fauna_cpg_locomotion_zero_heap(
     }
 
     let (heave_m, tendon_rec, tail_pitch, feather_slot) = match gait {
-        FaunaGaitArchetype::MacropodSaltatorialHop => {
+        FauprismitArchetype::MacropodSaltatorialHop => {
             // Parabolic flight apex during aerial phase, tendon stretch at mid-stance
             let is_stance = p < duty;
             let heave = if is_stance {
@@ -118,7 +124,7 @@ pub fn evaluate_fauna_cpg_locomotion_zero_heap(
             let tail = 0.38 * (2.0 * core::f32::consts::PI * p).sin();
             (heave, tendon, tail, 0.0)
         }
-        FaunaGaitArchetype::AvianWingbeat => {
+        FauprismitArchetype::AvianWingbeat => {
             let downstroke = p < duty;
             let heave = 0.08 * h * (2.0 * core::f32::consts::PI * p).cos();
             let slot_rad = if !downstroke {
@@ -127,12 +133,22 @@ pub fn evaluate_fauna_cpg_locomotion_zero_heap(
             } else {
                 0.0
             };
-            (heave, 0.15, 0.12 * (2.0 * core::f32::consts::PI * p).sin(), slot_rad)
+            (
+                heave,
+                0.15,
+                0.12 * (2.0 * core::f32::consts::PI * p).sin(),
+                slot_rad,
+            )
         }
         _ => {
             let heave = 0.06 * h * traction * (4.0 * core::f32::consts::PI * p).cos();
             let tendon = (0.22 * (forward_speed_m_s / 8.0).clamp(0.0, 1.0)).clamp(0.0, 0.25);
-            (heave, tendon, 0.05 * (2.0 * core::f32::consts::PI * p).sin(), 0.0)
+            (
+                heave,
+                tendon,
+                0.05 * (2.0 * core::f32::consts::PI * p).sin(),
+                0.0,
+            )
         }
     };
 
@@ -158,8 +174,11 @@ pub fn evaluate_undulatory_spine_curvature(
     caudal_amplification: f32,
 ) -> f32 {
     let s = s_norm.clamp(0.0, 1.0);
-    let envelope = (1.0 - caudal_amplification.clamp(0.0, 0.9)) + caudal_amplification.clamp(0.0, 0.9) * s * s;
-    let phase = 2.0 * core::f32::consts::PI * (waves_per_body_length.max(0.2) * s - wave_frequency_hz * time_sec);
+    let envelope =
+        (1.0 - caudal_amplification.clamp(0.0, 0.9)) + caudal_amplification.clamp(0.0, 0.9) * s * s;
+    let phase = 2.0
+        * core::f32::consts::PI
+        * (waves_per_body_length.max(0.2) * s - wave_frequency_hz * time_sec);
     base_amplitude_m_inv * envelope * phase.sin()
 }
 
@@ -247,11 +266,13 @@ pub fn evaluate_pelage_plumage_hydro_thermal_response(
     } else {
         1.0 - 0.55 * w
     };
-    let wind_compression = (1.0 / (1.0 + wind_dynamic_pressure_pa.max(0.0) * 0.015)).clamp(0.35, 1.0);
+    let wind_compression =
+        (1.0 / (1.0 + wind_dynamic_pressure_pa.max(0.0) * 0.015)).clamp(0.35, 1.0);
     let loft_m = (dry_coat_thickness_m.max(0.001) * piloerection * wind_compression).max(0.0005);
 
     // Water conducts heat ~24x faster than trapped air, collapsing coat insulation when wet
-    let insulation = ((loft_m / dry_coat_thickness_m.max(0.001)) * (1.0 - 0.78 * w)).clamp(0.15, 1.45);
+    let insulation =
+        ((loft_m / dry_coat_thickness_m.max(0.001)) * (1.0 - 0.78 * w)).clamp(0.15, 1.45);
     // Guard hair tips have high curvature and stay below air temperature, accreting 1.6x ambient hoar frost
     let tip_frost_m = ambient_hoar_frost_m.max(0.0) * 1.6;
 
@@ -306,8 +327,13 @@ pub fn evaluate_root_buttress_and_epiphyte_ecology(
 
     // Anisotropic fluted buttress flare: strongest along prevailing windward tension axis
     let flutes = buttress_flute_count.clamp(3, 12) as f32;
-    let wind_align = (query_azimuth_rad - prevailing_wind_azimuth_rad).cos().max(-0.3);
-    let flute_wave = (flutes * (query_azimuth_rad - prevailing_wind_azimuth_rad)).cos().max(0.0).powi(2);
+    let wind_align = (query_azimuth_rad - prevailing_wind_azimuth_rad)
+        .cos()
+        .max(-0.3);
+    let flute_wave = (flutes * (query_azimuth_rad - prevailing_wind_azimuth_rad))
+        .cos()
+        .max(0.0)
+        .powi(2);
     let buttress_r = collar_r * (1.0 + (0.55 + 0.35 * wind_align) * flute_wave);
 
     // Root-soil plate overturning resistance M_resist = weight_moment + shear_perimeter_moment
@@ -317,8 +343,9 @@ pub fn evaluate_root_buttress_and_epiphyte_ecology(
     let g = 9.80665f32;
     let plate_volume = core::f32::consts::PI * r_plate * r_plate * d_plate * 0.55;
     let weight_moment = plate_volume * rho_soil_wet * g * (0.65 * r_plate);
-    let shear_moment =
-        (2.0 * core::f32::consts::PI * r_plate * d_plate) * soil_shear_strength_pa.max(2_000.0) * r_plate;
+    let shear_moment = (2.0 * core::f32::consts::PI * r_plate * d_plate)
+        * soil_shear_strength_pa.max(2_000.0)
+        * r_plate;
     let resist_moment = weight_moment + shear_moment;
     let uprooted = applied_overturning_moment_n_m > resist_moment;
 
@@ -344,18 +371,28 @@ mod tests {
     #[test]
     fn macropod_saltatorial_hop_stores_achilles_tendon_energy_and_isochoric_muscle_bulges() {
         let hop_stance = evaluate_fauna_cpg_locomotion_zero_heap(
-            FaunaGaitArchetype::MacropodSaltatorialHop,
+            FauprismitArchetype::MacropodSaltatorialHop,
             0.18, // mid-stance
             6.5,
             0.85,
             0.75,
         );
-        assert!(!hop_stance.limb_stance_active[0], "forelimbs remain tucked during high-speed bipedal hop");
-        assert!(hop_stance.limb_stance_active[2] && hop_stance.limb_stance_active[3], "hindlimbs fire synchronously");
-        assert!(hop_stance.tendon_elastic_recovery_fraction > 0.35, "Achilles tendon must store elastic energy");
+        assert!(
+            !hop_stance.limb_stance_active[0],
+            "forelimbs remain tucked during high-speed bipedal hop"
+        );
+        assert!(
+            hop_stance.limb_stance_active[2] && hop_stance.limb_stance_active[3],
+            "hindlimbs fire synchronously"
+        );
+        assert!(
+            hop_stance.tendon_elastic_recovery_fraction > 0.35,
+            "Achilles tendon must store elastic energy"
+        );
 
         // Isochoric muscle contraction: shortening to 75% rest length at full activation bulges radial cross-section
-        let muscle = evaluate_isochoric_muscle_belly_deformation(0.24, 0.18, 0.035, 1.0, 1.2, 850.0);
+        let muscle =
+            evaluate_isochoric_muscle_belly_deformation(0.24, 0.18, 0.035, 1.0, 1.2, 850.0);
         assert!(muscle.longitudinal_stretch_lambda1 < 0.80);
         assert!(muscle.radial_bulge_lambda2 > 1.25);
         assert!(muscle.skin_surface_displacement_m > 0.008);
@@ -366,27 +403,22 @@ mod tests {
     fn root_buttress_resists_windthrow_and_pelage_clumps_when_soaked() {
         let roots = [0.12f32, 0.11, 0.10, 0.09, 0.08, 0.07];
         let rep = evaluate_root_buttress_and_epiphyte_ecology(
-            &roots,
-            2.0,
-            1.2,
-            2.2,
-            18_000.0,
-            45_000.0,
-            0.0,
-            0.0,
-            5,
-            0.85,
-            0.90,
-            0.80,
+            &roots, 2.0, 1.2, 2.2, 18_000.0, 45_000.0, 0.0, 0.0, 5, 0.85, 0.90, 0.80,
         );
         assert!(rep.buttress_flare_radius_at_azimuth_m > rep.basal_root_collar_radius_m * 1.5);
         assert!(!rep.windthrow_uprooted);
         assert!(rep.epiphyte_moss_colonization_suitability > 0.80);
 
-        let wet_coat = evaluate_pelage_plumage_hydro_thermal_response(0.030, 0.80, 2.0, 25.0, 0.002);
+        let wet_coat =
+            evaluate_pelage_plumage_hydro_thermal_response(0.030, 0.80, 2.0, 25.0, 0.002);
         let dry_coat = evaluate_pelage_plumage_hydro_thermal_response(0.030, 0.0, -5.0, 2.0, 0.002);
         assert!(wet_coat.wet_tuft_clumping_factor > 0.65);
-        assert!(dry_coat.effective_coat_loft_m > 0.035, "cold dry coat must fluff via piloerection");
-        assert!(wet_coat.thermal_insulation_efficiency < dry_coat.thermal_insulation_efficiency * 0.4);
+        assert!(
+            dry_coat.effective_coat_loft_m > 0.035,
+            "cold dry coat must fluff via piloerection"
+        );
+        assert!(
+            wet_coat.thermal_insulation_efficiency < dry_coat.thermal_insulation_efficiency * 0.4
+        );
     }
 }

@@ -441,10 +441,7 @@ fn smooth_noise(x: f32, y: f32, seed: f32) -> f32 {
     let b = hash21(ix + 1.0, iy, seed);
     let c = hash21(ix, iy + 1.0, seed);
     let d = hash21(ix + 1.0, iy + 1.0, seed);
-    a * (1.0 - ux) * (1.0 - uy)
-        + b * ux * (1.0 - uy)
-        + c * (1.0 - ux) * uy
-        + d * ux * uy
+    a * (1.0 - ux) * (1.0 - uy) + b * ux * (1.0 - uy) + c * (1.0 - ux) * uy + d * ux * uy
 }
 
 #[inline]
@@ -542,8 +539,9 @@ pub fn synthesize_biome_pbr_maps(
                     (h, rgb, rough, emf)
                 }
                 BiomeSurfaceMaterialKind::KarstLimestone => {
-                    let vein = (1.0 - ((u * 6.0 + fbm_low * 2.4).sin().abs() * 3.0).clamp(0.0, 1.0))
-                        .powi(2);
+                    let vein = (1.0
+                        - ((u * 6.0 + fbm_low * 2.4).sin().abs() * 3.0).clamp(0.0, 1.0))
+                    .powi(2);
                     let h = 0.55 * fbm_low + 0.30 * fbm_hi - 0.15 * vein;
                     let rgb = [
                         (0.66 + 0.16 * fbm_low + 0.12 * vein).clamp(0.0, 1.0),
@@ -567,8 +565,8 @@ pub fn synthesize_biome_pbr_maps(
                     (h, rgb, rough, emf)
                 }
                 BiomeSurfaceMaterialKind::ForestLitter => {
-                    let leaf_patch = ((u * 14.0 + fbm_low * 3.5).cos() * (v * 14.0 - fbm_hi * 2.5).sin())
-                        .abs();
+                    let leaf_patch =
+                        ((u * 14.0 + fbm_low * 3.5).cos() * (v * 14.0 - fbm_hi * 2.5).sin()).abs();
                     let h = 0.45 * leaf_patch + 0.35 * fbm_low + 0.20 * fbm_hi;
                     let rgb = [
                         (0.42 + 0.22 * leaf_patch).clamp(0.0, 1.0),
@@ -792,7 +790,11 @@ impl BiosphereHolosonicSoundscape {
         {
             return Err("Emitter requires positive finite center_freq_hz and bandwidth_hz");
         }
-        if self.emitters.iter().any(|e| e.emitter_id == emitter.emitter_id) {
+        if self
+            .emitters
+            .iter()
+            .any(|e| e.emitter_id == emitter.emitter_id)
+        {
             return Err("Duplicate emitter_id in soundscape");
         }
         self.emitters.push(emitter);
@@ -819,7 +821,11 @@ impl BiosphereHolosonicSoundscape {
             }
             AcousticGuildBand::AnuranChorus => {
                 // Dusk/nocturnal chorus boosted by moisture/rain.
-                let night = if !(7.0..=17.5).contains(&hour) { 1.0 } else { 0.15 };
+                let night = if !(7.0..=17.5).contains(&hour) {
+                    1.0
+                } else {
+                    0.15
+                };
                 (night * (0.45 + 0.55 * rain)).clamp(0.0, 1.0)
             }
             AcousticGuildBand::AvianVocal => {
@@ -1460,7 +1466,10 @@ mod tests {
 
         let receipts = streamer.step_hydration_frame(2, |k| payloads.get(k).cloned());
         assert_eq!(receipts.len(), 2);
-        assert_eq!(receipts[0].tier, StreamPriorityTier::Tier0SemanticAndProcedural);
+        assert_eq!(
+            receipts[0].tier,
+            StreamPriorityTier::Tier0SemanticAndProcedural
+        );
         assert_eq!(receipts[1].tier, StreamPriorityTier::Tier1MidLodMeshes);
 
         let (_, _, verified, failed) = streamer.state_counts();
@@ -1469,7 +1478,11 @@ mod tests {
 
         // Corrupt Tier 2 bytes must fail integrity cleanly.
         streamer.dispatch_in_flight(1);
-        assert!(streamer.admit_chunk_bytes("mesh_lod0.10d", &[0x00u8; 128]).is_err());
+        assert!(
+            streamer
+                .admit_chunk_bytes("mesh_lod0.10d", &[0x00u8; 128])
+                .is_err()
+        );
         assert_eq!(streamer.state_counts(), (0, 0, 2, 1));
     }
 }

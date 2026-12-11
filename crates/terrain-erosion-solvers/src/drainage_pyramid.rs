@@ -195,7 +195,9 @@ pub fn d8_flow_directions(heights: &[f32], width: usize, height: usize) -> Vec<u
             let mut max_slope = 0.0f32;
             let mut best_dir = 255u8;
 
-            for (dir_idx, ((dx, dy), dist)) in D8_OFFSETS.iter().zip(D8_DISTANCES.iter()).enumerate() {
+            for (dir_idx, ((dx, dy), dist)) in
+                D8_OFFSETS.iter().zip(D8_DISTANCES.iter()).enumerate()
+            {
                 let nx = x as i32 + dx;
                 let ny = y as i32 + dy;
                 if nx >= 0 && nx < width as i32 && ny >= 0 && ny < height as i32 {
@@ -217,12 +219,7 @@ pub fn d8_flow_directions(heights: &[f32], width: usize, height: usize) -> Vec<u
 }
 
 /// Compute upstream flow accumulation area for every cell from D8 directions.
-pub fn flow_accumulation(
-    heights: &[f32],
-    d8_dirs: &[u8],
-    width: usize,
-    height: usize,
-) -> Vec<f32> {
+pub fn flow_accumulation(heights: &[f32], d8_dirs: &[u8], width: usize, height: usize) -> Vec<f32> {
     let total = width * height;
     let mut accum = vec![1.0f32; total]; // Each cell contributes unit area
 
@@ -290,7 +287,14 @@ pub fn drainage_network(
 
     let mut carved = filled.clone();
     let threshold = (width * height) as f32 * 0.02; // Stream initiation threshold at 2% basin area
-    carve_channels(&mut carved, &accumulation, width, height, downcutting, threshold);
+    carve_channels(
+        &mut carved,
+        &accumulation,
+        width,
+        height,
+        downcutting,
+        threshold,
+    );
 
     DrainageNetwork {
         filled_height: filled,

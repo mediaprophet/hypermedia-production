@@ -183,7 +183,11 @@ pub fn grayscale_dilate(
                     }
                 }
             }
-            out.push(if max_val.is_finite() { max_val } else { input[y * width + x] });
+            out.push(if max_val.is_finite() {
+                max_val
+            } else {
+                input[y * width + x]
+            });
         }
     }
     out
@@ -217,7 +221,11 @@ pub fn grayscale_erode(
                     }
                 }
             }
-            out.push(if min_val.is_finite() { min_val } else { input[y * width + x] });
+            out.push(if min_val.is_finite() {
+                min_val
+            } else {
+                input[y * width + x]
+            });
         }
     }
     out
@@ -244,11 +252,19 @@ pub fn apply_morphology(
         }
         MorphologyMethod::TopHat => {
             let opened = apply_morphology(input, width, height, MorphologyMethod::Open, kernel);
-            input.iter().zip(&opened).map(|(a, b)| (a - b).max(0.0)).collect()
+            input
+                .iter()
+                .zip(&opened)
+                .map(|(a, b)| (a - b).max(0.0))
+                .collect()
         }
         MorphologyMethod::BlackHat => {
             let closed = apply_morphology(input, width, height, MorphologyMethod::Close, kernel);
-            closed.iter().zip(input).map(|(c, a)| (c - a).max(0.0)).collect()
+            closed
+                .iter()
+                .zip(input)
+                .map(|(c, a)| (c - a).max(0.0))
+                .collect()
         }
         MorphologyMethod::Gradient => {
             let d = grayscale_dilate(input, width, height, kernel);
@@ -257,7 +273,11 @@ pub fn apply_morphology(
         }
         MorphologyMethod::EdgeIn => {
             let e = grayscale_erode(input, width, height, kernel);
-            input.iter().zip(&e).map(|(a, b)| (a - b).max(0.0)).collect()
+            input
+                .iter()
+                .zip(&e)
+                .map(|(a, b)| (a - b).max(0.0))
+                .collect()
         }
         MorphologyMethod::EdgeOut => {
             let d = grayscale_dilate(input, width, height, kernel);

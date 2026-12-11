@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use media_isobmff::{ByteSource, CodecConfig, Mp4File, TrackKind};
 
-use crate::convert::{Matrix, planar_to_rgba};
 use crate::Frame;
+use crate::convert::{Matrix, planar_to_rgba};
 
 /// A random-access byte source a [`Movie`] can read from.
 pub type SharedSource = Arc<dyn ByteSource + Send + Sync>;
@@ -132,7 +132,9 @@ pub struct Movie {
 
 impl std::fmt::Debug for Movie {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Movie").field("info", &self.info).finish_non_exhaustive()
+        f.debug_struct("Movie")
+            .field("info", &self.info)
+            .finish_non_exhaustive()
     }
 }
 
@@ -150,9 +152,16 @@ impl Movie {
             .tracks
             .iter()
             .position(|t| t.kind == TrackKind::Video && t.enabled && !t.samples.is_empty())
-            .or_else(|| mp4.tracks.iter().position(|t| t.kind == TrackKind::Video && !t.samples.is_empty()))
+            .or_else(|| {
+                mp4.tracks
+                    .iter()
+                    .position(|t| t.kind == TrackKind::Video && !t.samples.is_empty())
+            })
             .ok_or(MovieError::NoVideoTrack)?;
-        let has_audio = mp4.tracks.iter().any(|t| t.kind == TrackKind::Audio && !t.samples.is_empty());
+        let has_audio = mp4
+            .tracks
+            .iter()
+            .any(|t| t.kind == TrackKind::Audio && !t.samples.is_empty());
         let t = mp4.tracks.get(track).ok_or(MovieError::NoVideoTrack)?;
         let ts = f64::from(t.timescale.max(1));
         let n = t.samples.len();
@@ -182,7 +191,12 @@ impl Movie {
             / ts;
         let duration = (end - first.min(0.0)).max(0.0);
 
-        let mut durs: Vec<u32> = t.samples.iter().map(|s| s.duration).filter(|&d| d > 0).collect();
+        let mut durs: Vec<u32> = t
+            .samples
+            .iter()
+            .map(|s| s.duration)
+            .filter(|&d| d > 0)
+            .collect();
         durs.sort_unstable();
         let mut best = (0u32, 0usize);
         let mut k = 0;
@@ -203,10 +217,9 @@ impl Movie {
         };
 
         let vp = t.video();
-        let (mut width, mut height) = vp.map_or(
-            (t.width >> 16, t.height >> 16),
-            |v| (u32::from(v.width), u32::from(v.height)),
-        );
+        let (mut width, mut height) = vp.map_or((t.width >> 16, t.height >> 16), |v| {
+            (u32::from(v.width), u32::from(v.height))
+        });
         if width == 0 || height == 0 {
             (width, height) = (t.width >> 16, t.height >> 16);
         }
@@ -232,7 +245,9 @@ impl Movie {
                     (Codec::H264 { avcc: c.to_bytes() }, "h264", detail)
                 } else {
                     (
-                        Codec::Unsupported(format!("{detail} (only 8-bit 4:2:0 H.264 is supported)")),
+                        Codec::Unsupported(format!(
+                            "{detail} (only 8-bit 4:2:0 H.264 is supported)"
+                        )),
                         "h264",
                         detail,
                     )
@@ -254,7 +269,9 @@ impl Movie {
             Some(other) => {
                 let nm = other.name();
                 (
-                    Codec::Unsupported(format!("{nm} pictures are not supported (H.264 and ProRes are)")),
+                    Codec::Unsupported(format!(
+                        "{nm} pictures are not supported (H.264 and ProRes are)"
+                    )),
                     nm,
                     nm.to_ascii_uppercase(),
                 )
@@ -341,7 +358,11 @@ impl Movie {
         let f = match &self.codec {
             Codec::Unsupported(why) => return Err(MovieError::Unsupported(why.clone())),
             Codec::ProRes => {
-                let s = self.order.get(index).copied().ok_or(MovieError::OutOfRange)?;
+                let s = self
+                    .order
+                    .get(index)
+                    .copied()
+                    .ok_or(MovieError::OutOfRange)?;
                 Arc::new(self.decode_intra(s, index)?)
             }
             Codec::H264 { .. } => self.decode_h264(index)?,
@@ -356,7 +377,11 @@ impl Movie {
         let key = match self.codec {
             Codec::H264 { .. } => {
                 let s = self.order.get(i).copied().ok_or(MovieError::OutOfRange)?;
-                let k = self.mp4.tracks.get(self.track).map_or(0, |t| t.sync_sample_before(s));
+                let k = self
+                    .mp4
+                    .tracks
+                    .get(self.track)
+                    .map_or(0, |t| t.sync_sample_before(s));
                 self.rank.get(k).copied().unwrap_or(i)
             }
             _ => i,
@@ -388,7 +413,11 @@ impl Movie {
         Ok(t)
     }
 
-    pub fn thumbnails(&mut self, count: usize, max_h: u32) -> Vec<(f64, Result<Arc<Frame>, MovieError>)> {
+    pub fn thumbnails(
+        &mut self,
+        count: usize,
+        max_h: u32,
+    ) -> Vec<(f64, Result<Arc<Frame>, MovieError>)> {
         let count = count.clamp(1, 1000);
         let d = self.info.duration;
         (0..count)
@@ -400,7 +429,11 @@ impl Movie {
     }
 
     fn read(&self, sample: usize) -> Result<Vec<u8>, MovieError> {
-        let t = self.mp4.tracks.get(self.track).ok_or(MovieError::NoVideoTrack)?;
+        let t = self
+            .mp4
+            .tracks
+            .get(self.track)
+            .ok_or(MovieError::NoVideoTrack)?;
         let size = t.samples.get(sample).map_or(0, |s| s.size);
         if size > 256 << 20 {
             return Err(MovieError::Decode("sample larger than 256 MiB".into()));
@@ -468,7 +501,12 @@ impl Movie {
         }
     }
 
-    fn decode_h264_single(&mut self, avcc: &[u8], sample: usize, index: usize) -> Result<Frame, MovieError> {
+    fn decode_h264_single(
+        &mut self,
+        avcc: &[u8],
+        sample: usize,
+        index: usize,
+    ) -> Result<Frame, MovieError> {
         let mut dec = video_h264_codec::Decoder::from_avcc(avcc)
             .map_err(|e| MovieError::Decode(e.to_string()))?;
         let data = self.read(sample)?;
@@ -489,11 +527,21 @@ impl Movie {
         let Codec::H264 { avcc } = &self.codec else {
             return Err(MovieError::Unsupported("not H.264".into()));
         };
-        let target = self.order.get(index).copied().ok_or(MovieError::OutOfRange)?;
-        let key = self.mp4.tracks.get(self.track).map_or(0, |t| t.sync_sample_before(target));
+        let target = self
+            .order
+            .get(index)
+            .copied()
+            .ok_or(MovieError::OutOfRange)?;
+        let key = self
+            .mp4
+            .tracks
+            .get(self.track)
+            .map_or(0, |t| t.sync_sample_before(target));
         let resume = self.h264.as_ref().is_some_and(|st| {
             st.ready.contains_key(&index)
-                || (key < st.next && st.next != usize::MAX && st.last_out.is_none_or(|lo| lo < index))
+                || (key < st.next
+                    && st.next != usize::MAX
+                    && st.last_out.is_none_or(|lo| lo < index))
         });
         if !resume {
             let dec = video_h264_codec::Decoder::from_avcc(avcc)
@@ -552,8 +600,8 @@ impl Movie {
                 st.ready.pop_last();
             }
         }
-        Err(MovieError::Decode(
-            last_err.unwrap_or_else(|| format!("frame {index} was not produced")),
-        ))
+        Err(MovieError::Decode(last_err.unwrap_or_else(|| {
+            format!("frame {index} was not produced")
+        })))
     }
 }

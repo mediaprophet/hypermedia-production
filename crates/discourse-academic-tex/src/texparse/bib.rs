@@ -21,7 +21,10 @@ impl BibEntry {
     /// Case-insensitive field lookup.
     pub fn field(&self, name: &str) -> Option<&str> {
         let lname = name.to_ascii_lowercase();
-        self.fields.iter().find(|(n, _)| *n == lname).map(|(_, v)| v.as_str())
+        self.fields
+            .iter()
+            .find(|(n, _)| *n == lname)
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -46,7 +49,13 @@ impl BibFile {
 
 /// Parse a `.bib` source string. Always returns a file object; problems land in `issues`.
 pub fn parse_bib(src: &str) -> BibFile {
-    let mut p = Parser { chars: src.char_indices().collect(), i: 0, file: BibFile::default(), depth: 0, lc: (0, 1, 1) };
+    let mut p = Parser {
+        chars: src.char_indices().collect(),
+        i: 0,
+        file: BibFile::default(),
+        depth: 0,
+        lc: (0, 1, 1),
+    };
     p.run();
     p.file
 }
@@ -84,12 +93,19 @@ impl Parser {
     }
 
     fn cur(&self) -> (usize, char) {
-        self.chars.get(self.i).copied().unwrap_or((usize::MAX, '\0'))
+        self.chars
+            .get(self.i)
+            .copied()
+            .unwrap_or((usize::MAX, '\0'))
     }
 
     fn pos(&mut self) -> Pos {
         while self.lc.0 < self.i {
-            let (_, c) = self.chars.get(self.lc.0).copied().unwrap_or((usize::MAX, '\0'));
+            let (_, c) = self
+                .chars
+                .get(self.lc.0)
+                .copied()
+                .unwrap_or((usize::MAX, '\0'));
             if c == '\n' {
                 self.lc.1 += 1;
                 self.lc.2 = 1;
@@ -98,8 +114,16 @@ impl Parser {
             }
             self.lc.0 += 1;
         }
-        let off = self.chars.get(self.i).map(|&(o, _)| o).unwrap_or(usize::MAX);
-        Pos { offset: off, line: self.lc.1, col: self.lc.2 }
+        let off = self
+            .chars
+            .get(self.i)
+            .map(|&(o, _)| o)
+            .unwrap_or(usize::MAX);
+        Pos {
+            offset: off,
+            line: self.lc.1,
+            col: self.lc.2,
+        }
     }
 
     fn issue(&mut self, msg: String) {
@@ -134,7 +158,9 @@ impl Parser {
         let mut s = String::new();
         while self.i < self.chars.len() {
             let c = self.cur().1;
-            if c.is_whitespace() || matches!(c, '{' | '}' | '(' | ')' | '=' | ',' | '"' | '#' | '@' | '%') {
+            if c.is_whitespace()
+                || matches!(c, '{' | '}' | '(' | ')' | '=' | ',' | '"' | '#' | '@' | '%')
+            {
                 break;
             }
             if s.len() < caps::MAX_NAME {
@@ -217,7 +243,12 @@ impl Parser {
         self.skip_ws_and_comments();
         if self.cur().1 == close {
             self.i += 1;
-            self.file.entries.push(BibEntry { kind, key: String::new(), fields: Vec::new(), pos: at });
+            self.file.entries.push(BibEntry {
+                kind,
+                key: String::new(),
+                fields: Vec::new(),
+                pos: at,
+            });
             return;
         }
         let key = self.ident();
@@ -279,7 +310,12 @@ impl Parser {
                 return;
             }
         }
-        self.file.entries.push(BibEntry { kind, key, fields, pos: at });
+        self.file.entries.push(BibEntry {
+            kind,
+            key,
+            fields,
+            pos: at,
+        });
     }
 
     fn value(&mut self) -> String {
@@ -304,7 +340,14 @@ impl Parser {
                 c if c.is_whitespace() || matches!(c, ',' | '}' | ')' | '#') => break,
                 _ => {
                     let id = self.ident().to_ascii_lowercase();
-                    match self.file.strings.iter().rev().find(|(n, _)| *n == id).map(|(_, v)| v.clone()) {
+                    match self
+                        .file
+                        .strings
+                        .iter()
+                        .rev()
+                        .find(|(n, _)| *n == id)
+                        .map(|(_, v)| v.clone())
+                    {
                         Some(v) => out.push_str(&v),
                         None => {
                             if !id.is_empty() {
@@ -452,14 +495,22 @@ mod tests {
 "#,
         );
         assert!(f.issues.is_empty(), "issues: {:?}", f.issues);
-        assert_eq!(f.strings, vec![("j".to_string(), "Journal of ".to_string())]);
+        assert_eq!(
+            f.strings,
+            vec![("j".to_string(), "Journal of ".to_string())]
+        );
         assert_eq!(f.preambles.len(), 1);
-        assert_eq!(f.get("x").unwrap().field("title"), Some("Journal of  Tests2020"));
+        assert_eq!(
+            f.get("x").unwrap().field("title"),
+            Some("Journal of  Tests2020")
+        );
     }
 
     #[test]
     fn quoted_values_and_comments() {
-        let f = parse_bib("junk before\n@comment{ignored {nested}}\n@book{b, title = \"A {B} title\"}\n% line comment\n");
+        let f = parse_bib(
+            "junk before\n@comment{ignored {nested}}\n@book{b, title = \"A {B} title\"}\n% line comment\n",
+        );
         assert_eq!(f.entries.len(), 1);
         assert_eq!(f.get("b").unwrap().field("title"), Some("A {B} title"));
         assert!(f.issues.is_empty(), "issues: {:?}", f.issues);
@@ -482,7 +533,19 @@ mod tests {
 
     #[test]
     fn hostile_never_panics() {
-        for src in ["", "@", "@{", "@misc{", "@misc{,", "@misc{k,", "@misc{k,t=", "@misc{k,t={", "@misc{k,t=\"", "{{{", "@string"] {
+        for src in [
+            "",
+            "@",
+            "@{",
+            "@misc{",
+            "@misc{,",
+            "@misc{k,",
+            "@misc{k,t=",
+            "@misc{k,t={",
+            "@misc{k,t=\"",
+            "{{{",
+            "@string",
+        ] {
             let _ = parse_bib(src);
         }
     }

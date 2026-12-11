@@ -188,5 +188,7 @@ pub fn standard_presets() -> Vec<MaterialPreset> {
 }
 
 pub fn get_preset_by_name(name: &str) -> Option<MaterialPreset> {
-    standard_presets().into_iter().find(|p| p.name.eq_ignore_ascii_case(name))
+    standard_presets()
+        .into_iter()
+        .find(|p| p.name.eq_ignore_ascii_case(name))
 }

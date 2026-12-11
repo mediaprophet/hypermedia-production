@@ -257,7 +257,8 @@ pub fn step_mycelium_foraging_and_anastomosis_zero_heap(
                         // Ensure we don't duplicate an existing edge
                         let already_linked = edges[..edge_count].iter().any(|e| {
                             (e.from_node as usize == new_idx && e.to_node as usize == other_idx)
-                                || (e.from_node as usize == other_idx && e.to_node as usize == new_idx)
+                                || (e.from_node as usize == other_idx
+                                    && e.to_node as usize == new_idx)
                         });
                         if !already_linked {
                             edges[edge_count] = HyphalEdge {
@@ -445,8 +446,7 @@ impl FungalFruitingBodySpec {
         let z_center = -(v_settling / u) * downwind_x_m;
         let dy2 = (crosswind_y_m * crosswind_y_m) / (2.0 * sigma_y * sigma_y);
         let dz2 = ((delta_z_m - z_center) * (delta_z_m - z_center)) / (2.0 * sigma_z * sigma_z);
-        let conc = ((-dy2 - dz2).exp()
-            / (2.0 * core::f32::consts::PI * u * sigma_y * sigma_z))
+        let conc = ((-dy2 - dz2).exp() / (2.0 * core::f32::consts::PI * u * sigma_y * sigma_z))
             .clamp(0.0, 1.0e4);
         (v_settling, conc)
     }
@@ -495,8 +495,10 @@ pub fn evaluate_fungal_wood_decay_modulus(
     colonization_years: f32,
 ) -> (f32, f32) {
     // Q10 temperature response peaking near 26°C and moisture optimum in [0.35, 0.75]
-    let temp_factor = (2.0f32.powf((temperature_c.clamp(-5.0, 35.0) - 20.0) / 10.0)).clamp(0.05, 2.5);
-    let moist_factor = (1.0 - ((substrate_moisture.clamp(0.0, 1.0) - 0.55) / 0.45).powi(2)).clamp(0.0, 1.0);
+    let temp_factor =
+        (2.0f32.powf((temperature_c.clamp(-5.0, 35.0) - 20.0) / 10.0)).clamp(0.05, 2.5);
+    let moist_factor =
+        (1.0 - ((substrate_moisture.clamp(0.0, 1.0) - 0.55) / 0.45).powi(2)).clamp(0.0, 1.0);
     let base_rate = match guild {
         FungalEcologicalGuild::SaprotrophicBrownRot => 0.38, // Rapid depolymerization of cellulose strength
         FungalEcologicalGuild::SaprotrophicWhiteRot => 0.24, // Simultaneous lignin + cellulose decay
@@ -575,9 +577,18 @@ mod tests {
         );
 
         assert!(receipt.node_count > 4);
-        assert!(receipt.anastomosis_loop_count >= 1, "converging hyphae must fuse via anastomosis");
-        assert!(receipt.first_betti_number_b1 >= 1, "Betti number b1 must be > 0 for cyclic CMN");
-        assert!(receipt.colonized_host_roots >= 1, "must colonize host tree root tips");
+        assert!(
+            receipt.anastomosis_loop_count >= 1,
+            "converging hyphae must fuse via anastomosis"
+        );
+        assert!(
+            receipt.first_betti_number_b1 >= 1,
+            "Betti number b1 must be > 0 for cyclic CMN"
+        );
+        assert!(
+            receipt.colonized_host_roots >= 1,
+            "must colonize host tree root tips"
+        );
     }
 
     #[test]

@@ -58,9 +58,15 @@ impl PbrLayer {
     pub fn new_fill(name: &str, color: [f32; 4], roughness: f32, metallic: f32) -> Self {
         let mut channels = BTreeMap::new();
         channels.insert(PbrChannel::BaseColor, ChannelSource::Uniform(color));
-        channels.insert(PbrChannel::Roughness, ChannelSource::Uniform([roughness; 4]));
+        channels.insert(
+            PbrChannel::Roughness,
+            ChannelSource::Uniform([roughness; 4]),
+        );
         channels.insert(PbrChannel::Metallic, ChannelSource::Uniform([metallic; 4]));
-        channels.insert(PbrChannel::Normal, ChannelSource::Uniform([0.5, 0.5, 1.0, 1.0]));
+        channels.insert(
+            PbrChannel::Normal,
+            ChannelSource::Uniform([0.5, 0.5, 1.0, 1.0]),
+        );
         channels.insert(PbrChannel::AO, ChannelSource::Uniform([1.0; 4]));
 
         Self {
@@ -144,7 +150,8 @@ impl PbrLayerStack {
 
                         for c in 0..3 {
                             let b = layer.blend_mode.blend(base_pixel[c], top_pixel[c]);
-                            blended[c] = base_pixel[c] * (1.0 - effective_alpha) + b * effective_alpha;
+                            blended[c] =
+                                base_pixel[c] * (1.0 - effective_alpha) + b * effective_alpha;
                         }
                         blended[3] = 1.0;
 

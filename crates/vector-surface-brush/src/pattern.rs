@@ -58,7 +58,10 @@ pub fn default_stitch_tile() -> PathData {
 
 impl PatternBrush {
     pub fn expand(&self, bp: &BezPath, weight: f64) -> Vec<PathData> {
-        let side_bounds = self.side.bounds().unwrap_or(Rect::new(0.0, -5.0, 10.0, 5.0));
+        let side_bounds = self
+            .side
+            .bounds()
+            .unwrap_or(Rect::new(0.0, -5.0, 10.0, 5.0));
         let base_tile_w = side_bounds.width().max(1.0);
         let tile_scale = (self.scale / 100.0) * weight;
         let scaled_tile_w = base_tile_w * tile_scale;
@@ -102,13 +105,17 @@ impl PatternBrush {
                 if let Some(cap) = &self.start_cap {
                     let (pos, tg) = t.frame(0.0);
                     let angle = tg.y.atan2(tg.x);
-                    let xform = Affine::translate(pos.to_vec2()) * Affine::rotate(angle) * Affine::scale(tile_scale);
+                    let xform = Affine::translate(pos.to_vec2())
+                        * Affine::rotate(angle)
+                        * Affine::scale(tile_scale);
                     out.push(cap.transformed(xform));
                 }
                 if let Some(cap) = &self.end_cap {
                     let (pos, tg) = t.frame(l);
                     let angle = tg.y.atan2(tg.x);
-                    let xform = Affine::translate(pos.to_vec2()) * Affine::rotate(angle) * Affine::scale(tile_scale);
+                    let xform = Affine::translate(pos.to_vec2())
+                        * Affine::rotate(angle)
+                        * Affine::scale(tile_scale);
                     out.push(cap.transformed(xform));
                 }
             }

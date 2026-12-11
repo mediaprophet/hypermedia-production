@@ -23,13 +23,20 @@ pub fn parse_mif_mid(mif_content: &str, mid_content: &str) -> MapInfoDataset {
     let mut geometries = Vec::new();
     let mut in_data = false;
 
-    let mut lines = mif_content.lines().map(|s| s.trim()).filter(|s| !s.is_empty());
+    let mut lines = mif_content
+        .lines()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty());
 
     while let Some(line) = lines.next() {
         if !in_data {
             let lower = line.to_ascii_lowercase();
             if lower.starts_with("columns") {
-                let count: usize = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let count: usize = line
+                    .split_whitespace()
+                    .nth(1)
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(0);
                 for _ in 0..count {
                     if let Some(col_line) = lines.next() {
                         let mut parts = col_line.split_whitespace();
@@ -45,12 +52,20 @@ pub fn parse_mif_mid(mif_content: &str, mid_content: &str) -> MapInfoDataset {
             // Parsing geometry records
             let lower = line.to_ascii_lowercase();
             if lower.starts_with("point") {
-                let parts: Vec<f64> = line.split_whitespace().skip(1).filter_map(|s| s.parse().ok()).collect();
+                let parts: Vec<f64> = line
+                    .split_whitespace()
+                    .skip(1)
+                    .filter_map(|s| s.parse().ok())
+                    .collect();
                 if parts.len() >= 2 {
                     geometries.push(Geometry::Point(Point2D::new(parts[0], parts[1])));
                 }
             } else if lower.starts_with("line") {
-                let parts: Vec<f64> = line.split_whitespace().skip(1).filter_map(|s| s.parse().ok()).collect();
+                let parts: Vec<f64> = line
+                    .split_whitespace()
+                    .skip(1)
+                    .filter_map(|s| s.parse().ok())
+                    .collect();
                 if parts.len() >= 4 {
                     geometries.push(Geometry::LineString(vec![
                         Point2D::new(parts[0], parts[1]),
@@ -58,11 +73,18 @@ pub fn parse_mif_mid(mif_content: &str, mid_content: &str) -> MapInfoDataset {
                     ]));
                 }
             } else if lower.starts_with("pline") {
-                let count: usize = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let count: usize = line
+                    .split_whitespace()
+                    .nth(1)
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(0);
                 let mut pts = Vec::with_capacity(count);
                 for _ in 0..count {
                     if let Some(pt_line) = lines.next() {
-                        let nums: Vec<f64> = pt_line.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                        let nums: Vec<f64> = pt_line
+                            .split_whitespace()
+                            .filter_map(|s| s.parse().ok())
+                            .collect();
                         if nums.len() >= 2 {
                             pts.push(Point2D::new(nums[0], nums[1]));
                         }
@@ -70,15 +92,26 @@ pub fn parse_mif_mid(mif_content: &str, mid_content: &str) -> MapInfoDataset {
                 }
                 geometries.push(Geometry::LineString(pts));
             } else if lower.starts_with("region") {
-                let num_polys: usize = line.split_whitespace().nth(1).and_then(|s| s.parse().ok()).unwrap_or(1);
+                let num_polys: usize = line
+                    .split_whitespace()
+                    .nth(1)
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(1);
                 let mut rings = Vec::new();
                 for _ in 0..num_polys {
                     if let Some(cnt_line) = lines.next() {
-                        let count: usize = cnt_line.split_whitespace().next().and_then(|s| s.parse().ok()).unwrap_or(0);
+                        let count: usize = cnt_line
+                            .split_whitespace()
+                            .next()
+                            .and_then(|s| s.parse().ok())
+                            .unwrap_or(0);
                         let mut ring = Vec::with_capacity(count);
                         for _ in 0..count {
                             if let Some(pt_line) = lines.next() {
-                                let nums: Vec<f64> = pt_line.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                                let nums: Vec<f64> = pt_line
+                                    .split_whitespace()
+                                    .filter_map(|s| s.parse().ok())
+                                    .collect();
                                 if nums.len() >= 2 {
                                     ring.push(Point2D::new(nums[0], nums[1]));
                                 }
@@ -98,7 +131,11 @@ pub fn parse_mif_mid(mif_content: &str, mid_content: &str) -> MapInfoDataset {
     // Parse MID attributes
     let mid_rows: Vec<Vec<String>> = mid_content
         .lines()
-        .map(|l| l.split(',').map(|s| s.trim().trim_matches('"').to_string()).collect())
+        .map(|l| {
+            l.split(',')
+                .map(|s| s.trim().trim_matches('"').to_string())
+                .collect()
+        })
         .collect();
 
     let mut features = Vec::with_capacity(geometries.len());

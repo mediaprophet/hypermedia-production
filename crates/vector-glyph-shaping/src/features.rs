@@ -86,7 +86,11 @@ impl OtFeatures {
         for (on, def, tag) in [
             (self.ligatures, d.ligatures, "liga"),
             (self.contextual, d.contextual, "calt"),
-            (self.discretionary_ligatures, d.discretionary_ligatures, "dlig"),
+            (
+                self.discretionary_ligatures,
+                d.discretionary_ligatures,
+                "dlig",
+            ),
             (self.small_caps, d.small_caps, "smcp"),
             (self.fractions, d.fractions, "frac"),
             (self.oldstyle_figures, d.oldstyle_figures, "onum"),
@@ -95,7 +99,11 @@ impl OtFeatures {
             (self.swash, d.swash, "swsh"),
         ] {
             if on != def {
-                v.push(if on { tag.to_string() } else { format!("-{tag}") });
+                v.push(if on {
+                    tag.to_string()
+                } else {
+                    format!("-{tag}")
+                });
             }
         }
         v
@@ -106,7 +114,17 @@ impl OtFeatures {
         let t = tag.trim_start_matches(['-', '+']);
         matches!(
             t,
-            "vert" | "liga" | "clig" | "calt" | "dlig" | "smcp" | "frac" | "onum" | "tnum" | "ordn" | "swsh"
+            "vert"
+                | "liga"
+                | "clig"
+                | "calt"
+                | "dlig"
+                | "smcp"
+                | "frac"
+                | "onum"
+                | "tnum"
+                | "ordn"
+                | "swsh"
         )
     }
 

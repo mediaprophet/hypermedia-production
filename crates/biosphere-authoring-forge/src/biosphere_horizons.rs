@@ -286,8 +286,7 @@ pub fn step_hygromorph_bilayers(
         let delta_evap = (evap_flux_m_s.max(0.0) / hp).max(1.0e-6);
         let z_max = (2.0 * d_cap / delta_evap).sqrt();
         if rh_target > org.ref_rh {
-            org.wetting_front_zm =
-                (org.wetting_front_zm + (d_cap * dt).sqrt() * 0.25).min(z_max);
+            org.wetting_front_zm = (org.wetting_front_zm + (d_cap * dt).sqrt() * 0.25).min(z_max);
         } else {
             org.wetting_front_zm = (org.wetting_front_zm - delta_evap * dt * 10.0).max(0.0);
         }
@@ -371,7 +370,11 @@ pub fn eval_underwater_cdom_and_snell_window(cell: &mut UnderwaterBioOpticsCell)
 
     for i in 0..6 {
         let cdom = a412 * (-sg * (lambdas_nm[i] - 412.0)).exp();
-        let chl_band = if i == 1 || i == 3 { chl_a } else { chl_a * 0.25 };
+        let chl_band = if i == 1 || i == 3 {
+            chl_a
+        } else {
+            chl_a * 0.25
+        };
         cell.band_abs_m_inv[i] = pure_water_a[i] + cdom + chl_band + sed_b;
     }
     // Chromatic refractive index of water [UV 360nm, Blue 450nm, Green 550nm, Red 650nm]
@@ -400,7 +403,8 @@ pub fn eval_brewster_polarization_and_nocturnal_sky(
     state.reflected_dolp = ((rs - rp).abs() / r_sum).clamp(0.0, 1.0);
     state.stokes_q_water = unpolarized_sky_flux.max(0.0) * 0.5 * (rs - rp);
     state.stokes_u_water = 0.0;
-    state.polarotaxis_attract = (state.reflected_dolp * (0.5 * r_sum / 0.12).min(1.0)).clamp(0.0, 1.0);
+    state.polarotaxis_attract =
+        (state.reflected_dolp * (0.5 * r_sum / 0.12).min(1.0)).clamp(0.0, 1.0);
     state.trap_surface_flag = u32::from(n2 >= 1.45 && state.reflected_dolp > 0.65);
 
     // Krisciunas-Schaefer (1991) lunar V-magnitude & opposition surge
@@ -432,7 +436,11 @@ pub fn step_wet_sand_dilatancy(
     let mut active_halos = 0usize;
 
     for (idx, cell) in cells.iter_mut().enumerate() {
-        let gamma_imp = foot_shear_impulses.get(idx).copied().unwrap_or(0.0).max(0.0);
+        let gamma_imp = foot_shear_impulses
+            .get(idx)
+            .copied()
+            .unwrap_or(0.0)
+            .max(0.0);
         cell.shear_impulse = gamma_imp;
         let e_max = cell.void_ratio_max.max(0.55);
 
@@ -552,7 +560,10 @@ mod tests {
             trap_surface_flag: 0,
         };
         eval_brewster_polarization_and_nocturnal_sky(&mut brewster, 1.333f32.atan(), 50.0);
-        assert!(brewster.reflected_dolp > 0.98, "reflection at Brewster angle must be ~100% s-polarized");
+        assert!(
+            brewster.reflected_dolp > 0.98,
+            "reflection at Brewster angle must be ~100% s-polarized"
+        );
         assert!(brewster.opp_surge_factor > 1.15);
     }
 }

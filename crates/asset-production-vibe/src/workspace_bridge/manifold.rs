@@ -221,5 +221,5 @@ pub(crate) fn wb_emit_validated_wgsl(workgroup_x: u32) -> Result<(String, bool),
          }}\n"
     );
     let report = validate_wgsl(&wgsl).map_err(|e| format!("etalon-wgsl-forge validation failed: {e:?}"))?;
-    Ok((wgsl, report.naga_validated || !report.source_hash.is_empty()))
+    Ok((wgsl, report.prism_validated || !report.source_hash.is_empty()))
 }

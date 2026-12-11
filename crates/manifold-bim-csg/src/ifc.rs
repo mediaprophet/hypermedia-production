@@ -115,8 +115,10 @@ pub fn export_minimal_building(
     let origin = writer.write_entity("IFCCARTESIANPOINT", "((0.,0.,0.))");
     let axis3 = writer.write_entity("IFCDIRECTION", "((0.,0.,1.))");
     let axis1 = writer.write_entity("IFCDIRECTION", "((1.,0.,0.))");
-    let world_placement =
-        writer.write_entity("IFCAXIS2PLACEMENT3D", &format!("#{origin}, #{axis3}, #{axis1}"));
+    let world_placement = writer.write_entity(
+        "IFCAXIS2PLACEMENT3D",
+        &format!("#{origin}, #{axis3}, #{axis1}"),
+    );
     let geom_context = writer.write_entity(
         "IFCGEOMETRICREPRESENTATIONCONTEXT",
         &format!("$, 'Model', 3, 1.E-05, #{world_placement}, $"),
@@ -137,7 +139,10 @@ pub fn export_minimal_building(
     let site_guid = ifc_guid(2, 200);
     let site = writer.write_entity(
         "IFCSITE",
-        &format!("'{}', $, 'Default Site', $, $, $, $, $, .ELEMENT., (0,0,0), (0,0,0), 0., $, $", site_guid),
+        &format!(
+            "'{}', $, 'Default Site', $, $, $, $, $, .ELEMENT., (0,0,0), (0,0,0), 0., $, $",
+            site_guid
+        ),
     );
 
     let bldg_guid = ifc_guid(3, 300);
@@ -151,10 +156,8 @@ pub fn export_minimal_building(
     );
 
     let storey_guid = ifc_guid(4, 400);
-    let storey_placement = writer.write_entity(
-        "IFCLOCALPLACEMENT",
-        &format!("$, #{world_placement}"),
-    );
+    let storey_placement =
+        writer.write_entity("IFCLOCALPLACEMENT", &format!("$, #{world_placement}"));
     let storey = writer.write_entity(
         "IFCBUILDINGSTOREY",
         &format!(
@@ -168,23 +171,33 @@ pub fn export_minimal_building(
     // Wall geometry (swept solid)
     let p_start = writer.write_entity("IFCCARTESIANPOINT", "((0., 0.))");
     let p_x = writer.write_entity("IFCDIRECTION", "((1., 0.))");
-    let profile_placement = writer.write_entity("IFCAXIS2PLACEMENT2D", &format!("#{p_start}, #{p_x}"));
+    let profile_placement =
+        writer.write_entity("IFCAXIS2PLACEMENT2D", &format!("#{p_start}, #{p_x}"));
     let rect_profile = writer.write_entity(
         "IFCRECTANGLEPROFILEDEF",
-        &format!(".AREA., 'WallProfile', #{profile_placement}, {:.3}, {:.3}", wall_length, wall_thickness),
+        &format!(
+            ".AREA., 'WallProfile', #{profile_placement}, {:.3}, {:.3}",
+            wall_length, wall_thickness
+        ),
     );
 
     let extrude_dir = writer.write_entity("IFCDIRECTION", "((0., 0., 1.))");
     let solid = writer.write_entity(
         "IFCEXTRUDEDAREASOLID",
-        &format!("#{rect_profile}, #{world_placement}, #{extrude_dir}, {:.3}", wall_height),
+        &format!(
+            "#{rect_profile}, #{world_placement}, #{extrude_dir}, {:.3}",
+            wall_height
+        ),
     );
 
     let shape_rep = writer.write_entity(
         "IFCSHAPEREPRESENTATION",
         &format!("#{geom_context}, 'Body', 'SweptSolid', (#{solid})"),
     );
-    let prod_shape = writer.write_entity("IFCPRODUCTDEFINITIONSHAPE", &format!("$, $, (#{shape_rep})"));
+    let prod_shape = writer.write_entity(
+        "IFCPRODUCTDEFINITIONSHAPE",
+        &format!("$, $, (#{shape_rep})"),
+    );
 
     let wall_placement = writer.write_entity(
         "IFCLOCALPLACEMENT",
@@ -201,10 +214,22 @@ pub fn export_minimal_building(
     );
 
     // Relationships: RelAggregates (Project -> Site -> Building -> Storey) and RelContainedInSpatialStructure
-    writer.write_entity("IFCRELAGGREGATES", &format!("'{}', $, $, $, #{project}, (#{site})", ifc_guid(6, 600)));
-    writer.write_entity("IFCRELAGGREGATES", &format!("'{}', $, $, $, #{site}, (#{building})", ifc_guid(7, 700)));
-    writer.write_entity("IFCRELAGGREGATES", &format!("'{}', $, $, $, #{building}, (#{storey})", ifc_guid(8, 800)));
-    writer.write_entity("IFCRELCONTAINEDINSPATIALSTRUCTURE", &format!("'{}', $, $, $, (#{wall}), #{storey}", ifc_guid(9, 900)));
+    writer.write_entity(
+        "IFCRELAGGREGATES",
+        &format!("'{}', $, $, $, #{project}, (#{site})", ifc_guid(6, 600)),
+    );
+    writer.write_entity(
+        "IFCRELAGGREGATES",
+        &format!("'{}', $, $, $, #{site}, (#{building})", ifc_guid(7, 700)),
+    );
+    writer.write_entity(
+        "IFCRELAGGREGATES",
+        &format!("'{}', $, $, $, #{building}, (#{storey})", ifc_guid(8, 800)),
+    );
+    writer.write_entity(
+        "IFCRELCONTAINEDINSPATIALSTRUCTURE",
+        &format!("'{}', $, $, $, (#{wall}), #{storey}", ifc_guid(9, 900)),
+    );
 
     writer.finish(project_name)
 }

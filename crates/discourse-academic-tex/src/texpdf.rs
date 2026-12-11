@@ -26,7 +26,12 @@ fn be16(b: &[u8], off: usize) -> Option<u16> {
     Some(u16::from_be_bytes([*b.get(off)?, *b.get(off + 1)?]))
 }
 fn be32(b: &[u8], off: usize) -> Option<u32> {
-    Some(u32::from_be_bytes([*b.get(off)?, *b.get(off + 1)?, *b.get(off + 2)?, *b.get(off + 3)?]))
+    Some(u32::from_be_bytes([
+        *b.get(off)?,
+        *b.get(off + 1)?,
+        *b.get(off + 2)?,
+        *b.get(off + 3)?,
+    ]))
 }
 fn be16s(b: &[u8], off: usize) -> Option<i16> {
     Some(i16::from_be_bytes([*b.get(off)?, *b.get(off + 1)?]))
@@ -59,7 +64,11 @@ impl Ttf {
         let mut t: BTreeMap<[u8; 4], (usize, usize)> = BTreeMap::new();
         for i in 0..num_tables {
             let rec = 12 + i * 16;
-            let (Some(tag), Some(off), Some(len)) = (bytes.get(rec..rec + 4), be32(bytes, rec + 8), be32(bytes, rec + 12)) else {
+            let (Some(tag), Some(off), Some(len)) = (
+                bytes.get(rec..rec + 4),
+                be32(bytes, rec + 8),
+                be32(bytes, rec + 12),
+            ) else {
                 return Err(bad());
             };
             let (off, len) = (off as usize, len as usize);
@@ -99,11 +108,15 @@ impl Ttf {
         let nsub = be16(bytes, cmap + 2).ok_or_else(bad)? as usize;
         for i in 0..nsub.min(64) {
             let rec = cmap + 4 + i * 8;
-            let (Some(pid), Some(_eid), Some(sub)) = (be16(bytes, rec), be16(bytes, rec + 2), be32(bytes, rec + 4)) else {
+            let (Some(pid), Some(_eid), Some(sub)) =
+                (be16(bytes, rec), be16(bytes, rec + 2), be32(bytes, rec + 4))
+            else {
                 break;
             };
             let off = cmap + sub as usize;
-            let Some(fmt) = be16(bytes, off) else { continue };
+            let Some(fmt) = be16(bytes, off) else {
+                continue;
+            };
             if pid != 0 && pid != 3 {
                 continue;
             }
@@ -117,14 +130,28 @@ impl Ttf {
         let mut ps_name = "AcademicTexFont".to_string();
         if let Some(&(name_off, name_len)) = t.get(b"name") {
             if let Some(n) = name_string(bytes, name_off, name_len, 6) {
-                ps_name = n.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(63).collect();
+                ps_name = n
+                    .chars()
+                    .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+                    .take(63)
+                    .collect();
                 if ps_name.is_empty() {
                     ps_name = "AcademicTexFont".to_string();
                 }
             }
         }
 
-        Ok(Ttf { units_per_em, ascender, descender, bytes: bytes.to_vec(), ps_name, cmap4, cmap12, num_glyphs, advances })
+        Ok(Ttf {
+            units_per_em,
+            ascender,
+            descender,
+            bytes: bytes.to_vec(),
+            ps_name,
+            cmap4,
+            cmap12,
+            num_glyphs,
+            advances,
+        })
     }
 
     /// Unicode scalar -> glyph ID (0 = .notdef).
@@ -171,15 +198,22 @@ fn name_string(b: &[u8], off: usize, len: usize, want: u16) -> Option<String> {
     let count = be16(b, off + 2)? as usize;
     for i in 0..count.min(512) {
         let rec = off + 6 + i * 12;
-        let (Some(pid), Some(eid), Some(nid), Some(rlen), Some(roff)) =
-            (be16(b, rec), be16(b, rec + 2), be16(b, rec + 6), be16(b, rec + 8), be16(b, rec + 10))
-        else {
+        let (Some(pid), Some(eid), Some(nid), Some(rlen), Some(roff)) = (
+            be16(b, rec),
+            be16(b, rec + 2),
+            be16(b, rec + 6),
+            be16(b, rec + 8),
+            be16(b, rec + 10),
+        ) else {
             continue;
         };
         if nid != want {
             continue;
         }
-        let (Some(start), Some(end)) = (storage.checked_add(roff as usize), storage.checked_add(roff as usize + rlen as usize)) else {
+        let (Some(start), Some(end)) = (
+            storage.checked_add(roff as usize),
+            storage.checked_add(roff as usize + rlen as usize),
+        ) else {
             continue;
         };
         if end > off + len || end > b.len() {
@@ -214,7 +248,8 @@ fn cmap12_lookup(b: &[u8], off: usize, _len: usize, cp: u32) -> Option<u16> {
     while lo < hi {
         let mid = (lo + hi) / 2;
         let rec = off + 16 + mid * 12;
-        let (Some(start), Some(end), Some(g0)) = (be32(b, rec), be32(b, rec + 4), be32(b, rec + 8)) else {
+        let (Some(start), Some(end), Some(g0)) = (be32(b, rec), be32(b, rec + 4), be32(b, rec + 8))
+        else {
             return None;
         };
         if cp < start {
@@ -236,7 +271,8 @@ fn cmap4_lookup(b: &[u8], off: usize, _len: usize, cp: u16) -> Option<u16> {
     let id_deltas = start_codes + seg2;
     let id_offs = id_deltas + seg2;
     for i in 0..segs.min(4096) {
-        let (Some(end), Some(start)) = (be16(b, end_codes + i * 2), be16(b, start_codes + i * 2)) else {
+        let (Some(end), Some(start)) = (be16(b, end_codes + i * 2), be16(b, start_codes + i * 2))
+        else {
             return None;
         };
         if cp < start || cp > end {
@@ -285,10 +321,21 @@ pub struct Page {
 
 impl Page {
     pub fn new(width: f64, height: f64) -> Self {
-        Page { width, height, runs: Vec::new(), rects: Vec::new() }
+        Page {
+            width,
+            height,
+            runs: Vec::new(),
+            rects: Vec::new(),
+        }
     }
     pub fn text(&mut self, font: &str, size: f64, x: f64, y: f64, gids: Vec<u16>) {
-        self.runs.push(TextRun { font: font.to_string(), size, gids, x, y });
+        self.runs.push(TextRun {
+            font: font.to_string(),
+            size,
+            gids,
+            x,
+            y,
+        });
     }
     pub fn rule(&mut self, x: f64, y: f64, w: f64, h: f64) {
         self.rects.push(FillRect { x, y, w, h });
@@ -321,7 +368,11 @@ pub struct DocumentTags<'a> {
 
 impl Doc {
     pub fn new() -> Self {
-        Doc { fonts: BTreeMap::new(), uni: BTreeMap::new(), pages: Vec::new() }
+        Doc {
+            fonts: BTreeMap::new(),
+            uni: BTreeMap::new(),
+            pages: Vec::new(),
+        }
     }
 
     pub fn font(&mut self, name: &str, ttf: Ttf, map: BTreeMap<u16, char>) {
@@ -352,8 +403,15 @@ impl Doc {
     ) -> Result<Vec<u8>, PdfError> {
         let [width, height, margin, font_size, spacing] = layout;
         if !layout.iter().all(|value| value.is_finite())
-            || width <= 0.0 || height <= 0.0 || margin < 0.0 || font_size <= 0.0 || spacing < 0.0
-            || self.pages.iter().any(|page| page.width != width || page.height != height)
+            || width <= 0.0
+            || height <= 0.0
+            || margin < 0.0
+            || font_size <= 0.0
+            || spacing < 0.0
+            || self
+                .pages
+                .iter()
+                .any(|page| page.width != width || page.height != height)
         {
             return Err(PdfError("invalid tagged PDF authoring layout".into()));
         }
@@ -365,21 +423,30 @@ impl Doc {
         tags: &DocumentTags<'_>,
         layout: Option<[f64; 5]>,
     ) -> Result<Vec<u8>, PdfError> {
-        if tags.title.trim().is_empty() || tags.language.is_empty()
+        if tags.title.trim().is_empty()
+            || tags.language.is_empty()
             || self.fonts.len() != 1
             || !tags.italic_angle.is_finite()
-            || !tags.language.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            || !tags
+                .language
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-')
             || tags.page_run_blocks.len() != self.pages.len()
             || tags.blocks.is_empty()
             || tags.blocks.iter().any(|block| {
                 !matches!(block.role, "H1" | "H2" | "H3" | "H4" | "H5" | "H6" | "P")
                     || block.actual_text.trim().is_empty()
             })
-            || self.pages.iter().zip(tags.page_run_blocks).any(|(page, blocks)| {
-                page.runs.len() != blocks.len() || !page.rects.is_empty()
-                    || blocks.iter().any(|&index| index >= tags.blocks.len())
-                    || page.runs.iter().any(|run| run.gids.is_empty())
-            })
+            || self
+                .pages
+                .iter()
+                .zip(tags.page_run_blocks)
+                .any(|(page, blocks)| {
+                    page.runs.len() != blocks.len()
+                        || !page.rects.is_empty()
+                        || blocks.iter().any(|&index| index >= tags.blocks.len())
+                        || page.runs.iter().any(|run| run.gids.is_empty())
+                })
             || !tags.page_run_blocks.iter().flatten().is_sorted()
         {
             return Err(PdfError("invalid tagged PDF block or page mapping".into()));
@@ -408,9 +475,12 @@ impl Doc {
         let mut objs: Vec<Vec<u8>> = vec![Vec::new(); total + 1];
 
         objs[1] = if let Some(tags) = tags {
-            let recipe = layout.map_or(String::new(), |[width, height, margin, font_size, spacing]| {
-                format!(" /QualiaPageLayout [{width} {height} {margin} {font_size} {spacing}]")
-            });
+            let recipe = layout.map_or(
+                String::new(),
+                |[width, height, margin, font_size, spacing]| {
+                    format!(" /QualiaPageLayout [{width} {height} {margin} {font_size} {spacing}]")
+                },
+            );
             format!(
                 "<< /Type /Catalog /Pages 2 0 R /Lang ({}) /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /StructTreeRoot {structure_root} 0 R{recipe} >>",
                 tags.language,
@@ -419,8 +489,15 @@ impl Doc {
             b"<< /Type /Catalog /Pages 2 0 R >>".to_vec()
         };
 
-        let kids: Vec<String> = (0..self.pages.len()).map(|i| format!("{} 0 R", page_base + i * 2 + 1)).collect();
-        objs[2] = format!("<< /Type /Pages /Kids [{}] /Count {} >>", kids.join(" "), self.pages.len()).into_bytes();
+        let kids: Vec<String> = (0..self.pages.len())
+            .map(|i| format!("{} 0 R", page_base + i * 2 + 1))
+            .collect();
+        objs[2] = format!(
+            "<< /Type /Pages /Kids [{}] /Count {} >>",
+            kids.join(" "),
+            self.pages.len()
+        )
+        .into_bytes();
 
         let mut font_res = String::new();
         for (i, (name, ttf)) in self.fonts.iter().enumerate() {
@@ -428,13 +505,23 @@ impl Doc {
             let (ff, fd, cid, f0, tu) = (b, b + 1, b + 2, b + 3, b + 4);
             font_res.push_str(&format!("/{name} {f0} 0 R "));
 
-            objs[ff] = stream(&format!("<< /Length {} /Length1 {} >>", ttf.bytes.len(), ttf.bytes.len()), &ttf.bytes);
+            objs[ff] = stream(
+                &format!(
+                    "<< /Length {} /Length1 {} >>",
+                    ttf.bytes.len(),
+                    ttf.bytes.len()
+                ),
+                &ttf.bytes,
+            );
             let upm = ttf.units_per_em as f64;
             let asc = (ttf.ascender as f64 * 1000.0 / upm).round() as i32;
             let desc = (ttf.descender as f64 * 1000.0 / upm).round() as i32;
             let (bounds, angle) = tags.map_or(([0, desc, 1000, asc], 0.0), |tags| {
-                (tags.font_bounds.map(|unit| (f64::from(unit) * 1000.0 / upm).round() as i32),
-                 tags.italic_angle)
+                (
+                    tags.font_bounds
+                        .map(|unit| (f64::from(unit) * 1000.0 / upm).round() as i32),
+                    tags.italic_angle,
+                )
             });
             let [x_min, y_min, x_max, y_max] = bounds;
             let flags = if angle == 0.0 { 32 } else { 96 };
@@ -449,7 +536,11 @@ impl Doc {
             )
             .into_bytes();
             objs[tu] = if let Some(tags) = tags {
-                unicode_stream(tags.glyph_unicode.iter().map(|(&gid, text)| (gid, text.encode_utf16().collect())))
+                unicode_stream(
+                    tags.glyph_unicode
+                        .iter()
+                        .map(|(&gid, text)| (gid, text.encode_utf16().collect())),
+                )
             } else {
                 tounicode_stream(self.uni.get(name))
             };
@@ -473,7 +564,10 @@ impl Doc {
                     let role = tags.blocks[index].role;
                     let block_id = block_base + index;
                     let _ = write!(parent_numbers, "{block_id} 0 R ");
-                    let _ = write!(block_refs[index], "<< /Type /MCR /Pg {pobj} 0 R /MCID {mcid} >> ");
+                    let _ = write!(
+                        block_refs[index],
+                        "<< /Type /MCR /Pg {pobj} 0 R /MCID {mcid} >> "
+                    );
                     let _ = writeln!(body, "/{role} << /MCID {mcid} >> BDC");
                     for run in &page.runs[runs..runs + group.len()] {
                         write_text_run(&mut body, run);
@@ -512,7 +606,8 @@ impl Doc {
             }
             objs[document_element] = format!(
                 "<< /Type /StructElem /S /Document /P {structure_root} 0 R /K [{kids}] >>",
-            ).into_bytes();
+            )
+            .into_bytes();
             objs[parent_tree] = format!("<< /Nums [{parent_numbers}] >>").into_bytes();
             objs[info] = format!("<< /Title {} >>", text_string(tags.title)).into_bytes();
         }
@@ -532,7 +627,11 @@ impl Doc {
             let _ = writeln!(out_as_string(&mut out), "{off:010} 00000 n ");
         }
         let info_ref = tags.map_or(String::new(), |_| format!(" /Info {info} 0 R"));
-        let _ = writeln!(out_as_string(&mut out), "trailer\n<< /Size {} /Root 1 0 R{info_ref} >>\nstartxref\n{xref_at}\n%%EOF", total + 1);
+        let _ = writeln!(
+            out_as_string(&mut out),
+            "trailer\n<< /Size {} /Root 1 0 R{info_ref} >>\nstartxref\n{xref_at}\n%%EOF",
+            total + 1
+        );
         Ok(out)
     }
 }
@@ -581,10 +680,14 @@ fn widths_array(ttf: &Ttf) -> String {
 }
 
 fn tounicode_stream(map: Option<&BTreeMap<u16, char>>) -> Vec<u8> {
-    unicode_stream(map.into_iter().flat_map(|map| map.iter()).map(|(&gid, &value)| {
-        let mut buffer = [0; 2];
-        (gid, value.encode_utf16(&mut buffer).to_vec())
-    }))
+    unicode_stream(
+        map.into_iter()
+            .flat_map(|map| map.iter())
+            .map(|(&gid, &value)| {
+                let mut buffer = [0; 2];
+                (gid, value.encode_utf16(&mut buffer).to_vec())
+            }),
+    )
 }
 
 fn unicode_stream(entries: impl Iterator<Item = (u16, Vec<u16>)>) -> Vec<u8> {
@@ -622,7 +725,11 @@ fn page_stream(p: &Page) -> Vec<u8> {
 }
 
 fn write_text_run(output: &mut String, run: &TextRun) {
-    let _ = write!(output, "BT /{} {:.3} Tf 1 0 0 1 {:.3} {:.3} Tm <", run.font, run.size, run.x, run.y);
+    let _ = write!(
+        output,
+        "BT /{} {:.3} Tf 1 0 0 1 {:.3} {:.3} Tm <",
+        run.font, run.size, run.x, run.y
+    );
     for gid in &run.gids {
         let _ = write!(output, "{gid:04X}");
     }

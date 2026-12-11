@@ -4,10 +4,10 @@
 //! Debits are represented as positive integer amounts; credits as negative.
 //! Every write must strictly sum to zero (`sum(lines) == 0`).
 
-use std::collections::BTreeMap;
 use crate::accounts::ChartOfAccounts;
-use crate::money::{fmt_money, Cents};
+use crate::money::{Cents, fmt_money};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// An individual line in a double-entry journal entry.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -127,7 +127,7 @@ impl JournalLedger {
             match self.chart.get(l.account_id) {
                 None => return Err(format!("account {} not found", l.account_id)),
                 Some(a) if !a.is_active && reverses.is_none() => {
-                    return Err(format!("cannot post to inactive account {}", a.name))
+                    return Err(format!("cannot post to inactive account {}", a.name));
                 }
                 _ => {}
             }
@@ -223,7 +223,7 @@ mod tests {
 
         let mut ledger = JournalLedger::new(chart);
         let lines = vec![
-            JLine::debit(cash, 100_000),    // $1,000 debit cash
+            JLine::debit(cash, 100_000),     // $1,000 debit cash
             JLine::credit(revenue, 100_000), // $1,000 credit revenue
         ];
         let jid = ledger

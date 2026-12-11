@@ -54,7 +54,10 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
 
     match shape_type {
         FileGdbShapeType::Null => None,
-        FileGdbShapeType::Point | FileGdbShapeType::PointZ | FileGdbShapeType::PointM | FileGdbShapeType::PointZM => {
+        FileGdbShapeType::Point
+        | FileGdbShapeType::PointZ
+        | FileGdbShapeType::PointM
+        | FileGdbShapeType::PointZM => {
             if bytes.len() < 20 {
                 return None;
             }
@@ -73,7 +76,8 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
             let mut offset = 4 + 32;
             let num_parts = u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
             offset += 4;
-            let num_points = u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
+            let num_points =
+                u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
             offset += 4;
 
             if bytes.len() < offset + num_parts * 4 + num_points * 16 {
@@ -82,7 +86,8 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
 
             let mut part_indices = Vec::with_capacity(num_parts);
             for _ in 0..num_parts {
-                part_indices.push(u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize);
+                part_indices
+                    .push(u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize);
                 offset += 4;
             }
 
@@ -98,23 +103,26 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
             let mut lines = Vec::with_capacity(num_parts);
             for i in 0..num_parts {
                 let start = part_indices[i];
-                let end = if i + 1 < num_parts { part_indices[i + 1] } else { num_points };
+                let end = if i + 1 < num_parts {
+                    part_indices[i + 1]
+                } else {
+                    num_points
+                };
                 if start <= end && end <= points.len() {
                     lines.push(points[start..end].to_vec());
                 }
             }
             Some(Geometry::MultiLineString(lines))
         }
-        FileGdbShapeType::Polygon
-        | FileGdbShapeType::PolygonZ
-        | FileGdbShapeType::PolygonZM => {
+        FileGdbShapeType::Polygon | FileGdbShapeType::PolygonZ | FileGdbShapeType::PolygonZM => {
             if bytes.len() < 40 {
                 return None;
             }
             let mut offset = 4 + 32;
             let num_parts = u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
             offset += 4;
-            let num_points = u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
+            let num_points =
+                u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
             offset += 4;
 
             if bytes.len() < offset + num_parts * 4 + num_points * 16 {
@@ -123,7 +131,8 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
 
             let mut part_indices = Vec::with_capacity(num_parts);
             for _ in 0..num_parts {
-                part_indices.push(u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize);
+                part_indices
+                    .push(u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize);
                 offset += 4;
             }
 
@@ -139,7 +148,11 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
             let mut rings = Vec::with_capacity(num_parts);
             for i in 0..num_parts {
                 let start = part_indices[i];
-                let end = if i + 1 < num_parts { part_indices[i + 1] } else { num_points };
+                let end = if i + 1 < num_parts {
+                    part_indices[i + 1]
+                } else {
+                    num_points
+                };
                 if start <= end && end <= points.len() {
                     rings.push(points[start..end].to_vec());
                 }
@@ -151,12 +164,16 @@ pub fn parse_filegdb_geometry(bytes: &[u8]) -> Option<Geometry> {
             let exterior = rings.remove(0);
             Some(Geometry::Polygon(Polygon2D::new(exterior, rings)))
         }
-        FileGdbShapeType::MultiPoint | FileGdbShapeType::MultiPointZ | FileGdbShapeType::MultiPointM | FileGdbShapeType::MultiPointZM => {
+        FileGdbShapeType::MultiPoint
+        | FileGdbShapeType::MultiPointZ
+        | FileGdbShapeType::MultiPointM
+        | FileGdbShapeType::MultiPointZM => {
             if bytes.len() < 40 {
                 return None;
             }
             let mut offset = 4 + 32;
-            let num_points = u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
+            let num_points =
+                u32::from_le_bytes(bytes[offset..offset + 4].try_into().ok()?) as usize;
             offset += 4;
 
             if bytes.len() < offset + num_points * 16 {

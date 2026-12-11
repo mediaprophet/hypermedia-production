@@ -2,4 +2,4 @@
 
 pub mod d3q19;
 
-pub use d3q19::{equilibrium_d3q19, LbmGrid3D, C_DIRS, OPPOSITE, WEIGHTS};
+pub use d3q19::{C_DIRS, LbmGrid3D, OPPOSITE, WEIGHTS, equilibrium_d3q19};

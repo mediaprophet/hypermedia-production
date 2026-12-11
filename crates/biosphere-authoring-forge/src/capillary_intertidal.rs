@@ -169,7 +169,11 @@ pub fn step_dinoflagellate_bioluminescence(
     let mut flashing = 0usize;
 
     for (idx, cell) in cells.iter_mut().enumerate() {
-        let tau_s = fluid_shear_pa.get(idx).copied().unwrap_or(cell.shear_stress_pa).max(0.0);
+        let tau_s = fluid_shear_pa
+            .get(idx)
+            .copied()
+            .unwrap_or(cell.shear_stress_pa)
+            .max(0.0);
         cell.shear_stress_pa = tau_s;
         cell.circadian_gate = dark_gate;
         let tau_th = cell.threshold_pa.clamp(0.02, 0.5);
@@ -182,7 +186,8 @@ pub fn step_dinoflagellate_bioluminescence(
         // Luciferin depletion under high shear vs. slow cellular recharge
         let k_dep = 0.01 * phi;
         let recharge = (1.0 - cell.luciferin_pool) * (dt / 120.0);
-        cell.luciferin_pool = (cell.luciferin_pool * (-k_dep * dt).exp() + recharge).clamp(0.0, 1.0);
+        cell.luciferin_pool =
+            (cell.luciferin_pool * (-k_dep * dt).exp() + recharge).clamp(0.0, 1.0);
 
         let flux = cell.flash_intensity * (cell.cell_density_l.max(0.0) * 1.5e-5);
         if idx < out_blue_flux_w_m2.len() {
@@ -211,7 +216,9 @@ pub fn step_water_strider_meniscus(
 
     for leg in legs.iter_mut() {
         let l_w = leg.wetted_len_m.max(0.001);
-        let sin_eff = (leg.contact_angle_rad - core::f32::consts::FRAC_PI_2).sin().clamp(0.2, 0.99);
+        let sin_eff = (leg.contact_angle_rad - core::f32::consts::FRAC_PI_2)
+            .sin()
+            .clamp(0.2, 0.99);
         let f_pierce = 2.0 * gamma * l_w * sin_eff + rho * g * l_w * l_cap * l_cap * 0.25;
         if per_leg_load > f_pierce {
             leg.pierced_flag = 1;
@@ -254,8 +261,14 @@ mod tests {
         }; 4];
         let force = step_water_strider_meniscus(&mut legs, 0.0728, 1000.0, 1.5e-5);
         assert_eq!(legs[0].pierced_flag, 0);
-        assert!(force[1] >= 1.5e-5 * 9.80, "meniscus dimples must support strider weight");
-        assert!(force[0] > 0.0, "dipolar vortex shedding must generate forward thrust");
+        assert!(
+            force[1] >= 1.5e-5 * 9.80,
+            "meniscus dimples must support strider weight"
+        );
+        assert!(
+            force[0] > 0.0,
+            "dipolar vortex shedding must generate forward thrust"
+        );
 
         let mut dino = [DinoflagellateWakeCell {
             shear_stress_pa: 0.0,
@@ -268,7 +281,8 @@ mod tests {
             species_id: 0,
         }];
         let mut blue_flux = [0.0f32; 1];
-        let flashing = step_dinoflagellate_bioluminescence(&mut dino, &[0.85], 0.0, 0.015625, &mut blue_flux);
+        let flashing =
+            step_dinoflagellate_bioluminescence(&mut dino, &[0.85], 0.0, 0.015625, &mut blue_flux);
         assert_eq!(flashing, 1);
         assert!(dino[0].flash_intensity > 0.50);
         assert!(blue_flux[0] > 0.25);

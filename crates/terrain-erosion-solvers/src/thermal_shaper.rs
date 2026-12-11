@@ -295,10 +295,14 @@ impl Default for ThermalShaperConfig {
 ///
 /// Input `heights` must contain `size * size` elements, normalized to `[-1.0, 1.0]` or `[0.0, 1.0]`.
 pub fn thermal_shape(heights: &[f32], size: usize, shape: f64) -> Vec<f32> {
-    thermal_shape_with(heights, size, &ThermalShaperConfig {
-        shape,
-        ..Default::default()
-    })
+    thermal_shape_with(
+        heights,
+        size,
+        &ThermalShaperConfig {
+            shape,
+            ..Default::default()
+        },
+    )
 }
 
 /// Apply multi-scale thermal shaping with custom world scale configuration.
@@ -309,8 +313,8 @@ pub fn thermal_shape_with(heights: &[f32], size: usize, config: &ThermalShaperCo
     }
 
     let sign = if config.shape > 0.0 { -1.0f64 } else { 1.0 };
-    let levels = ((config.scale * 0.5 / (config.size / size as f64)).ln()
-        * std::f64::consts::LOG2_E) as f32;
+    let levels =
+        ((config.scale * 0.5 / (config.size / size as f64)).ln() * std::f64::consts::LOG2_E) as f32;
     let base = BASE_ITERATIONS as f32;
     let fraction = 2.0f32.powf(levels - (levels as i32) as f32);
     let halving = (0.5f64.powf((levels as i32) as f64) - 1.0) * BASE_ITERATIONS as f64;

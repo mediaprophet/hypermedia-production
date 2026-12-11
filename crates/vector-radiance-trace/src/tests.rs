@@ -38,7 +38,11 @@ fn black_disc_is_one_closed_path_with_disc_area() {
     let want = std::f64::consts::PI * r * r;
     let got = net_area(&p.path);
     assert!((got - want).abs() / want < 0.03, "area {got} vs {want}");
-    assert!(p.path.anchor_count() < 40, "anchors {}", p.path.anchor_count());
+    assert!(
+        p.path.anchor_count() < 40,
+        "anchors {}",
+        p.path.anchor_count()
+    );
 }
 
 #[test]
@@ -67,19 +71,24 @@ fn ring_has_outer_and_hole() {
     let want = std::f64::consts::PI * (80.0f64.powi(2) - 40.0f64.powi(2));
     let got = net_area(&res.paths[0].path);
     assert!((got - want).abs() / want < 0.03, "area {got} vs {want}");
-    let a: Vec<f64> = res.paths[0].path.subpaths.iter().map(|s| s.area()).collect();
+    let a: Vec<f64> = res.paths[0]
+        .path
+        .subpaths
+        .iter()
+        .map(|s| s.area())
+        .collect();
     assert!(a[0] * a[1] < 0.0);
 }
 
 #[test]
 fn stripes_give_one_path_per_stripe() {
-    let img = Raster::from_fn(100, 60, |x, _| {
-        if (x / 10) % 2 == 0 {
-            BLACK
-        } else {
-            WHITE
-        }
-    });
+    let img = Raster::from_fn(
+        100,
+        60,
+        |x, _| {
+            if (x / 10) % 2 == 0 { BLACK } else { WHITE }
+        },
+    );
     let res = trace(&img, &bw());
     assert_eq!(res.paths.len(), 5);
     for p in &res.paths {
@@ -91,13 +100,13 @@ fn stripes_give_one_path_per_stripe() {
 
 #[test]
 fn two_colour_stripes_without_ignore_white_trace_both_colours() {
-    let img = Raster::from_fn(100, 60, |x, _| {
-        if (x / 10) % 2 == 0 {
-            BLACK
-        } else {
-            WHITE
-        }
-    });
+    let img = Raster::from_fn(
+        100,
+        60,
+        |x, _| {
+            if (x / 10) % 2 == 0 { BLACK } else { WHITE }
+        },
+    );
     let res = trace(&img, &TraceParams::default());
     assert_eq!(res.paths.len(), 10);
     assert_eq!(res.palette.len(), 2);
@@ -110,11 +119,7 @@ fn noise_removal_drops_speckles() {
     let img = Raster::from_fn(100, 100, |x, y| {
         let square = (20..60).contains(&x) && (20..60).contains(&y);
         let speck = (x % 13 == 3 && y % 11 == 5) && !(15..65).contains(&x);
-        if square || speck {
-            BLACK
-        } else {
-            WHITE
-        }
+        if square || speck { BLACK } else { WHITE }
     });
     let noisy = trace(&img, &TraceParams { noise: 0, ..bw() });
     assert!(noisy.paths.len() > 10, "{} paths", noisy.paths.len());
@@ -128,11 +133,7 @@ fn noise_removal_fills_pinholes() {
     let img = Raster::from_fn(60, 60, |x, y| {
         let square = (10..50).contains(&x) && (10..50).contains(&y);
         let hole = x == 30 && y == 30;
-        if square && !hole {
-            BLACK
-        } else {
-            WHITE
-        }
+        if square && !hole { BLACK } else { WHITE }
     });
     let res = trace(&img, &TraceParams { noise: 4, ..bw() });
     assert_eq!(res.paths.len(), 1);
@@ -191,7 +192,11 @@ fn color_mode_palette_size_matches_request() {
         },
     );
     assert_eq!(p2.palette.len(), 2);
-    assert!(p4.palette.iter().any(|c| c[0] > 200 && c[1] < 60 && c[2] < 60));
+    assert!(
+        p4.palette
+            .iter()
+            .any(|c| c[0] > 200 && c[1] < 60 && c[2] < 60)
+    );
 }
 
 #[test]

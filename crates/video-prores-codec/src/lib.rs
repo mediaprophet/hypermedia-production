@@ -71,7 +71,7 @@ mod tests {
         if let Some(alpha) = &mut orig.alpha {
             for y in 0..h {
                 for x in 0..w {
-                    alpha[(y * w + x) as usize] = ((x * 4095 / w)) as u16;
+                    alpha[(y * w + x) as usize] = (x * 4095 / w) as u16;
                 }
             }
         }

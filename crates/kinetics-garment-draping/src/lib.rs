@@ -20,7 +20,10 @@ pub use energy::{Element, FabricMaterial, Hinge, Triangle, bending_element, memb
 pub use fabrics::{FabricPreset, standard_fabrics};
 pub use math::{DMat2, DVec2, DVec3, Jet, Scalar};
 pub use newton::{NewtonMetrics, NewtonSettings, newton_step};
-pub use pattern::{AvatarLandmark, BodyMeasurements, SeamCoupling, eval_cubic_bezier, flatten_cubic_bezier, polyline_arclength_point};
+pub use pattern::{
+    AvatarLandmark, BodyMeasurements, SeamCoupling, eval_cubic_bezier, flatten_cubic_bezier,
+    polyline_arclength_point,
+};
 pub use vbd::{ClothMesh, VbdSettings, vbd_step};
 
 #[cfg(test)]
@@ -51,7 +54,11 @@ mod tests {
         let mat = standard_fabrics()[0].to_material();
         let tri = Triangle {
             vertices: [0, 1, 2],
-            rest: [DVec2::new(0.0, 0.0), DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)],
+            rest: [
+                DVec2::new(0.0, 0.0),
+                DVec2::new(1.0, 0.0),
+                DVec2::new(0.0, 1.0),
+            ],
             inv_dm: DMat2::from_cols(DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)),
             area: 0.5,
             material: 0,
@@ -84,7 +91,11 @@ mod tests {
         let mat = standard_fabrics()[0].to_material();
         let tri1 = Triangle {
             vertices: [0, 1, 2],
-            rest: [DVec2::new(0.0, 0.0), DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)],
+            rest: [
+                DVec2::new(0.0, 0.0),
+                DVec2::new(1.0, 0.0),
+                DVec2::new(0.0, 1.0),
+            ],
             inv_dm: DMat2::from_cols(DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)),
             area: 0.5,
             material: 0,
@@ -114,7 +125,11 @@ mod tests {
         let mat = standard_fabrics()[0].to_material();
         let tri1 = Triangle {
             vertices: [0, 1, 2],
-            rest: [DVec2::new(0.0, 0.0), DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)],
+            rest: [
+                DVec2::new(0.0, 0.0),
+                DVec2::new(1.0, 0.0),
+                DVec2::new(0.0, 1.0),
+            ],
             inv_dm: DMat2::from_cols(DVec2::new(1.0, 0.0), DVec2::new(0.0, 1.0)),
             area: 0.5,
             material: 0,

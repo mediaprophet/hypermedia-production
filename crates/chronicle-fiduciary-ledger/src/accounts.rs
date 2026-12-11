@@ -1,7 +1,7 @@
 //! Chart of accounts and financial classifications.
 
-use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// High-level balance sheet and income statement account classification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -78,7 +78,9 @@ impl ChartOfAccounts {
     }
 
     pub fn get_by_name(&self, name: &str) -> Option<&Account> {
-        self.accounts.values().find(|a| a.name.eq_ignore_ascii_case(name))
+        self.accounts
+            .values()
+            .find(|a| a.name.eq_ignore_ascii_case(name))
     }
 
     pub fn all(&self) -> impl Iterator<Item = &Account> {
@@ -101,7 +103,12 @@ impl ChartOfAccounts {
         chart.add_account("1000", "Operating Bank Account", AccountClass::Asset, None);
         chart.add_account("1200", "Accounts Receivable", AccountClass::Asset, None);
         chart.add_account("1500", "Fixed Assets", AccountClass::Asset, None);
-        chart.add_account("1510", "Accumulated Depreciation", AccountClass::Asset, None);
+        chart.add_account(
+            "1510",
+            "Accumulated Depreciation",
+            AccountClass::Asset,
+            None,
+        );
         chart.add_account("2000", "Accounts Payable", AccountClass::Liability, None);
         chart.add_account("2050", "Deferred Revenue", AccountClass::Liability, None);
         chart.add_account("3000", "Retained Earnings", AccountClass::Equity, None);

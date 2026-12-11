@@ -9,9 +9,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::anchor_v2::Anchor92;
-use crate::polar_256::{
-    decode_anchor92_scl8, f16_to_f32, PolarError, MAX_LLR_MAGNITUDE, POLAR_N,
-};
+use crate::polar_256::{MAX_LLR_MAGNITUDE, POLAR_N, PolarError, decode_anchor92_scl8, f16_to_f32};
 
 /// Number of modulated soft symbols carried by each 2D micro-block tile (`32` degree-1 + `32` degree-2/3).
 pub const TILE_SYMBOLS: usize = 64;
@@ -139,12 +137,7 @@ const fn slot_rule(seed: u32, slot_idx: usize) -> SlotRule {
             while c == a || c == b {
                 c = c.wrapping_add(1);
             }
-            SlotRule {
-                a,
-                b,
-                c,
-                degree: 3,
-            }
+            SlotRule { a, b, c, degree: 3 }
         } else {
             SlotRule {
                 a,
@@ -166,10 +159,10 @@ pub fn encode_tile(codeword: &[u8; POLAR_N], tile: TileCoord) -> [u8; TILE_SYMBO
         *dst = match rule.degree {
             1 => codeword[rule.a as usize] & 1,
             2 => (codeword[rule.a as usize] ^ codeword[rule.b as usize]) & 1,
-            _ => (codeword[rule.a as usize]
-                ^ codeword[rule.b as usize]
-                ^ codeword[rule.c as usize])
-                & 1,
+            _ => {
+                (codeword[rule.a as usize] ^ codeword[rule.b as usize] ^ codeword[rule.c as usize])
+                    & 1
+            }
         };
     }
     out
@@ -435,7 +428,10 @@ mod tests {
         }
         let reconstructed = acc.finalize_llrs();
         let populated = reconstructed.iter().filter(|&&x| x != 0.0).count();
-        assert!(populated >= 200, "expected >=200 reconstructed slots, got {populated}");
+        assert!(
+            populated >= 200,
+            "expected >=200 reconstructed slots, got {populated}"
+        );
         assert_eq!(acc.decode_anchor92(), Ok(anchor));
     }
 

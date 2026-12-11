@@ -164,10 +164,11 @@ pub fn step_physarum_network(
         e.conductivity = (e.conductivity + d_dot * dt).clamp(1.0e-7, 10.0);
 
         // Actomyosin peristalsis (~100s period) modulates tube radius around Poiseuille baseline
-        e.peristalsis_phase =
-            (e.peristalsis_phase + (core::f32::consts::TAU / 100.0) * dt).rem_euclid(core::f32::consts::TAU);
+        e.peristalsis_phase = (e.peristalsis_phase + (core::f32::consts::TAU / 100.0) * dt)
+            .rem_euclid(core::f32::consts::TAU);
         let r_base = (e.conductivity * 1.0e-4).powf(0.25).max(5.0e-5);
-        let peristaltic_wave = 1.0 - 0.15 * e.signal_conc.clamp(0.0, 1.0) * e.peristalsis_phase.cos();
+        let peristaltic_wave =
+            1.0 - 0.15 * e.signal_conc.clamp(0.0, 1.0) * e.peristalsis_phase.cos();
         e.radius_m = r_base * peristaltic_wave;
         e.alive_flag = u32::from(e.conductivity > 1.0e-5);
         if e.alive_flag != 0 {
@@ -257,8 +258,18 @@ pub fn step_fairy_ring_and_lichen_grid(
 
         let b = cell.fairy_biomass_b;
         let r = cell.fairy_resource_r;
-        let lap_b = (curr[left].fairy_biomass_b + curr[right].fairy_biomass_b + curr[up].fairy_biomass_b + curr[down].fairy_biomass_b - 4.0 * b) * inv_dx2;
-        let lap_r = (curr[left].fairy_resource_r + curr[right].fairy_resource_r + curr[up].fairy_resource_r + curr[down].fairy_resource_r - 4.0 * r) * inv_dx2;
+        let lap_b = (curr[left].fairy_biomass_b
+            + curr[right].fairy_biomass_b
+            + curr[up].fairy_biomass_b
+            + curr[down].fairy_biomass_b
+            - 4.0 * b)
+            * inv_dx2;
+        let lap_r = (curr[left].fairy_resource_r
+            + curr[right].fairy_resource_r
+            + curr[up].fairy_resource_r
+            + curr[down].fairy_resource_r
+            - 4.0 * r)
+            * inv_dx2;
 
         // Gray-Scott fairy ring parameters (D_r = 0.002, D_b = 0.001, c = 1.2, m = 0.5, g = 0.02)
         let rb2 = r * b * b;
@@ -267,7 +278,8 @@ pub fn step_fairy_ring_and_lichen_grid(
         cell.fairy_resource_r = (r + dr * dt).clamp(0.0, 1.0);
         cell.fairy_biomass_b = (b + db * dt).clamp(0.0, 1.5);
         // Active mycelium front mineralizes nitrogen (+boost), depleted wake is hydrophobic (-boost)
-        cell.fairy_grass_boost = (1.5 * cell.fairy_biomass_b - (1.0 - cell.fairy_resource_r)).clamp(-1.0, 1.0);
+        cell.fairy_grass_boost =
+            (1.5 * cell.fairy_biomass_b - (1.0 - cell.fairy_resource_r)).clamp(-1.0, 1.0);
 
         // Seminara (2018) edge-limited crustose/foliose lichen radial expansion & oxalic acid rock etching
         let r0 = cell.lichen_height_m.clamp(0.001, 0.005);
@@ -325,8 +337,14 @@ mod tests {
         let mut pressures = [10.0f32, 0.0, 0.0];
         let sources = [5.0f32, -5.0, 0.0];
         step_physarum_network(&mut edges, &mut pressures, &sources, 1.0, 6);
-        assert!(edges[0].conductivity > 0.5, "food-carrying vein must thicken");
-        assert!(edges[1].conductivity < 0.001, "unused dead-end vein must atrophy");
+        assert!(
+            edges[0].conductivity > 0.5,
+            "food-carrying vein must thicken"
+        );
+        assert!(
+            edges[1].conductivity < 0.001,
+            "unused dead-end vein must atrophy"
+        );
 
         let mut peridiole = [SplashCupPeridiole {
             pos_xyz_m: [0.15, 0.05, 0.0],
@@ -340,6 +358,9 @@ mod tests {
         }];
         let locked = step_splash_cup_peridioles(&mut peridiole, 6.0, 0.0015, 0.5);
         assert_eq!(locked, 1);
-        assert!(peridiole[0].wrap_angle_rad > 10.0, "funicular cord must wind multiple turns around grass stem");
+        assert!(
+            peridiole[0].wrap_angle_rad > 10.0,
+            "funicular cord must wind multiple turns around grass stem"
+        );
     }
 }

@@ -47,7 +47,11 @@ impl AcoColor {
             space::RGB => AcoColor::Rgb([v[0], v[1], v[2]]),
             space::HSB => AcoColor::Hsb([v[0], v[1], v[2]]),
             space::CMYK => AcoColor::Cmyk(v.map(|x| u16::MAX - x)),
-            space::LAB => AcoColor::Lab { l: v[0], a: v[1] as i16, b: v[2] as i16 },
+            space::LAB => AcoColor::Lab {
+                l: v[0],
+                a: v[1] as i16,
+                b: v[2] as i16,
+            },
             space::GRAY => AcoColor::Gray(v[0]),
             _ => AcoColor::Other { space, values: v },
         }
@@ -105,7 +109,12 @@ pub fn parse_aco(data: &[u8]) -> Result<AcoFile, PaletteError> {
         let mut swatches = Vec::with_capacity(count.min(65535));
         for _ in 0..count {
             let space = read_u16(pos)?;
-            let v = [read_u16(pos)?, read_u16(pos)?, read_u16(pos)?, read_u16(pos)?];
+            let v = [
+                read_u16(pos)?,
+                read_u16(pos)?,
+                read_u16(pos)?,
+                read_u16(pos)?,
+            ];
             let color = AcoColor::from_record(space, v);
             let name = if named {
                 let name_len = read_u32(pos)? as usize;
@@ -131,13 +140,22 @@ pub fn parse_aco(data: &[u8]) -> Result<AcoFile, PaletteError> {
             if pos + 4 <= data.len() && data[pos..pos + 2] == [0, 2] {
                 pos += 2; // skip version 2 header
                 let v2 = read_swatches(&mut pos, true)?;
-                return Ok(AcoFile { swatches: v2, has_names: true });
+                return Ok(AcoFile {
+                    swatches: v2,
+                    has_names: true,
+                });
             }
-            Ok(AcoFile { swatches: v1, has_names: false })
+            Ok(AcoFile {
+                swatches: v1,
+                has_names: false,
+            })
         }
         2 => {
             let v2 = read_swatches(&mut pos, true)?;
-            Ok(AcoFile { swatches: v2, has_names: true })
+            Ok(AcoFile {
+                swatches: v2,
+                has_names: true,
+            })
         }
         v => Err(PaletteError::UnsupportedVersion(v)),
     }

@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use naga::{
+use prism::{
     Module, ShaderStage,
     back::glsl::{self, PipelineOptions, Version},
     compact::KeepUnused,
@@ -18,7 +18,7 @@ use crate::types::{CompiledGlsl, ReflectionMap, Stage};
     dead_code,
     reason = "False positive as compile_wgsl_shader is used at build time."
 )]
-/// Compiles the given wgsl source into GLSL using [naga].
+/// Compiles the given wgsl source into GLSL using [prism].
 pub(crate) fn compile_wgsl_shader(
     source: &str,
     shader_name: &str,
@@ -69,7 +69,7 @@ fn compile_stage(
     module
         .entry_points
         .retain(|entry| entry.stage == shader_stage && entry.name == entry_point);
-    naga::compact::compact(&mut module, KeepUnused::No);
+    prism::compact::compact(&mut module, KeepUnused::No);
     let info = validate(&module);
 
     let pipeline_options = PipelineOptions {
@@ -84,11 +84,11 @@ fn compile_stage(
         &info,
         options,
         &pipeline_options,
-        naga::proc::BoundsCheckPolicies {
-            index: naga::proc::BoundsCheckPolicy::Unchecked,
-            buffer: naga::proc::BoundsCheckPolicy::Unchecked,
-            image_load: naga::proc::BoundsCheckPolicy::Unchecked,
-            binding_array: naga::proc::BoundsCheckPolicy::Unchecked,
+        prism::proc::BoundsCheckPolicies {
+            index: prism::proc::BoundsCheckPolicy::Unchecked,
+            buffer: prism::proc::BoundsCheckPolicy::Unchecked,
+            image_load: prism::proc::BoundsCheckPolicy::Unchecked,
+            binding_array: prism::proc::BoundsCheckPolicy::Unchecked,
         },
     )
     .unwrap();
@@ -108,8 +108,8 @@ fn compile_stage(
 
 fn validate(module: &Module) -> ModuleInfo {
     Validator::new(ValidationFlags::all(), Capabilities::default())
-        .subgroup_stages(naga::valid::ShaderStages::all())
-        .subgroup_operations(naga::valid::SubgroupOperationSet::all())
+        .subgroup_stages(prism::valid::ShaderStages::all())
+        .subgroup_operations(prism::valid::SubgroupOperationSet::all())
         .validate(module)
         .unwrap()
 }

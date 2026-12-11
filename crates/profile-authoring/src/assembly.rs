@@ -95,7 +95,10 @@ pub struct CompiledAssembly {
     pub uv0: Vec<[f32; 2]>,
 }
 
-fn preflight(parts: &[AuthoringPart], limits: AssemblyLimits) -> Result<(usize, usize), AuthoringError> {
+fn preflight(
+    parts: &[AuthoringPart],
+    limits: AssemblyLimits,
+) -> Result<(usize, usize), AuthoringError> {
     if parts.is_empty() || parts.len() > limits.parts || parts.len() > 4096 {
         return Err(AuthoringError::Budget("assembly part budget exceeded"));
     }
@@ -247,7 +250,8 @@ pub fn compile_assembly(
     let mut compiled = Vec::with_capacity(parts.len());
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
     for (index, part) in parts.iter().enumerate() {
-        let matrix = world[index].ok_or(AuthoringError::Invalid("unresolved assembly transform"))?;
+        let matrix =
+            world[index].ok_or(AuthoringError::Invalid("unresolved assembly transform"))?;
         let transformed = authoring::transform_mesh(&part.mesh, &matrix);
         if transformed
             .positions

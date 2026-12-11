@@ -14,13 +14,37 @@ impl Eq7 {
     pub fn new(sample_rate: f32) -> Self {
         let sr = sample_rate.clamp(8000.0, 384_000.0);
         let bands = [
-            BiquadFilter::new(BiquadCoeffs::design(FilterType::HighPass, 30.0, 0.707, 0.0, sr)),
-            BiquadFilter::new(BiquadCoeffs::design(FilterType::LowShelf, 100.0, 0.707, 0.0, sr)),
+            BiquadFilter::new(BiquadCoeffs::design(
+                FilterType::HighPass,
+                30.0,
+                0.707,
+                0.0,
+                sr,
+            )),
+            BiquadFilter::new(BiquadCoeffs::design(
+                FilterType::LowShelf,
+                100.0,
+                0.707,
+                0.0,
+                sr,
+            )),
             BiquadFilter::new(BiquadCoeffs::design(FilterType::Peak, 250.0, 1.0, 0.0, sr)),
             BiquadFilter::new(BiquadCoeffs::design(FilterType::Peak, 1000.0, 1.0, 0.0, sr)),
             BiquadFilter::new(BiquadCoeffs::design(FilterType::Peak, 4000.0, 1.0, 0.0, sr)),
-            BiquadFilter::new(BiquadCoeffs::design(FilterType::HighShelf, 10000.0, 0.707, 0.0, sr)),
-            BiquadFilter::new(BiquadCoeffs::design(FilterType::LowPass, 18000.0, 0.707, 0.0, sr)),
+            BiquadFilter::new(BiquadCoeffs::design(
+                FilterType::HighShelf,
+                10000.0,
+                0.707,
+                0.0,
+                sr,
+            )),
+            BiquadFilter::new(BiquadCoeffs::design(
+                FilterType::LowPass,
+                18000.0,
+                0.707,
+                0.0,
+                sr,
+            )),
         ];
         Self { bands }
     }
@@ -46,7 +70,14 @@ pub struct Compressor {
 }
 
 impl Compressor {
-    pub fn new(threshold_db: f32, ratio: f32, attack_ms: f32, release_ms: f32, makeup_db: f32, sample_rate: f32) -> Self {
+    pub fn new(
+        threshold_db: f32,
+        ratio: f32,
+        attack_ms: f32,
+        release_ms: f32,
+        makeup_db: f32,
+        sample_rate: f32,
+    ) -> Self {
         Self {
             threshold_db,
             ratio: ratio.max(1.0),
@@ -61,7 +92,11 @@ impl Compressor {
     #[inline]
     pub fn process_sample(&mut self, input: f32) -> f32 {
         let abs_in = input.abs();
-        let in_db = if abs_in > 1e-6 { 20.0 * abs_in.log10() } else { -120.0 };
+        let in_db = if abs_in > 1e-6 {
+            20.0 * abs_in.log10()
+        } else {
+            -120.0
+        };
 
         let over_db = in_db - self.threshold_db;
         let target_reduction_db = if over_db > 0.0 {
@@ -96,7 +131,13 @@ pub struct ExpanderGate {
 }
 
 impl ExpanderGate {
-    pub fn new(threshold_db: f32, ratio: f32, attack_ms: f32, release_ms: f32, sample_rate: f32) -> Self {
+    pub fn new(
+        threshold_db: f32,
+        ratio: f32,
+        attack_ms: f32,
+        release_ms: f32,
+        sample_rate: f32,
+    ) -> Self {
         Self {
             threshold_db,
             ratio: ratio.max(1.0),
@@ -110,7 +151,11 @@ impl ExpanderGate {
     #[inline]
     pub fn process_sample(&mut self, input: f32) -> f32 {
         let abs_in = input.abs();
-        let in_db = if abs_in > 1e-6 { 20.0 * abs_in.log10() } else { -120.0 };
+        let in_db = if abs_in > 1e-6 {
+            20.0 * abs_in.log10()
+        } else {
+            -120.0
+        };
 
         let under_db = self.threshold_db - in_db;
         let target_attenuation_db = if under_db > 0.0 {
@@ -123,9 +168,11 @@ impl ExpanderGate {
         let alpha_rel = (-1.0 / (self.release_ms * 0.001 * self.sample_rate)).exp();
 
         if target_attenuation_db > self.envelope {
-            self.envelope = target_attenuation_db + alpha_att * (self.envelope - target_attenuation_db);
+            self.envelope =
+                target_attenuation_db + alpha_att * (self.envelope - target_attenuation_db);
         } else {
-            self.envelope = target_attenuation_db + alpha_rel * (self.envelope - target_attenuation_db);
+            self.envelope =
+                target_attenuation_db + alpha_rel * (self.envelope - target_attenuation_db);
         }
 
         let gain_linear = 10.0f32.powf(-self.envelope / 20.0);
@@ -195,7 +242,13 @@ pub struct DeEsser {
 
 impl DeEsser {
     pub fn new(threshold_db: f32, sample_rate: f32) -> Self {
-        let sc = BiquadFilter::new(BiquadCoeffs::design(FilterType::BandPass, 6500.0, 2.0, 0.0, sample_rate));
+        let sc = BiquadFilter::new(BiquadCoeffs::design(
+            FilterType::BandPass,
+            6500.0,
+            2.0,
+            0.0,
+            sample_rate,
+        ));
         let comp = Compressor::new(threshold_db, 4.0, 1.0, 50.0, 0.0, sample_rate);
         Self {
             threshold_db,
@@ -268,7 +321,8 @@ impl FdnReverb {
             )));
         }
 
-        let damping_arr: [BiquadFilter; 8] = damping_filters.try_into().unwrap_or_else(|_| panic!());
+        let damping_arr: [BiquadFilter; 8] =
+            damping_filters.try_into().unwrap_or_else(|_| panic!());
 
         Self {
             delay_lines,
@@ -292,7 +346,11 @@ impl FdnReverb {
         for i in 0..8 {
             let mut sum = 0.0f32;
             for j in 0..8 {
-                let sign = if ((i & j) as u32).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                let sign = if ((i & j) as u32).count_ones() % 2 == 1 {
+                    -1.0
+                } else {
+                    1.0
+                };
                 sum += sign * delay_outputs[j];
             }
             feedback[i] = sum * scale * self.room_size;
@@ -325,7 +383,13 @@ impl SubtractiveSynth {
         Self {
             osc1: Oscillator::new(Waveform::Sawtooth, 440.0, sample_rate),
             osc2: Oscillator::new(Waveform::Square, 440.0, sample_rate),
-            filter: BiquadFilter::new(BiquadCoeffs::design(FilterType::LowPass, 2500.0, 2.0, 0.0, sample_rate)),
+            filter: BiquadFilter::new(BiquadCoeffs::design(
+                FilterType::LowPass,
+                2500.0,
+                2.0,
+                0.0,
+                sample_rate,
+            )),
             active_notes: [None; 16],
         }
     }

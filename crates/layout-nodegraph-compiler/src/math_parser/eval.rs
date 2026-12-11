@@ -2,9 +2,9 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
 use super::ast::{BinaryOp, MathNode, UnaryOp};
 use super::parser::parse;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Default)]
 pub struct MathContext {
@@ -36,7 +36,10 @@ impl MathContext {
             MathNode::UnitValue(n, u) => Ok(n * u.to_base_scale()),
             MathNode::Variable(name) => {
                 let lower = name.to_lowercase();
-                self.variables.get(&lower).copied().ok_or_else(|| format!("Unknown variable `{name}`"))
+                self.variables
+                    .get(&lower)
+                    .copied()
+                    .ok_or_else(|| format!("Unknown variable `{name}`"))
             }
             MathNode::Unary(op, inner) => {
                 let v = self.eval_node(inner)?;
@@ -64,7 +67,8 @@ impl MathContext {
             }
             MathNode::FunctionCall(name, args) => {
                 let lower = name.to_lowercase();
-                let eval_args: Result<Vec<f64>, String> = args.iter().map(|a| self.eval_node(a)).collect();
+                let eval_args: Result<Vec<f64>, String> =
+                    args.iter().map(|a| self.eval_node(a)).collect();
                 let a = eval_args?;
                 match lower.as_str() {
                     "sin" if a.len() == 1 => Ok(a[0].sin()),
@@ -90,12 +94,13 @@ impl MathContext {
                     "round" if a.len() == 1 => Ok(a[0].round()),
                     "floor" if a.len() == 1 => Ok(a[0].floor()),
                     "ceil" if a.len() == 1 => Ok(a[0].ceil()),
-                    _ => Err(format!("Unknown or mismatched function `{name}` with {} args", a.len())),
+                    _ => Err(format!(
+                        "Unknown or mismatched function `{name}` with {} args",
+                        a.len()
+                    )),
                 }
             }
-            MathNode::Vector(v) => {
-                v.first().copied().ok_or("Empty vector".into())
-            }
+            MathNode::Vector(v) => v.first().copied().ok_or("Empty vector".into()),
         }
     }
 }

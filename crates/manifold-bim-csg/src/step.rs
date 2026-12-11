@@ -355,14 +355,11 @@ pub fn decode(s: &str) -> String {
                 .chunks_exact(width)
                 .filter_map(|c| hex(&c.iter().collect::<String>()));
             if wide {
-                out.extend(
-                    units.map(|u| char::from_u32(u).unwrap_or(char::REPLACEMENT_CHARACTER)),
-                );
+                out.extend(units.map(|u| char::from_u32(u).unwrap_or(char::REPLACEMENT_CHARACTER)));
             } else {
                 let units: Vec<u16> = units.filter_map(|u| u16::try_from(u).ok()).collect();
                 out.extend(
-                    char::decode_utf16(units)
-                        .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)),
+                    char::decode_utf16(units).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)),
                 );
             }
             rest = r.get(end + 4..).unwrap_or_default();

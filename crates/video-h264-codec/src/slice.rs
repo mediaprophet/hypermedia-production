@@ -34,7 +34,10 @@ pub struct NalHeader {
 impl NalHeader {
     pub fn parse(b: u8) -> Result<Self> {
         ensure!(b & 0x80 == 0, "forbidden_zero_bit set");
-        Ok(Self { nal_ref_idc: (b >> 5) & 3, nal_unit_type: b & 0x1f })
+        Ok(Self {
+            nal_ref_idc: (b >> 5) & 3,
+            nal_unit_type: b & 0x1f,
+        })
     }
 }
 
@@ -151,7 +154,11 @@ impl SliceHeader {
     }
 
     /// Parse the slice header. `pps_lookup` resolves pic_parameter_set_id to (PPS, SPS).
-    pub fn parse<'a>(rbsp: &[u8], nal: NalHeader, pps_lookup: impl FnOnce(u32) -> Result<(&'a Pps, &'a Sps)>) -> Result<(SliceHeader, &'a Pps, &'a Sps)> {
+    pub fn parse<'a>(
+        rbsp: &[u8],
+        nal: NalHeader,
+        pps_lookup: impl FnOnce(u32) -> Result<(&'a Pps, &'a Sps)>,
+    ) -> Result<(SliceHeader, &'a Pps, &'a Sps)> {
         let mut r = BitReader::new(rbsp);
         let idr = nal.nal_unit_type == nal_type::IDR;
         let first_mb_in_slice = r.read_ue()?;
@@ -190,20 +197,36 @@ impl SliceHeader {
                 delta_pic_order_cnt[1] = r.read_se()?;
             }
         }
-        let redundant_pic_cnt = if pps.redundant_pic_cnt_present { r.read_ue()? } else { 0 };
-        let direct_spatial_mv_pred = if slice_type.is_b() { r.read_flag()? } else { false };
-        let mut num_ref_idx_active = [pps.num_ref_idx_l0_default_active, pps.num_ref_idx_l1_default_active];
+        let redundant_pic_cnt = if pps.redundant_pic_cnt_present {
+            r.read_ue()?
+        } else {
+            0
+        };
+        let direct_spatial_mv_pred = if slice_type.is_b() {
+            r.read_flag()?
+        } else {
+            false
+        };
+        let mut num_ref_idx_active = [
+            pps.num_ref_idx_l0_default_active,
+            pps.num_ref_idx_l1_default_active,
+        ];
         if !slice_type.is_intra() {
             if r.read_flag()? {
-                num_ref_idx_active[0] = r.read_ue()?.checked_add(1)
-                    .ok_or_else(|| crate::Error::Invalid("num_ref_idx_l0_active overflows".into()))?;
+                num_ref_idx_active[0] = r.read_ue()?.checked_add(1).ok_or_else(|| {
+                    crate::Error::Invalid("num_ref_idx_l0_active overflows".into())
+                })?;
                 if slice_type.is_b() {
-                    num_ref_idx_active[1] = r.read_ue()?.checked_add(1)
-                        .ok_or_else(|| crate::Error::Invalid("num_ref_idx_l1_active overflows".into()))?;
+                    num_ref_idx_active[1] = r.read_ue()?.checked_add(1).ok_or_else(|| {
+                        crate::Error::Invalid("num_ref_idx_l1_active overflows".into())
+                    })?;
                 }
             }
             let max = if field_pic { 32 } else { 16 };
-            ensure!(num_ref_idx_active[0] <= max && num_ref_idx_active[1] <= max, "num_ref_idx_active out of range");
+            ensure!(
+                num_ref_idx_active[0] <= max && num_ref_idx_active[1] <= max,
+                "num_ref_idx_active out of range"
+            );
         }
         if !slice_type.is_b() {
             num_ref_idx_active[1] = 0;
@@ -211,10 +234,17 @@ impl SliceHeader {
         if slice_type.is_intra() {
             num_ref_idx_active[0] = 0;
         }
-        ensure!(nal.nal_unit_type != 20 && nal.nal_unit_type != 21, "MVC slices are not supported");
+        ensure!(
+            nal.nal_unit_type != 20 && nal.nal_unit_type != 21,
+            "MVC slices are not supported"
+        );
         let mut ref_pic_list_mod = [Vec::new(), Vec::new()];
         for (list, mods) in ref_pic_list_mod.iter_mut().enumerate() {
-            let present = if list == 0 { !slice_type.is_intra() } else { slice_type.is_b() };
+            let present = if list == 0 {
+                !slice_type.is_intra()
+            } else {
+                slice_type.is_b()
+            };
             if present && r.read_flag()? {
                 loop {
                     let idc = r.read_ue()?;
@@ -223,45 +253,75 @@ impl SliceHeader {
                         break;
                     }
                     let value = r.read_ue()?;
-                    if idc <= 1 { ensure!(value < sps.max_frame_num(), "reference list difference out of range"); }
+                    if idc <= 1 {
+                        ensure!(
+                            value < sps.max_frame_num(),
+                            "reference list difference out of range"
+                        );
+                    }
                     mods.push(RefPicListMod { idc, value });
-                    ensure!(mods.len() <= 66, "too many ref_pic_list_modification entries");
+                    ensure!(
+                        mods.len() <= 66,
+                        "too many ref_pic_list_modification entries"
+                    );
                 }
             }
         }
         let mut pred_weight_table = None;
-        if (pps.weighted_pred && slice_type.is_p()) || (pps.weighted_bipred_idc == 1 && slice_type.is_b()) {
+        if (pps.weighted_pred && slice_type.is_p())
+            || (pps.weighted_bipred_idc == 1 && slice_type.is_b())
+        {
             let luma_log2_denom = r.read_ue()?;
             ensure!(luma_log2_denom <= 7, "luma_log2_weight_denom out of range");
             let mut chroma_log2_denom = 0;
             if sps.chroma_array_type() != 0 {
                 chroma_log2_denom = r.read_ue()?;
-                ensure!(chroma_log2_denom <= 7, "chroma_log2_weight_denom out of range");
+                ensure!(
+                    chroma_log2_denom <= 7,
+                    "chroma_log2_weight_denom out of range"
+                );
             }
             let mut lists = [Vec::new(), Vec::new()];
             let nlists = if slice_type.is_b() { 2 } else { 1 };
             for (l, entries) in lists.iter_mut().enumerate().take(nlists) {
                 for _ in 0..num_ref_idx_active[l] {
-                    let mut e = WeightEntry { luma_weight: 1 << luma_log2_denom, chroma_weight: [1 << chroma_log2_denom; 2], ..Default::default() };
+                    let mut e = WeightEntry {
+                        luma_weight: 1 << luma_log2_denom,
+                        chroma_weight: [1 << chroma_log2_denom; 2],
+                        ..Default::default()
+                    };
                     if r.read_flag()? {
                         e.luma_flag = true;
                         e.luma_weight = r.read_se()?;
                         e.luma_offset = r.read_se()?;
-                        ensure!((-128..=127).contains(&e.luma_weight) && (-128..=127).contains(&e.luma_offset), "luma weight out of range");
+                        ensure!(
+                            (-128..=127).contains(&e.luma_weight)
+                                && (-128..=127).contains(&e.luma_offset),
+                            "luma weight out of range"
+                        );
                     }
                     if sps.chroma_array_type() != 0 && r.read_flag()? {
                         e.chroma_flag = true;
                         for j in 0..2 {
                             e.chroma_weight[j] = r.read_se()?;
                             e.chroma_offset[j] = r.read_se()?;
-                            ensure!((-128..=127).contains(&e.chroma_weight[j]) && (-128..=127).contains(&e.chroma_offset[j]), "chroma weight out of range");
+                            ensure!(
+                                (-128..=127).contains(&e.chroma_weight[j])
+                                    && (-128..=127).contains(&e.chroma_offset[j]),
+                                "chroma weight out of range"
+                            );
                         }
                     }
                     entries.push(e);
                 }
             }
             let [l0, l1] = lists;
-            pred_weight_table = Some(PredWeightTable { luma_log2_denom, chroma_log2_denom, l0, l1 });
+            pred_weight_table = Some(PredWeightTable {
+                luma_log2_denom,
+                chroma_log2_denom,
+                l0,
+                l1,
+            });
         }
         let mut no_output_of_prior_pics = false;
         let mut long_term_reference = false;
@@ -280,11 +340,19 @@ impl SliceHeader {
                         if op == 0 {
                             break;
                         }
-                        let mut m =
-                            Mmco { op, difference_of_pic_nums_minus1: 0, long_term_pic_num: 0, long_term_frame_idx: 0, max_long_term_frame_idx_plus1: 0 };
+                        let mut m = Mmco {
+                            op,
+                            difference_of_pic_nums_minus1: 0,
+                            long_term_pic_num: 0,
+                            long_term_frame_idx: 0,
+                            max_long_term_frame_idx_plus1: 0,
+                        };
                         if op == 1 || op == 3 {
                             m.difference_of_pic_nums_minus1 = r.read_ue()?;
-                            ensure!(m.difference_of_pic_nums_minus1 < sps.max_frame_num(), "MMCO picture difference out of range");
+                            ensure!(
+                                m.difference_of_pic_nums_minus1 < sps.max_frame_num(),
+                                "MMCO picture difference out of range"
+                            );
                         }
                         if op == 2 {
                             m.long_term_pic_num = r.read_ue()?;
@@ -322,11 +390,18 @@ impl SliceHeader {
         let mut slice_beta_offset_div2 = 0;
         if pps.deblocking_filter_control_present {
             disable_deblocking_filter_idc = r.read_ue()?;
-            ensure!(disable_deblocking_filter_idc <= 2, "disable_deblocking_filter_idc out of range");
+            ensure!(
+                disable_deblocking_filter_idc <= 2,
+                "disable_deblocking_filter_idc out of range"
+            );
             if disable_deblocking_filter_idc != 1 {
                 slice_alpha_c0_offset_div2 = r.read_se()?;
                 slice_beta_offset_div2 = r.read_se()?;
-                ensure!((-6..=6).contains(&slice_alpha_c0_offset_div2) && (-6..=6).contains(&slice_beta_offset_div2), "deblocking offsets out of range");
+                ensure!(
+                    (-6..=6).contains(&slice_alpha_c0_offset_div2)
+                        && (-6..=6).contains(&slice_beta_offset_div2),
+                    "deblocking offsets out of range"
+                );
             }
         }
         let mut slice_group_change_cycle = 0;
@@ -387,18 +462,41 @@ mod ref_index_overflow_tests {
 
     fn parameter_sets() -> (Sps, Pps) {
         let mut s = BitWriter::new();
-        s.write_bits(66,8); s.write_bits(0,8); s.write_bits(30,8);
-        s.write_ue(0); s.write_ue(0); s.write_ue(2); s.write_ue(1);
-        s.write_bit(false); s.write_ue(0); s.write_ue(0);
-        s.write_bit(true); s.write_bit(true); s.write_bit(false); s.write_bit(false);
+        s.write_bits(66, 8);
+        s.write_bits(0, 8);
+        s.write_bits(30, 8);
+        s.write_ue(0);
+        s.write_ue(0);
+        s.write_ue(2);
+        s.write_ue(1);
+        s.write_bit(false);
+        s.write_ue(0);
+        s.write_ue(0);
+        s.write_bit(true);
+        s.write_bit(true);
+        s.write_bit(false);
+        s.write_bit(false);
         s.rbsp_trailing();
         let sps = Sps::parse(&s.finish()).unwrap();
         let mut p = BitWriter::new();
-        p.write_ue(0); p.write_ue(0); p.write_bit(false); p.write_bit(false);
-        p.write_ue(0); p.write_ue(0); p.write_ue(0); p.write_bit(false); p.write_bits(0,2);
-        p.write_se(0); p.write_se(0); p.write_se(0); p.write_bit(true); p.write_bit(false); p.write_bit(false);
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_bit(false);
+        p.write_bit(false);
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_ue(0);
+        p.write_bit(false);
+        p.write_bits(0, 2);
+        p.write_se(0);
+        p.write_se(0);
+        p.write_se(0);
+        p.write_bit(true);
+        p.write_bit(false);
+        p.write_bit(false);
         p.rbsp_trailing();
-        let mut lookup = vec![None; 32]; lookup[0] = Some(sps.clone());
+        let mut lookup = vec![None; 32];
+        lookup[0] = Some(sps.clone());
         let pps = Pps::parse(&p.finish(), &lookup).unwrap();
         (sps, pps)
     }
@@ -408,13 +506,29 @@ mod ref_index_overflow_tests {
         let (sps, pps) = parameter_sets();
         for mmco in [false, true] {
             let mut w = BitWriter::new();
-            w.write_ue(0); w.write_ue(0); w.write_ue(0); w.write_bits(0, 4);
+            w.write_ue(0);
+            w.write_ue(0);
+            w.write_ue(0);
+            w.write_bits(0, 4);
             w.write_bit(false); // default reference counts
             w.write_bit(!mmco); // list modification flag
-            if mmco { w.write_bit(true); w.write_ue(1); } else { w.write_ue(0); }
-            w.write_ue(u32::MAX); w.rbsp_trailing();
+            if mmco {
+                w.write_bit(true);
+                w.write_ue(1);
+            } else {
+                w.write_ue(0);
+            }
+            w.write_ue(u32::MAX);
+            w.rbsp_trailing();
             let bytes = w.finish();
-            let parsed = SliceHeader::parse(&bytes, NalHeader {nal_ref_idc:1,nal_unit_type:nal_type::SLICE}, |_| Ok((&pps,&sps)));
+            let parsed = SliceHeader::parse(
+                &bytes,
+                NalHeader {
+                    nal_ref_idc: 1,
+                    nal_unit_type: nal_type::SLICE,
+                },
+                |_| Ok((&pps, &sps)),
+            );
             assert!(parsed.is_err());
         }
     }
@@ -422,30 +536,67 @@ mod ref_index_overflow_tests {
     fn poc_overflow_is_rejected_and_normal_values_survive() {
         let (mut sps, pps) = parameter_sets();
         let mut w = BitWriter::new();
-        w.write_ue(0); w.write_ue(7); w.write_ue(0); w.write_bits(1,4);
-        w.write_bit(false); w.write_se(0); w.write_ue(0); w.write_se(0); w.write_se(0); w.rbsp_trailing();
-        let bytes=w.finish();
-        let (mut sh, _, _) = SliceHeader::parse(&bytes, NalHeader {nal_ref_idc:1,nal_unit_type:nal_type::SLICE}, |_| Ok((&pps,&sps))).unwrap();
-        let state=PocState::default();
-        let valid=state.compute(&sh,&sps).unwrap();
-        assert_eq!((valid.top,valid.bottom),(2,2));
-        sps.pic_order_cnt_type=1; sps.offset_for_ref_frame=vec![i32::MAX];
-        sh.frame_num=2;
-        assert!(state.compute(&sh,&sps).is_err());
-        sps.pic_order_cnt_type=0; sps.log2_max_poc_lsb=4;
-        sh.pic_order_cnt_lsb=1; sh.delta_pic_order_cnt_bottom=i32::MAX;
-        assert!(state.compute(&sh,&sps).is_err());
-        let mut state=PocState { prev_frame_num_offset:i32::MAX, prev_frame_num:1, ..Default::default() };
-        assert!(state.update_gap_frame(0,&sps).is_err());
+        w.write_ue(0);
+        w.write_ue(7);
+        w.write_ue(0);
+        w.write_bits(1, 4);
+        w.write_bit(false);
+        w.write_se(0);
+        w.write_ue(0);
+        w.write_se(0);
+        w.write_se(0);
+        w.rbsp_trailing();
+        let bytes = w.finish();
+        let (mut sh, _, _) = SliceHeader::parse(
+            &bytes,
+            NalHeader {
+                nal_ref_idc: 1,
+                nal_unit_type: nal_type::SLICE,
+            },
+            |_| Ok((&pps, &sps)),
+        )
+        .unwrap();
+        let state = PocState::default();
+        let valid = state.compute(&sh, &sps).unwrap();
+        assert_eq!((valid.top, valid.bottom), (2, 2));
+        sps.pic_order_cnt_type = 1;
+        sps.offset_for_ref_frame = vec![i32::MAX];
+        sh.frame_num = 2;
+        assert!(state.compute(&sh, &sps).is_err());
+        sps.pic_order_cnt_type = 0;
+        sps.log2_max_poc_lsb = 4;
+        sh.pic_order_cnt_lsb = 1;
+        sh.delta_pic_order_cnt_bottom = i32::MAX;
+        assert!(state.compute(&sh, &sps).is_err());
+        let mut state = PocState {
+            prev_frame_num_offset: i32::MAX,
+            prev_frame_num: 1,
+            ..Default::default()
+        };
+        assert!(state.update_gap_frame(0, &sps).is_err());
     }
     #[test]
     fn p_slice_ref_count_overflow_is_error_not_panic_or_wrapped_zero() {
         let (sps, pps) = parameter_sets();
         let mut w = BitWriter::new();
-        w.write_ue(0); w.write_ue(0); w.write_ue(0); w.write_bits(0,4);
-        w.write_bit(true); w.write_ue(u32::MAX); w.rbsp_trailing();
+        w.write_ue(0);
+        w.write_ue(0);
+        w.write_ue(0);
+        w.write_bits(0, 4);
+        w.write_bit(true);
+        w.write_ue(u32::MAX);
+        w.rbsp_trailing();
         let bytes = w.finish();
-        let result = std::panic::catch_unwind(|| SliceHeader::parse(&bytes, NalHeader {nal_ref_idc:1,nal_unit_type:nal_type::SLICE}, |_| Ok((&pps,&sps))));
+        let result = std::panic::catch_unwind(|| {
+            SliceHeader::parse(
+                &bytes,
+                NalHeader {
+                    nal_ref_idc: 1,
+                    nal_unit_type: nal_type::SLICE,
+                },
+                |_| Ok((&pps, &sps)),
+            )
+        });
         assert!(matches!(result, Ok(Err(_))));
     }
 }
@@ -473,7 +624,10 @@ pub fn is_new_picture(prev: &SliceHeader, sh: &SliceHeader, sps: &Sps) -> bool {
     {
         return true;
     }
-    if sps.pic_order_cnt_type == 0 && (sh.pic_order_cnt_lsb != prev.pic_order_cnt_lsb || sh.delta_pic_order_cnt_bottom != prev.delta_pic_order_cnt_bottom) {
+    if sps.pic_order_cnt_type == 0
+        && (sh.pic_order_cnt_lsb != prev.pic_order_cnt_lsb
+            || sh.delta_pic_order_cnt_bottom != prev.delta_pic_order_cnt_bottom)
+    {
         return true;
     }
     if sps.pic_order_cnt_type == 1 && sh.delta_pic_order_cnt != prev.delta_pic_order_cnt {
@@ -500,57 +654,121 @@ impl Poc {
 impl PocState {
     /// Compute TopFieldOrderCnt/BottomFieldOrderCnt of a frame (8.2.1.1-8.2.1.3).
     pub fn compute(&self, sh: &SliceHeader, sps: &Sps) -> Result<Poc> {
-        fn checked(v: Option<i64>) -> Result<i64> { v.ok_or_else(|| crate::Error::Invalid("POC arithmetic overflow".into())) }
-        fn narrow(v: i64) -> Result<i32> { i32::try_from(v).map_err(|_| crate::Error::Invalid("POC exceeds supported range".into())) }
+        fn checked(v: Option<i64>) -> Result<i64> {
+            v.ok_or_else(|| crate::Error::Invalid("POC arithmetic overflow".into()))
+        }
+        fn narrow(v: i64) -> Result<i32> {
+            i32::try_from(v)
+                .map_err(|_| crate::Error::Invalid("POC exceeds supported range".into()))
+        }
         let poc = match sps.pic_order_cnt_type {
             0 => {
-                let (prev_msb, prev_lsb) = if sh.idr { (0i64, 0i64) } else { (i64::from(self.prev_ref_msb), i64::from(self.prev_ref_lsb)) };
-                let max_lsb = 1i64.checked_shl(sps.log2_max_poc_lsb).ok_or_else(|| crate::Error::Invalid("Invalid POC width".into()))?;
+                let (prev_msb, prev_lsb) = if sh.idr {
+                    (0i64, 0i64)
+                } else {
+                    (i64::from(self.prev_ref_msb), i64::from(self.prev_ref_lsb))
+                };
+                let max_lsb = 1i64
+                    .checked_shl(sps.log2_max_poc_lsb)
+                    .ok_or_else(|| crate::Error::Invalid("Invalid POC width".into()))?;
                 let lsb = i64::from(sh.pic_order_cnt_lsb);
-                let msb = if lsb < prev_lsb && prev_lsb - lsb >= max_lsb / 2 { checked(prev_msb.checked_add(max_lsb))? }
-                    else if lsb > prev_lsb && lsb - prev_lsb > max_lsb / 2 { checked(prev_msb.checked_sub(max_lsb))? } else { prev_msb };
+                let msb = if lsb < prev_lsb && prev_lsb - lsb >= max_lsb / 2 {
+                    checked(prev_msb.checked_add(max_lsb))?
+                } else if lsb > prev_lsb && lsb - prev_lsb > max_lsb / 2 {
+                    checked(prev_msb.checked_sub(max_lsb))?
+                } else {
+                    prev_msb
+                };
                 let top = checked(msb.checked_add(lsb))?;
                 let bottom = checked(top.checked_add(i64::from(sh.delta_pic_order_cnt_bottom)))?;
-                Poc { top:narrow(top)?, bottom:narrow(bottom)?, msb:narrow(msb)?, frame_num_offset:0 }
+                Poc {
+                    top: narrow(top)?,
+                    bottom: narrow(bottom)?,
+                    msb: narrow(msb)?,
+                    frame_num_offset: 0,
+                }
             }
             1 => {
                 let off = self.frame_num_offset(sh.idr, sh.frame_num, sps)?;
-                let n = i64::try_from(sps.offset_for_ref_frame.len()).map_err(|_| crate::Error::Invalid("POC cycle too large".into()))?;
-                let mut abs = if n != 0 { checked(i64::from(off).checked_add(i64::from(sh.frame_num)))? } else { 0 };
-                if sh.nal_ref_idc == 0 && abs > 0 { abs -= 1; }
+                let n = i64::try_from(sps.offset_for_ref_frame.len())
+                    .map_err(|_| crate::Error::Invalid("POC cycle too large".into()))?;
+                let mut abs = if n != 0 {
+                    checked(i64::from(off).checked_add(i64::from(sh.frame_num)))?
+                } else {
+                    0
+                };
+                if sh.nal_ref_idc == 0 && abs > 0 {
+                    abs -= 1;
+                }
                 let mut expected = 0i64;
                 if abs > 0 {
                     let cycle = (abs - 1) / n;
                     let index = ((abs - 1) % n) as usize;
                     let mut delta = 0i64;
-                    for &o in &sps.offset_for_ref_frame { delta = checked(delta.checked_add(i64::from(o)))?; }
+                    for &o in &sps.offset_for_ref_frame {
+                        delta = checked(delta.checked_add(i64::from(o)))?;
+                    }
                     expected = checked(cycle.checked_mul(delta))?;
-                    for &o in &sps.offset_for_ref_frame[..=index] { expected = checked(expected.checked_add(i64::from(o)))?; }
+                    for &o in &sps.offset_for_ref_frame[..=index] {
+                        expected = checked(expected.checked_add(i64::from(o)))?;
+                    }
                 }
-                if sh.nal_ref_idc == 0 { expected = checked(expected.checked_add(i64::from(sps.offset_for_non_ref_pic)))?; }
+                if sh.nal_ref_idc == 0 {
+                    expected =
+                        checked(expected.checked_add(i64::from(sps.offset_for_non_ref_pic)))?;
+                }
                 let top = checked(expected.checked_add(i64::from(sh.delta_pic_order_cnt[0])))?;
-                let bottom = checked(checked(top.checked_add(i64::from(sps.offset_for_top_to_bottom_field)))?.checked_add(i64::from(sh.delta_pic_order_cnt[1])))?;
-                Poc { top:narrow(top)?, bottom:narrow(bottom)?, msb:0, frame_num_offset:off }
+                let bottom = checked(
+                    checked(top.checked_add(i64::from(sps.offset_for_top_to_bottom_field)))?
+                        .checked_add(i64::from(sh.delta_pic_order_cnt[1])),
+                )?;
+                Poc {
+                    top: narrow(top)?,
+                    bottom: narrow(bottom)?,
+                    msb: 0,
+                    frame_num_offset: off,
+                }
             }
             _ => {
                 let off = self.frame_num_offset(sh.idr, sh.frame_num, sps)?;
-                let temp = if sh.idr { 0 } else {
+                let temp = if sh.idr {
+                    0
+                } else {
                     let n = checked(i64::from(off).checked_add(i64::from(sh.frame_num)))?;
                     let doubled = checked(n.checked_mul(2))?;
-                    if sh.nal_ref_idc == 0 { checked(doubled.checked_sub(1))? } else { doubled }
+                    if sh.nal_ref_idc == 0 {
+                        checked(doubled.checked_sub(1))?
+                    } else {
+                        doubled
+                    }
                 };
-                let temp=narrow(temp)?;
-                Poc { top:temp, bottom:temp, msb:0, frame_num_offset:off }
+                let temp = narrow(temp)?;
+                Poc {
+                    top: temp,
+                    bottom: temp,
+                    msb: 0,
+                    frame_num_offset: off,
+                }
             }
         };
-        if sh.has_mmco5() { poc.top.checked_sub(poc.frame()).ok_or_else(|| crate::Error::Invalid("MMCO5 POC overflow".into()))?; }
+        if sh.has_mmco5() {
+            poc.top
+                .checked_sub(poc.frame())
+                .ok_or_else(|| crate::Error::Invalid("MMCO5 POC overflow".into()))?;
+        }
         Ok(poc)
     }
 
     fn frame_num_offset(&self, idr: bool, frame_num: u32, sps: &Sps) -> Result<i32> {
-        if idr { Ok(0) } else if self.prev_frame_num > frame_num {
-            self.prev_frame_num_offset.checked_add(sps.max_frame_num() as i32).ok_or_else(|| crate::Error::Invalid("frame number offset overflow".into()))
-        } else { Ok(self.prev_frame_num_offset) }
+        if idr {
+            Ok(0)
+        } else if self.prev_frame_num > frame_num {
+            self.prev_frame_num_offset
+                .checked_add(sps.max_frame_num() as i32)
+                .ok_or_else(|| crate::Error::Invalid("frame number offset overflow".into()))
+        } else {
+            Ok(self.prev_frame_num_offset)
+        }
     }
     /// Update after a picture has been decoded. `poc` is the value returned by [`PocState::compute`]
     /// (before any MMCO5 adjustment).

@@ -92,7 +92,8 @@ pub fn evaluate_text_animators(
                 xform.scale[2] *= 1.0 + anim.properties.scale[2] * weight;
 
                 // Apply opacity delta
-                xform.opacity = (xform.opacity + anim.properties.opacity_delta * weight).clamp(0.0, 1.0);
+                xform.opacity =
+                    (xform.opacity + anim.properties.opacity_delta * weight).clamp(0.0, 1.0);
             }
         }
     }

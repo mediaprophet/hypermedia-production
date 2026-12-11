@@ -16,17 +16,18 @@ pub mod pathops;
 pub mod three_d;
 
 pub use effects::{
-    catmull_rom, free_distort, map_nonlinear, noise, pucker_bloat, roughen, scribble, tweak, twist, warp, warp_point,
-    zig_zag, WarpStyle,
+    WarpStyle, catmull_rom, free_distort, map_nonlinear, noise, pucker_bloat, roughen, scribble,
+    tweak, twist, warp, warp_point, zig_zag,
 };
 pub use pathops::{
-    add_anchor_points, area, average, boolean, cut_out, fit_cubics, fit_single, interior_point, join, normalize,
-    offset_path, outline_stroke, pathfinder, regions, remove_redundant_points, shape_builder, simplify,
-    simplify_with, smooth, split_into_grid, stroke_region, unite_all, AverageAxis, BoolOp, Cap, Join, PathfinderOp,
-    Region, Shape, SimplifyOptions, DEFAULT_PRECISION,
+    AverageAxis, BoolOp, Cap, DEFAULT_PRECISION, Join, PathfinderOp, Region, Shape,
+    SimplifyOptions, add_anchor_points, area, average, boolean, cut_out, fit_cubics, fit_single,
+    interior_point, join, normalize, offset_path, outline_stroke, pathfinder, regions,
+    remove_redundant_points, shape_builder, simplify, simplify_with, smooth, split_into_grid,
+    stroke_region, unite_all,
 };
 pub use three_d::{
-    extrude, revolve, visible_faces, BevelStyle, Edge, Extrude, Face, Revolve, VisibleFace, V3,
+    BevelStyle, Edge, Extrude, Face, Revolve, V3, VisibleFace, extrude, revolve, visible_faces,
 };
 
 #[cfg(test)]
@@ -46,7 +47,12 @@ mod tests {
 
         // 2. Warp envelope
         let b = union_path.bounds().unwrap();
-        let warped = warp(&union_path, b, WarpStyle::Arc, &serde_json::json!({"bend": 30.0}));
+        let warped = warp(
+            &union_path,
+            b,
+            WarpStyle::Arc,
+            &serde_json::json!({"bend": 30.0}),
+        );
         assert!(!warped.is_empty());
 
         // 3. 3D extrusion

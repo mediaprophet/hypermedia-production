@@ -229,7 +229,7 @@ fn dispatch_gpu(
     }
     let generated = emit_shader(&kernel, schedule, TargetBackend::Wgsl).map_err(error)?;
     let validation = validate_wgsl(&generated.source).map_err(error)?;
-    if !validation.naga_validated {
+    if !validation.prism_validated {
         return Err("WGSL Forge affine shader did not pass native validation".into());
     }
     let params = AffineParams {
@@ -287,7 +287,7 @@ fn dispatch_gpu(
         json!({
             "status": "dispatched", "gpu_executed": true,
             "adapter": context.adapter.name, "adapter_backend": context.adapter.backend,
-            "naga_validated": validation.naga_validated,
+            "prism_validated": validation.prism_validated,
             "source_hash": generated.source_hash, "semantic_hash": generated.semantic_hash,
             "workgroup_size": schedule.workgroup_size,
             "comparison": comparison,

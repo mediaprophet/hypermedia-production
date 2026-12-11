@@ -87,15 +87,25 @@ impl BristleBrush {
             let l = t.len();
             for k in 0..strands {
                 let lane = (k as f64 + 0.5) / strands as f64 * 2.0 - 1.0;
-                let off = if flat { lane } else { lane.signum() * lane.abs().powf(1.4) } * size / 2.0
+                let off = if flat {
+                    lane
+                } else {
+                    lane.signum() * lane.abs().powf(1.4)
+                } * size
+                    / 2.0
                     + rng.range(-wobble, wobble) * size * 0.08;
                 let edge = 1.0 - lane.abs();
                 let trim = |r: &mut Rng| r.unit() * ragged * size * (1.2 - edge) * 0.8;
                 let (t0, t1) = (trim(&mut rng), trim(&mut rng));
-                let Some(sp) = offset_track(&t, off, t0.min(l * 0.3), t1.min(l * 0.3)) else { continue };
+                let Some(sp) = offset_track(&t, off, t0.min(l * 0.3), t1.min(l * 0.3)) else {
+                    continue;
+                };
                 let w = thick * (0.6 + 0.4 * edge) * rng.range(0.8, 1.2);
                 let nib = Nib::new(0.0, 1.0, w);
-                let subs: Vec<SubPath> = tracks(&sp, 0.05).iter().flat_map(|tt| sweep(tt, &|_| nib, None)).collect();
+                let subs: Vec<SubPath> = tracks(&sp, 0.05)
+                    .iter()
+                    .flat_map(|tt| sweep(tt, &|_| nib, None))
+                    .collect();
                 if subs.is_empty() {
                     continue;
                 }

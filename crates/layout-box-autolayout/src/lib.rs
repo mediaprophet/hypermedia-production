@@ -25,8 +25,8 @@ pub use frame::{AutoLayoutFrame, LayoutNode};
 pub use grid::{GridCell, grid_place, resolve_tracks, solve_grid};
 pub use solver::solve_autolayout;
 pub use types::{
-    CellAlign, ContentAlign, CrossAlign, GridTrack, HConstraint, LayoutDirection, MainAlign, Padding, Rect,
-    SizingMode, VConstraint, clamp_size,
+    CellAlign, ContentAlign, CrossAlign, GridTrack, HConstraint, LayoutDirection, MainAlign,
+    Padding, Rect, SizingMode, VConstraint, clamp_size,
 };
 
 #[cfg(test)]

@@ -19,8 +19,16 @@ pub struct FlowFmt {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum FlowInline {
     Text(String, FlowFmt),
-    Math { expr: String, display: bool },
-    Image { src: String, alt: String, width: Option<f64>, height: Option<f64> },
+    Math {
+        expr: String,
+        display: bool,
+    },
+    Image {
+        src: String,
+        alt: String,
+        width: Option<f64>,
+        height: Option<f64>,
+    },
     Anchor(String),
 }
 

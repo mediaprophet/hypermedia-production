@@ -85,7 +85,8 @@ fn parse_vtt_timing_line(line: &str) -> Result<(Tick, Tick, String), String> {
     let start = parse_clock(a.trim()).ok_or_else(|| format!("Invalid start timecode: {a}"))?;
     let rest = rest.trim_start();
     let end_len = rest.find(char::is_whitespace).unwrap_or(rest.len());
-    let end = parse_clock(&rest[..end_len]).ok_or_else(|| format!("Invalid end timecode: {}", &rest[..end_len]))?;
+    let end = parse_clock(&rest[..end_len])
+        .ok_or_else(|| format!("Invalid end timecode: {}", &rest[..end_len]))?;
     let settings = rest[end_len..].trim().to_string();
     Ok((start, end, settings))
 }

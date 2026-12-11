@@ -8,14 +8,16 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashMap;
 use drafting_geometry::Vec2;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Maximum parameters allowed in one solve.
 pub const MAX_PARAMS: usize = 4000;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize,
+)]
 pub struct Handle(pub u64);
 
 impl Handle {
@@ -47,10 +49,19 @@ impl Sub {
             "mid" | "midpoint" | "m" => Sub::Mid,
             "center" | "centre" | "c" => Sub::Center,
             _ => {
-                for (p, vertex) in [("vertex", true), ("segment", false), ("seg", false), ("v", true)] {
+                for (p, vertex) in [
+                    ("vertex", true),
+                    ("segment", false),
+                    ("seg", false),
+                    ("v", true),
+                ] {
                     if let Some(n) = l.strip_prefix(p) {
                         let i: u32 = n.trim().parse().ok()?;
-                        return Some(if vertex { Sub::Vertex(i) } else { Sub::Segment(i) });
+                        return Some(if vertex {
+                            Sub::Vertex(i)
+                        } else {
+                            Sub::Segment(i)
+                        });
                     }
                 }
                 return None;
@@ -70,7 +81,10 @@ impl GeomRef {
         GeomRef { handle, sub }
     }
     pub const fn whole(handle: Handle) -> Self {
-        GeomRef { handle, sub: Sub::Whole }
+        GeomRef {
+            handle,
+            sub: Sub::Whole,
+        }
     }
 }
 
@@ -170,20 +184,34 @@ impl Model {
                     for v in &p.vertices {
                         m.x0.extend([v.x, v.y]);
                     }
-                    Shape::Poly { n: p.vertices.len(), closed: p.closed }
+                    Shape::Poly {
+                        n: p.vertices.len(),
+                        closed: p.closed,
+                    }
                 }
                 EntityKind::Point(p) => {
                     m.x0.extend([p.p.x, p.p.y]);
                     Shape::Point
                 }
             };
-            if m.x0.len() > MAX_PARAMS || m.x0.get(off..).unwrap_or(&[]).iter().any(|v| !v.is_finite()) {
+            if m.x0.len() > MAX_PARAMS
+                || m.x0
+                    .get(off..)
+                    .unwrap_or(&[])
+                    .iter()
+                    .any(|v| !v.is_finite())
+            {
                 m.x0.truncate(off);
                 continue;
             }
             let len = m.x0.len() - off;
             m.index.insert(*h, m.slots.len());
-            m.slots.push(Slot { handle: *h, shape, off, len });
+            m.slots.push(Slot {
+                handle: *h,
+                shape,
+                off,
+                len,
+            });
         }
         m
     }
@@ -226,7 +254,9 @@ impl Model {
                 let mid_angle = start + sweep * 0.5;
                 Some(Vec2::polar(c, rad, mid_angle))
             }
-            (Shape::Poly { n, .. }, Sub::Vertex(i)) if (i as usize) < n => p2(x, s.off + (i as usize) * 2),
+            (Shape::Poly { n, .. }, Sub::Vertex(i)) if (i as usize) < n => {
+                p2(x, s.off + (i as usize) * 2)
+            }
             (Shape::Poly { n, closed }, Sub::Segment(i)) => {
                 let i = i as usize;
                 let segs = if closed { n } else { n.saturating_sub(1) };
@@ -270,7 +300,12 @@ impl Model {
     pub fn arc(&self, x: &[f64], r: &GeomRef) -> Option<(Vec2, f64, f64, f64)> {
         let s = self.slot(r.handle)?;
         match (s.shape, r.sub) {
-            (Shape::Arc, Sub::Whole) => Some((p2(x, s.off)?, *x.get(s.off + 2)?, *x.get(s.off + 3)?, *x.get(s.off + 4)?)),
+            (Shape::Arc, Sub::Whole) => Some((
+                p2(x, s.off)?,
+                *x.get(s.off + 2)?,
+                *x.get(s.off + 3)?,
+                *x.get(s.off + 4)?,
+            )),
             _ => None,
         }
     }
@@ -279,7 +314,10 @@ impl Model {
     pub fn extract(&self, x: &[f64], h: Handle) -> Option<EntityKind> {
         let s = self.slot(h)?;
         match s.shape {
-            Shape::Line => Some(EntityKind::Line(SketchLine { a: p2(x, s.off)?, b: p2(x, s.off + 2)? })),
+            Shape::Line => Some(EntityKind::Line(SketchLine {
+                a: p2(x, s.off)?,
+                b: p2(x, s.off + 2)?,
+            })),
             Shape::Circle => Some(EntityKind::Circle(SketchCircle {
                 center: p2(x, s.off)?,
                 radius: (*x.get(s.off + 2)?).abs(),

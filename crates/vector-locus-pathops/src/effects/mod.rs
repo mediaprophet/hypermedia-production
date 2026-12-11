@@ -8,4 +8,4 @@ pub mod warp;
 pub use distort::{free_distort, pucker_bloat, roughen, tweak, twist, zig_zag};
 pub use scribble::scribble;
 pub use util::{catmull_rom, map_nonlinear, noise};
-pub use warp::{warp, warp_point, WarpStyle};
+pub use warp::{WarpStyle, warp, warp_point};

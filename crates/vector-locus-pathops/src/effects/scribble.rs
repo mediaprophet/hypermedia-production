@@ -38,7 +38,8 @@ pub fn scribble(path: &PathData, b: Rect, p: &Value) -> PathData {
     let variation = num(p, "variation", 0.5).clamp(0.0, 100.0);
     let seed_val = seed(p);
     let c = b.center();
-    let to_local = Affine::translate(c.to_vec2()) * Affine::rotate(angle) * Affine::translate(-c.to_vec2());
+    let to_local =
+        Affine::translate(c.to_vec2()) * Affine::rotate(angle) * Affine::translate(-c.to_vec2());
     let from_local = to_local.inverse();
 
     let polys: Vec<Vec<Point>> = flatten(path)
@@ -108,8 +109,15 @@ pub fn scribble(path: &PathData, b: Rect, p: &Value) -> PathData {
     let mut center = PathData::single(line);
     center.transform(to_local);
 
-    let stroke = kurbo::Stroke::new(width).with_join(kurbo::Join::Round).with_caps(kurbo::Cap::Round);
-    let outline = kurbo::stroke(center.to_bezpath(), &stroke, &kurbo::StrokeOpts::default(), 0.05);
+    let stroke = kurbo::Stroke::new(width)
+        .with_join(kurbo::Join::Round)
+        .with_caps(kurbo::Cap::Round);
+    let outline = kurbo::stroke(
+        center.to_bezpath(),
+        &stroke,
+        &kurbo::StrokeOpts::default(),
+        0.05,
+    );
     PathData::from_bezpath(&outline)
 }
 
@@ -122,7 +130,11 @@ mod tests {
     fn scribble_generates_hatching() {
         let r = shapes::rectangle(Rect::new(0.0, 0.0, 100.0, 100.0));
         let b = r.bounds().unwrap();
-        let hatched = scribble(&r, b, &serde_json::json!({"spacing": 10.0, "strokeWidth": 2.0}));
+        let hatched = scribble(
+            &r,
+            b,
+            &serde_json::json!({"spacing": 10.0, "strokeWidth": 2.0}),
+        );
         assert!(!hatched.is_empty());
     }
 }

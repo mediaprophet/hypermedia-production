@@ -62,8 +62,7 @@ impl Tick {
             return 0;
         }
         clamp_i64(
-            (i128::from(self.0) * i128::from(per_second))
-                .div_euclid(i128::from(TICKS_PER_SECOND)),
+            (i128::from(self.0) * i128::from(per_second)).div_euclid(i128::from(TICKS_PER_SECOND)),
         )
     }
 
@@ -82,8 +81,7 @@ impl Tick {
             return Self::ZERO;
         }
         Self(clamp_i64(
-            (i128::from(self.0) * i128::from(numerator))
-                .div_euclid(i128::from(denominator)),
+            (i128::from(self.0) * i128::from(numerator)).div_euclid(i128::from(denominator)),
         ))
     }
 
@@ -111,7 +109,11 @@ impl TimeRange {
     pub fn end(self) -> Tick {
         self.start
             .checked_add(self.duration)
-            .unwrap_or(Tick(if self.duration.0 < 0 { i64::MIN } else { i64::MAX }))
+            .unwrap_or(Tick(if self.duration.0 < 0 {
+                i64::MIN
+            } else {
+                i64::MAX
+            }))
     }
 
     pub fn is_empty(self) -> bool {
@@ -133,16 +135,28 @@ impl Default for FrameRate {
 }
 
 impl FrameRate {
-    pub const FPS_23_976: Self = Self { num: 24_000, den: 1_001 };
+    pub const FPS_23_976: Self = Self {
+        num: 24_000,
+        den: 1_001,
+    };
     pub const FPS_24: Self = Self { num: 24, den: 1 };
     pub const FPS_25: Self = Self { num: 25, den: 1 };
-    pub const FPS_29_97: Self = Self { num: 30_000, den: 1_001 };
+    pub const FPS_29_97: Self = Self {
+        num: 30_000,
+        den: 1_001,
+    };
     pub const FPS_30: Self = Self { num: 30, den: 1 };
     pub const FPS_48: Self = Self { num: 48, den: 1 };
     pub const FPS_50: Self = Self { num: 50, den: 1 };
-    pub const FPS_59_94: Self = Self { num: 60_000, den: 1_001 };
+    pub const FPS_59_94: Self = Self {
+        num: 60_000,
+        den: 1_001,
+    };
     pub const FPS_60: Self = Self { num: 60, den: 1 };
-    pub const FPS_119_88: Self = Self { num: 120_000, den: 1_001 };
+    pub const FPS_119_88: Self = Self {
+        num: 120_000,
+        den: 1_001,
+    };
     pub const FPS_120: Self = Self { num: 120, den: 1 };
 
     pub fn new(num: i64, den: i64) -> Self {
@@ -165,8 +179,7 @@ impl FrameRate {
     pub fn frame_duration(self) -> Tick {
         let rate = self.sane();
         Tick(clamp_i64(
-            (i128::from(TICKS_PER_SECOND) * i128::from(rate.den))
-                .div_euclid(i128::from(rate.num)),
+            (i128::from(TICKS_PER_SECOND) * i128::from(rate.den)).div_euclid(i128::from(rate.num)),
         ))
     }
 
@@ -208,7 +221,12 @@ fn frame_boundary(rate: FrameRate, frame: i128) -> i128 {
     };
     let denominator = i128::from(rate.num);
     let quotient = numerator.div_euclid(denominator);
-    quotient + if numerator.rem_euclid(denominator) == 0 { 0 } else { 1 }
+    quotient
+        + if numerator.rem_euclid(denominator) == 0 {
+            0
+        } else {
+            1
+        }
 }
 
 fn clamp_i64(value: i128) -> i64 {

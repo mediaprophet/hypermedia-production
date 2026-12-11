@@ -174,13 +174,7 @@ pub fn write_fcpxml(seq: &TimelineSequence) -> String {
     w.open("project", &[("name", &seq.name)]);
 
     let dur_str = format_fcpxml_time(seq.duration, seq.frame_rate);
-    w.open(
-        "sequence",
-        &[
-            ("format", "r1"),
-            ("duration", &dur_str),
-        ],
-    );
+    w.open("sequence", &[("format", "r1"), ("duration", &dur_str)]);
 
     w.open("spine", &[]);
     if let Some(track) = seq.video_tracks.first() {

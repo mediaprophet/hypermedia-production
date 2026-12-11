@@ -40,7 +40,10 @@ pub struct AuditReport {
 
 /// Run audit rules over a [`BibFile`].
 pub fn audit_bib(file: &BibFile) -> AuditReport {
-    let mut report = AuditReport { total_entries: file.entries.len(), ..AuditReport::default() };
+    let mut report = AuditReport {
+        total_entries: file.entries.len(),
+        ..AuditReport::default()
+    };
 
     let mut key_counts: HashMap<String, usize> = HashMap::new();
     let mut doi_map: HashMap<String, String> = HashMap::new();
@@ -55,7 +58,9 @@ pub fn audit_bib(file: &BibFile) -> AuditReport {
             let clean = doi.trim().to_ascii_lowercase();
             if !clean.is_empty() {
                 if let Some(prior) = doi_map.get(&clean) {
-                    report.duplicates.push((prior.clone(), entry.key.clone(), "doi"));
+                    report
+                        .duplicates
+                        .push((prior.clone(), entry.key.clone(), "doi"));
                     report.findings.push(AuditFinding {
                         key: entry.key.clone(),
                         severity: Severity::Warning,
@@ -72,7 +77,9 @@ pub fn audit_bib(file: &BibFile) -> AuditReport {
             let norm = norm_title(title);
             if !norm.is_empty() {
                 if let Some(prior) = title_map.get(&norm) {
-                    report.duplicates.push((prior.clone(), entry.key.clone(), "title"));
+                    report
+                        .duplicates
+                        .push((prior.clone(), entry.key.clone(), "title"));
                     report.findings.push(AuditFinding {
                         key: entry.key.clone(),
                         severity: Severity::Info,
@@ -141,7 +148,10 @@ fn audit_entry_fields(entry: &BibEntry, findings: &mut Vec<AuditFinding>) {
             key: entry.key.clone(),
             severity: Severity::Warning,
             rule: "missing-author",
-            message: format!("Entry '{}' ({kind}) has neither author nor editor", entry.key),
+            message: format!(
+                "Entry '{}' ({kind}) has neither author nor editor",
+                entry.key
+            ),
         });
     }
 

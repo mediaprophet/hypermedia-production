@@ -90,7 +90,11 @@ pub fn check_accessibility(doc: &AccessibleDocSnapshot) -> Vec<RuleVerdict> {
 
     for &rule in &Rule::ALL {
         let (status, details) = evaluate_rule(doc, rule);
-        verdicts.push(RuleVerdict { rule, status, details });
+        verdicts.push(RuleVerdict {
+            rule,
+            status,
+            details,
+        });
     }
 
     verdicts
@@ -103,13 +107,17 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.has_permission_flag {
                 (Status::Passed, details)
             } else {
-                details.push("Content copying for accessibility not permitted by security flags".into());
+                details.push(
+                    "Content copying for accessibility not permitted by security flags".into(),
+                );
                 (Status::Failed, details)
             }
         }
         Rule::ImageOnly => {
             if doc.is_image_only {
-                details.push("Document appears to be a scanned or pure bitmap image without OCR text".into());
+                details.push(
+                    "Document appears to be a scanned or pure bitmap image without OCR text".into(),
+                );
                 (Status::Failed, details)
             } else {
                 (Status::Passed, details)
@@ -124,7 +132,9 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             }
         }
         Rule::LogicalReadingOrder => {
-            details.push("Requires human reviewer or screen-reader verification of reading order".into());
+            details.push(
+                "Requires human reviewer or screen-reader verification of reading order".into(),
+            );
             (Status::NeedsManualCheck, details)
         }
         Rule::PrimaryLanguage => {
@@ -149,7 +159,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.page_count <= 20 || doc.has_bookmarks {
                 (Status::Passed, details)
             } else {
-                details.push(format!("Document has {} pages but lacks an outline/bookmarks tree", doc.page_count));
+                details.push(format!(
+                    "Document has {} pages but lacks an outline/bookmarks tree",
+                    doc.page_count
+                ));
                 (Status::Failed, details)
             }
         }
@@ -161,7 +174,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.untagged_content_count == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{} untagged content elements found outside StructTree", doc.untagged_content_count));
+                details.push(format!(
+                    "{} untagged content elements found outside StructTree",
+                    doc.untagged_content_count
+                ));
                 (Status::Failed, details)
             }
         }
@@ -169,7 +185,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.untagged_annotations_count == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{} annotations are not linked into the structure tree", doc.untagged_annotations_count));
+                details.push(format!(
+                    "{} annotations are not linked into the structure tree",
+                    doc.untagged_annotations_count
+                ));
                 (Status::Failed, details)
             }
         }
@@ -185,7 +204,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.character_encoding_valid {
                 (Status::Passed, details)
             } else {
-                details.push("One or more embedded fonts lack ToUnicode mappings or standard encodings".into());
+                details.push(
+                    "One or more embedded fonts lack ToUnicode mappings or standard encodings"
+                        .into(),
+                );
                 (Status::Failed, details)
             }
         }
@@ -193,7 +215,9 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.multimedia_tagged {
                 (Status::Passed, details)
             } else {
-                details.push("Multimedia annotations lack alternative audio descriptions or captions".into());
+                details.push(
+                    "Multimedia annotations lack alternative audio descriptions or captions".into(),
+                );
                 (Status::Failed, details)
             }
         }
@@ -201,7 +225,8 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if !doc.screen_flicker_detected {
                 (Status::Passed, details)
             } else {
-                details.push("Rapid visual flashing detected (>3 Hz violation of WCAG 2.3.1)".into());
+                details
+                    .push("Rapid visual flashing detected (>3 Hz violation of WCAG 2.3.1)".into());
                 (Status::Failed, details)
             }
         }
@@ -209,7 +234,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if doc.scripts_accessible {
                 (Status::Passed, details)
             } else {
-                details.push("Document JavaScript interacts with user input without assistive notification".into());
+                details.push(
+                    "Document JavaScript interacts with user input without assistive notification"
+                        .into(),
+                );
                 (Status::NeedsManualCheck, details)
             }
         }
@@ -239,20 +267,37 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             }
         }
         Rule::FieldDescriptions => {
-            let undescribed: Vec<_> = doc.form_fields.iter().filter(|f| f.tooltip.is_none() || f.tooltip.as_ref().unwrap().trim().is_empty()).map(|f| f.name.clone()).collect();
+            let undescribed: Vec<_> = doc
+                .form_fields
+                .iter()
+                .filter(|f| f.tooltip.is_none() || f.tooltip.as_ref().unwrap().trim().is_empty())
+                .map(|f| f.name.clone())
+                .collect();
             if undescribed.is_empty() {
                 (Status::Passed, details)
             } else {
-                details.push(format!("Form fields lack accessible descriptions (/TU): {}", undescribed.join(", ")));
+                details.push(format!(
+                    "Form fields lack accessible descriptions (/TU): {}",
+                    undescribed.join(", ")
+                ));
                 (Status::Failed, details)
             }
         }
         Rule::FiguresAltText => {
-            let missing_alt = doc.figures.iter().filter(|f| !f.is_decorative && (f.alt_text.is_none() || f.alt_text.as_ref().unwrap().trim().is_empty())).count();
+            let missing_alt = doc
+                .figures
+                .iter()
+                .filter(|f| {
+                    !f.is_decorative
+                        && (f.alt_text.is_none() || f.alt_text.as_ref().unwrap().trim().is_empty())
+                })
+                .count();
             if missing_alt == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{missing_alt} non-decorative figures lack alternative text (/Alt)"));
+                details.push(format!(
+                    "{missing_alt} non-decorative figures lack alternative text (/Alt)"
+                ));
                 (Status::Failed, details)
             }
         }
@@ -265,21 +310,19 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
                 (Status::Failed, details)
             }
         }
-        Rule::AltTextAssociated => {
-            (Status::Passed, details)
-        }
+        Rule::AltTextAssociated => (Status::Passed, details),
         Rule::AltTextHidesAnnotation => {
             let hidden = doc.figures.iter().filter(|f| f.hides_annotation).count();
             if hidden == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{hidden} figures with /Alt obscure an underlying annotation"));
+                details.push(format!(
+                    "{hidden} figures with /Alt obscure an underlying annotation"
+                ));
                 (Status::Failed, details)
             }
         }
-        Rule::OtherElementsAltText => {
-            (Status::Passed, details)
-        }
+        Rule::OtherElementsAltText => (Status::Passed, details),
         Rule::TableRows => {
             let bad_tr = doc.tables.iter().filter(|t| !t.has_tr_rows).count();
             if bad_tr == 0 {
@@ -294,7 +337,9 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if bad_cells == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{bad_cells} tables have invalid TH or TD cell markup"));
+                details.push(format!(
+                    "{bad_cells} tables have invalid TH or TD cell markup"
+                ));
                 (Status::Failed, details)
             }
         }
@@ -303,7 +348,9 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if bad_hdrs == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{bad_hdrs} data tables lack column/row headers (TH)"));
+                details.push(format!(
+                    "{bad_hdrs} data tables lack column/row headers (TH)"
+                ));
                 (Status::Failed, details)
             }
         }
@@ -312,19 +359,21 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if irregular == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{irregular} tables have irregular span structures without explicit attributes"));
+                details.push(format!(
+                    "{irregular} tables have irregular span structures without explicit attributes"
+                ));
                 (Status::Failed, details)
             }
         }
-        Rule::TableSummary => {
-            (Status::Passed, details)
-        }
+        Rule::TableSummary => (Status::Passed, details),
         Rule::ListItems => {
             let bad_li = doc.lists.iter().filter(|l| !l.items_are_li).count();
             if bad_li == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{bad_li} lists contain child nodes that are not LI elements"));
+                details.push(format!(
+                    "{bad_li} lists contain child nodes that are not LI elements"
+                ));
                 (Status::Failed, details)
             }
         }
@@ -333,7 +382,9 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             if bad_lbl == 0 {
                 (Status::Passed, details)
             } else {
-                details.push(format!("{bad_lbl} lists contain LI items missing Lbl or LBody elements"));
+                details.push(format!(
+                    "{bad_lbl} lists contain LI items missing Lbl or LBody elements"
+                ));
                 (Status::Failed, details)
             }
         }
@@ -342,7 +393,10 @@ fn evaluate_rule(doc: &AccessibleDocSnapshot, rule: Rule) -> (Status, Vec<String
             let mut prev_level = 0;
             for h in &doc.headings {
                 if prev_level > 0 && h.level > prev_level + 1 {
-                    details.push(format!("Heading level skipped from H{} to H{}: `{}`", prev_level, h.level, h.text));
+                    details.push(format!(
+                        "Heading level skipped from H{} to H{}: `{}`",
+                        prev_level, h.level, h.text
+                    ));
                     skipped_nesting = true;
                 }
                 prev_level = h.level;

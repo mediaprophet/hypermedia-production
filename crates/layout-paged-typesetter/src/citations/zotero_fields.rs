@@ -13,7 +13,8 @@ pub struct ZField {
 pub fn zotero_code(instr: &str) -> Option<&str> {
     let t = instr.trim_start();
     let head = t.get(..PREFIX.len())?;
-    head.eq_ignore_ascii_case(PREFIX).then(|| t.get(PREFIX.len()..).unwrap_or("").trim())
+    head.eq_ignore_ascii_case(PREFIX)
+        .then(|| t.get(PREFIX.len()..).unwrap_or("").trim())
 }
 
 pub fn stored_code(code: &str) -> String {

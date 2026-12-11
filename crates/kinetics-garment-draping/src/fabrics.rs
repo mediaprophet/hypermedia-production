@@ -24,8 +24,10 @@ impl FabricPreset {
         let thickness = self.thickness_mm / 1000.0;
 
         // Convert extension % under 100 N/m to stiffness: stiffness ~ REFERENCE_TRACTION / (ext / 100)
-        let warp_stiffness = (REFERENCE_TRACTION / (self.extension[0] / 100.0).max(1e-4)).clamp(10.0, 5000.0);
-        let weft_stiffness = (REFERENCE_TRACTION / (self.extension[1] / 100.0).max(1e-4)).clamp(10.0, 5000.0);
+        let warp_stiffness =
+            (REFERENCE_TRACTION / (self.extension[0] / 100.0).max(1e-4)).clamp(10.0, 5000.0);
+        let weft_stiffness =
+            (REFERENCE_TRACTION / (self.extension[1] / 100.0).max(1e-4)).clamp(10.0, 5000.0);
 
         FabricMaterial {
             warp: warp_stiffness,
@@ -108,5 +110,7 @@ pub fn standard_fabrics() -> Vec<FabricPreset> {
 }
 
 pub fn get_fabric_by_id(id: &str) -> Option<FabricPreset> {
-    standard_fabrics().into_iter().find(|f| f.id.eq_ignore_ascii_case(id))
+    standard_fabrics()
+        .into_iter()
+        .find(|f| f.id.eq_ignore_ascii_case(id))
 }

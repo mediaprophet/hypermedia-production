@@ -1,7 +1,7 @@
 //! Frame and picture headers (SMPTE RDD 36 §5).
 
-use bitstream_codec::BitReader;
 use crate::types::{AlphaType, ChromaFormat, ColorInfo, Error, Interlace, Result};
+use bitstream_codec::BitReader;
 
 /// `'icpf'`: the frame identifier following the 32-bit frame size.
 pub const FRAME_ID: [u8; 4] = *b"icpf";
@@ -135,7 +135,8 @@ impl FrameHeader {
     /// Serialise the frame header (without the 8-byte size/identifier prefix).
     pub fn write(&self) -> Vec<u8> {
         let mut v = Vec::with_capacity(148);
-        let size = 20 + 64 * (self.luma_matrix_present as usize + self.chroma_matrix_present as usize);
+        let size =
+            20 + 64 * (self.luma_matrix_present as usize + self.chroma_matrix_present as usize);
         v.extend_from_slice(&(size as u16).to_be_bytes());
         v.push(0);
         v.push(self.bitstream_version);
@@ -195,7 +196,12 @@ impl PictureHeader {
         let picture_size = u32::from_be_bytes([data[1], data[2], data[3], data[4]]) as usize;
         let num_slices = u16::from_be_bytes([data[5], data[6]]) as usize;
         let log2_slice_mbs = (data[7] >> 4) & 3;
-        Ok(PictureHeader { header_size, picture_size, num_slices, log2_slice_mbs })
+        Ok(PictureHeader {
+            header_size,
+            picture_size,
+            num_slices,
+            log2_slice_mbs,
+        })
     }
 
     pub fn write(&self, out: &mut Vec<u8>) {

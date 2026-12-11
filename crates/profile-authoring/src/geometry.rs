@@ -28,7 +28,12 @@ impl Default for GeometryLimits {
 }
 
 impl GeometryLimits {
-    pub fn admit(&self, vertices: usize, triangles: usize, extra: usize) -> Result<(), AuthoringError> {
+    pub fn admit(
+        &self,
+        vertices: usize,
+        triangles: usize,
+        extra: usize,
+    ) -> Result<(), AuthoringError> {
         let bytes = vertices
             .checked_mul(64)
             .and_then(|b| triangles.checked_mul(64).and_then(|t| b.checked_add(t)))
@@ -124,7 +129,9 @@ pub fn profile_sweep(
         .issues
         .is_empty()
     {
-        return Err(AuthoringError::Invalid("profile is not a valid simple polygon"));
+        return Err(AuthoringError::Invalid(
+            "profile is not a valid simple polygon",
+        ));
     }
     let axis: Vec<_> = axis.iter().map(|p| Point3::new(p[0], p[1], p[2])).collect();
     let zero = Point3::default();
@@ -170,7 +177,9 @@ pub fn profile_sweep(
         );
         let area: f64 = cap.iter().map(|t| t.signed_area()).sum();
         if (area - polygon_area).abs() > polygon_area.abs().max(1.0) * 1e-8 {
-            return Err(AuthoringError::Invalid("profile cap area differs from section"));
+            return Err(AuthoringError::Invalid(
+                "profile cap area differs from section",
+            ));
         }
         let mut cursor = t;
         for triangle in cap {

@@ -10,8 +10,6 @@ pub mod proto;
 
 pub use cse::{compute_node_hashes, cse_deduplicate, prune_dead_nodes};
 pub use flatten::flatten_network;
-pub use node::{
-    DocumentNode, NodeId, NodeImplementation, NodeInput, NodeNetwork, TaggedValue,
-};
+pub use node::{DocumentNode, NodeId, NodeImplementation, NodeInput, NodeNetwork, TaggedValue};
 pub use pipeline::{CompilerOptions, NodeGraphCompiler};
 pub use proto::{ConstructionArgs, ProtoNetwork, ProtoNode};

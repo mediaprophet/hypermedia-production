@@ -63,7 +63,10 @@ mod tests {
         // Pan center (0 degrees azimuth)
         panner.pan(0.0, 0.0, &mut gains);
         let power: f32 = gains.iter().map(|g| g * g).sum();
-        assert!((power - 1.0).abs() < 1e-4, "VBAP power should be normalized to 1.0, got: {power}");
+        assert!(
+            (power - 1.0).abs() < 1e-4,
+            "VBAP power should be normalized to 1.0, got: {power}"
+        );
     }
 
     #[test]
@@ -78,7 +81,10 @@ mod tests {
         }
 
         let detected = detect_pitch_yin(&frame, sr, 50.0, 1000.0, 0.15).expect("YIN failed");
-        assert!((detected - target_freq).abs() < 1.0, "Detected frequency: {detected}");
+        assert!(
+            (detected - target_freq).abs() < 1.0,
+            "Detected frequency: {detected}"
+        );
         assert_eq!(hz_to_midi(detected), 69); // MIDI note 69 = A4
     }
 
@@ -89,10 +95,22 @@ mod tests {
         let k_9a = CamelotKey::new(9, 'A').unwrap(); // E minor
         let k_10a = CamelotKey::new(10, 'A').unwrap(); // B minor
 
-        assert_eq!(HarmonicRelation::between(k_8a, k_8a), HarmonicRelation::Same);
-        assert_eq!(HarmonicRelation::between(k_8a, k_8b), HarmonicRelation::Relative);
-        assert_eq!(HarmonicRelation::between(k_8a, k_9a), HarmonicRelation::Neighbor);
-        assert_eq!(HarmonicRelation::between(k_8a, k_10a), HarmonicRelation::EnergyBoost);
+        assert_eq!(
+            HarmonicRelation::between(k_8a, k_8a),
+            HarmonicRelation::Same
+        );
+        assert_eq!(
+            HarmonicRelation::between(k_8a, k_8b),
+            HarmonicRelation::Relative
+        );
+        assert_eq!(
+            HarmonicRelation::between(k_8a, k_9a),
+            HarmonicRelation::Neighbor
+        );
+        assert_eq!(
+            HarmonicRelation::between(k_8a, k_10a),
+            HarmonicRelation::EnergyBoost
+        );
     }
 
     #[test]

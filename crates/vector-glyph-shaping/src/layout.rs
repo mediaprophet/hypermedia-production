@@ -77,12 +77,13 @@ pub fn layout_area_text(bounds: Rect, text: &str, opts: &AreaTextOptions) -> Lay
 
     let mut lines = Vec::new();
     let mut curr_col = 0;
-    let mut curr_y = top_inset + match opts.first_baseline {
-        FirstBaseline::Ascent => opts.line_height * 0.8,
-        FirstBaseline::CapHeight => opts.line_height * 0.7,
-        FirstBaseline::Leading => opts.line_height,
-        FirstBaseline::Fixed(v) => v,
-    };
+    let mut curr_y = top_inset
+        + match opts.first_baseline {
+            FirstBaseline::Ascent => opts.line_height * 0.8,
+            FirstBaseline::CapHeight => opts.line_height * 0.7,
+            FirstBaseline::Leading => opts.line_height,
+            FirstBaseline::Fixed(v) => v,
+        };
     let mut overflow = false;
 
     // Simple whitespace word-wrapping
@@ -99,7 +100,11 @@ pub fn layout_area_text(bounds: Rect, text: &str, opts: &AreaTextOptions) -> Lay
 
         for word in words {
             let word_w = word.len() as f64 * char_w;
-            let space_w = if line_words.is_empty() { 0.0 } else { char_w * 0.5 };
+            let space_w = if line_words.is_empty() {
+                0.0
+            } else {
+                char_w * 0.5
+            };
 
             if line_w + space_w + word_w <= col_w || line_words.is_empty() {
                 line_words.push(word);

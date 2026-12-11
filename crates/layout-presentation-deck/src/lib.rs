@@ -9,17 +9,17 @@ pub mod ontology;
 pub mod timeline;
 
 pub use model::{
-    resolve_fill, resolve_line, resolve_xfrm, ColorRef, ColorScheme, Ctx, CustomShow, Fill,
-    Layout, LayoutId, Line, Master, MasterId, Owner, ParaProps, Paragraph, PhType, Placeholder,
-    Presentation, Rect, Rgba, Run, RunProps, SchemeSlot, Shape, ShapeContent, ShapeId, ShapeKind,
-    ShowSettings, Size, Slide, SlideId, SlideTransition, Table, TableCell, TableRow, TextAlign,
-    TextBody, Theme, TransitionKind, Xfrm,
+    ColorRef, ColorScheme, Ctx, CustomShow, Fill, Layout, LayoutId, Line, Master, MasterId, Owner,
+    ParaProps, Paragraph, PhType, Placeholder, Presentation, Rect, Rgba, Run, RunProps, SchemeSlot,
+    Shape, ShapeContent, ShapeId, ShapeKind, ShowSettings, Size, Slide, SlideId, SlideTransition,
+    Table, TableCell, TableRow, TextAlign, TextBody, Theme, TransitionKind, Xfrm, resolve_fill,
+    resolve_line, resolve_xfrm,
 };
 pub use morph::{
-    build_morph_frame, clamp, lerp, lerp_rgba, morph_pairs, morph_xfrm, MorphFrame, MorphPath,
-    MorphText,
+    MorphFrame, MorphPath, MorphText, build_morph_frame, clamp, lerp, lerp_rgba, morph_pairs,
+    morph_xfrm,
 };
 pub use timeline::{
-    safe_url, show_order, AnimClass, AnimStart, Animation, EffectTiming, LinkJump, MotionPath,
-    Sequence, ShowAction, ShowState, StepInfo, Timeline,
+    AnimClass, AnimStart, Animation, EffectTiming, LinkJump, MotionPath, Sequence, ShowAction,
+    ShowState, StepInfo, Timeline, safe_url, show_order,
 };

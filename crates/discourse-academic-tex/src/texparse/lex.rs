@@ -47,7 +47,11 @@ pub fn lex(src: &str) -> Vec<Token> {
     let mut line = 1usize;
     let mut col = 1usize;
 
-    fn bump(it: &mut std::iter::Peekable<std::str::CharIndices<'_>>, line: &mut usize, col: &mut usize) -> Option<(usize, char)> {
+    fn bump(
+        it: &mut std::iter::Peekable<std::str::CharIndices<'_>>,
+        line: &mut usize,
+        col: &mut usize,
+    ) -> Option<(usize, char)> {
         let (off, c) = it.next()?;
         if c == '\n' {
             *line += 1;
@@ -59,7 +63,11 @@ pub fn lex(src: &str) -> Vec<Token> {
     }
 
     while let Some(&(off, c)) = it.peek() {
-        let pos = Pos { offset: off, line, col };
+        let pos = Pos {
+            offset: off,
+            line,
+            col,
+        };
         match c {
             '%' => {
                 bump(&mut it, &mut line, &mut col);
@@ -74,7 +82,11 @@ pub fn lex(src: &str) -> Vec<Token> {
                     bump(&mut it, &mut line, &mut col);
                 }
                 let end = it.peek().map(|&(o, _)| o).unwrap_or(src.len());
-                toks.push(Token { kind: Tok::Comment(text), pos, end });
+                toks.push(Token {
+                    kind: Tok::Comment(text),
+                    pos,
+                    end,
+                });
             }
             '\\' => {
                 bump(&mut it, &mut line, &mut col);
@@ -91,15 +103,27 @@ pub fn lex(src: &str) -> Vec<Token> {
                             bump(&mut it, &mut line, &mut col);
                         }
                         let end = it.peek().map(|&(o, _)| o).unwrap_or(src.len());
-                        toks.push(Token { kind: Tok::Cmd(name), pos, end });
+                        toks.push(Token {
+                            kind: Tok::Cmd(name),
+                            pos,
+                            end,
+                        });
                     }
                     Some(&(_, d)) => {
                         bump(&mut it, &mut line, &mut col);
                         let end = it.peek().map(|&(o, _)| o).unwrap_or(src.len());
-                        toks.push(Token { kind: Tok::CmdSym(d), pos, end });
+                        toks.push(Token {
+                            kind: Tok::CmdSym(d),
+                            pos,
+                            end,
+                        });
                     }
                     None => {
-                        toks.push(Token { kind: Tok::Text("\\".into()), pos, end: src.len() });
+                        toks.push(Token {
+                            kind: Tok::Text("\\".into()),
+                            pos,
+                            end: src.len(),
+                        });
                     }
                 }
             }
@@ -111,15 +135,27 @@ pub fn lex(src: &str) -> Vec<Token> {
                     '[' => Tok::LBracket,
                     _ => Tok::RBracket,
                 };
-                toks.push(Token { kind, pos, end: off + c.len_utf8() });
+                toks.push(Token {
+                    kind,
+                    pos,
+                    end: off + c.len_utf8(),
+                });
             }
             '$' => {
                 bump(&mut it, &mut line, &mut col);
-                toks.push(Token { kind: Tok::MathShift, pos, end: off + 1 });
+                toks.push(Token {
+                    kind: Tok::MathShift,
+                    pos,
+                    end: off + 1,
+                });
             }
             '\n' => {
                 bump(&mut it, &mut line, &mut col);
-                toks.push(Token { kind: Tok::Newline, pos, end: off + 1 });
+                toks.push(Token {
+                    kind: Tok::Newline,
+                    pos,
+                    end: off + 1,
+                });
             }
             _ => {
                 let mut text = String::new();
@@ -134,7 +170,11 @@ pub fn lex(src: &str) -> Vec<Token> {
                     end = o + d.len_utf8();
                     bump(&mut it, &mut line, &mut col);
                 }
-                toks.push(Token { kind: Tok::Text(text), pos, end });
+                toks.push(Token {
+                    kind: Tok::Text(text),
+                    pos,
+                    end,
+                });
             }
         }
     }
@@ -169,25 +209,56 @@ mod tests {
     #[test]
     fn comments_eat_to_eol() {
         let k = kinds("a% \\section{no}\nb");
-        assert_eq!(k, vec![Tok::Text("a".into()), Tok::Comment(" \\section{no}".into()), Tok::Newline, Tok::Text("b".into())]);
+        assert_eq!(
+            k,
+            vec![
+                Tok::Text("a".into()),
+                Tok::Comment(" \\section{no}".into()),
+                Tok::Newline,
+                Tok::Text("b".into())
+            ]
+        );
     }
 
     #[test]
     fn positions_are_one_based() {
         let t = lex("ab\n\\cite{x}");
-        let cite = t.iter().find(|t| t.kind == Tok::Cmd("cite".into())).unwrap();
+        let cite = t
+            .iter()
+            .find(|t| t.kind == Tok::Cmd("cite".into()))
+            .unwrap();
         assert_eq!((cite.pos.line, cite.pos.col, cite.pos.offset), (2, 1, 3));
     }
 
     #[test]
     fn math_shift_and_brackets() {
         let k = kinds("$x$\\[y\\]");
-        assert_eq!(k, vec![Tok::MathShift, Tok::Text("x".into()), Tok::MathShift, Tok::CmdSym('['), Tok::Text("y".into()), Tok::CmdSym(']')]);
+        assert_eq!(
+            k,
+            vec![
+                Tok::MathShift,
+                Tok::Text("x".into()),
+                Tok::MathShift,
+                Tok::CmdSym('['),
+                Tok::Text("y".into()),
+                Tok::CmdSym(']')
+            ]
+        );
     }
 
     #[test]
     fn hostile_input_never_panics() {
-        for src in ["", "\\", "%", "{", "}", "\u{0}\u{1}\u{2}", "\\\\\\", "$$$$$", "[[[["] {
+        for src in [
+            "",
+            "\\",
+            "%",
+            "{",
+            "}",
+            "\u{0}\u{1}\u{2}",
+            "\\\\\\",
+            "$$$$$",
+            "[[[[",
+        ] {
             let toks = lex(src);
             assert!(!toks.is_empty() || src.is_empty());
         }

@@ -39,7 +39,10 @@ impl RasterImage {
             return [0.0, 0.0, 0.0, 0.0];
         }
         let index = (y as usize) * (self.width as usize) + (x as usize);
-        self.pixels.get(index).copied().unwrap_or([0.0, 0.0, 0.0, 0.0])
+        self.pixels
+            .get(index)
+            .copied()
+            .unwrap_or([0.0, 0.0, 0.0, 0.0])
     }
 
     #[inline(always)]
@@ -116,7 +119,16 @@ impl RasterImage {
                     }
                     count += 1.0;
                 }
-                horiz.set_pixel(x, y, [acc[0] / count, acc[1] / count, acc[2] / count, acc[3] / count]);
+                horiz.set_pixel(
+                    x,
+                    y,
+                    [
+                        acc[0] / count,
+                        acc[1] / count,
+                        acc[2] / count,
+                        acc[3] / count,
+                    ],
+                );
             }
         }
 
@@ -134,7 +146,16 @@ impl RasterImage {
                     }
                     count += 1.0;
                 }
-                result.set_pixel(x, y, [acc[0] / count, acc[1] / count, acc[2] / count, acc[3] / count]);
+                result.set_pixel(
+                    x,
+                    y,
+                    [
+                        acc[0] / count,
+                        acc[1] / count,
+                        acc[2] / count,
+                        acc[3] / count,
+                    ],
+                );
             }
         }
 

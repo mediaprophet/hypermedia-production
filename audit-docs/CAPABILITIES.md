@@ -97,7 +97,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 **3d**
 
 - `query_three_neighbors` (method) — Gathers up to `GEODESIC_K = 3` nearest chart-connected guides in the geodesic
-- `validate_impostor_rayquery_wgsl` (function) — Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Naga
+- `validate_impostor_rayquery_wgsl` (function) — Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism
 - `bake_two_level_emf_impostor_v2` (function) — Core 6-plane (`G0`, `G1`, `G2`, `E0`, `E1`, `E2`) orthographic BVH ray-traced baker
 - `render_raymarch` (function) — DDA alpha-composites a magnitude PALETTE. It is not absorption, radiative
 - `advect_m64_grid` (method) — Solves divergence-free pressure projection via Jacobi Poisson iterations,
@@ -2548,7 +2548,7 @@ _Explicit dynamics: central-difference time integration, hourglass control, and 
 - `fracture_strain` (method) — Fracture strain eps_f = [d1 + d2 * exp(d3 * sigma*)] * [1 + d4 * ln(eps_dot*)] * [1 + d5 * T*]
 - `update_damage` (method) — Update damage index D = sum(delta_eps_p / eps_f). Returns true if element is eroded (D >= 1.0).
 - `step` (method) — Advance one time step using central differences:
-- `flanagan_belytschko_hex8` (function) — Compute Flanagan-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs).
+- `flaprismn_belytschko_hex8` (function) — Compute Flaprismn-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs).
 - `lame_lambda` (method) — First Lamé parameter lambda = E * nu / ((1 + nu) * (1 - 2*nu)).
 - `shear_modulus` (method) — Second Lamé parameter (shear modulus) mu = E / (2 * (1 + nu)).
 - `bulk_modulus` (method) — Bulk modulus K = E / (3 * (1 - 2*nu)).
@@ -4276,7 +4276,7 @@ _WESL shader sources linked to WGSL and optionally compiled to GLSL for `vello_g
 
 **3d**
 
-- `compile_wgsl_shader` (function) — Compiles the given wgsl source into GLSL using [naga].
+- `compile_wgsl_shader` (function) — Compiles the given wgsl source into GLSL using [prism].
 - `lint` (function) — Runs every WGSL shader lint over `module` and panics with a single aggregated
 - `minify_whitespace` (function) — Removes comments and whitespace that are unnecessary between shader tokens.
 - `minify_code` (function) — Removes comments and optional whitespace while preserving shader token boundaries.
@@ -4291,13 +4291,13 @@ _WESL shader sources linked to WGSL and optionally compiled to GLSL for `vello_g
 - `append_minified_code` (function) — Appends minified code without merging tokens across the append boundary.
 - `rename_module` (function) — Assigns short names throughout a module and returns the global-name reverse map.
 - `rename_function` (function) — Renames a function declaration, its arguments, locals, and named expressions.
-- `rename_optional` (function) — Replaces an optional Naga IR declaration name with the next short name, leaving unnamed
-- `validate` (function) — Validates the renamed module and produces the metadata required by Naga's writer.
+- `rename_optional` (function) — Replaces an optional Prism IR declaration name with the next short name, leaving unnamed
+- `validate` (function) — Validates the renamed module and produces the metadata required by Prism's writer.
 - `next` (method) — Returns the next spreadsheet-style name: `A` through `Z`, then `AA`, `AB`, and so on.
 - `copy_quoted` (function) — Copies one quoted value verbatim, including escaped characters.
 - `first_char` (function) — Returns the first character of a known non-empty source section.
 - `last_char` (function) — Returns the last character of a known non-empty source section.
-- `new` (method) — Create a new `ReflectionMap` given the [`naga`] compile info.
+- `new` (method) — Create a new `ReflectionMap` given the [`prism`] compile info.
 
 _32 undocumented functions — see `modules/crates_vector-hybrid-shaders.md`._
 

@@ -6,4 +6,4 @@ pub mod hourglass;
 
 pub use damage::JohnsonCookDamage;
 pub use dynamics::{ExplicitIntegrator, ExplicitState};
-pub use hourglass::{flanagan_belytschko_hex8, GAMMA_HOURGLASS};
+pub use hourglass::{GAMMA_HOURGLASS, flaprismn_belytschko_hex8};

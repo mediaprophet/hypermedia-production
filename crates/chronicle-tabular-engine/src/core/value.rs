@@ -1,9 +1,9 @@
 //! Cell values and tabular calculation coercion/comparison rules.
 
+use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
-use serde::{Deserialize, Serialize};
 
 /// Excel-compatible calculation error values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -181,7 +181,13 @@ impl Value {
             Value::Empty => String::new(),
             Value::Number(n) => number_to_text(*n),
             Value::Text(s) => s.clone(),
-            Value::Bool(b) => if *b { "TRUE".to_string() } else { "FALSE".to_string() },
+            Value::Bool(b) => {
+                if *b {
+                    "TRUE".to_string()
+                } else {
+                    "FALSE".to_string()
+                }
+            }
             Value::Error(e) => e.as_str().to_string(),
             Value::Array(a) => {
                 if let Some(v) = a.get(0, 0) {
@@ -253,9 +259,5 @@ pub fn compare(a: &Value, b: &Value) -> Ordering {
 
 pub fn sort_compare(a: &Value, b: &Value, ascending: bool) -> Ordering {
     let ord = compare(a, b);
-    if ascending {
-        ord
-    } else {
-        ord.reverse()
-    }
+    if ascending { ord } else { ord.reverse() }
 }

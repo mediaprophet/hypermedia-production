@@ -37,9 +37,8 @@ pub use cut_and_fill_corridor::{
 };
 pub use geodesy::{
     Aeqd, BODIES, Body, Coord, Dggs, Distortion, EARTH, EARTH_RADIUS_M, Extent, Sinusoidal,
-    WGS84_A, WGS84_B, WGS84_E2, WGS84_F, WGS84_INV_F, cut_antimeridian_line,
-    geodesic_buffer_point, geodesic_ring_area_m2, haversine_m, tissot_distortion, wgs84_direct,
-    wgs84_inverse,
+    WGS84_A, WGS84_B, WGS84_E2, WGS84_F, WGS84_INV_F, cut_antimeridian_line, geodesic_buffer_point,
+    geodesic_ring_area_m2, haversine_m, tissot_distortion, wgs84_direct, wgs84_inverse,
 };
 pub use kriging::{
     KrigingEstimate, KrigingSurface, SamplePoint, VariogramBin, VariogramModel, VariogramParams,
@@ -64,7 +63,10 @@ mod tests {
     fn test_wgs84_distance_and_area() {
         // Paris (48.8566 N, 2.3522 E) to London (51.5074 N, -0.1278 E)
         let (dist, az1, _) = wgs84_inverse(48.8566, 2.3522, 51.5074, -0.1278);
-        assert!((dist - 343_556.0).abs() < 2_000.0, "WGS84 distance error: {dist}");
+        assert!(
+            (dist - 343_556.0).abs() < 2_000.0,
+            "WGS84 distance error: {dist}"
+        );
         assert!(az1 > 320.0 && az1 < 350.0, "Azimuth error: {az1}");
 
         // Direct problem round-trip
@@ -98,7 +100,11 @@ mod tests {
 
         // Target at center (5.0, 5.0) should predict 20.0 by symmetry
         let est = predict_kriging(&points, Coord::new(5.0, 5.0), &params).expect("kriging failed");
-        assert!((est.estimate - 20.0).abs() < 0.5, "Center estimate: {}", est.estimate);
+        assert!(
+            (est.estimate - 20.0).abs() < 0.5,
+            "Center estimate: {}",
+            est.estimate
+        );
         assert!(est.variance >= 0.0);
     }
 
@@ -124,10 +130,17 @@ mod tests {
 
         let slopes = compute_slope(&dem, GradientAlgorithm::Horn, 1.0);
         // dz/dx = 1.0, dz/dy = 0.0 -> slope = 45 degrees
-        assert!((slopes[5] - 45.0).abs() < 1.0, "Slope at cell (1, 1): {}", slopes[5]);
+        assert!(
+            (slopes[5] - 45.0).abs() < 1.0,
+            "Slope at cell (1, 1): {}",
+            slopes[5]
+        );
 
         let contours = marching_squares_contours(&dem, 10.0, 0.0);
-        assert!(!contours.is_empty(), "Contour line generation produced no isolines");
+        assert!(
+            !contours.is_empty(),
+            "Contour line generation produced no isolines"
+        );
     }
 
     #[test]

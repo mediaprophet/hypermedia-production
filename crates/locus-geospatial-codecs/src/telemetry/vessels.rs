@@ -40,7 +40,10 @@ struct BitReader<'a> {
 
 impl<'a> BitReader<'a> {
     fn new(payload: &'a [u8]) -> Self {
-        Self { payload, bit_pos: 0 }
+        Self {
+            payload,
+            bit_pos: 0,
+        }
     }
 
     fn read_u32(&mut self, num_bits: usize) -> Option<u32> {
@@ -125,7 +128,11 @@ pub fn decode_aivdm_sentence(sentence: &str) -> Option<AisMessage> {
             let cog_deg = (raw_cog as f64) / 10.0;
 
             let raw_heading = reader.read_u32(9)?;
-            let heading_deg = if raw_heading < 360 { Some(raw_heading as u16) } else { None };
+            let heading_deg = if raw_heading < 360 {
+                Some(raw_heading as u16)
+            } else {
+                None
+            };
 
             Some(AisMessage::PositionReport {
                 mmsi,

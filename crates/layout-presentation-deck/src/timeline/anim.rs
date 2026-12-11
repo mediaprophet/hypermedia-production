@@ -1,7 +1,7 @@
 //! Animation definition and timing structures.
 
-use serde::{Deserialize, Serialize};
 use crate::model::types::ShapeId;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AnimClass {

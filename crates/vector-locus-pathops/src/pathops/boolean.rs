@@ -251,7 +251,10 @@ pub fn clip_polygon(subject: &[Point], clip: &[Point], op: BoolOp) -> Vec<Vec<Po
     }
 
     // Sort intersections along edges and insert
-    intersections.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)));
+    intersections.sort_by(|a, b| {
+        a.0.cmp(&b.0)
+            .then_with(|| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+    });
     let mut s_inserted = 0;
     let mut s_indices = Vec::new();
 
@@ -276,7 +279,10 @@ pub fn clip_polygon(subject: &[Point], clip: &[Point], op: BoolOp) -> Vec<Vec<Po
         .enumerate()
         .map(|(s_i, (_, _, c_edge, u, pt))| (s_indices[s_i], *c_edge, *u, *pt))
         .collect();
-    clip_intersections.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal)));
+    clip_intersections.sort_by(|a, b| {
+        a.1.cmp(&b.1)
+            .then_with(|| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal))
+    });
 
     let mut c_inserted = 0;
     for (s_idx, c_edge, _, pt) in clip_intersections {
@@ -318,7 +324,9 @@ pub fn clip_polygon(subject: &[Point], clip: &[Point], op: BoolOp) -> Vec<Vec<Po
 
     for _ in 0..num_inter {
         // Find unvisited intersection
-        let start_opt = subj_list.iter().position(|v| v.is_intersection && !v.visited);
+        let start_opt = subj_list
+            .iter()
+            .position(|v| v.is_intersection && !v.visited);
         let Some(start_s) = start_opt else {
             break;
         };
@@ -443,7 +451,12 @@ pub fn rings_to_path(rings: &[Vec<Point>], precision: f64) -> PathData {
 
         if corners.is_empty() {
             // Smooth closed loop
-            let cubics = fit_cubics(ring, Vec2::new(1.0, 0.0), Vec2::new(1.0, 0.0), precision.max(0.01));
+            let cubics = fit_cubics(
+                ring,
+                Vec2::new(1.0, 0.0),
+                Vec2::new(1.0, 0.0),
+                precision.max(0.01),
+            );
             if !cubics.is_empty() {
                 let mut anchors = Vec::new();
                 for c in &cubics {

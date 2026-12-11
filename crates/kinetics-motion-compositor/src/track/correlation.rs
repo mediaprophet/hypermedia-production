@@ -25,7 +25,11 @@ impl GrayImage {
             let y = 0.2126 * px[0] as f32 + 0.7152 * px[1] as f32 + 0.0722 * px[2] as f32;
             data.push(y / 255.0);
         }
-        Self { width, height, data }
+        Self {
+            width,
+            height,
+            data,
+        }
     }
 
     #[inline]
@@ -70,7 +74,8 @@ pub fn track_point_ncc(
     let mut best_score = -1.0f32;
     let mut best_pos = (min_x, min_y);
 
-    let mut scores = vec![vec![-1.0f32; max_x.saturating_sub(min_x) + 1]; max_y.saturating_sub(min_y) + 1];
+    let mut scores =
+        vec![vec![-1.0f32; max_x.saturating_sub(min_x) + 1]; max_y.saturating_sub(min_y) + 1];
 
     for sy in min_y..=max_y {
         for sx in min_x..=max_x {

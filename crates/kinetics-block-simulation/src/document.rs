@@ -1,9 +1,9 @@
 //! JSON block-diagram document format serialization and deserialization.
 
+use crate::SimError;
 use crate::block::{BlockFactory, Param, Params};
 use crate::model::Model;
 use crate::sim::{SimConfig, Solver};
-use crate::SimError;
 use std::collections::BTreeMap;
 
 pub struct Document {
@@ -67,9 +67,19 @@ impl Document {
         let mut blocks = Vec::new();
         if let Some(b_arr) = obj.get("blocks").and_then(|b| b.as_array()) {
             for b in b_arr {
-                let b_obj = b.as_object().ok_or_else(|| SimError::Msg("block must be an object".into()))?;
-                let path = b_obj.get("path").and_then(|p| p.as_str()).ok_or_else(|| SimError::Msg("missing block path".into()))?.to_string();
-                let type_name = b_obj.get("type").and_then(|t| t.as_str()).ok_or_else(|| SimError::Msg("missing block type".into()))?.to_string();
+                let b_obj = b
+                    .as_object()
+                    .ok_or_else(|| SimError::Msg("block must be an object".into()))?;
+                let path = b_obj
+                    .get("path")
+                    .and_then(|p| p.as_str())
+                    .ok_or_else(|| SimError::Msg("missing block path".into()))?
+                    .to_string();
+                let type_name = b_obj
+                    .get("type")
+                    .and_then(|t| t.as_str())
+                    .ok_or_else(|| SimError::Msg("missing block type".into()))?
+                    .to_string();
 
                 let mut params = BTreeMap::new();
                 if let Some(p_obj) = b_obj.get("params").and_then(|p| p.as_object()) {
@@ -88,21 +98,39 @@ impl Document {
                     }
                 }
 
-                blocks.push(BlockRecord { path, type_name, params });
+                blocks.push(BlockRecord {
+                    path,
+                    type_name,
+                    params,
+                });
             }
         }
 
         let mut wires = Vec::new();
         if let Some(w_arr) = obj.get("wires").and_then(|w| w.as_array()) {
             for w in w_arr {
-                let w_obj = w.as_object().ok_or_else(|| SimError::Msg("wire must be an object".into()))?;
-                let src = w_obj.get("from").and_then(|f| f.as_str()).ok_or_else(|| SimError::Msg("missing wire from".into()))?.to_string();
-                let dst = w_obj.get("to").and_then(|t| t.as_str()).ok_or_else(|| SimError::Msg("missing wire to".into()))?.to_string();
+                let w_obj = w
+                    .as_object()
+                    .ok_or_else(|| SimError::Msg("wire must be an object".into()))?;
+                let src = w_obj
+                    .get("from")
+                    .and_then(|f| f.as_str())
+                    .ok_or_else(|| SimError::Msg("missing wire from".into()))?
+                    .to_string();
+                let dst = w_obj
+                    .get("to")
+                    .and_then(|t| t.as_str())
+                    .ok_or_else(|| SimError::Msg("missing wire to".into()))?
+                    .to_string();
                 wires.push(WireRecord { src, dst });
             }
         }
 
-        Ok(Document { solver, blocks, wires })
+        Ok(Document {
+            solver,
+            blocks,
+            wires,
+        })
     }
 
     pub fn to_model(&self, factory: &dyn BlockFactory) -> Result<Model, SimError> {
@@ -114,8 +142,12 @@ impl Document {
         for w in &self.wires {
             let (src_path, src_port) = split_endpoint(&w.src)?;
             let (dst_path, dst_port) = split_endpoint(&w.dst)?;
-            let src_b = model.index_of(&src_path).ok_or_else(|| SimError::BadWire(format!("unknown block `{src_path}`")))?;
-            let dst_b = model.index_of(&dst_path).ok_or_else(|| SimError::BadWire(format!("unknown block `{dst_path}`")))?;
+            let src_b = model
+                .index_of(&src_path)
+                .ok_or_else(|| SimError::BadWire(format!("unknown block `{src_path}`")))?;
+            let dst_b = model
+                .index_of(&dst_path)
+                .ok_or_else(|| SimError::BadWire(format!("unknown block `{dst_path}`")))?;
             model.add_wire(src_b, src_port, dst_b, dst_port)?;
         }
         Ok(model)

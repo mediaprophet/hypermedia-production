@@ -60,7 +60,10 @@ pub static PAGED_TYPESET: AgenticMorphismSpec = AgenticMorphismSpec {
     morphism_kind: "Homomorphism",
     teleology: "Formats flow text into multi-column, multi-page layout with Liang hyphenation, Kinsoku Shori breaking, widow/orphan control, and equation boxes",
     units_and_frames: "Points(1/72 inch), PageCoordinates(x, y)",
-    composable_with: &["hypermedia.glyph.rasterize", "hypermedia.discourse.export_pdf"],
+    composable_with: &[
+        "hypermedia.glyph.rasterize",
+        "hypermedia.discourse.export_pdf",
+    ],
     human_preview_affordance: "Continuous multi-page preview with margins, columns, and footnote markers",
     contract: OntologicalContract {
         precondition: OntologicalTriple::new(0x2001, 0x0001, 0x0010, 0x0000),

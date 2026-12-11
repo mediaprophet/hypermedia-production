@@ -42,7 +42,13 @@ impl Default for MaterialXOptions {
 fn safe_identifier(s: &str) -> String {
     let mut out: String = s
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     while out.contains("__") {
         out = out.replace("__", "_");
@@ -50,7 +56,12 @@ fn safe_identifier(s: &str) -> String {
     let trimmed = out.trim_matches('_').to_string();
     if trimmed.is_empty() {
         "Material".to_string()
-    } else if trimmed.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false) {
+    } else if trimmed
+        .chars()
+        .next()
+        .map(|c| c.is_ascii_digit())
+        .unwrap_or(false)
+    {
         format!("M_{trimmed}")
     } else {
         trimmed
@@ -86,7 +97,9 @@ pub fn generate_materialx_document(
 
     let add_image = |d: &mut String, ch: PbrChannel, ty: &str, node_name: &str| {
         if let Some(file) = maps.get(&ch) {
-            d.push_str(&format!("    <tiledimage name=\"{node_name}\" type=\"{ty}\">\n"));
+            d.push_str(&format!(
+                "    <tiledimage name=\"{node_name}\" type=\"{ty}\">\n"
+            ));
             let cs = if matches!(ch, PbrChannel::BaseColor | PbrChannel::Emissive) {
                 " colorspace=\"srgb_texture\""
             } else {
@@ -121,22 +134,32 @@ pub fn generate_materialx_document(
     }
 
     if maps.contains_key(&PbrChannel::BaseColor) {
-        doc.push_str("    <output name=\"base_color_out\" type=\"color3\" nodename=\"img_basecolor\" />\n");
+        doc.push_str(
+            "    <output name=\"base_color_out\" type=\"color3\" nodename=\"img_basecolor\" />\n",
+        );
     }
     if maps.contains_key(&PbrChannel::Roughness) {
-        doc.push_str("    <output name=\"roughness_out\" type=\"float\" nodename=\"img_roughness\" />\n");
+        doc.push_str(
+            "    <output name=\"roughness_out\" type=\"float\" nodename=\"img_roughness\" />\n",
+        );
     }
     if maps.contains_key(&PbrChannel::Metallic) {
-        doc.push_str("    <output name=\"metallic_out\" type=\"float\" nodename=\"img_metallic\" />\n");
+        doc.push_str(
+            "    <output name=\"metallic_out\" type=\"float\" nodename=\"img_metallic\" />\n",
+        );
     }
     if maps.contains_key(&PbrChannel::Normal) {
-        doc.push_str("    <output name=\"normal_out\" type=\"vector3\" nodename=\"node_normal\" />\n");
+        doc.push_str(
+            "    <output name=\"normal_out\" type=\"vector3\" nodename=\"node_normal\" />\n",
+        );
     }
     if maps.contains_key(&PbrChannel::AO) {
         doc.push_str("    <output name=\"ao_out\" type=\"float\" nodename=\"img_ao\" />\n");
     }
     if maps.contains_key(&PbrChannel::Emissive) {
-        doc.push_str("    <output name=\"emissive_out\" type=\"color3\" nodename=\"img_emissive\" />\n");
+        doc.push_str(
+            "    <output name=\"emissive_out\" type=\"color3\" nodename=\"img_emissive\" />\n",
+        );
     }
 
     doc.push_str("  </nodegraph>\n");
@@ -145,7 +168,9 @@ pub fn generate_materialx_document(
     let shader_name = format!("SR_{safe_name}");
     match options.shader {
         ShaderModel::OpenPbr => {
-            doc.push_str(&format!("  <open_pbr_surface name=\"{shader_name}\" type=\"surfaceshader\">\n"));
+            doc.push_str(&format!(
+                "  <open_pbr_surface name=\"{shader_name}\" type=\"surfaceshader\">\n"
+            ));
             doc.push_str("    <input name=\"base_weight\" type=\"float\" value=\"1.0\" />\n");
             if maps.contains_key(&PbrChannel::BaseColor) {
                 doc.push_str(&format!("    <input name=\"base_color\" type=\"color3\" nodegraph=\"{nodegraph_name}\" output=\"base_color_out\" />\n"));
@@ -165,7 +190,9 @@ pub fn generate_materialx_document(
             doc.push_str("  </open_pbr_surface>\n");
         }
         ShaderModel::StandardSurface => {
-            doc.push_str(&format!("  <standard_surface name=\"{shader_name}\" type=\"surfaceshader\">\n"));
+            doc.push_str(&format!(
+                "  <standard_surface name=\"{shader_name}\" type=\"surfaceshader\">\n"
+            ));
             doc.push_str("    <input name=\"base\" type=\"float\" value=\"1.0\" />\n");
             if maps.contains_key(&PbrChannel::BaseColor) {
                 doc.push_str(&format!("    <input name=\"base_color\" type=\"color3\" nodegraph=\"{nodegraph_name}\" output=\"base_color_out\" />\n"));
@@ -185,8 +212,12 @@ pub fn generate_materialx_document(
 
     // Material node
     let mat_name = format!("M_{safe_name}");
-    doc.push_str(&format!("  <surfacematerial name=\"{mat_name}\" type=\"material\">\n"));
-    doc.push_str(&format!("    <input name=\"surfaceshader\" type=\"surfaceshader\" nodename=\"{shader_name}\" />\n"));
+    doc.push_str(&format!(
+        "  <surfacematerial name=\"{mat_name}\" type=\"material\">\n"
+    ));
+    doc.push_str(&format!(
+        "    <input name=\"surfaceshader\" type=\"surfaceshader\" nodename=\"{shader_name}\" />\n"
+    ));
     doc.push_str("  </surfacematerial>\n");
     doc.push_str("</materialx>\n");
 

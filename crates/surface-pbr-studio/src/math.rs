@@ -90,11 +90,31 @@ pub struct Vec3 {
 }
 
 impl Vec3 {
-    pub const ZERO: Self = Self { x: 0.0, y: 0.0, z: 0.0 };
-    pub const ONE: Self = Self { x: 1.0, y: 1.0, z: 1.0 };
-    pub const X: Self = Self { x: 1.0, y: 0.0, z: 0.0 };
-    pub const Y: Self = Self { x: 0.0, y: 1.0, z: 0.0 };
-    pub const Z: Self = Self { x: 0.0, y: 0.0, z: 1.0 };
+    pub const ZERO: Self = Self {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    pub const ONE: Self = Self {
+        x: 1.0,
+        y: 1.0,
+        z: 1.0,
+    };
+    pub const X: Self = Self {
+        x: 1.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    pub const Y: Self = Self {
+        x: 0.0,
+        y: 1.0,
+        z: 0.0,
+    };
+    pub const Z: Self = Self {
+        x: 0.0,
+        y: 0.0,
+        z: 1.0,
+    };
 
     #[inline(always)]
     pub const fn new(x: f32, y: f32, z: f32) -> Self {
@@ -128,11 +148,7 @@ impl Vec3 {
     #[inline(always)]
     pub fn normalize(self) -> Self {
         let len = self.length();
-        if len > 1e-12 {
-            self / len
-        } else {
-            Self::ZERO
-        }
+        if len > 1e-12 { self / len } else { Self::ZERO }
     }
 
     #[inline(always)]
@@ -245,7 +261,12 @@ pub struct Vec4 {
 }
 
 impl Vec4 {
-    pub const ZERO: Self = Self { x: 0.0, y: 0.0, z: 0.0, w: 0.0 };
+    pub const ZERO: Self = Self {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+        w: 0.0,
+    };
 
     #[inline(always)]
     pub const fn new(x: f32, y: f32, z: f32, w: f32) -> Self {
@@ -346,12 +367,7 @@ impl Bounds {
 }
 
 /// Möller–Trumbore ray-triangle intersection (hits both front and back faces).
-pub fn ray_triangle(
-    ray: &Ray,
-    v0: Vec3,
-    v1: Vec3,
-    v2: Vec3,
-) -> Option<(f32, f32, f32)> {
+pub fn ray_triangle(ray: &Ray, v0: Vec3, v1: Vec3, v2: Vec3) -> Option<(f32, f32, f32)> {
     let edge1 = v1 - v0;
     let edge2 = v2 - v0;
     let h = ray.direction.cross(edge2);
@@ -375,9 +391,5 @@ pub fn ray_triangle(
     }
 
     let t = f * edge2.dot(q);
-    if t > 1e-6 {
-        Some((t, u, v))
-    } else {
-        None
-    }
+    if t > 1e-6 { Some((t, u, v)) } else { None }
 }

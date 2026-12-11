@@ -1,7 +1,7 @@
 //! Block trait and parameter abstractions.
 
-use crate::signal::{PortReq, SigMeta, SigVal};
 use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal};
 use std::any::Any;
 use std::collections::BTreeMap;
 
@@ -56,9 +56,21 @@ pub trait Block: Send + Sync {
     fn inputs(&self) -> &[PortReq];
     fn n_outputs(&self) -> usize;
     fn resolve_out(&mut self, port: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError>;
-    fn outputs(&mut self, t: f64, x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError>;
+    fn outputs(
+        &mut self,
+        t: f64,
+        x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError>;
 
-    fn derivatives(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], _dx: &mut [f64]) -> Result<(), SimError> {
+    fn derivatives(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        _dx: &mut [f64],
+    ) -> Result<(), SimError> {
         Ok(())
     }
 
@@ -95,6 +107,11 @@ pub trait Block: Send + Sync {
 }
 
 pub trait BlockFactory {
-    fn make(&self, type_name: &str, params: &Params, path: &str) -> Result<Box<dyn Block>, SimError>;
+    fn make(
+        &self,
+        type_name: &str,
+        params: &Params,
+        path: &str,
+    ) -> Result<Box<dyn Block>, SimError>;
     fn known_types(&self) -> Vec<&'static str>;
 }

@@ -1,8 +1,8 @@
 //! Unified project model: WBS hierarchy, tasks, milestones, calendars, resources, baselines, and constraints.
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
-use serde::{Deserialize, Serialize};
 
 /// Maximum tasks permitted in a single project to bound untrusted file allocations.
 pub const MAX_TASKS: usize = 100_000;
@@ -108,7 +108,12 @@ impl TaskStatus {
     }
 
     pub fn parse(s: &str) -> Self {
-        match s.trim().to_ascii_lowercase().replace(['-', ' '], "_").as_str() {
+        match s
+            .trim()
+            .to_ascii_lowercase()
+            .replace(['-', ' '], "_")
+            .as_str()
+        {
             "backlog" => TaskStatus::Backlog,
             "in_progress" | "inprogress" | "doing" | "active" => TaskStatus::InProgress,
             "blocked" | "on_hold" => TaskStatus::Blocked,
@@ -299,7 +304,13 @@ pub struct Task {
 }
 
 impl Task {
-    pub fn new(id: u32, key: impl Into<String>, wbs: impl Into<String>, title: impl Into<String>, duration_days: f64) -> Self {
+    pub fn new(
+        id: u32,
+        key: impl Into<String>,
+        wbs: impl Into<String>,
+        title: impl Into<String>,
+        duration_days: f64,
+    ) -> Self {
         let dur = duration_days.max(0.0);
         Task {
             id,
@@ -308,7 +319,11 @@ impl Task {
             parent_id: None,
             title: title.into(),
             description: String::new(),
-            kind: if dur == 0.0 { ItemKind::Milestone } else { ItemKind::Task },
+            kind: if dur == 0.0 {
+                ItemKind::Milestone
+            } else {
+                ItemKind::Task
+            },
             status: TaskStatus::Todo,
             priority: Priority::Medium,
             duration_days: dur,
@@ -337,7 +352,11 @@ impl Task {
     }
 
     pub fn pert_expected_days(&self) -> f64 {
-        match (self.optimistic_days, self.most_likely_days, self.pessimistic_days) {
+        match (
+            self.optimistic_days,
+            self.most_likely_days,
+            self.pessimistic_days,
+        ) {
             (Some(o), Some(m), Some(p)) if o >= 0.0 && m >= o && p >= m => (o + 4.0 * m + p) / 6.0,
             _ => self.duration_days,
         }
@@ -351,7 +370,11 @@ impl Task {
     }
 
     pub fn wbs_depth(&self) -> usize {
-        self.wbs.split('.').filter(|s| !s.is_empty()).count().saturating_sub(1)
+        self.wbs
+            .split('.')
+            .filter(|s| !s.is_empty())
+            .count()
+            .saturating_sub(1)
     }
 }
 
@@ -439,7 +462,8 @@ impl Calendar {
         let max_iter = work_day.saturating_mul(10).saturating_add(365);
         for _ in 0..max_iter {
             let weekday = (cal_day as usize) % 7;
-            let is_work = self.working_weekdays.get(weekday).copied().unwrap_or(true) && !self.non_working_days.contains(&cal_day);
+            let is_work = self.working_weekdays.get(weekday).copied().unwrap_or(true)
+                && !self.non_working_days.contains(&cal_day);
             if is_work {
                 if remaining == 0 {
                     return cal_day;
@@ -539,22 +563,55 @@ impl Project {
     }
 
     pub fn repair_counters(&mut self) {
-        self.next_task_id = self.tasks.iter().map(|t| t.id).max().unwrap_or(0).saturating_add(1);
-        self.next_resource_id = self.resources.iter().map(|r| r.id).max().unwrap_or(0).saturating_add(1);
-        self.next_sprint_id = self.sprints.iter().map(|s| s.id).max().unwrap_or(0).saturating_add(1);
-        self.next_baseline_id = self.baselines.iter().map(|b| b.id).max().unwrap_or(0).saturating_add(1);
+        self.next_task_id = self
+            .tasks
+            .iter()
+            .map(|t| t.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.next_resource_id = self
+            .resources
+            .iter()
+            .map(|r| r.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.next_sprint_id = self
+            .sprints
+            .iter()
+            .map(|s| s.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.next_baseline_id = self
+            .baselines
+            .iter()
+            .map(|b| b.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
         if self.calendars.is_empty() {
             self.calendars.push(Calendar::default());
         }
     }
 
-    pub fn add_task(&mut self, title: impl Into<String>, duration_days: f64, wbs: Option<String>) -> Result<u32, CoreError> {
+    pub fn add_task(
+        &mut self,
+        title: impl Into<String>,
+        duration_days: f64,
+        wbs: Option<String>,
+    ) -> Result<u32, CoreError> {
         if self.tasks.len() >= MAX_TASKS {
-            return Err(CoreError::LimitExceeded(format!("project cannot exceed {MAX_TASKS} tasks")));
+            return Err(CoreError::LimitExceeded(format!(
+                "project cannot exceed {MAX_TASKS} tasks"
+            )));
         }
         let title = title.into();
         if title.trim().is_empty() {
-            return Err(CoreError::Validation("task title cannot be empty".to_string()));
+            return Err(CoreError::Validation(
+                "task title cannot be empty".to_string(),
+            ));
         }
         let id = self.next_task_id;
         self.next_task_id = self.next_task_id.saturating_add(1);
@@ -579,7 +636,8 @@ impl Project {
         if self.tasks.len() == before {
             return Err(CoreError::NotFound(format!("task {id}")));
         }
-        self.dependencies.retain(|d| d.predecessor_id != id && d.successor_id != id);
+        self.dependencies
+            .retain(|d| d.predecessor_id != id && d.successor_id != id);
         self.assignments.retain(|a| a.task_id != id);
         for t in &mut self.tasks {
             if t.parent_id == Some(id) {
@@ -589,9 +647,17 @@ impl Project {
         Ok(())
     }
 
-    pub fn add_dependency(&mut self, pred: u32, succ: u32, kind: DepKind, lag_days: f64) -> Result<(), CoreError> {
+    pub fn add_dependency(
+        &mut self,
+        pred: u32,
+        succ: u32,
+        kind: DepKind,
+        lag_days: f64,
+    ) -> Result<(), CoreError> {
         if pred == succ {
-            return Err(CoreError::Validation("a task cannot depend on itself".to_string()));
+            return Err(CoreError::Validation(
+                "a task cannot depend on itself".to_string(),
+            ));
         }
         if self.task(pred).is_none() {
             return Err(CoreError::NotFound(format!("predecessor task {pred}")));
@@ -599,18 +665,28 @@ impl Project {
         if self.task(succ).is_none() {
             return Err(CoreError::NotFound(format!("successor task {succ}")));
         }
-        if let Some(existing) = self.dependencies.iter_mut().find(|d| d.predecessor_id == pred && d.successor_id == succ) {
+        if let Some(existing) = self
+            .dependencies
+            .iter_mut()
+            .find(|d| d.predecessor_id == pred && d.successor_id == succ)
+        {
             existing.kind = kind;
             existing.lag_days = lag_days;
             return Ok(());
         }
-        self.dependencies.push(Dependency { predecessor_id: pred, successor_id: succ, kind, lag_days });
+        self.dependencies.push(Dependency {
+            predecessor_id: pred,
+            successor_id: succ,
+            kind,
+            lag_days,
+        });
         Ok(())
     }
 
     pub fn remove_dependency(&mut self, pred: u32, succ: u32) -> bool {
         let before = self.dependencies.len();
-        self.dependencies.retain(|d| !(d.predecessor_id == pred && d.successor_id == succ));
+        self.dependencies
+            .retain(|d| !(d.predecessor_id == pred && d.successor_id == succ));
         self.dependencies.len() < before
     }
 
@@ -623,7 +699,9 @@ impl Project {
     ) -> Result<u32, CoreError> {
         let name = name.into();
         if name.trim().is_empty() {
-            return Err(CoreError::Validation("resource name cannot be empty".to_string()));
+            return Err(CoreError::Validation(
+                "resource name cannot be empty".to_string(),
+            ));
         }
         let id = self.next_resource_id;
         self.next_resource_id = self.next_resource_id.saturating_add(1);
@@ -641,7 +719,12 @@ impl Project {
         Ok(id)
     }
 
-    pub fn assign_resource(&mut self, task_id: u32, resource_id: u32, units: f64) -> Result<(), CoreError> {
+    pub fn assign_resource(
+        &mut self,
+        task_id: u32,
+        resource_id: u32,
+        units: f64,
+    ) -> Result<(), CoreError> {
         if self.task(task_id).is_none() {
             return Err(CoreError::NotFound(format!("task {task_id}")));
         }
@@ -649,15 +732,30 @@ impl Project {
             return Err(CoreError::NotFound(format!("resource {resource_id}")));
         }
         let u = units.max(0.0);
-        if let Some(existing) = self.assignments.iter_mut().find(|a| a.task_id == task_id && a.resource_id == resource_id) {
+        if let Some(existing) = self
+            .assignments
+            .iter_mut()
+            .find(|a| a.task_id == task_id && a.resource_id == resource_id)
+        {
             existing.units = u;
             return Ok(());
         }
-        self.assignments.push(Assignment { task_id, resource_id, units: u });
+        self.assignments.push(Assignment {
+            task_id,
+            resource_id,
+            units: u,
+        });
         Ok(())
     }
 
-    pub fn add_sprint(&mut self, name: impl Into<String>, goal: impl Into<String>, start_day: f64, end_day: f64, capacity_points: f64) -> u32 {
+    pub fn add_sprint(
+        &mut self,
+        name: impl Into<String>,
+        goal: impl Into<String>,
+        start_day: f64,
+        end_day: f64,
+        capacity_points: f64,
+    ) -> u32 {
         let id = self.next_sprint_id;
         self.next_sprint_id = self.next_sprint_id.saturating_add(1);
         self.sprints.push(Sprint {
@@ -699,36 +797,89 @@ impl Project {
                 planned_cost: self.planned_task_cost(t.id),
             })
             .collect();
-        self.baselines.push(Baseline { id, name: name.into(), status_day: self.status_day, tasks });
+        self.baselines.push(Baseline {
+            id,
+            name: name.into(),
+            status_day: self.status_day,
+            tasks,
+        });
         id
     }
 
     pub fn sample_launch_program() -> Self {
         let mut p = Project::new("Ecosystem Launch Program", "ECO");
-        p.description = "Cross-functional distributed edge computing and civic verification launch.".to_string();
+        p.description =
+            "Cross-functional distributed edge computing and civic verification launch."
+                .to_string();
         p.status_day = 10.0;
 
-        let s1 = p.add_sprint("Sprint 1 — Core Foundation", "Implement CPM and storage DAG", 0.0, 10.0, 26.0);
-        let s2 = p.add_sprint("Sprint 2 — Verification & Release", "End-to-end integration and EVM audit", 10.0, 22.0, 28.0);
+        let s1 = p.add_sprint(
+            "Sprint 1 — Core Foundation",
+            "Implement CPM and storage DAG",
+            0.0,
+            10.0,
+            26.0,
+        );
+        let s2 = p.add_sprint(
+            "Sprint 2 — Verification & Release",
+            "End-to-end integration and EVM audit",
+            10.0,
+            22.0,
+            28.0,
+        );
 
-        let r_alice = p.add_resource("Alice M.", "Systems Architect", 1.0, 800.0).unwrap_or(1);
-        let r_omar = p.add_resource("Omar H.", "Kernel Engineer", 1.0, 750.0).unwrap_or(2);
-        let r_lina = p.add_resource("Lina R.", "Verification Lead", 1.0, 700.0).unwrap_or(3);
-        let r_qa = p.add_resource("Tariq C.", "QA & Fuzz Lead", 1.0, 650.0).unwrap_or(4);
+        let r_alice = p
+            .add_resource("Alice M.", "Systems Architect", 1.0, 800.0)
+            .unwrap_or(1);
+        let r_omar = p
+            .add_resource("Omar H.", "Kernel Engineer", 1.0, 750.0)
+            .unwrap_or(2);
+        let r_lina = p
+            .add_resource("Lina R.", "Verification Lead", 1.0, 700.0)
+            .unwrap_or(3);
+        let r_qa = p
+            .add_resource("Tariq C.", "QA & Fuzz Lead", 1.0, 650.0)
+            .unwrap_or(4);
 
         if let Some(res) = p.resources.iter_mut().find(|r| r.id == r_omar) {
-            res.rate_table.push(RateEntry { effective_from_day: 0.0, rate_per_day: 750.0 });
-            res.rate_table.push(RateEntry { effective_from_day: 12.0, rate_per_day: 820.0 });
+            res.rate_table.push(RateEntry {
+                effective_from_day: 0.0,
+                rate_per_day: 750.0,
+            });
+            res.rate_table.push(RateEntry {
+                effective_from_day: 12.0,
+                rate_per_day: 820.0,
+            });
         }
 
-        let t1 = p.add_task("System Architecture & Specification", 4.0, Some("1.1".into())).unwrap_or(1);
-        let t2 = p.add_task("Deterministic Storage Schema", 6.0, Some("1.2".into())).unwrap_or(2);
-        let t3 = p.add_task("Parallel CPM & Levelling Kernel", 5.0, Some("1.3".into())).unwrap_or(3);
-        let t4 = p.add_task("Architecture Freeze Milestone", 0.0, Some("1.4".into())).unwrap_or(4);
-        let t5 = p.add_task("Publication Dashboard UI", 6.0, Some("2.1".into())).unwrap_or(5);
-        let t6 = p.add_task("MSPDI XML & Primavera XER Interop", 4.0, Some("2.2".into())).unwrap_or(6);
-        let t7 = p.add_task("Adversarial Verification Suite", 4.0, Some("3.1".into())).unwrap_or(7);
-        let t8 = p.add_task("v1.0 GA Release Sign-off", 0.0, Some("3.2".into())).unwrap_or(8);
+        let t1 = p
+            .add_task(
+                "System Architecture & Specification",
+                4.0,
+                Some("1.1".into()),
+            )
+            .unwrap_or(1);
+        let t2 = p
+            .add_task("Deterministic Storage Schema", 6.0, Some("1.2".into()))
+            .unwrap_or(2);
+        let t3 = p
+            .add_task("Parallel CPM & Levelling Kernel", 5.0, Some("1.3".into()))
+            .unwrap_or(3);
+        let t4 = p
+            .add_task("Architecture Freeze Milestone", 0.0, Some("1.4".into()))
+            .unwrap_or(4);
+        let t5 = p
+            .add_task("Publication Dashboard UI", 6.0, Some("2.1".into()))
+            .unwrap_or(5);
+        let t6 = p
+            .add_task("MSPDI XML & Primavera XER Interop", 4.0, Some("2.2".into()))
+            .unwrap_or(6);
+        let t7 = p
+            .add_task("Adversarial Verification Suite", 4.0, Some("3.1".into()))
+            .unwrap_or(7);
+        let t8 = p
+            .add_task("v1.0 GA Release Sign-off", 0.0, Some("3.2".into()))
+            .unwrap_or(8);
 
         if let Some(t) = p.task_mut(t1) {
             t.kind = ItemKind::Epic;

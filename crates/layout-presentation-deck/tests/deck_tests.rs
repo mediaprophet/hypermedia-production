@@ -51,14 +51,20 @@ fn test_morph_matching_and_interpolation() {
     let mut slide_a = Slide::new(SlideId(1), LayoutId(1));
     let mut s1 = Shape::new(ShapeId(1), "!!card", Xfrm::new(10.0, 10.0, 100.0, 100.0));
     s1.xfrm.rot = 10.0;
-    let s2 = Shape::new(ShapeId(2), "HeroText", Xfrm::new(200.0, 50.0, 300.0, 40.0)).with_text("Hello World");
+    let s2 = Shape::new(ShapeId(2), "HeroText", Xfrm::new(200.0, 50.0, 300.0, 40.0))
+        .with_text("Hello World");
     slide_a.shapes.push(s1);
     slide_a.shapes.push(s2);
 
     let mut slide_b = Slide::new(SlideId(2), LayoutId(1));
     let mut s3 = Shape::new(ShapeId(3), "!!card", Xfrm::new(50.0, 100.0, 200.0, 150.0));
     s3.xfrm.rot = 350.0; // Shortest distance is -20 degrees, not +340
-    let s4 = Shape::new(ShapeId(4), "DifferentName", Xfrm::new(200.0, 200.0, 300.0, 40.0)).with_text("Hello World");
+    let s4 = Shape::new(
+        ShapeId(4),
+        "DifferentName",
+        Xfrm::new(200.0, 200.0, 300.0, 40.0),
+    )
+    .with_text("Hello World");
     slide_b.shapes.push(s3);
     slide_b.shapes.push(s4);
 

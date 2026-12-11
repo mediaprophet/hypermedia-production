@@ -133,7 +133,11 @@ pub fn decode_stroke(def: &str) -> Vec<Vec<Vec2>> {
         while i + 1 < bytes.len() {
             let x_code = bytes[i];
             let y_code = bytes[i + 1];
-            let x = if x_code.is_ascii_digit() { (x_code - b'0') as f64 } else { 0.0 };
+            let x = if x_code.is_ascii_digit() {
+                (x_code - b'0') as f64
+            } else {
+                0.0
+            };
             let y = if y_code >= b'a' && y_code <= b'z' {
                 (y_code - b'c') as f64
             } else {
@@ -161,8 +165,16 @@ pub fn layout_stroke_line(
     width_factor: f64,
     oblique_rad: f64,
 ) -> StrokeLayout {
-    let h = if height.is_finite() && height > 0.0 { height } else { 1.0 };
-    let wf = if width_factor.is_finite() && width_factor.abs() > 1e-6 { width_factor } else { 1.0 };
+    let h = if height.is_finite() && height > 0.0 {
+        height
+    } else {
+        1.0
+    };
+    let wf = if width_factor.is_finite() && width_factor.abs() > 1e-6 {
+        width_factor
+    } else {
+        1.0
+    };
     let sc = h / CAP;
     let shear = oblique_rad.tan().clamp(-10.0, 10.0);
     let mut x_cursor = 0.0;

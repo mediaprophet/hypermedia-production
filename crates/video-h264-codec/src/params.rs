@@ -5,7 +5,8 @@ use crate::tables::*;
 use bitstream_codec::BitReader;
 
 fn read_ue_plus(r: &mut BitReader, increment: u32) -> Result<u32> {
-    r.read_ue()?.checked_add(increment)
+    r.read_ue()?
+        .checked_add(increment)
         .ok_or_else(|| crate::Error::Invalid("Exp-Golomb value overflows syntax element".into()))
 }
 
@@ -20,10 +21,14 @@ pub struct ScalingMatrices {
 
 impl ScalingMatrices {
     pub fn flat() -> Self {
-        Self { m4: [[16; 16]; 6], m8: [[16; 64]; 6] }
+        Self {
+            m4: [[16; 16]; 6],
+            m8: [[16; 64]; 6],
+        }
     }
     pub fn is_flat(&self) -> bool {
-        self.m4.iter().all(|m| m.iter().all(|&v| v == 16)) && self.m8.iter().all(|m| m.iter().all(|&v| v == 16))
+        self.m4.iter().all(|m| m.iter().all(|&v| v == 16))
+            && self.m8.iter().all(|m| m.iter().all(|&v| v == 16))
     }
 }
 
@@ -59,7 +64,10 @@ impl ZzLists {
         m
     }
     fn flat() -> Self {
-        Self { l4: [[16; 16]; 6], l8: [[16; 64]; 6] }
+        Self {
+            l4: [[16; 16]; 6],
+            l8: [[16; 64]; 6],
+        }
     }
 }
 
@@ -85,12 +93,20 @@ fn parse_scaling_list<const N: usize>(r: &mut BitReader) -> Result<Option<[u8; N
 
 /// Parse scaling lists with a fall-back rule. `fallback` gives the lists used for rule B
 /// (sequence-level) or None for rule A.
-fn parse_scaling_lists(r: &mut BitReader, count: usize, fallback: Option<&ZzLists>) -> Result<ZzLists> {
+fn parse_scaling_lists(
+    r: &mut BitReader,
+    count: usize,
+    fallback: Option<&ZzLists>,
+) -> Result<ZzLists> {
     let mut out = ZzLists::flat();
     for i in 0..count.max(8) {
         let present = if i < count { r.read_flag()? } else { false };
         if i < 6 {
-            let parsed = if present { Some(parse_scaling_list::<16>(r)?) } else { None };
+            let parsed = if present {
+                Some(parse_scaling_list::<16>(r)?)
+            } else {
+                None
+            };
             out.l4[i] = match parsed {
                 Some(Some(l)) => l,
                 Some(None) => {
@@ -112,7 +128,11 @@ fn parse_scaling_lists(r: &mut BitReader, count: usize, fallback: Option<&ZzList
             if k >= 6 {
                 break;
             }
-            let parsed = if present { Some(parse_scaling_list::<64>(r)?) } else { None };
+            let parsed = if present {
+                Some(parse_scaling_list::<64>(r)?)
+            } else {
+                None
+            };
             out.l8[k] = match parsed {
                 Some(Some(l)) => l,
                 Some(None) => {
@@ -157,7 +177,12 @@ pub struct HrdParameters {
 fn parse_hrd(r: &mut BitReader) -> Result<HrdParameters> {
     let cpb_cnt = read_ue_plus(r, 1)?;
     ensure!(cpb_cnt <= 32, "cpb_cnt_minus1 out of range");
-    let mut h = HrdParameters { cpb_cnt, bit_rate_scale: r.read_bits(4)? as u8, cpb_size_scale: r.read_bits(4)? as u8, ..Default::default() };
+    let mut h = HrdParameters {
+        cpb_cnt,
+        bit_rate_scale: r.read_bits(4)? as u8,
+        cpb_size_scale: r.read_bits(4)? as u8,
+        ..Default::default()
+    };
     for _ in 0..cpb_cnt {
         h.bit_rate_value_minus1.push(r.read_ue()?);
         h.cpb_size_value_minus1.push(r.read_ue()?);
@@ -352,7 +377,10 @@ impl Sps {
         let mut bypass = false;
         let mut seq_scaling_matrix_present = false;
         let mut scaling_lists = ZzLists::flat();
-        if matches!(profile_idc, 100 | 110 | 122 | 244 | 44 | 83 | 86 | 118 | 128 | 138 | 139 | 134 | 135) {
+        if matches!(
+            profile_idc,
+            100 | 110 | 122 | 244 | 44 | 83 | 86 | 118 | 128 | 138 | 139 | 134 | 135
+        ) {
             chroma_format_idc = r.read_ue()?;
             ensure!(chroma_format_idc <= 3, "chroma_format_idc out of range");
             if chroma_format_idc == 3 {
@@ -360,7 +388,10 @@ impl Sps {
             }
             bit_depth_luma = read_ue_plus(&mut r, 8)?;
             bit_depth_chroma = read_ue_plus(&mut r, 8)?;
-            ensure!(bit_depth_luma <= 14 && bit_depth_chroma <= 14, "bit depth out of range");
+            ensure!(
+                bit_depth_luma <= 14 && bit_depth_chroma <= 14,
+                "bit depth out of range"
+            );
             bypass = r.read_flag()?;
             seq_scaling_matrix_present = r.read_flag()?;
             if seq_scaling_matrix_present {
@@ -379,13 +410,19 @@ impl Sps {
         let mut offset_for_ref_frame = Vec::new();
         if pic_order_cnt_type == 0 {
             log2_max_poc_lsb = read_ue_plus(&mut r, 4)?;
-            ensure!(log2_max_poc_lsb <= 16, "log2_max_pic_order_cnt_lsb out of range");
+            ensure!(
+                log2_max_poc_lsb <= 16,
+                "log2_max_pic_order_cnt_lsb out of range"
+            );
         } else if pic_order_cnt_type == 1 {
             delta_pic_order_always_zero = r.read_flag()?;
             offset_for_non_ref_pic = r.read_se()?;
             offset_for_top_to_bottom_field = r.read_se()?;
             let n = r.read_ue()?;
-            ensure!(n <= 255, "num_ref_frames_in_pic_order_cnt_cycle out of range");
+            ensure!(
+                n <= 255,
+                "num_ref_frames_in_pic_order_cnt_cycle out of range"
+            );
             for _ in 0..n {
                 offset_for_ref_frame.push(r.read_se()?);
             }
@@ -395,13 +432,32 @@ impl Sps {
         let gaps_in_frame_num_allowed = r.read_flag()?;
         let pic_width_in_mbs = read_ue_plus(&mut r, 1)?;
         let pic_height_in_map_units = read_ue_plus(&mut r, 1)?;
-        ensure!(pic_width_in_mbs <= 1024 && pic_height_in_map_units <= 1024, "picture too large");
+        ensure!(
+            pic_width_in_mbs <= 1024 && pic_height_in_map_units <= 1024,
+            "picture too large"
+        );
         let frame_mbs_only = r.read_flag()?;
-        let mb_adaptive_frame_field = if !frame_mbs_only { r.read_flag()? } else { false };
+        let mb_adaptive_frame_field = if !frame_mbs_only {
+            r.read_flag()?
+        } else {
+            false
+        };
         let direct_8x8_inference = r.read_flag()?;
-        let frame_crop = if r.read_flag()? { Some((r.read_ue()?, r.read_ue()?, r.read_ue()?, r.read_ue()?)) } else { None };
-        let vui = if r.read_flag()? { Some(parse_vui(&mut r)?) } else { None };
-        let scaling = if seq_scaling_matrix_present { scaling_lists.to_matrices() } else { ScalingMatrices::flat() };
+        let frame_crop = if r.read_flag()? {
+            Some((r.read_ue()?, r.read_ue()?, r.read_ue()?, r.read_ue()?))
+        } else {
+            None
+        };
+        let vui = if r.read_flag()? {
+            Some(parse_vui(&mut r)?)
+        } else {
+            None
+        };
+        let scaling = if seq_scaling_matrix_present {
+            scaling_lists.to_matrices()
+        } else {
+            ScalingMatrices::flat()
+        };
         let sps = Sps {
             profile_idc,
             constraint_flags,
@@ -438,14 +494,22 @@ impl Sps {
             // prevents release-mode wrapping from admitting an invalid crop.
             let horizontal = l.checked_add(rr).and_then(|v| v.checked_mul(cx));
             let vertical = t.checked_add(b).and_then(|v| v.checked_mul(cy));
-            ensure!(horizontal.is_some_and(|v| v < sps.width()) && vertical.is_some_and(|v| v < sps.height()), "frame cropping exceeds picture size");
+            ensure!(
+                horizontal.is_some_and(|v| v < sps.width())
+                    && vertical.is_some_and(|v| v < sps.height()),
+                "frame cropping exceeds picture size"
+            );
         }
         Ok(sps)
     }
 
     /// ChromaArrayType.
     pub fn chroma_array_type(&self) -> u32 {
-        if self.separate_colour_plane { 0 } else { self.chroma_format_idc }
+        if self.separate_colour_plane {
+            0
+        } else {
+            self.chroma_format_idc
+        }
     }
     pub fn frame_height_in_mbs(&self) -> u32 {
         (2 - self.frame_mbs_only as u32) * self.pic_height_in_map_units
@@ -467,7 +531,11 @@ impl Sps {
             2 => (2, 1),
             _ => (1, 1),
         };
-        if self.chroma_array_type() == 0 { (1, 2 - self.frame_mbs_only as u32) } else { (sub_w, sub_h * (2 - self.frame_mbs_only as u32)) }
+        if self.chroma_array_type() == 0 {
+            (1, 2 - self.frame_mbs_only as u32)
+        } else {
+            (sub_w, sub_h * (2 - self.frame_mbs_only as u32))
+        }
     }
     /// Cropping rectangle in luma samples: (x, y, width, height).
     pub fn crop_rect(&self) -> (u32, u32, u32, u32) {
@@ -475,7 +543,12 @@ impl Sps {
             None => (0, 0, self.width(), self.height()),
             Some((l, r, t, b)) => {
                 let (cx, cy) = self.crop_unit();
-                (l * cx, t * cy, self.width() - (l + r) * cx, self.height() - (t + b) * cy)
+                (
+                    l * cx,
+                    t * cy,
+                    self.width() - (l + r) * cx,
+                    self.height() - (t + b) * cy,
+                )
             }
         }
     }
@@ -486,7 +559,9 @@ impl Sps {
             9 => 396,
             10 => 396,
             11 => {
-                if self.constraint_flags & 0x10 != 0 && !matches!(self.profile_idc, 100 | 110 | 122 | 244 | 44) {
+                if self.constraint_flags & 0x10 != 0
+                    && !matches!(self.profile_idc, 100 | 110 | 122 | 244 | 44)
+                {
                     396
                 } else {
                     900
@@ -506,7 +581,11 @@ impl Sps {
         };
         let frame_mbs = self.pic_width_in_mbs * self.frame_height_in_mbs();
         let mut n = (max_dpb_mbs / frame_mbs.max(1)).clamp(1, 16) as usize;
-        if let Some(br) = self.vui.as_ref().and_then(|v| v.bitstream_restriction.as_ref()) {
+        if let Some(br) = self
+            .vui
+            .as_ref()
+            .and_then(|v| v.bitstream_restriction.as_ref())
+        {
             n = (br.max_dec_frame_buffering as usize).min(16);
         }
         n.max(self.max_num_ref_frames as usize).max(1)
@@ -514,11 +593,17 @@ impl Sps {
 
     /// Number of frames that may precede a frame in decoding order and follow it in output order.
     pub fn max_num_reorder_frames(&self) -> usize {
-        if let Some(br) = self.vui.as_ref().and_then(|v| v.bitstream_restriction.as_ref()) {
+        if let Some(br) = self
+            .vui
+            .as_ref()
+            .and_then(|v| v.bitstream_restriction.as_ref())
+        {
             return br.max_num_reorder_frames as usize;
         }
         // Profiles that cannot reorder (no B slices) with constraint_set3 (intra) etc.
-        if matches!(self.profile_idc, 44 | 86 | 100 | 110 | 122 | 244) && self.constraint_flags & 0x10 != 0 {
+        if matches!(self.profile_idc, 44 | 86 | 100 | 110 | 122 | 244)
+            && self.constraint_flags & 0x10 != 0
+        {
             return 0;
         }
         self.max_dpb_frames()
@@ -529,10 +614,16 @@ impl Sps {
             return unsupported("interlaced (field / MBAFF) coding");
         }
         if self.chroma_array_type() != 1 {
-            return unsupported(format!("chroma_format_idc {} (only 4:2:0 is implemented)", self.chroma_format_idc));
+            return unsupported(format!(
+                "chroma_format_idc {} (only 4:2:0 is implemented)",
+                self.chroma_format_idc
+            ));
         }
         if self.bit_depth_luma != 8 || self.bit_depth_chroma != 8 {
-            return unsupported(format!("bit depth luma {} chroma {} (only 8-bit is implemented)", self.bit_depth_luma, self.bit_depth_chroma));
+            return unsupported(format!(
+                "bit depth luma {} chroma {} (only 8-bit is implemented)",
+                self.bit_depth_luma, self.bit_depth_chroma
+            ));
         }
         if self.qpprime_y_zero_transform_bypass {
             return unsupported("qpprime_y_zero_transform_bypass (lossless)");
@@ -575,7 +666,12 @@ impl Pps {
         ensure!(id < 256, "pic_parameter_set_id out of range");
         let sps_id = r.read_ue()?;
         ensure!(sps_id < 32, "seq_parameter_set_id out of range");
-        let sps = spss.get(sps_id as usize).and_then(|s| s.as_ref()).ok_or_else(|| crate::Error::MissingParameterSet(format!("SPS {sps_id} for PPS {id}")))?;
+        let sps = spss
+            .get(sps_id as usize)
+            .and_then(|s| s.as_ref())
+            .ok_or_else(|| {
+                crate::Error::MissingParameterSet(format!("SPS {sps_id} for PPS {id}"))
+            })?;
         let entropy_coding_mode = r.read_flag()?;
         let bottom_field_pic_order_in_frame_present = r.read_flag()?;
         let num_slice_groups = read_ue_plus(&mut r, 1)?;
@@ -612,13 +708,19 @@ impl Pps {
         }
         let num_ref_idx_l0_default_active = read_ue_plus(&mut r, 1)?;
         let num_ref_idx_l1_default_active = read_ue_plus(&mut r, 1)?;
-        ensure!(num_ref_idx_l0_default_active <= 32 && num_ref_idx_l1_default_active <= 32, "num_ref_idx_default_active out of range");
+        ensure!(
+            num_ref_idx_l0_default_active <= 32 && num_ref_idx_l1_default_active <= 32,
+            "num_ref_idx_default_active out of range"
+        );
         let weighted_pred = r.read_flag()?;
         let weighted_bipred_idc = r.read_bits(2)?;
         let pic_init_qp = 26 + r.read_se()?;
         let pic_init_qs = 26 + r.read_se()?;
         let chroma_qp_index_offset = r.read_se()?;
-        ensure!((-12..=12).contains(&chroma_qp_index_offset), "chroma_qp_index_offset out of range");
+        ensure!(
+            (-12..=12).contains(&chroma_qp_index_offset),
+            "chroma_qp_index_offset out of range"
+        );
         let deblocking_filter_control_present = r.read_flag()?;
         let constrained_intra_pred = r.read_flag()?;
         let redundant_pic_cnt_present = r.read_flag()?;
@@ -630,7 +732,8 @@ impl Pps {
             transform_8x8_mode = r.read_flag()?;
             pic_scaling_matrix_present = r.read_flag()?;
             if pic_scaling_matrix_present {
-                let count = 6 + if sps.chroma_format_idc != 3 { 2 } else { 6 } * transform_8x8_mode as usize;
+                let count = 6 + if sps.chroma_format_idc != 3 { 2 } else { 6 }
+                    * transform_8x8_mode as usize;
                 // Fall-back rule B uses the sequence-level lists (or Flat when the SPS has none, but then
                 // rule A applies per 7.4.2.2).
                 let lists = if sps.seq_scaling_matrix_present {
@@ -641,7 +744,10 @@ impl Pps {
                 scaling = lists.to_matrices();
             }
             second_chroma_qp_index_offset = r.read_se()?;
-            ensure!((-12..=12).contains(&second_chroma_qp_index_offset), "second_chroma_qp_index_offset out of range");
+            ensure!(
+                (-12..=12).contains(&second_chroma_qp_index_offset),
+                "second_chroma_qp_index_offset out of range"
+            );
         }
         Ok(Pps {
             id,
@@ -725,42 +831,75 @@ mod tests {
 
     fn baseline_with_crop(left: u32, right: u32, top: u32, bottom: u32) -> Vec<u8> {
         let mut w = BitWriter::new();
-        w.write_bits(66, 8); w.write_bits(0xc0, 8); w.write_bits(30, 8);
-        w.write_ue(0); w.write_ue(0); w.write_ue(2); w.write_ue(1);
-        w.write_bit(false); w.write_ue(10); w.write_ue(8);
-        w.write_bit(true); w.write_bit(true); w.write_bit(true);
-        for value in [left, right, top, bottom] { w.write_ue(value); }
-        w.write_bit(false); w.rbsp_trailing(); w.finish()
+        w.write_bits(66, 8);
+        w.write_bits(0xc0, 8);
+        w.write_bits(30, 8);
+        w.write_ue(0);
+        w.write_ue(0);
+        w.write_ue(2);
+        w.write_ue(1);
+        w.write_bit(false);
+        w.write_ue(10);
+        w.write_ue(8);
+        w.write_bit(true);
+        w.write_bit(true);
+        w.write_bit(true);
+        for value in [left, right, top, bottom] {
+            w.write_ue(value);
+        }
+        w.write_bit(false);
+        w.rbsp_trailing();
+        w.finish()
     }
 
     #[test]
     fn sps_crop_offsets_refuse_overflow_without_panicking_and_keep_valid_crop() {
         let valid = Sps::parse(&baseline_with_crop(1, 2, 3, 4)).unwrap();
         assert_eq!(valid.crop_rect(), (2, 6, 170, 130));
-        for crop in [(1 << 31, 0, 0, 0), (u32::MAX, 1, 0, 0), (0, 0, 1 << 31, 0), (0, 0, u32::MAX, 1)] {
+        for crop in [
+            (1 << 31, 0, 0, 0),
+            (u32::MAX, 1, 0, 0),
+            (0, 0, 1 << 31, 0),
+            (0, 0, u32::MAX, 1),
+        ] {
             let bytes = baseline_with_crop(crop.0, crop.1, crop.2, crop.3);
             let result = std::panic::catch_unwind(|| Sps::parse(&bytes));
-            assert!(matches!(result, Ok(Err(_))), "invalid crop must return an error rather than panic or wrap");
+            assert!(
+                matches!(result, Ok(Err(_))),
+                "invalid crop must return an error rather than panic or wrap"
+            );
         }
     }
 
     #[test]
     fn exp_golomb_increment_rejects_overflow_and_preserves_valid_value() {
         for increment in [1, 4, 8] {
-            let mut w = BitWriter::new(); w.write_ue(u32::MAX); w.rbsp_trailing();
+            let mut w = BitWriter::new();
+            w.write_ue(u32::MAX);
+            w.rbsp_trailing();
             let bytes = w.finish();
-            let result = std::panic::catch_unwind(|| read_ue_plus(&mut BitReader::new(&bytes), increment));
+            let result =
+                std::panic::catch_unwind(|| read_ue_plus(&mut BitReader::new(&bytes), increment));
             assert!(matches!(result, Ok(Err(_))));
         }
-        let mut w = BitWriter::new(); w.write_ue(7); w.rbsp_trailing();
+        let mut w = BitWriter::new();
+        w.write_ue(7);
+        w.rbsp_trailing();
         let bytes = w.finish();
         assert_eq!(read_ue_plus(&mut BitReader::new(&bytes), 4).unwrap(), 11);
 
         // Exercise a real SPS syntax path, not only the arithmetic helper.
         let mut w = BitWriter::new();
-        w.write_bits(66, 8); w.write_bits(0xc0, 8); w.write_bits(30, 8);
-        w.write_ue(0); w.write_ue(u32::MAX); w.rbsp_trailing();
+        w.write_bits(66, 8);
+        w.write_bits(0xc0, 8);
+        w.write_bits(30, 8);
+        w.write_ue(0);
+        w.write_ue(u32::MAX);
+        w.rbsp_trailing();
         let bytes = w.finish();
-        assert!(matches!(std::panic::catch_unwind(|| Sps::parse(&bytes)), Ok(Err(_))));
+        assert!(matches!(
+            std::panic::catch_unwind(|| Sps::parse(&bytes)),
+            Ok(Err(_))
+        ));
     }
 }

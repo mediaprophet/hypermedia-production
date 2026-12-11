@@ -8,9 +8,7 @@ use super::solver::auto::{InferOptions, infer};
 use super::solver::conflict::{SolveError, SolveOptions, solve_system};
 use super::solver::expr::{Env, ExprError};
 use super::solver::lm::{rank, solve, solve_dense};
-use super::solver::model::{
-    EntityKind, GeomRef, Handle, SketchCircle, SketchLine, Sub,
-};
+use super::solver::model::{EntityKind, GeomRef, Handle, SketchCircle, SketchLine, Sub};
 use super::solver::residual::{Constraint, ConstraintKind, DistAxis};
 use super::typography::mtext::{MTextParams, decode_controls, layout_mtext, plain_mtext};
 use super::typography::stroke::{char_advance, glyph, layout_stroke_line};
@@ -81,7 +79,8 @@ fn test_parametric_sketch_horizontal_and_distance() {
     env.insert("L", "10.0");
     let opts = SolveOptions::default();
 
-    let (solved_entities, report) = solve_system(&entities, &constraints, &env, &opts).expect("solve success");
+    let (solved_entities, report) =
+        solve_system(&entities, &constraints, &env, &opts).expect("solve success");
     assert_eq!(solved_entities.len(), 1);
     if let EntityKind::Line(solved_line) = &solved_entities[0].1 {
         assert!((solved_line.a.x - 0.0).abs() < 1e-6);
@@ -137,7 +136,8 @@ fn test_coincident_and_tangent_solve() {
 
     let env = Env::new();
     let opts = SolveOptions::default();
-    let (solved_entities, _) = solve_system(&entities, &constraints, &env, &opts).expect("tangent solve");
+    let (solved_entities, _) =
+        solve_system(&entities, &constraints, &env, &opts).expect("tangent solve");
 
     if let EntityKind::Circle(solved_circle) = &solved_entities[1].1 {
         // Distance from center y to line y=0 should equal radius 4.0
@@ -233,9 +233,21 @@ fn test_autoconstrain_inference() {
     };
 
     let candidates = infer(&entities, &opts);
-    assert!(candidates.iter().any(|c| c.kind == ConstraintKind::Horizontal));
-    assert!(candidates.iter().any(|c| c.kind == ConstraintKind::Vertical));
-    assert!(candidates.iter().any(|c| c.kind == ConstraintKind::Coincident));
+    assert!(
+        candidates
+            .iter()
+            .any(|c| c.kind == ConstraintKind::Horizontal)
+    );
+    assert!(
+        candidates
+            .iter()
+            .any(|c| c.kind == ConstraintKind::Vertical)
+    );
+    assert!(
+        candidates
+            .iter()
+            .any(|c| c.kind == ConstraintKind::Coincident)
+    );
 }
 
 #[test]

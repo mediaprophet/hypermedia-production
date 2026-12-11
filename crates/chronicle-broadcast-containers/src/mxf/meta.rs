@@ -1,7 +1,7 @@
 //! Header metadata (SMPTE ST 377-1 §9): primer packs and local sets.
 
-use std::collections::HashMap;
 use crate::mxf::klv::{Cur, Rational, Ul, batch_of, int_of, rational_of, ul_of, utf16_of};
+use std::collections::HashMap;
 
 /// Local tag -> property UL mapping.
 #[derive(Clone, Debug, Default)]
@@ -56,8 +56,12 @@ impl Set {
         };
         let mut c = Cur::new(v);
         while c.remaining() >= 4 {
-            let (Some(tag), Some(len)) = (c.u16(), c.u16()) else { break };
-            let Some(val) = c.bytes(len as usize) else { break };
+            let (Some(tag), Some(len)) = (c.u16(), c.u16()) else {
+                break;
+            };
+            let Some(val) = c.bytes(len as usize) else {
+                break;
+            };
             if tag == 0x3C0A && val.len() >= 16 {
                 s.instance_uid.copy_from_slice(&val[..16]);
             }

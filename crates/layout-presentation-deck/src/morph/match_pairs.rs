@@ -1,7 +1,7 @@
 //! Shape correspondence matching between adjacent slides.
 
-use crate::model::shape::Shape;
 use crate::model::master::Slide;
+use crate::model::shape::Shape;
 use crate::model::types::ShapeId;
 
 fn text_of(s: &Shape) -> String {
@@ -33,9 +33,7 @@ pub fn morph_pairs(a: &Slide, b: &Slide) -> Vec<(ShapeId, ShapeId)> {
             !tx.trim().is_empty() && tx.trim() == ty.trim()
         },
         // 4. Same kind and geometry
-        &|x, y| {
-            x.kind == y.kind && text_of(x).trim().is_empty() && text_of(y).trim().is_empty()
-        },
+        &|x, y| x.kind == y.kind && text_of(x).trim().is_empty() && text_of(y).trim().is_empty(),
     ];
 
     for pass in passes {
@@ -43,7 +41,12 @@ pub fn morph_pairs(a: &Slide, b: &Slide) -> Vec<(ShapeId, ShapeId)> {
             if used_a[i] {
                 continue;
             }
-            if let Some((j, _)) = b.shapes.iter().enumerate().find(|(j, sb)| !used_b[*j] && pass(sa, sb)) {
+            if let Some((j, _)) = b
+                .shapes
+                .iter()
+                .enumerate()
+                .find(|(j, sb)| !used_b[*j] && pass(sa, sb))
+            {
                 used_a[i] = true;
                 used_b[j] = true;
                 pairs.push((sa.id, b.shapes[j].id));

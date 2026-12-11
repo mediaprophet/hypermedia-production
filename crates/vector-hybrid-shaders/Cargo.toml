@@ -40,7 +40,7 @@ default-target = "x86_64-unknown-linux-gnu"
 targets = []
 
 [features]
-glsl = ["dep:naga"]
+glsl = ["dep:prism"]
 unminified = []
 
 [lib]
@@ -52,10 +52,10 @@ name = "vello_gpu_shaders"
 path = "src/main.rs"
 test = false
 
-[dependencies.naga]
+[dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+rev = "3a4af736cea3693f92ecb26f702a7348b7689421"
 features = [
     "wgsl-in",
     "wgsl-out",
@@ -64,10 +64,10 @@ features = [
 optional = true
 default-features = false
 
-[dev-dependencies.naga]
+[dev-dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+rev = "3a4af736cea3693f92ecb26f702a7348b7689421"
 features = [
     "wgsl-in",
     "wgsl-out",
@@ -78,10 +78,10 @@ default-features = false
 [dev-dependencies.wesl]
 version = "=0.4.0"
 
-[build-dependencies.naga]
+[build-dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+rev = "3a4af736cea3693f92ecb26f702a7348b7689421"
 features = [
     "wgsl-in",
     "wgsl-out",

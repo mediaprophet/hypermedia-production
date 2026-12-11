@@ -15,7 +15,15 @@ pub mod numfmt;
 pub mod ontology;
 
 pub use calc::{Calc, CalcMode, CalcSettings, Cell, DefinedName, Formula, Graph, Sheet, Workbook};
-pub use core::{Array, CellError, CellRef, DateTime, DateSystem, RangeRef, Value, col_to_letters, letters_to_col};
-pub use formula::{Anchor, BinOp, Edit, Expr, RefKind, Reference, SheetSel, UnOp, adjust, parse, print, shift_relative};
+pub use core::{
+    Array, CellError, CellRef, DateSystem, DateTime, RangeRef, Value, col_to_letters,
+    letters_to_col,
+};
+pub use formula::{
+    Anchor, BinOp, Edit, Expr, RefKind, Reference, SheetSel, UnOp, adjust, parse, print,
+    shift_relative,
+};
 pub use numfmt::NumberFormat;
-pub use ontology::{AgenticMorphismSpec, OntologicalContract, OntologicalTriple, TABULAR_DAG_RECALCULATE};
+pub use ontology::{
+    AgenticMorphismSpec, OntologicalContract, OntologicalTriple, TABULAR_DAG_RECALCULATE,
+};

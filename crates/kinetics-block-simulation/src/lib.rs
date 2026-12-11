@@ -20,7 +20,7 @@ pub use block::{Block, BlockFactory, Param, Params, SampleTime};
 pub use blocks::StandardBlockFactory;
 pub use document::Document;
 pub use model::{CompiledModel, Model, Wire};
-pub use signal::{in_bool, in_real, DType, DTypeReq, PortReq, SigMeta, SigVal, WidthReq};
+pub use signal::{DType, DTypeReq, PortReq, SigMeta, SigVal, WidthReq, in_bool, in_real};
 pub use sim::{Sim, SimConfig, SimOut, Solver};
 
 use std::fmt;
@@ -30,10 +30,23 @@ pub enum SimError {
     AlgebraicLoop(Vec<String>),
     DuplicateBlock(String),
     BadWire(String),
-    UnconnectedInput { block: String, port: usize },
-    MultipleDrivers { block: String, port: usize },
-    PortMismatch { src: String, dst: String, reason: String },
-    BadParam { block: String, msg: String },
+    UnconnectedInput {
+        block: String,
+        port: usize,
+    },
+    MultipleDrivers {
+        block: String,
+        port: usize,
+    },
+    PortMismatch {
+        src: String,
+        dst: String,
+        reason: String,
+    },
+    BadParam {
+        block: String,
+        msg: String,
+    },
     TooLarge(String),
     Msg(String),
 }
@@ -44,9 +57,15 @@ impl fmt::Display for SimError {
             SimError::AlgebraicLoop(names) => write!(f, "algebraic loop: {}", names.join(" -> ")),
             SimError::DuplicateBlock(n) => write!(f, "duplicate block `{n}`"),
             SimError::BadWire(m) => write!(f, "bad wire: {m}"),
-            SimError::UnconnectedInput { block, port } => write!(f, "block `{block}` port {port} unconnected"),
-            SimError::MultipleDrivers { block, port } => write!(f, "block `{block}` port {port} has multiple drivers"),
-            SimError::PortMismatch { src, dst, reason } => write!(f, "mismatch {src} -> {dst}: {reason}"),
+            SimError::UnconnectedInput { block, port } => {
+                write!(f, "block `{block}` port {port} unconnected")
+            }
+            SimError::MultipleDrivers { block, port } => {
+                write!(f, "block `{block}` port {port} has multiple drivers")
+            }
+            SimError::PortMismatch { src, dst, reason } => {
+                write!(f, "mismatch {src} -> {dst}: {reason}")
+            }
             SimError::BadParam { block, msg } => write!(f, "block `{block}`: {msg}"),
             SimError::TooLarge(m) => write!(f, "size limit exceeded: {m}"),
             SimError::Msg(m) => write!(f, "{m}"),
@@ -69,13 +88,19 @@ mod tests {
         // constant (value=2.0) -> integrator (x0=0.0) -> scope
         let mut p_const = BTreeMap::new();
         p_const.insert("value".to_string(), Param::Num(2.0));
-        let c_idx = model.add_block("src", factory.make("constant", &p_const, "src").unwrap()).unwrap();
+        let c_idx = model
+            .add_block("src", factory.make("constant", &p_const, "src").unwrap())
+            .unwrap();
 
         let p_int = BTreeMap::new();
-        let int_idx = model.add_block("int", factory.make("integrator", &p_int, "int").unwrap()).unwrap();
+        let int_idx = model
+            .add_block("int", factory.make("integrator", &p_int, "int").unwrap())
+            .unwrap();
 
         let p_scope = BTreeMap::new();
-        let sc_idx = model.add_block("scope", factory.make("scope", &p_scope, "scope").unwrap()).unwrap();
+        let sc_idx = model
+            .add_block("scope", factory.make("scope", &p_scope, "scope").unwrap())
+            .unwrap();
 
         model.add_wire(c_idx, 0, int_idx, 0).unwrap();
         model.add_wire(int_idx, 0, sc_idx, 0).unwrap();
@@ -104,8 +129,12 @@ mod tests {
         let mut p_gain = BTreeMap::new();
         p_gain.insert("gain".to_string(), Param::Num(2.0));
 
-        let g1 = model.add_block("g1", factory.make("gain", &p_gain, "g1").unwrap()).unwrap();
-        let g2 = model.add_block("g2", factory.make("gain", &p_gain, "g2").unwrap()).unwrap();
+        let g1 = model
+            .add_block("g1", factory.make("gain", &p_gain, "g1").unwrap())
+            .unwrap();
+        let g2 = model
+            .add_block("g2", factory.make("gain", &p_gain, "g2").unwrap())
+            .unwrap();
 
         // Direct feedthrough cycle
         model.add_wire(g1, 0, g2, 0).unwrap();

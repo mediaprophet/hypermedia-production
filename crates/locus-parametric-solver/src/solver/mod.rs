@@ -14,7 +14,7 @@ pub use conflict::{SolveError, SolveOptions, SolveReport, check_redundancy, solv
 pub use expr::{Env, Expr, ExprError, parse as parse_expr, valid_name};
 pub use lm::{Outcome, jacobian, rank, solve, solve_dense};
 pub use model::{
-    EntityKind, GeomRef, Handle, Model, Shape, SketchArc, SketchCircle, SketchLine, SketchPoint, SketchPolyline,
-    Slot, Sub,
+    EntityKind, GeomRef, Handle, Model, Shape, SketchArc, SketchCircle, SketchLine, SketchPoint,
+    SketchPolyline, Slot, Sub,
 };
 pub use residual::{Built, Constraint, ConstraintKind, DistAxis, Form};

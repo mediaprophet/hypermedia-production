@@ -76,13 +76,20 @@ pub fn compute_node_hashes(network: &NodeNetwork) -> BTreeMap<NodeId, u64> {
 
                 for inp in &node.inputs {
                     match inp {
-                        NodeInput::Node { node_id, output_index, lambda } => {
+                        NodeInput::Node {
+                            node_id,
+                            output_index,
+                            lambda,
+                        } => {
                             let dep_hash = hashes[node_id];
                             h = fnv1a_hash_str(&dep_hash.to_string(), h);
                             h = fnv1a_hash_str(&output_index.to_string(), h);
                             h = fnv1a_hash_str(if *lambda { "L1" } else { "L0" }, h);
                         }
-                        NodeInput::Value { tagged_value, exposed } => {
+                        NodeInput::Value {
+                            tagged_value,
+                            exposed,
+                        } => {
                             h = fnv1a_hash_tagged_value(tagged_value, h);
                             h = fnv1a_hash_str(if *exposed { "E1" } else { "E0" }, h);
                         }

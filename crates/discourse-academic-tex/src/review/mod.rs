@@ -7,7 +7,9 @@ pub mod logrules;
 pub mod snippets;
 pub mod suggest;
 
-pub use ai_repair::{apply_edits, propose_edits, EditKind, EditOp};
-pub use logrules::{enrich_diagnostics, TeXDiagnostic};
-pub use snippets::{expand as expand_snippet, load_snippets, Snippet};
-pub use suggest::{apply_suggestion, context_around, resolve as resolve_suggestion, ResolveStatus, Suggestion};
+pub use ai_repair::{EditKind, EditOp, apply_edits, propose_edits};
+pub use logrules::{TeXDiagnostic, enrich_diagnostics};
+pub use snippets::{Snippet, expand as expand_snippet, load_snippets};
+pub use suggest::{
+    ResolveStatus, Suggestion, apply_suggestion, context_around, resolve as resolve_suggestion,
+};

@@ -83,8 +83,11 @@ pub fn decode_adsb_packet(bytes: &[u8]) -> Option<AircraftMessage> {
             }
 
             let cpr_odd = (bytes[6] & 0x04) != 0;
-            let cpr_lat = (((bytes[6] as u32) & 0x03) << 15) | ((bytes[7] as u32) << 7) | ((bytes[8] as u32) >> 1);
-            let cpr_lon = (((bytes[8] as u32) & 0x01) << 16) | ((bytes[9] as u32) << 8) | (bytes[10] as u32);
+            let cpr_lat = (((bytes[6] as u32) & 0x03) << 15)
+                | ((bytes[7] as u32) << 7)
+                | ((bytes[8] as u32) >> 1);
+            let cpr_lon =
+                (((bytes[8] as u32) & 0x01) << 16) | ((bytes[9] as u32) << 8) | (bytes[10] as u32);
 
             msg.cpr_odd = Some(cpr_odd);
             msg.cpr_lat_raw = Some(cpr_lat);
@@ -130,8 +133,12 @@ pub fn decode_cpr_global(even: &CprFrame, odd: &CprFrame) -> Option<(f64, f64)> 
     let mut lat0 = d_lat0 * (j.rem_euclid(60.0) + y0);
     let mut lat1 = d_lat1 * (j.rem_euclid(59.0) + y1);
 
-    if lat0 >= 270.0 { lat0 -= 360.0; }
-    if lat1 >= 270.0 { lat1 -= 360.0; }
+    if lat0 >= 270.0 {
+        lat0 -= 360.0;
+    }
+    if lat1 >= 270.0 {
+        lat1 -= 360.0;
+    }
 
     // Use most recent frame for final coordinates
     let (chosen_lat, chosen_frame) = if even.timestamp_ms >= odd.timestamp_ms {
@@ -141,7 +148,11 @@ pub fn decode_cpr_global(even: &CprFrame, odd: &CprFrame) -> Option<(f64, f64)> 
     };
 
     let nl = nl_table(chosen_lat);
-    let ni = if chosen_frame.is_odd { nl.saturating_sub(1).max(1) } else { nl.max(1) };
+    let ni = if chosen_frame.is_odd {
+        nl.saturating_sub(1).max(1)
+    } else {
+        nl.max(1)
+    };
     let d_lon = 360.0 / (ni as f64);
 
     let x0 = (even.cpr_lon as f64) / 131_072.0;

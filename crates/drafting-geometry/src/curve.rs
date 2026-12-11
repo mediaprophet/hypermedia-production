@@ -26,7 +26,11 @@ impl Line {
     pub fn param_of(&self, p: Vec2) -> f64 {
         let d = self.b - self.a;
         let l2 = d.len2();
-        if l2 <= EPS * EPS { 0.0 } else { (p - self.a).dot(d) / l2 }
+        if l2 <= EPS * EPS {
+            0.0
+        } else {
+            (p - self.a).dot(d) / l2
+        }
     }
     pub fn at(&self, t: f64) -> Vec2 {
         self.a.lerp(self.b, t)
@@ -63,7 +67,12 @@ pub struct Arc {
 
 impl Arc {
     pub fn new(center: Vec2, radius: f64, start: f64, end: f64) -> Self {
-        Arc { center, radius: radius.abs(), start: norm_angle(start), end: norm_angle(end) }
+        Arc {
+            center,
+            radius: radius.abs(),
+            start: norm_angle(start),
+            end: norm_angle(end),
+        }
     }
     pub fn sweep(&self) -> f64 {
         ccw_sweep(self.start, self.end)
@@ -94,7 +103,11 @@ impl Arc {
         let a2 = c.center.angle_to(p2);
         let a3 = c.center.angle_to(p3);
         // CCW from p1 to p3 must pass p2; otherwise go the other way.
-        if angle_in_sweep(a2, a1, a3) { Some(Arc::new(c.center, c.radius, a1, a3)) } else { Some(Arc::new(c.center, c.radius, a3, a1)) }
+        if angle_in_sweep(a2, a1, a3) {
+            Some(Arc::new(c.center, c.radius, a1, a3))
+        } else {
+            Some(Arc::new(c.center, c.radius, a3, a1))
+        }
     }
     /// Arc from start point, center and end point (CCW).
     pub fn from_start_center_end(s: Vec2, c: Vec2, e: Vec2) -> Arc {
@@ -124,7 +137,11 @@ impl Arc {
         let sweep = self.sweep();
         let n = arc_segments(self.radius, sweep, tol);
         for i in 0..=n {
-            out.push(Vec2::polar(self.center, self.radius, self.start + sweep * i as f64 / n as f64));
+            out.push(Vec2::polar(
+                self.center,
+                self.radius,
+                self.start + sweep * i as f64 / n as f64,
+            ));
         }
     }
 }
@@ -138,7 +155,10 @@ pub struct Circle {
 
 impl Circle {
     pub fn new(center: Vec2, radius: f64) -> Self {
-        Circle { center, radius: radius.abs() }
+        Circle {
+            center,
+            radius: radius.abs(),
+        }
     }
     pub fn from_3_points(p1: Vec2, p2: Vec2, p3: Vec2) -> Option<Circle> {
         // Work in point-relative coordinates. Absolute coordinate squares lose the small
@@ -170,13 +190,26 @@ impl Circle {
     }
     pub fn closest(&self, p: Vec2) -> Vec2 {
         let d = p - self.center;
-        if d.len() < EPS { self.center + Vec2::X * self.radius } else { self.center + d.normalized() * self.radius }
+        if d.len() < EPS {
+            self.center + Vec2::X * self.radius
+        } else {
+            self.center + d.normalized() * self.radius
+        }
     }
     pub fn bounds(&self) -> Bounds2 {
-        Bounds2::new(self.center - Vec2::new(self.radius, self.radius), self.center + Vec2::new(self.radius, self.radius))
+        Bounds2::new(
+            self.center - Vec2::new(self.radius, self.radius),
+            self.center + Vec2::new(self.radius, self.radius),
+        )
     }
     pub fn tessellate(&self, tol: f64, out: &mut Vec<Vec2>) {
-        Arc { center: self.center, radius: self.radius, start: 0.0, end: TAU }.tessellate(tol, out);
+        Arc {
+            center: self.center,
+            radius: self.radius,
+            start: 0.0,
+            end: TAU,
+        }
+        .tessellate(tol, out);
     }
     /// Tangent points from external point `p`.
     pub fn tangent_points(&self, p: Vec2) -> Vec<Vec2> {
@@ -186,7 +219,10 @@ impl Circle {
         }
         let base = self.center.angle_to(p);
         let off = (self.radius / d).clamp(-1.0, 1.0).acos();
-        vec![Vec2::polar(self.center, self.radius, base + off), Vec2::polar(self.center, self.radius, base - off)]
+        vec![
+            Vec2::polar(self.center, self.radius, base + off),
+            Vec2::polar(self.center, self.radius, base - off),
+        ]
     }
     /// Lines tangent to both `self` and `other`, as (point on `self`, point on `other`) pairs:
     /// up to two outer (belt) tangents and two inner (crossed) tangents. Empty for concentric
@@ -233,7 +269,13 @@ pub struct Ellipse {
 
 impl Ellipse {
     pub fn full(center: Vec2, major: Vec2, ratio: f64) -> Self {
-        Ellipse { center, major, ratio, start: 0.0, end: TAU }
+        Ellipse {
+            center,
+            major,
+            ratio,
+            start: 0.0,
+            end: TAU,
+        }
     }
     pub fn is_full(&self) -> bool {
         (ccw_sweep(self.start, self.end) - TAU).abs() < 1e-9
@@ -261,7 +303,12 @@ impl Ellipse {
         // candidate parameters (opposite sides of the ellipse).
         let minor = self.minor();
         let mut bounds = Bounds2::from_points([self.at_param(self.start), self.at_param(self.end)]);
-        for angle in [minor.x.atan2(self.major.x), minor.x.atan2(self.major.x) + PI, minor.y.atan2(self.major.y), minor.y.atan2(self.major.y) + PI] {
+        for angle in [
+            minor.x.atan2(self.major.x),
+            minor.x.atan2(self.major.x) + PI,
+            minor.y.atan2(self.major.y),
+            minor.y.atan2(self.major.y) + PI,
+        ] {
             if angle_in_sweep(angle, self.start, self.end) {
                 bounds.add(self.at_param(angle));
             }
@@ -404,7 +451,10 @@ impl Segment {
                 if r <= EPS {
                     return None;
                 }
-                Some(Segment::Arc { arc: Arc { radius: r, ..arc }, ccw })
+                Some(Segment::Arc {
+                    arc: Arc { radius: r, ..arc },
+                    ccw,
+                })
             }
         }
     }
@@ -424,10 +474,17 @@ pub struct PolyVertex {
 
 impl PolyVertex {
     pub fn new(p: Vec2) -> Self {
-        PolyVertex { p, ..Default::default() }
+        PolyVertex {
+            p,
+            ..Default::default()
+        }
     }
     pub fn with_bulge(p: Vec2, bulge: f64) -> Self {
-        PolyVertex { p, bulge, ..Default::default() }
+        PolyVertex {
+            p,
+            bulge,
+            ..Default::default()
+        }
     }
 }
 
@@ -445,10 +502,18 @@ pub fn bulge_to_arc(a: Vec2, b: Vec2, bulge: f64) -> Option<(Arc, bool)> {
     let h = r * (theta / 2.0).cos().abs();
     // For bulge > 0 (CCW), center is to the left of a→b when |θ| < π.
     let sign = if bulge > 0.0 { 1.0 } else { -1.0 };
-    let center = if theta.abs() < PI { mid + sagitta_dir * (h * sign) } else { mid - sagitta_dir * (h * sign) };
+    let center = if theta.abs() < PI {
+        mid + sagitta_dir * (h * sign)
+    } else {
+        mid - sagitta_dir * (h * sign)
+    };
     let sa = center.angle_to(a);
     let ea = center.angle_to(b);
-    if bulge > 0.0 { Some((Arc::new(center, r, sa, ea), true)) } else { Some((Arc::new(center, r, ea, sa), false)) }
+    if bulge > 0.0 {
+        Some((Arc::new(center, r, sa, ea), true))
+    } else {
+        Some((Arc::new(center, r, ea, sa), false))
+    }
 }
 
 /// Bulge for an arc traversed from `a` to `b` with the given sweep (signed: + = CCW).
@@ -465,7 +530,10 @@ pub struct Polyline {
 
 impl Polyline {
     pub fn from_points(pts: &[Vec2], closed: bool) -> Self {
-        Polyline { vertices: pts.iter().map(|p| PolyVertex::new(*p)).collect(), closed }
+        Polyline {
+            vertices: pts.iter().map(|p| PolyVertex::new(*p)).collect(),
+            closed,
+        }
     }
     /// The segments, including the closing segment when closed.
     pub fn segments(&self) -> Vec<Segment> {
@@ -473,7 +541,10 @@ impl Polyline {
         let mut out = Vec::with_capacity(n);
         let count = if self.closed { n } else { n.saturating_sub(1) };
         for i in 0..count {
-            let (Some(v), Some(w)) = (self.vertices.get(i), self.vertices.get((i + 1) % n.max(1))) else { continue };
+            let (Some(v), Some(w)) = (self.vertices.get(i), self.vertices.get((i + 1) % n.max(1)))
+            else {
+                continue;
+            };
             if v.p.near(w.p, EPS) && v.bulge.abs() < 1e-12 {
                 continue;
             }
@@ -499,7 +570,10 @@ impl Polyline {
         for s in self.segments() {
             let mut pts = Vec::new();
             s.tessellate(tol, &mut pts);
-            let skip = usize::from(out.last().is_some_and(|l| pts.first().is_some_and(|f| l.near(*f, 1e-9))));
+            let skip = usize::from(
+                out.last()
+                    .is_some_and(|l| pts.first().is_some_and(|f| l.near(*f, 1e-9))),
+            );
             out.extend(pts.into_iter().skip(skip));
         }
         if out.is_empty() {
@@ -544,7 +618,8 @@ impl Polyline {
                 best = Some((d, c));
             }
         }
-        best.map(|(_, c)| c).or_else(|| self.vertices.first().map(|v| v.p))
+        best.map(|(_, c)| c)
+            .or_else(|| self.vertices.first().map(|v| v.p))
     }
     /// True if `p` is inside a closed polyline (even-odd on the tessellation).
     pub fn contains(&self, p: Vec2) -> bool {

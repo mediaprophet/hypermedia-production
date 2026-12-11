@@ -46,11 +46,28 @@ pub struct Transform {
 }
 
 impl Transform {
-    pub fn new(src: &Profile, dst: &Profile, intent: Intent, bpc: bool) -> Result<Transform, CmsError> {
-        Self::with_options(src, dst, TransformOptions { intent, bpc, ..Default::default() })
+    pub fn new(
+        src: &Profile,
+        dst: &Profile,
+        intent: Intent,
+        bpc: bool,
+    ) -> Result<Transform, CmsError> {
+        Self::with_options(
+            src,
+            dst,
+            TransformOptions {
+                intent,
+                bpc,
+                ..Default::default()
+            },
+        )
     }
 
-    pub fn with_options(src: &Profile, dst: &Profile, opts: TransformOptions) -> Result<Transform, CmsError> {
+    pub fn with_options(
+        src: &Profile,
+        dst: &Profile,
+        opts: TransformOptions,
+    ) -> Result<Transform, CmsError> {
         let stages = link_stages(src, dst, opts.intent, opts.bpc)?;
         let mut pipe = Pipeline::new(src.channels(), stages);
         pipe.optimize();
@@ -61,11 +78,15 @@ impl Transform {
         let core = match inputs {
             3 => {
                 let p = pipe.clone();
-                Core::Grid(Clut::sample(vec![GRID_3D; 3], outputs, move |i, o| p.eval(i, o)))
+                Core::Grid(Clut::sample(vec![GRID_3D; 3], outputs, move |i, o| {
+                    p.eval(i, o)
+                }))
             }
             4 => {
                 let p = pipe.clone();
-                Core::Grid(Clut::sample(vec![GRID_4D; 4], outputs, move |i, o| p.eval(i, o)))
+                Core::Grid(Clut::sample(vec![GRID_4D; 4], outputs, move |i, o| {
+                    p.eval(i, o)
+                }))
             }
             _ => Core::Exact,
         };
@@ -109,7 +130,14 @@ impl Transform {
     }
 
     /// Converts interleaved float pixels.
-    pub fn convert_f32(&self, src: &[f32], src_stride: usize, dst: &mut [f32], dst_stride: usize, copy_extra: bool) {
+    pub fn convert_f32(
+        &self,
+        src: &[f32],
+        src_stride: usize,
+        dst: &mut [f32],
+        dst_stride: usize,
+        copy_extra: bool,
+    ) {
         assert!(src_stride >= self.inputs && dst_stride >= self.outputs);
         let extra = if copy_extra {
             (src_stride - self.inputs).min(dst_stride - self.outputs)
@@ -118,7 +146,10 @@ impl Transform {
         };
 
         let precise = self.opts.precise_float;
-        for (sp, dp) in src.chunks_exact(src_stride).zip(dst.chunks_exact_mut(dst_stride)) {
+        for (sp, dp) in src
+            .chunks_exact(src_stride)
+            .zip(dst.chunks_exact_mut(dst_stride))
+        {
             if precise {
                 self.eval(sp, dp);
             } else {
@@ -131,7 +162,14 @@ impl Transform {
     }
 
     /// Converts interleaved 8-bit pixels.
-    pub fn convert_u8(&self, src: &[u8], src_stride: usize, dst: &mut [u8], dst_stride: usize, copy_extra: bool) {
+    pub fn convert_u8(
+        &self,
+        src: &[u8],
+        src_stride: usize,
+        dst: &mut [u8],
+        dst_stride: usize,
+        copy_extra: bool,
+    ) {
         assert!(src_stride >= self.inputs && dst_stride >= self.outputs);
         let extra = if copy_extra {
             (src_stride - self.inputs).min(dst_stride - self.outputs)
@@ -142,7 +180,10 @@ impl Transform {
         let mut in_f = [0.0f32; 16];
         let mut out_f = [0.0f32; 16];
 
-        for (sp, dp) in src.chunks_exact(src_stride).zip(dst.chunks_exact_mut(dst_stride)) {
+        for (sp, dp) in src
+            .chunks_exact(src_stride)
+            .zip(dst.chunks_exact_mut(dst_stride))
+        {
             for i in 0..self.inputs {
                 in_f[i] = sp[i] as f32 / 255.0;
             }
@@ -157,10 +198,21 @@ impl Transform {
     }
 }
 
-pub(crate) fn link_stages(src: &Profile, dst: &Profile, intent: Intent, bpc: bool) -> Result<Vec<Stage>, CmsError> {
+pub(crate) fn link_stages(
+    src: &Profile,
+    dst: &Profile,
+    intent: Intent,
+    bpc: bool,
+) -> Result<Vec<Stage>, CmsError> {
     for p in [src, dst] {
-        if matches!(p.class, ProfileClass::DeviceLink | ProfileClass::NamedColor | ProfileClass::Abstract) {
-            return Err(CmsError::Unsupported(format!("{:?} profile cannot be used as source/destination", p.class)));
+        if matches!(
+            p.class,
+            ProfileClass::DeviceLink | ProfileClass::NamedColor | ProfileClass::Abstract
+        ) {
+            return Err(CmsError::Unsupported(format!(
+                "{:?} profile cannot be used as source/destination",
+                p.class
+            )));
         }
     }
     let (mut stages, s_pcs) = src.device_to_pcs(intent)?;
@@ -194,12 +246,19 @@ pub(crate) fn link_stages(src: &Profile, dst: &Profile, intent: Intent, bpc: boo
 
 type Affine3 = ([f64; 3], [f64; 3]);
 
-fn connection(src: &Profile, dst: &Profile, intent: Intent, bpc: bool) -> Result<Option<Affine3>, CmsError> {
+fn connection(
+    src: &Profile,
+    dst: &Profile,
+    intent: Intent,
+    bpc: bool,
+) -> Result<Option<Affine3>, CmsError> {
     if intent == Intent::AbsoluteColorimetric {
         let (ws, wd) = (src.media_white(), dst.media_white());
         let usable = |w: &[f64; 3]| w.iter().all(|v| v.is_finite() && *v > 0.0);
         if !usable(&ws) || !usable(&wd) {
-            return Err(CmsError::Invalid("absolute colorimetric requires positive media white point".into()));
+            return Err(CmsError::Invalid(
+                "absolute colorimetric requires positive media white point".into(),
+            ));
         }
         let s = [ws[0] / wd[0], ws[1] / wd[1], ws[2] / wd[2]];
         if s.iter().all(|v| (v - 1.0).abs() < 1e-6) {

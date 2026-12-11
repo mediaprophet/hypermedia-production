@@ -77,7 +77,11 @@ pub fn days_in_month_in(sys: DateSystem, y: i32, m: u32) -> u32 {
 }
 
 pub fn serial_from_ymd(sys: DateSystem, year: i64, month: i64, day: i64) -> Option<f64> {
-    let y = if (0..1900).contains(&year) { year + 1900 } else { year };
+    let y = if (0..1900).contains(&year) {
+        year + 1900
+    } else {
+        year
+    };
     let m0 = month.checked_sub(1)?;
     let y = y.checked_add(m0.div_euclid(12))?;
     let m = m0.rem_euclid(12) + 1;
@@ -145,8 +149,25 @@ pub fn time_fraction(h: f64, m: f64, s: f64) -> f64 {
 }
 
 pub const MONTHS: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
 pub const WEEKDAYS: [&str; 7] = [
-    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
 ];

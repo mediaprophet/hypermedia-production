@@ -91,7 +91,14 @@ mod tests {
         assert_eq!(p[3], 1.0);
 
         // Brush dabbing
-        apply_dab(&mut img, Vec2::new(0.5, 0.5), 10.0, 0.8, [0.0, 1.0, 0.0, 1.0], 1.0);
+        apply_dab(
+            &mut img,
+            Vec2::new(0.5, 0.5),
+            10.0,
+            0.8,
+            [0.0, 1.0, 0.0, 1.0],
+            1.0,
+        );
         let center_p = img.pixel(32, 32);
         assert!(center_p[1] > 0.5);
     }
@@ -122,9 +129,18 @@ mod tests {
     #[test]
     fn test_materialx_export() {
         let mut maps = BTreeMap::new();
-        maps.insert(PbrChannel::BaseColor, "textures/gold_basecolor.png".to_string());
-        maps.insert(PbrChannel::Roughness, "textures/gold_roughness.png".to_string());
-        maps.insert(PbrChannel::Metallic, "textures/gold_metallic.png".to_string());
+        maps.insert(
+            PbrChannel::BaseColor,
+            "textures/gold_basecolor.png".to_string(),
+        );
+        maps.insert(
+            PbrChannel::Roughness,
+            "textures/gold_roughness.png".to_string(),
+        );
+        maps.insert(
+            PbrChannel::Metallic,
+            "textures/gold_metallic.png".to_string(),
+        );
         maps.insert(PbrChannel::Normal, "textures/gold_normal.png".to_string());
 
         let options = MaterialXOptions::default();

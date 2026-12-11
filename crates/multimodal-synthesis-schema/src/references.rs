@@ -1,8 +1,8 @@
 //! Reference media attached to a prompt: images, keyframes, video clips, and audio tracks.
 
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
-use serde::{Deserialize, Serialize};
 
 static NEXT_REF_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -150,7 +150,10 @@ impl References {
     }
 
     pub fn find_mut(&mut self, id: u64) -> Option<&mut RefMedia> {
-        let slots = self.first_frame.iter_mut().chain(self.last_frame.iter_mut());
+        let slots = self
+            .first_frame
+            .iter_mut()
+            .chain(self.last_frame.iter_mut());
         self.images
             .iter_mut()
             .chain(&mut self.videos)
@@ -182,9 +185,18 @@ mod tests {
 
     #[test]
     fn routes_files_by_extension() {
-        assert_eq!(RefKind::from_path(Path::new("photo.png")), Some(RefKind::Image));
-        assert_eq!(RefKind::from_path(Path::new("video.mp4")), Some(RefKind::Video));
-        assert_eq!(RefKind::from_path(Path::new("sound.wav")), Some(RefKind::Audio));
+        assert_eq!(
+            RefKind::from_path(Path::new("photo.png")),
+            Some(RefKind::Image)
+        );
+        assert_eq!(
+            RefKind::from_path(Path::new("video.mp4")),
+            Some(RefKind::Video)
+        );
+        assert_eq!(
+            RefKind::from_path(Path::new("sound.wav")),
+            Some(RefKind::Audio)
+        );
         assert_eq!(RefKind::from_path(Path::new("doc.pdf")), None);
     }
 

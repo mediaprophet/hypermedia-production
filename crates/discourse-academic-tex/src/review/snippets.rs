@@ -29,13 +29,48 @@ pub struct Snippet {
 
 /// Built-in starters.
 pub const BUILTINS: &[(&str, &str, &str, &str)] = &[
-    ("fig", "\\begin{figure}\n    \\centering\n    \\includegraphics[width=${1:0.8}\\textwidth]{${2:image}}\n    \\caption{${3:caption}}\n    \\label{fig:${4:label}}\n\\end{figure}\n$0", "figure + includegraphics", "any"),
-    ("tab", "\\begin{table}\n    \\centering\n    \\begin{tabular}{${1:cc}}\n        $0\n    \\end{tabular}\n    \\caption{${2:caption}}\n    \\label{tab:${3:label}}\n\\end{table}", "table + tabular", "any"),
-    ("eq", "\\begin{equation}\n    $0\n\\end{equation}", "numbered equation", "any"),
-    ("al", "\\begin{align}\n    ${1:lhs} &= ${2:rhs}\n\\end{align}", "align environment", "math"),
-    ("itm", "\\begin{itemize}\n    \\item $0\n\\end{itemize}", "itemize list", "any"),
-    ("enu", "\\begin{enumerate}\n    \\item $0\n\\end{enumerate}", "enumerate list", "any"),
-    ("fra", "\\begin{frame}{${1:title}}\n    $0\n\\end{frame}", "beamer frame", "any"),
+    (
+        "fig",
+        "\\begin{figure}\n    \\centering\n    \\includegraphics[width=${1:0.8}\\textwidth]{${2:image}}\n    \\caption{${3:caption}}\n    \\label{fig:${4:label}}\n\\end{figure}\n$0",
+        "figure + includegraphics",
+        "any",
+    ),
+    (
+        "tab",
+        "\\begin{table}\n    \\centering\n    \\begin{tabular}{${1:cc}}\n        $0\n    \\end{tabular}\n    \\caption{${2:caption}}\n    \\label{tab:${3:label}}\n\\end{table}",
+        "table + tabular",
+        "any",
+    ),
+    (
+        "eq",
+        "\\begin{equation}\n    $0\n\\end{equation}",
+        "numbered equation",
+        "any",
+    ),
+    (
+        "al",
+        "\\begin{align}\n    ${1:lhs} &= ${2:rhs}\n\\end{align}",
+        "align environment",
+        "math",
+    ),
+    (
+        "itm",
+        "\\begin{itemize}\n    \\item $0\n\\end{itemize}",
+        "itemize list",
+        "any",
+    ),
+    (
+        "enu",
+        "\\begin{enumerate}\n    \\item $0\n\\end{enumerate}",
+        "enumerate list",
+        "any",
+    ),
+    (
+        "fra",
+        "\\begin{frame}{${1:title}}\n    $0\n\\end{frame}",
+        "beamer frame",
+        "any",
+    ),
     ("frac", "\\frac{${1:a}}{${2:b}}$0", "\\frac{}{}", "math"),
     ("sec", "\\section{${1:title}}\n$0", "section", "any"),
     ("sub", "\\subsection{${1:title}}\n$0", "subsection", "any"),
@@ -64,7 +99,9 @@ pub fn global_snippets_path() -> Option<PathBuf> {
 
 /// Parse a snippet JSON string: accepts `[{trigger,body,...}]` or `{trigger: body}` / `{trigger: {body,...}}`.
 pub fn parse_snippets(text: &str, source: &str) -> Vec<Snippet> {
-    let Ok(v) = serde_json::from_str::<Value>(text) else { return Vec::new() };
+    let Ok(v) = serde_json::from_str::<Value>(text) else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
     let mut push = |trigger: &str, body: &str, desc: &str, context: &str| {
         if out.len() < MAX_SNIPPETS && !trigger.is_empty() && !body.is_empty() {
@@ -72,7 +109,12 @@ pub fn parse_snippets(text: &str, source: &str) -> Vec<Snippet> {
                 trigger: trigger.to_string(),
                 body: body.to_string(),
                 description: desc.to_string(),
-                context: if matches!(context, "math" | "text") { context } else { "any" }.to_string(),
+                context: if matches!(context, "math" | "text") {
+                    context
+                } else {
+                    "any"
+                }
+                .to_string(),
                 source: source.to_string(),
             });
         }
@@ -110,7 +152,9 @@ pub fn parse_snippets(text: &str, source: &str) -> Vec<Snippet> {
 pub fn read_snippets_file(path: &Path, source: &str) -> Vec<Snippet> {
     use std::io::Read;
     let mut buf = String::new();
-    let Ok(f) = std::fs::File::open(path) else { return Vec::new() };
+    let Ok(f) = std::fs::File::open(path) else {
+        return Vec::new();
+    };
     if f.take(MAX_SNIPPET_FILE).read_to_string(&mut buf).is_err() {
         return Vec::new();
     }
@@ -183,7 +227,11 @@ pub fn expand(body: &str) -> (String, usize) {
                 }
             }
         }
-        let ch_len = body.get(i..).and_then(|r| r.chars().next()).map(char::len_utf8).unwrap_or(1);
+        let ch_len = body
+            .get(i..)
+            .and_then(|r| r.chars().next())
+            .map(char::len_utf8)
+            .unwrap_or(1);
         out.push_str(body.get(i..i + ch_len).unwrap_or(""));
         i += ch_len;
     }

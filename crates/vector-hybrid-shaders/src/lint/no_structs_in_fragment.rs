@@ -16,7 +16,7 @@
 
 use std::collections::{BTreeSet, VecDeque};
 
-use naga::{Block, Expression, Function, Handle, Module, ShaderStage, Statement, Type, TypeInner};
+use prism::{Block, Expression, Function, Handle, Module, ShaderStage, Statement, Type, TypeInner};
 
 use super::LintReport;
 
@@ -210,7 +210,7 @@ fn type_name(module: &Module, ty: Handle<Type>) -> String {
 
 #[cfg(test)]
 mod tests {
-    use naga::front::wgsl;
+    use prism::front::wgsl;
 
     use super::super::lint;
     use super::*;

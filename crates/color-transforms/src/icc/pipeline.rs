@@ -62,7 +62,12 @@ impl Stage {
                     out[i] = c.eval_inverse64(input[i] as f64) as f32;
                 }
             }
-            Stage::Matrix { rows, cols, m, offset } => {
+            Stage::Matrix {
+                rows,
+                cols,
+                m,
+                offset,
+            } => {
                 for r in 0..*rows {
                     let mut s = offset.get(r).copied().unwrap_or(0.0);
                     let row = &m[r * cols..(r + 1) * cols];
@@ -139,7 +144,11 @@ impl Pipeline {
         for s in &stages {
             n = s.outputs(n);
         }
-        Pipeline { inputs, outputs: n, stages }
+        Pipeline {
+            inputs,
+            outputs: n,
+            stages,
+        }
     }
 
     pub fn eval(&self, input: &[f32], out: &mut [f32]) {

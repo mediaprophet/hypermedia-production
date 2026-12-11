@@ -104,24 +104,28 @@ pub fn intersect_segments_ext(s1: &Segment, s2: &Segment, extend: bool) -> Vec<V
     match (s1, s2) {
         (Segment::Line(a), Segment::Line(b)) => {
             if extend {
-                line_line_infinite(a.a, a.b, b.a, b.b).map(|x| vec![x.0]).unwrap_or_default()
+                line_line_infinite(a.a, a.b, b.a, b.b)
+                    .map(|x| vec![x.0])
+                    .unwrap_or_default()
             } else {
                 line_line(a, b).into_iter().collect()
             }
         }
-        (Segment::Line(l), Segment::Arc { arc, .. }) | (Segment::Arc { arc, .. }, Segment::Line(l)) => {
+        (Segment::Line(l), Segment::Arc { arc, .. })
+        | (Segment::Arc { arc, .. }, Segment::Line(l)) => {
             line_circle(l, &Circle::new(arc.center, arc.radius))
                 .into_iter()
                 .filter(|(p, t)| extend || ((-tol..=1.0 + tol).contains(t) && on_arc(arc, *p)))
                 .map(|(p, _)| p)
                 .collect()
         }
-        (Segment::Arc { arc: a, .. }, Segment::Arc { arc: b, .. }) => {
-            circle_circle(&Circle::new(a.center, a.radius), &Circle::new(b.center, b.radius))
-                .into_iter()
-                .filter(|p| extend || (on_arc(a, *p) && on_arc(b, *p)))
-                .collect()
-        }
+        (Segment::Arc { arc: a, .. }, Segment::Arc { arc: b, .. }) => circle_circle(
+            &Circle::new(a.center, a.radius),
+            &Circle::new(b.center, b.radius),
+        )
+        .into_iter()
+        .filter(|p| extend || (on_arc(a, *p) && on_arc(b, *p)))
+        .collect(),
     }
 }
 

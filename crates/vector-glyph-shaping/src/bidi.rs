@@ -7,18 +7,18 @@ use serde::{Deserialize, Serialize};
 /// Basic bidirectional character classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BidiClass {
-    L,   // Left-to-Right
-    R,   // Right-to-Left
-    AL,  // Arabic Letter
-    EN,  // European Number
-    ES,  // European Number Separator
-    ET,  // European Number Terminator
-    AN,  // Arabic Number
-    CS,  // Common Number Separator
-    B,   // Paragraph Separator
-    S,   // Segment Separator
-    WS,  // Whitespace
-    ON,  // Other Neutrals
+    L,  // Left-to-Right
+    R,  // Right-to-Left
+    AL, // Arabic Letter
+    EN, // European Number
+    ES, // European Number Separator
+    ET, // European Number Terminator
+    AN, // Arabic Number
+    CS, // Common Number Separator
+    B,  // Paragraph Separator
+    S,  // Segment Separator
+    WS, // Whitespace
+    ON, // Other Neutrals
 }
 
 /// Character classification according to Unicode bidirectional rules.
@@ -26,7 +26,9 @@ pub fn bidi_class(c: char) -> BidiClass {
     let u = c as u32;
     match u {
         // Arabic, Hebrew, Syriac, Thaana
-        0x0590..=0x05FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF => BidiClass::AL,
+        0x0590..=0x05FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF => {
+            BidiClass::AL
+        }
         0x0600..=0x074F => BidiClass::R,
         // ASCII digits
         0x0030..=0x0039 => BidiClass::EN,
@@ -38,9 +40,12 @@ pub fn bidi_class(c: char) -> BidiClass {
         0x0009 | 0x0020 => BidiClass::WS,
         0x000A | 0x000D | 0x001C..=0x001E => BidiClass::B,
         // Default to Left-to-Right for Latin, Greek, Cyrillic, CJK, etc.
-        0x0041..=0x005A | 0x0061..=0x007A | 0x00C0..=0x02AF | 0x0370..=0x052F | 0x2E80..=0x9FFF | 0xAC00..=0xD7AF => {
-            BidiClass::L
-        }
+        0x0041..=0x005A
+        | 0x0061..=0x007A
+        | 0x00C0..=0x02AF
+        | 0x0370..=0x052F
+        | 0x2E80..=0x9FFF
+        | 0xAC00..=0xD7AF => BidiClass::L,
         _ => BidiClass::ON,
     }
 }
@@ -67,7 +72,10 @@ impl BidiRun {
 }
 
 /// Resolve paragraph direction and decompose text into directional runs.
-pub fn resolve_bidi_runs(text: &str, base_direction: Option<Direction>) -> (Direction, Vec<BidiRun>) {
+pub fn resolve_bidi_runs(
+    text: &str,
+    base_direction: Option<Direction>,
+) -> (Direction, Vec<BidiRun>) {
     if text.is_empty() {
         return (base_direction.unwrap_or(Direction::Ltr), Vec::new());
     }

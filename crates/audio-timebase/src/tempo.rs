@@ -1,7 +1,7 @@
 //! Musical time, tempo changes, and time signatures.
 
-use crate::rate::{PPQ, SampleRate, Samples, Ticks, to_samples};
 use crate::TimeError;
+use crate::rate::{PPQ, SampleRate, Samples, Ticks, to_samples};
 
 /// Ticks per quarter note (standard MIDI resolution, equivalent to PPQ).
 pub const TICKS_PER_QUARTER: i64 = PPQ;
@@ -14,12 +14,24 @@ pub struct TimeSig {
 }
 
 impl TimeSig {
-    pub const COMMON_4_4: TimeSig = TimeSig { numerator: 4, denominator: 4 };
-    pub const COMMON_3_4: TimeSig = TimeSig { numerator: 3, denominator: 4 };
-    pub const COMMON_6_8: TimeSig = TimeSig { numerator: 6, denominator: 8 };
+    pub const COMMON_4_4: TimeSig = TimeSig {
+        numerator: 4,
+        denominator: 4,
+    };
+    pub const COMMON_3_4: TimeSig = TimeSig {
+        numerator: 3,
+        denominator: 4,
+    };
+    pub const COMMON_6_8: TimeSig = TimeSig {
+        numerator: 6,
+        denominator: 8,
+    };
 
     pub const fn new(numerator: u32, denominator: u32) -> Self {
-        Self { numerator, denominator }
+        Self {
+            numerator,
+            denominator,
+        }
     }
 
     /// Number of ticks in one beat under this meter.
@@ -30,7 +42,8 @@ impl TimeSig {
 
     /// Number of ticks in a complete bar under this meter.
     pub fn ticks_per_bar(&self) -> Ticks {
-        self.ticks_per_beat().saturating_mul(i64::from(self.numerator.max(1)))
+        self.ticks_per_beat()
+            .saturating_mul(i64::from(self.numerator.max(1)))
     }
 }
 
@@ -109,8 +122,14 @@ pub struct TempoMap {
 impl Default for TempoMap {
     fn default() -> Self {
         Self {
-            tempos: vec![TempoPoint { tick: 0, bpm: 120.0 }],
-            meters: vec![MeterPoint { tick: 0, sig: TimeSig::COMMON_4_4 }],
+            tempos: vec![TempoPoint {
+                tick: 0,
+                bpm: 120.0,
+            }],
+            meters: vec![MeterPoint {
+                tick: 0,
+                sig: TimeSig::COMMON_4_4,
+            }],
         }
     }
 }
@@ -165,7 +184,12 @@ impl TempoMap {
     }
 
     /// Insert or update the meter at `tick` (snapped to the bar line at or before it).
-    pub fn set_meter(&mut self, tick: Ticks, numerator: u32, denominator: u32) -> Result<(), TimeError> {
+    pub fn set_meter(
+        &mut self,
+        tick: Ticks,
+        numerator: u32,
+        denominator: u32,
+    ) -> Result<(), TimeError> {
         if !(1..=64).contains(&numerator) || ![1, 2, 4, 8, 16, 32, 64].contains(&denominator) {
             return Err(TimeError::Meter(numerator, denominator));
         }
@@ -331,7 +355,11 @@ impl TempoMap {
                 tick: within % beat_t,
             };
         }
-        BarBeat { bar, beat: 1, tick: 0 }
+        BarBeat {
+            bar,
+            beat: 1,
+            tick: 0,
+        }
     }
 
     /// Musical `BarBeat` to absolute `tick`.
@@ -373,11 +401,32 @@ mod tests {
         let m = TempoMap::default();
         let sr = SampleRate::HZ_48000;
         assert_eq!(
-            m.samples_at_bar_beat(BarBeat { bar: 2, beat: 1, tick: 0 }, sr),
+            m.samples_at_bar_beat(
+                BarBeat {
+                    bar: 2,
+                    beat: 1,
+                    tick: 0
+                },
+                sr
+            ),
             96_000
         );
-        assert_eq!(m.bar_beat_at(96_000, sr), BarBeat { bar: 2, beat: 1, tick: 0 });
-        assert_eq!(m.bar_beat_at(24_000, sr), BarBeat { bar: 1, beat: 2, tick: 0 });
+        assert_eq!(
+            m.bar_beat_at(96_000, sr),
+            BarBeat {
+                bar: 2,
+                beat: 1,
+                tick: 0
+            }
+        );
+        assert_eq!(
+            m.bar_beat_at(24_000, sr),
+            BarBeat {
+                bar: 1,
+                beat: 2,
+                tick: 0
+            }
+        );
     }
 
     #[test]
@@ -401,14 +450,26 @@ mod tests {
         m.set_meter(TICKS_PER_QUARTER * 8, 3, 4).unwrap();
         assert_eq!(
             m.bar_beat_at_tick(TICKS_PER_QUARTER * 8),
-            BarBeat { bar: 3, beat: 1, tick: 0 }
+            BarBeat {
+                bar: 3,
+                beat: 1,
+                tick: 0
+            }
         );
         assert_eq!(
             m.bar_beat_at_tick(TICKS_PER_QUARTER * 11),
-            BarBeat { bar: 4, beat: 1, tick: 0 }
+            BarBeat {
+                bar: 4,
+                beat: 1,
+                tick: 0
+            }
         );
         assert_eq!(m.bar_start_tick(4), TICKS_PER_QUARTER * 11);
-        let bb = BarBeat { bar: 4, beat: 2, tick: 10 };
+        let bb = BarBeat {
+            bar: 4,
+            beat: 2,
+            tick: 10,
+        };
         assert_eq!(m.bar_beat_at_tick(m.tick_at_bar_beat(bb)), bb);
     }
 
@@ -417,11 +478,19 @@ mod tests {
         let m = TempoMap::new(120.0, 6, 8).unwrap();
         assert_eq!(
             m.bar_beat_at_tick(TICKS_PER_QUARTER * 3),
-            BarBeat { bar: 2, beat: 1, tick: 0 }
+            BarBeat {
+                bar: 2,
+                beat: 1,
+                tick: 0
+            }
         );
         assert_eq!(
             m.bar_beat_at_tick(TICKS_PER_QUARTER / 2),
-            BarBeat { bar: 1, beat: 2, tick: 0 }
+            BarBeat {
+                bar: 1,
+                beat: 2,
+                tick: 0
+            }
         );
     }
 
@@ -440,11 +509,19 @@ mod tests {
         let m = TempoMap::default();
         assert_eq!(
             m.bar_beat_at_tick(-TICKS_PER_QUARTER * 4),
-            BarBeat { bar: 0, beat: 1, tick: 0 }
+            BarBeat {
+                bar: 0,
+                beat: 1,
+                tick: 0
+            }
         );
         assert_eq!(
             m.bar_beat_at_tick(-TICKS_PER_QUARTER),
-            BarBeat { bar: 0, beat: 4, tick: 0 }
+            BarBeat {
+                bar: 0,
+                beat: 4,
+                tick: 0
+            }
         );
     }
 }

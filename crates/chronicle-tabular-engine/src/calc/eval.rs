@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use crate::calc::model::Workbook;
 use crate::core::addr::{CellRef, RangeRef};
 use crate::core::value::{Array, CellError, Value, compare};
 use crate::formula::ast::{BinOp, Expr, RefKind, Reference, SheetSel, UnOp};
-use crate::calc::model::Workbook;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Area {
@@ -40,7 +40,11 @@ pub trait Host {
     fn random(&mut self) -> f64;
     fn note_volatile(&mut self) {}
     fn spill_range(&mut self, sheet: usize, anchor: CellRef) -> Option<RangeRef> {
-        self.workbook().sheet(sheet)?.spill_ranges.get(&anchor).copied()
+        self.workbook()
+            .sheet(sheet)?
+            .spill_ranges
+            .get(&anchor)
+            .copied()
     }
     fn range_values(&mut self, sheet: usize, range: RangeRef) -> Vec<Value> {
         range.iter().map(|c| self.cell_value(sheet, c)).collect()
@@ -122,7 +126,13 @@ impl<'h> Evaluator<'h> {
         let sheet_idx = match &r.sheet {
             SheetSel::Current => self.sheet,
             SheetSel::Named(name) => {
-                match self.host.workbook().sheets.iter().position(|s| s.name.eq_ignore_ascii_case(name)) {
+                match self
+                    .host
+                    .workbook()
+                    .sheets
+                    .iter()
+                    .position(|s| s.name.eq_ignore_ascii_case(name))
+                {
                     Some(idx) => idx,
                     None => return Ev::V(Value::Error(CellError::Ref)),
                 }
@@ -133,19 +143,31 @@ impl<'h> Evaluator<'h> {
         match &r.kind {
             RefKind::Cell(a) => {
                 let c = a.cell();
-                Ev::R(vec![Area { sheet: sheet_idx, range: RangeRef::cell(c) }])
+                Ev::R(vec![Area {
+                    sheet: sheet_idx,
+                    range: RangeRef::cell(c),
+                }])
             }
             RefKind::Range(a, b) => {
                 let range = RangeRef::new(a.cell(), b.cell());
-                Ev::R(vec![Area { sheet: sheet_idx, range }])
+                Ev::R(vec![Area {
+                    sheet: sheet_idx,
+                    range,
+                }])
             }
             RefKind::Rows(r0, _, r1, _) => {
                 let range = RangeRef::rows(*r0, *r1);
-                Ev::R(vec![Area { sheet: sheet_idx, range }])
+                Ev::R(vec![Area {
+                    sheet: sheet_idx,
+                    range,
+                }])
             }
             RefKind::Cols(c0, _, c1, _) => {
                 let range = RangeRef::cols(*c0, *c1);
-                Ev::R(vec![Area { sheet: sheet_idx, range }])
+                Ev::R(vec![Area {
+                    sheet: sheet_idx,
+                    range,
+                }])
             }
         }
     }
@@ -159,7 +181,11 @@ impl<'h> Evaluator<'h> {
                         self.host.cell_value(first.sheet, first.range.start)
                     } else {
                         let vals = self.host.range_values(first.sheet, first.range);
-                        if let Some(arr) = Array::new(first.range.height() as usize, first.range.width() as usize, vals) {
+                        if let Some(arr) = Array::new(
+                            first.range.height() as usize,
+                            first.range.width() as usize,
+                            vals,
+                        ) {
                             Value::Array(Arc::new(arr))
                         } else {
                             Value::Error(CellError::Value)
@@ -211,7 +237,10 @@ impl<'h> Evaluator<'h> {
                 if let Ev::R(areas) = ev {
                     if let Some(area) = areas.first() {
                         if let Some(spill_r) = self.host.spill_range(area.sheet, area.range.start) {
-                            return Ev::R(vec![Area { sheet: area.sheet, range: spill_r }]);
+                            return Ev::R(vec![Area {
+                                sheet: area.sheet,
+                                range: spill_r,
+                            }]);
                         }
                     }
                 }
@@ -227,7 +256,10 @@ impl<'h> Evaluator<'h> {
             if let (Ev::R(al), Ev::R(ar)) = (el, er) {
                 if let (Some(a), Some(b)) = (al.first(), ar.first()) {
                     if a.sheet == b.sheet {
-                        return Ev::R(vec![Area { sheet: a.sheet, range: a.range.union(&b.range) }]);
+                        return Ev::R(vec![Area {
+                            sheet: a.sheet,
+                            range: a.range.union(&b.range),
+                        }]);
                     }
                 }
             }
@@ -239,8 +271,12 @@ impl<'h> Evaluator<'h> {
         let er = self.eval(right);
         let vr = self.to_value(er);
 
-        if vl.is_error() { return Ev::V(vl); }
-        if vr.is_error() { return Ev::V(vr); }
+        if vl.is_error() {
+            return Ev::V(vl);
+        }
+        if vr.is_error() {
+            return Ev::V(vr);
+        }
 
         match op {
             BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Div | BinOp::Pow => {
@@ -251,7 +287,13 @@ impl<'h> Evaluator<'h> {
                     BinOp::Add => a + b,
                     BinOp::Sub => a - b,
                     BinOp::Mul => a * b,
-                    BinOp::Div => if b == 0.0 { return Ev::V(Value::Error(CellError::Div0)); } else { a / b },
+                    BinOp::Div => {
+                        if b == 0.0 {
+                            return Ev::V(Value::Error(CellError::Div0));
+                        } else {
+                            a / b
+                        }
+                    }
                     BinOp::Pow => a.powf(b),
                     _ => 0.0,
                 };
@@ -387,16 +429,24 @@ pub fn precedents(wb: &Workbook, sheet: usize, e: &Expr) -> (Vec<Area>, bool) {
         Expr::Ref(r) => {
             let si = match &r.sheet {
                 SheetSel::Current => sheet,
-                SheetSel::Named(name) => {
-                    wb.sheets.iter().position(|s| s.name.eq_ignore_ascii_case(name)).unwrap_or(sheet)
-                }
+                SheetSel::Named(name) => wb
+                    .sheets
+                    .iter()
+                    .position(|s| s.name.eq_ignore_ascii_case(name))
+                    .unwrap_or(sheet),
                 SheetSel::Span(..) => sheet,
             };
-            areas.push(Area { sheet: si, range: r.range() });
+            areas.push(Area {
+                sheet: si,
+                range: r.range(),
+            });
         }
         Expr::Call(name, _) => {
             let u = name.to_ascii_uppercase();
-            if matches!(u.as_str(), "OFFSET" | "INDIRECT" | "RAND" | "RANDBETWEEN" | "NOW" | "TODAY") {
+            if matches!(
+                u.as_str(),
+                "OFFSET" | "INDIRECT" | "RAND" | "RANDBETWEEN" | "NOW" | "TODAY"
+            ) {
                 dynamic = true;
             }
         }

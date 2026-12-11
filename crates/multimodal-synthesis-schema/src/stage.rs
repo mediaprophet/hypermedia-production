@@ -149,7 +149,8 @@ mod tests {
         // pixel 3: transparent
         input[15] = 0;
 
-        let mask = normalize_mask_bytes(&input, 2, 2, MaskNormalizationMode::AlphaToBinary).unwrap();
+        let mask =
+            normalize_mask_bytes(&input, 2, 2, MaskNormalizationMode::AlphaToBinary).unwrap();
         assert_eq!(&mask[0..4], &[0, 0, 0, 255]);
         assert_eq!(&mask[4..8], &[255, 255, 255, 255]);
         assert_eq!(&mask[8..12], &[255, 255, 255, 255]);

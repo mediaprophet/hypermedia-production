@@ -404,7 +404,11 @@ pub fn hsl_to_rgb(h: f32, s: f32, l: f32) -> [f32; 3] {
 /// Parse `#rrggbb` / `#rrggbbaa` into 0..1 floats.
 pub fn parse_hex(s: &str) -> Option<[f32; 4]> {
     let s = s.trim().trim_start_matches('#');
-    let b = |i: usize| u8::from_str_radix(s.get(i..i + 2)?, 16).ok().map(|v| v as f32 / 255.0);
+    let b = |i: usize| {
+        u8::from_str_radix(s.get(i..i + 2)?, 16)
+            .ok()
+            .map(|v| v as f32 / 255.0)
+    };
     match s.len() {
         6 => Some([b(0)?, b(2)?, b(4)?, 1.0]),
         8 => Some([b(0)?, b(2)?, b(4)?, b(6)?]),
@@ -417,6 +421,12 @@ pub fn to_hex(c: [f32; 4]) -> String {
     if c[3] >= 0.999 {
         format!("#{:02x}{:02x}{:02x}", q(c[0]), q(c[1]), q(c[2]))
     } else {
-        format!("#{:02x}{:02x}{:02x}{:02x}", q(c[0]), q(c[1]), q(c[2]), q(c[3]))
+        format!(
+            "#{:02x}{:02x}{:02x}{:02x}",
+            q(c[0]),
+            q(c[1]),
+            q(c[2]),
+            q(c[3])
+        )
     }
 }

@@ -2,4 +2,4 @@
 
 pub mod minizip;
 
-pub use minizip::{crc32, ZipError, ZipPackage};
+pub use minizip::{ZipError, ZipPackage, crc32};

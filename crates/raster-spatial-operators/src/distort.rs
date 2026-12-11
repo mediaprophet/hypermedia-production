@@ -45,16 +45,10 @@ pub enum DistortTransform {
     },
 
     /// Polar: Maps Cartesian coordinates to Polar (angle, radius).
-    Polar {
-        center: (f64, f64),
-        radius: f64,
-    },
+    Polar { center: (f64, f64), radius: f64 },
 
     /// DePolar: Maps Polar (angle, radius) back to Cartesian coordinates.
-    DePolar {
-        center: (f64, f64),
-        radius: f64,
-    },
+    DePolar { center: (f64, f64), radius: f64 },
 
     /// Barrel / Pincushion radial optical lens distortion:
     /// `r_src = r_dst * (a*r^3 + b*r^2 + c*r + d)`
@@ -142,13 +136,7 @@ impl DistortTransform {
                 let v = ((r - radius_inner) / dr) * src_h;
                 Some((u, v))
             }
-            Self::Barrel {
-                a,
-                b,
-                c,
-                d,
-                center,
-            } => {
+            Self::Barrel { a, b, c, d, center } => {
                 let (cx, cy) = center.unwrap_or((dst_w / 2.0, dst_h / 2.0));
                 let scale = cx.min(cy).max(1.0);
                 let dx = (dst_x - cx) / scale;
@@ -193,7 +181,15 @@ pub fn distort_rgba8(
             let pixel_idx = row_idx + x * 4;
 
             let sample = match transform.map_inverse(dx, dy, sw, sh, dw, dh) {
-                Some((sx, sy)) => sample_rgba8(src, width, height, sx - 0.5, sy - 0.5, virtual_pixel, interp),
+                Some((sx, sy)) => sample_rgba8(
+                    src,
+                    width,
+                    height,
+                    sx - 0.5,
+                    sy - 0.5,
+                    virtual_pixel,
+                    interp,
+                ),
                 None => sample_virtual_rgba8(src, width, height, -1, -1, virtual_pixel),
             };
 
@@ -231,7 +227,15 @@ pub fn distort_rgba32f(
             let pixel_idx = row_idx + x * 4;
 
             let sample = match transform.map_inverse(dx, dy, sw, sh, dw, dh) {
-                Some((sx, sy)) => sample_rgba32f(src, width, height, sx - 0.5, sy - 0.5, virtual_pixel, interp),
+                Some((sx, sy)) => sample_rgba32f(
+                    src,
+                    width,
+                    height,
+                    sx - 0.5,
+                    sy - 0.5,
+                    virtual_pixel,
+                    interp,
+                ),
                 None => sample_virtual_rgba32f(src, width, height, -1, -1, virtual_pixel),
             };
 
@@ -385,7 +389,9 @@ fn sample_rgba8(
                     let p3 = sample_virtual_rgba8(src, w, h, x0 + 2, py, vp)[c] as f64;
                     *row_val = catmull_rom(fx, p0, p1, p2, p3);
                 }
-                let val = catmull_rom(fy, col[0], col[1], col[2], col[3]).round().clamp(0.0, 255.0);
+                let val = catmull_rom(fy, col[0], col[1], col[2], col[3])
+                    .round()
+                    .clamp(0.0, 255.0);
                 out[c] = val as u8;
             }
             out

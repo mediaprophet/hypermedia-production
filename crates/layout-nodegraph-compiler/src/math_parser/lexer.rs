@@ -31,15 +31,42 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, String> {
         }
 
         match c {
-            '+' => { tokens.push(Token::Plus); i += 1; }
-            '-' => { tokens.push(Token::Minus); i += 1; }
-            '*' => { tokens.push(Token::Star); i += 1; }
-            '/' => { tokens.push(Token::Slash); i += 1; }
-            '%' => { tokens.push(Token::Percent); i += 1; }
-            '^' => { tokens.push(Token::Caret); i += 1; }
-            '(' => { tokens.push(Token::LParen); i += 1; }
-            ')' => { tokens.push(Token::RParen); i += 1; }
-            ',' => { tokens.push(Token::Comma); i += 1; }
+            '+' => {
+                tokens.push(Token::Plus);
+                i += 1;
+            }
+            '-' => {
+                tokens.push(Token::Minus);
+                i += 1;
+            }
+            '*' => {
+                tokens.push(Token::Star);
+                i += 1;
+            }
+            '/' => {
+                tokens.push(Token::Slash);
+                i += 1;
+            }
+            '%' => {
+                tokens.push(Token::Percent);
+                i += 1;
+            }
+            '^' => {
+                tokens.push(Token::Caret);
+                i += 1;
+            }
+            '(' => {
+                tokens.push(Token::LParen);
+                i += 1;
+            }
+            ')' => {
+                tokens.push(Token::RParen);
+                i += 1;
+            }
+            ',' => {
+                tokens.push(Token::Comma);
+                i += 1;
+            }
             d if d.is_ascii_digit() || (d == '.' && i + 1 < n && chars[i + 1].is_ascii_digit()) => {
                 let start = i;
                 let mut dot_seen = d == '.';
@@ -68,7 +95,9 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, String> {
                     }
                 }
                 let num_str: String = chars[start..i].iter().collect();
-                let val: f64 = num_str.parse().map_err(|e| format!("Invalid number `{num_str}`: {e}"))?;
+                let val: f64 = num_str
+                    .parse()
+                    .map_err(|e| format!("Invalid number `{num_str}`: {e}"))?;
                 tokens.push(Token::Number(val));
             }
             alpha if alpha.is_alphabetic() || alpha == '_' || alpha == '°' => {

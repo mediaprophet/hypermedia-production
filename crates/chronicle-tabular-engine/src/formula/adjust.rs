@@ -15,8 +15,16 @@ pub fn shift_relative(e: Expr, dr: i64, dc: i64) -> Expr {
 }
 
 fn shift_anchor(a: &Anchor, dr: i64, dc: i64) -> Option<Anchor> {
-    let row = if a.row_abs { a.row as i64 } else { a.row as i64 + dr };
-    let col = if a.col_abs { a.col as i64 } else { a.col as i64 + dc };
+    let row = if a.row_abs {
+        a.row as i64
+    } else {
+        a.row as i64 + dr
+    };
+    let col = if a.col_abs {
+        a.col as i64
+    } else {
+        a.col as i64 + dc
+    };
     if row < 0 || row >= MAX_ROWS as i64 || col < 0 || col >= MAX_COLS as i64 {
         return None;
     }
@@ -43,12 +51,18 @@ fn shift_ref(r: &Reference, dr: i64, dc: i64) -> Option<Reference> {
     let kind = match &r.kind {
         RefKind::Cell(a) => RefKind::Cell(shift_anchor(a, dr, dc)?),
         RefKind::Range(a, b) => RefKind::Range(shift_anchor(a, dr, dc)?, shift_anchor(b, dr, dc)?),
-        RefKind::Rows(r0, a0, r1, a1) => {
-            RefKind::Rows(shift_line(*r0, *a0, dr, MAX_ROWS)?, *a0, shift_line(*r1, *a1, dr, MAX_ROWS)?, *a1)
-        }
-        RefKind::Cols(c0, a0, c1, a1) => {
-            RefKind::Cols(shift_line(*c0, *a0, dc, MAX_COLS)?, *a0, shift_line(*c1, *a1, dc, MAX_COLS)?, *a1)
-        }
+        RefKind::Rows(r0, a0, r1, a1) => RefKind::Rows(
+            shift_line(*r0, *a0, dr, MAX_ROWS)?,
+            *a0,
+            shift_line(*r1, *a1, dr, MAX_ROWS)?,
+            *a1,
+        ),
+        RefKind::Cols(c0, a0, c1, a1) => RefKind::Cols(
+            shift_line(*c0, *a0, dc, MAX_COLS)?,
+            *a0,
+            shift_line(*c1, *a1, dc, MAX_COLS)?,
+            *a1,
+        ),
     };
     Some(Reference {
         sheet: r.sheet.clone(),
@@ -64,9 +78,21 @@ pub enum Axis {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Edit {
-    Insert { axis: Axis, at: u32, count: u32 },
-    Delete { axis: Axis, at: u32, count: u32 },
-    Move { from: RangeRef, to_row: u32, to_col: u32 },
+    Insert {
+        axis: Axis,
+        at: u32,
+        count: u32,
+    },
+    Delete {
+        axis: Axis,
+        at: u32,
+        count: u32,
+    },
+    Move {
+        from: RangeRef,
+        to_row: u32,
+        to_col: u32,
+    },
 }
 
 pub fn adjust(e: Expr, host: &str, target: &str, edit: &Edit) -> Expr {
@@ -93,14 +119,32 @@ fn adjust_ref(r: &Reference, edit: &Edit) -> Option<Reference> {
     match edit {
         Edit::Insert { axis, at, count } => match (axis, &r.kind) {
             (Axis::Rows, RefKind::Cell(a)) => {
-                let row = if a.row >= *at { a.row.checked_add(*count)? } else { a.row };
-                if row >= MAX_ROWS { return None; }
-                Some(Reference { sheet: r.sheet.clone(), kind: RefKind::Cell(Anchor { row, ..*a }) })
+                let row = if a.row >= *at {
+                    a.row.checked_add(*count)?
+                } else {
+                    a.row
+                };
+                if row >= MAX_ROWS {
+                    return None;
+                }
+                Some(Reference {
+                    sheet: r.sheet.clone(),
+                    kind: RefKind::Cell(Anchor { row, ..*a }),
+                })
             }
             (Axis::Cols, RefKind::Cell(a)) => {
-                let col = if a.col >= *at { a.col.checked_add(*count)? } else { a.col };
-                if col >= MAX_COLS { return None; }
-                Some(Reference { sheet: r.sheet.clone(), kind: RefKind::Cell(Anchor { col, ..*a }) })
+                let col = if a.col >= *at {
+                    a.col.checked_add(*count)?
+                } else {
+                    a.col
+                };
+                if col >= MAX_COLS {
+                    return None;
+                }
+                Some(Reference {
+                    sheet: r.sheet.clone(),
+                    kind: RefKind::Cell(Anchor { col, ..*a }),
+                })
             }
             _ => Some(r.clone()),
         },
@@ -109,15 +153,29 @@ fn adjust_ref(r: &Reference, edit: &Edit) -> Option<Reference> {
                 if a.row >= *at && a.row < *at + *count {
                     return None;
                 }
-                let row = if a.row >= *at + *count { a.row - *count } else { a.row };
-                Some(Reference { sheet: r.sheet.clone(), kind: RefKind::Cell(Anchor { row, ..*a }) })
+                let row = if a.row >= *at + *count {
+                    a.row - *count
+                } else {
+                    a.row
+                };
+                Some(Reference {
+                    sheet: r.sheet.clone(),
+                    kind: RefKind::Cell(Anchor { row, ..*a }),
+                })
             }
             (Axis::Cols, RefKind::Cell(a)) => {
                 if a.col >= *at && a.col < *at + *count {
                     return None;
                 }
-                let col = if a.col >= *at + *count { a.col - *count } else { a.col };
-                Some(Reference { sheet: r.sheet.clone(), kind: RefKind::Cell(Anchor { col, ..*a }) })
+                let col = if a.col >= *at + *count {
+                    a.col - *count
+                } else {
+                    a.col
+                };
+                Some(Reference {
+                    sheet: r.sheet.clone(),
+                    kind: RefKind::Cell(Anchor { col, ..*a }),
+                })
             }
             _ => Some(r.clone()),
         },

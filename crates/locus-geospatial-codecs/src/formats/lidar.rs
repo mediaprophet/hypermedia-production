@@ -124,7 +124,8 @@ pub fn parse_las_points(bytes: &[u8], header: &LasHeader, max_points: usize) -> 
         let y = (raw_y as f64) * header.scale_y + header.offset_y;
         let z = (raw_z as f64) * header.scale_z + header.offset_z;
 
-        let intensity = u16::from_le_bytes(bytes[offset + 12..offset + 14].try_into().unwrap_or([0; 2]));
+        let intensity =
+            u16::from_le_bytes(bytes[offset + 12..offset + 14].try_into().unwrap_or([0; 2]));
         let flags = bytes[offset + 14];
         let return_number = flags & 0x07;
         let number_of_returns = (flags >> 3) & 0x07;
@@ -136,21 +137,37 @@ pub fn parse_las_points(bytes: &[u8], header: &LasHeader, max_points: usize) -> 
 
         match header.point_format {
             1 if rec_len >= 28 => {
-                let gt = f64::from_le_bytes(bytes[offset + 20..offset + 28].try_into().unwrap_or([0; 8]));
+                let gt = f64::from_le_bytes(
+                    bytes[offset + 20..offset + 28].try_into().unwrap_or([0; 8]),
+                );
                 gps_time = Some(gt);
             }
             2 if rec_len >= 26 => {
-                let r = u16::from_le_bytes(bytes[offset + 20..offset + 22].try_into().unwrap_or([0; 2]));
-                let g = u16::from_le_bytes(bytes[offset + 22..offset + 24].try_into().unwrap_or([0; 2]));
-                let b = u16::from_le_bytes(bytes[offset + 24..offset + 26].try_into().unwrap_or([0; 2]));
+                let r = u16::from_le_bytes(
+                    bytes[offset + 20..offset + 22].try_into().unwrap_or([0; 2]),
+                );
+                let g = u16::from_le_bytes(
+                    bytes[offset + 22..offset + 24].try_into().unwrap_or([0; 2]),
+                );
+                let b = u16::from_le_bytes(
+                    bytes[offset + 24..offset + 26].try_into().unwrap_or([0; 2]),
+                );
                 rgb = Some((r, g, b));
             }
             3 if rec_len >= 34 => {
-                let gt = f64::from_le_bytes(bytes[offset + 20..offset + 28].try_into().unwrap_or([0; 8]));
+                let gt = f64::from_le_bytes(
+                    bytes[offset + 20..offset + 28].try_into().unwrap_or([0; 8]),
+                );
                 gps_time = Some(gt);
-                let r = u16::from_le_bytes(bytes[offset + 28..offset + 30].try_into().unwrap_or([0; 2]));
-                let g = u16::from_le_bytes(bytes[offset + 30..offset + 32].try_into().unwrap_or([0; 2]));
-                let b = u16::from_le_bytes(bytes[offset + 32..offset + 34].try_into().unwrap_or([0; 2]));
+                let r = u16::from_le_bytes(
+                    bytes[offset + 28..offset + 30].try_into().unwrap_or([0; 2]),
+                );
+                let g = u16::from_le_bytes(
+                    bytes[offset + 30..offset + 32].try_into().unwrap_or([0; 2]),
+                );
+                let b = u16::from_le_bytes(
+                    bytes[offset + 32..offset + 34].try_into().unwrap_or([0; 2]),
+                );
                 rgb = Some((r, g, b));
             }
             _ => {}

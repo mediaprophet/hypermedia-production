@@ -1,7 +1,7 @@
 //! Parameter reading helpers for blocks.
 
-use crate::block::{Param, Params};
 use crate::SimError;
+use crate::block::{Param, Params};
 
 pub fn check_keys(p: &Params, known: &[&str]) -> Result<(), SimError> {
     for k in p.keys() {
@@ -27,7 +27,9 @@ pub fn vec(p: &Params, key: &str, default: Vec<f64>) -> Result<Vec<f64>, SimErro
         None => Ok(default),
         Some(v) => match v.as_vec() {
             Some(vv) if vv.iter().all(|x| x.is_finite()) => Ok(vv.to_vec()),
-            _ => Err(SimError::Msg(format!("parameter `{key}` must be a number or number array"))),
+            _ => Err(SimError::Msg(format!(
+                "parameter `{key}` must be a number or number array"
+            ))),
         },
     }
 }
@@ -36,7 +38,9 @@ pub fn req_vec(p: &Params, key: &str) -> Result<Vec<f64>, SimError> {
     match p.get(key) {
         Some(v) => match v.as_vec() {
             Some(vv) if !vv.is_empty() && vv.iter().all(|x| x.is_finite()) => Ok(vv.to_vec()),
-            _ => Err(SimError::Msg(format!("parameter `{key}` must be a non-empty number array"))),
+            _ => Err(SimError::Msg(format!(
+                "parameter `{key}` must be a non-empty number array"
+            ))),
         },
         None => Err(SimError::Msg(format!("missing parameter `{key}`"))),
     }
@@ -56,6 +60,8 @@ pub fn count(p: &Params, key: &str, default: usize) -> Result<usize, SimError> {
     match p.get(key) {
         None => Ok(default),
         Some(Param::Num(n)) if *n >= 1.0 && n.fract() == 0.0 => Ok(*n as usize),
-        _ => Err(SimError::Msg(format!("parameter `{key}` must be a positive integer"))),
+        _ => Err(SimError::Msg(format!(
+            "parameter `{key}` must be a positive integer"
+        ))),
     }
 }

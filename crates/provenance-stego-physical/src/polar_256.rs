@@ -12,9 +12,7 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-use crate::anchor_v2::{
-    crc16_ccitt, Anchor92, AnchorV2Error, ANCHOR_V2_BITS, ANCHOR_V2_BYTES,
-};
+use crate::anchor_v2::{ANCHOR_V2_BITS, ANCHOR_V2_BYTES, Anchor92, AnchorV2Error, crc16_ccitt};
 
 /// Polar mother codeword length `N = 2^8`.
 pub const POLAR_N: usize = 256;
@@ -34,22 +32,19 @@ pub const MAX_LLR_MAGNITUDE: f32 = 1024.0;
 /// Exact Bhattacharyya sub-channel reliability sequence for `N = 256`, ordered from
 /// least reliable (`[0] = 0`) to most reliable (`[255] = 255`).
 pub const RELIABILITY_SEQ_256: [u8; POLAR_N] = [
-    0, 1, 2, 4, 8, 16, 32, 64, 3, 5, 6, 9, 10, 12, 17, 18,
-    20, 128, 24, 33, 34, 36, 40, 65, 66, 68, 48, 7, 11, 72, 13, 19,
-    14, 21, 129, 22, 130, 25, 35, 80, 26, 37, 132, 38, 28, 41, 42, 136,
-    67, 96, 44, 69, 49, 70, 50, 73, 144, 15, 74, 52, 23, 131, 81, 76,
-    27, 133, 56, 82, 39, 29, 134, 160, 43, 30, 137, 84, 97, 45, 138, 71,
-    51, 98, 46, 145, 88, 140, 192, 75, 53, 146, 100, 77, 54, 57, 83, 148,
-    78, 135, 161, 104, 31, 58, 85, 162, 139, 152, 86, 60, 99, 47, 112, 164,
-    89, 141, 193, 147, 101, 90, 55, 142, 194, 168, 102, 149, 79, 92, 196, 105,
-    59, 176, 150, 163, 106, 200, 153, 87, 61, 113, 165, 108, 154, 208, 62, 114,
-    166, 91, 156, 143, 195, 224, 169, 116, 103, 170, 93, 120, 197, 177, 172, 94,
-    151, 198, 107, 178, 201, 180, 202, 109, 155, 209, 184, 204, 63, 110, 115, 210,
-    167, 157, 225, 212, 117, 158, 226, 216, 118, 171, 228, 121, 232, 122, 173, 95,
-    240, 199, 124, 174, 179, 181, 203, 182, 185, 205, 111, 186, 206, 211, 188, 213,
-    159, 214, 227, 217, 119, 218, 229, 220, 230, 233, 123, 234, 241, 236, 125, 242,
-    175, 126, 244, 248, 183, 187, 207, 189, 190, 215, 219, 221, 222, 231, 235, 237,
-    238, 243, 127, 245, 246, 249, 250, 252, 191, 223, 239, 247, 251, 253, 254, 255,
+    0, 1, 2, 4, 8, 16, 32, 64, 3, 5, 6, 9, 10, 12, 17, 18, 20, 128, 24, 33, 34, 36, 40, 65, 66, 68,
+    48, 7, 11, 72, 13, 19, 14, 21, 129, 22, 130, 25, 35, 80, 26, 37, 132, 38, 28, 41, 42, 136, 67,
+    96, 44, 69, 49, 70, 50, 73, 144, 15, 74, 52, 23, 131, 81, 76, 27, 133, 56, 82, 39, 29, 134,
+    160, 43, 30, 137, 84, 97, 45, 138, 71, 51, 98, 46, 145, 88, 140, 192, 75, 53, 146, 100, 77, 54,
+    57, 83, 148, 78, 135, 161, 104, 31, 58, 85, 162, 139, 152, 86, 60, 99, 47, 112, 164, 89, 141,
+    193, 147, 101, 90, 55, 142, 194, 168, 102, 149, 79, 92, 196, 105, 59, 176, 150, 163, 106, 200,
+    153, 87, 61, 113, 165, 108, 154, 208, 62, 114, 166, 91, 156, 143, 195, 224, 169, 116, 103, 170,
+    93, 120, 197, 177, 172, 94, 151, 198, 107, 178, 201, 180, 202, 109, 155, 209, 184, 204, 63,
+    110, 115, 210, 167, 157, 225, 212, 117, 158, 226, 216, 118, 171, 228, 121, 232, 122, 173, 95,
+    240, 199, 124, 174, 179, 181, 203, 182, 185, 205, 111, 186, 206, 211, 188, 213, 159, 214, 227,
+    217, 119, 218, 229, 220, 230, 233, 123, 234, 241, 236, 125, 242, 175, 126, 244, 248, 183, 187,
+    207, 189, 190, 215, 219, 221, 222, 231, 235, 237, 238, 243, 127, 245, 246, 249, 250, 252, 191,
+    223, 239, 247, 251, 253, 254, 255,
 ];
 
 const fn build_info_mask() -> [bool; POLAR_N] {
@@ -250,11 +245,7 @@ const fn f_minsum(a: f32, b: f32) -> f32 {
     let ab = abs_f32(b);
     let mag = if aa < ab { aa } else { ab };
     let same_sign = a.is_sign_negative() == b.is_sign_negative();
-    if same_sign {
-        mag
-    } else {
-        -mag
-    }
+    if same_sign { mag } else { -mag }
 }
 
 #[inline]
@@ -358,10 +349,9 @@ struct ForkSnapshot {
 
 /// Total static stack buffer footprint across workspace, fork snapshot, and
 /// deinterleaved LLR buffer (`< 8 KiB`).
-pub const SCL8_TOTAL_STACK_BUDGET_BYTES: usize =
-    core::mem::size_of::<Scl8Workspace>()
-        + core::mem::size_of::<ForkSnapshot>()
-        + POLAR_N * core::mem::size_of::<f32>();
+pub const SCL8_TOTAL_STACK_BUDGET_BYTES: usize = core::mem::size_of::<Scl8Workspace>()
+    + core::mem::size_of::<ForkSnapshot>()
+    + POLAR_N * core::mem::size_of::<f32>();
 
 impl Scl8Workspace {
     #[inline]
@@ -511,8 +501,7 @@ impl Scl8Workspace {
             let sz = 1usize << stage;
             let off = sz - 1;
             let width_mask = (1u128 << sz) - 1;
-            self.bits_lo[path] =
-                (self.bits_lo[path] & !(width_mask << off)) | (cur_right << off);
+            self.bits_lo[path] = (self.bits_lo[path] & !(width_mask << off)) | (cur_right << off);
         }
     }
 
@@ -664,9 +653,7 @@ pub fn decode_anchor92_scl8(channel_llrs: &[f32; POLAR_N]) -> Result<Anchor92, P
 }
 
 /// Decode 256 2D-interleaved IEEE-754 `f16` (`u16`) LLRs into a validated [`Anchor92`].
-pub fn decode_anchor92_scl8_f16(
-    channel_llrs_f16: &[u16; POLAR_N],
-) -> Result<Anchor92, PolarError> {
+pub fn decode_anchor92_scl8_f16(channel_llrs_f16: &[u16; POLAR_N]) -> Result<Anchor92, PolarError> {
     let mut llrs = [0.0f32; POLAR_N];
     for (dst, &bits) in llrs.iter_mut().zip(channel_llrs_f16.iter()) {
         *dst = f16_to_f32(bits);
@@ -893,7 +880,10 @@ mod tests {
             }
             accumulate_llrs(&mut acc, &frame);
         }
-        assert!(single_failures >= 1, "expected noisy single frame to fail before summing");
+        assert!(
+            single_failures >= 1,
+            "expected noisy single frame to fail before summing"
+        );
         assert_eq!(decode_anchor92_scl8(&acc), Ok(anchor));
     }
 
@@ -913,6 +903,9 @@ mod tests {
         bytes[13] ^= 0xFF;
         let bad_encoded = encode_polar_256(&bytes);
         let bad_llrs = to_bpsk_llrs(&bad_encoded, 12.0);
-        assert_eq!(decode_polar_256_scl8(&bad_llrs), Err(PolarError::CrcMismatch));
+        assert_eq!(
+            decode_polar_256_scl8(&bad_llrs),
+            Err(PolarError::CrcMismatch)
+        );
     }
 }

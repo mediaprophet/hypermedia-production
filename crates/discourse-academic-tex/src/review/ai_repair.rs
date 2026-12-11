@@ -85,7 +85,8 @@ pub fn propose_edits(d: &DocStructure, lines: &[&str]) -> Vec<EditOp> {
                 closed.push("document".to_string());
             } else {
                 let before = line_at(lines, line);
-                let after = before.replacen(&format!("\\end{{{got}}}"), &format!("\\end{{{want}}}"), 1);
+                let after =
+                    before.replacen(&format!("\\end{{{got}}}"), &format!("\\end{{{want}}}"), 1);
                 if after != before {
                     closed.push(want.clone());
                     edits.push(EditOp {
@@ -116,16 +117,37 @@ pub fn propose_edits(d: &DocStructure, lines: &[&str]) -> Vec<EditOp> {
     }
 
     if !texts.is_empty() && edits.len() < MAX_EDITS {
-        let anchor = d.envs.iter().find(|e| e.name == "document").map(|e| e.end.line);
+        let anchor = d
+            .envs
+            .iter()
+            .find(|e| e.name == "document")
+            .map(|e| e.end.line);
         let line = anchor.unwrap_or_else(|| eof_anchor(lines));
-        insert_before_edit(&mut edits, lines, line, &texts.join("\n"), "close unclosed environment(s)");
+        insert_before_edit(
+            &mut edits,
+            lines,
+            line,
+            &texts.join("\n"),
+            "close unclosed environment(s)",
+        );
     }
 
-    edits.retain(|e| e.after.as_ref().map(|a| a.len() <= MAX_EDIT_TEXT).unwrap_or(true));
+    edits.retain(|e| {
+        e.after
+            .as_ref()
+            .map(|a| a.len() <= MAX_EDIT_TEXT)
+            .unwrap_or(true)
+    });
     edits
 }
 
-fn insert_before_edit(edits: &mut Vec<EditOp>, lines: &[&str], line: usize, text: &str, reason: &str) {
+fn insert_before_edit(
+    edits: &mut Vec<EditOp>,
+    lines: &[&str],
+    line: usize,
+    text: &str,
+    reason: &str,
+) {
     edits.push(EditOp {
         kind: EditKind::InsertBefore,
         line,
@@ -167,14 +189,18 @@ pub fn apply_edits(src: &str, edits: &[EditOp]) -> Result<String, String> {
     order.sort_by(|a, b| {
         let la = edits[*a].line;
         let lb = edits[*b].line;
-        lb.cmp(&la).then_with(|| op_rank(&edits[*a]).cmp(&op_rank(&edits[*b])))
+        lb.cmp(&la)
+            .then_with(|| op_rank(&edits[*a]).cmp(&op_rank(&edits[*b])))
     });
 
     for &i in &order {
         let edit = &edits[i];
         let line = edit.line;
         let before = &edit.before;
-        let current = lines.get(line.saturating_sub(1)).map(String::as_str).unwrap_or("");
+        let current = lines
+            .get(line.saturating_sub(1))
+            .map(String::as_str)
+            .unwrap_or("");
         if current != before {
             return Err(format!("buffer changed since preview at line {line}"));
         }
@@ -233,7 +259,10 @@ fn eof_anchor(lines: &[&str]) -> usize {
 }
 
 fn parse_unclosed_begin(message: &str) -> Option<String> {
-    message.strip_prefix("unclosed \\begin{")?.strip_suffix('}').map(str::to_string)
+    message
+        .strip_prefix("unclosed \\begin{")?
+        .strip_suffix('}')
+        .map(str::to_string)
 }
 
 fn parse_end_mismatch(message: &str) -> Option<(String, String)> {
@@ -262,7 +291,10 @@ mod tests {
         let edits = propose_edits(&doc, &lines);
         assert_eq!(edits.len(), 1);
         assert_eq!(edits[0].kind, EditKind::InsertBefore);
-        assert_eq!(edits[0].after.as_deref(), Some("\\end{itemize}\n\\end{document}"));
+        assert_eq!(
+            edits[0].after.as_deref(),
+            Some("\\end{itemize}\n\\end{document}")
+        );
         let patched = apply_edits(src, &edits).unwrap();
         assert!(patched.ends_with("\\end{itemize}\n\\end{document}\n"));
     }

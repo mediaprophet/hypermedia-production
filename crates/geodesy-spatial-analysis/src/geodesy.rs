@@ -68,7 +68,12 @@ impl Extent {
     };
 
     pub const fn new(min_x: f64, min_y: f64, max_x: f64, max_y: f64) -> Self {
-        Self { min_x, min_y, max_x, max_y }
+        Self {
+            min_x,
+            min_y,
+            max_x,
+            max_y,
+        }
     }
 
     pub fn from_points(a: Coord, b: Coord) -> Self {
@@ -85,11 +90,19 @@ impl Extent {
     }
 
     pub fn width(&self) -> f64 {
-        if self.max_x >= self.min_x { self.max_x - self.min_x } else { 0.0 }
+        if self.max_x >= self.min_x {
+            self.max_x - self.min_x
+        } else {
+            0.0
+        }
     }
 
     pub fn height(&self) -> f64 {
-        if self.max_y >= self.min_y { self.max_y - self.min_y } else { 0.0 }
+        if self.max_y >= self.min_y {
+            self.max_y - self.min_y
+        } else {
+            0.0
+        }
     }
 }
 
@@ -111,23 +124,80 @@ pub const EARTH: Body = Body {
 
 pub const BODIES: [Body; 12] = [
     EARTH,
-    Body { id: "moon", name: "Moon", a: 1_737_400.0, inv_f: 0.0 },
-    Body { id: "mars", name: "Mars", a: 3_396_190.0, inv_f: 169.894_447 },
-    Body { id: "callisto", name: "Callisto", a: 2_410_300.0, inv_f: 0.0 },
-    Body { id: "charon", name: "Charon", a: 606_000.0, inv_f: 0.0 },
-    Body { id: "europa", name: "Europa", a: 1_560_800.0, inv_f: 0.0 },
-    Body { id: "ganymede", name: "Ganymede", a: 2_631_200.0, inv_f: 0.0 },
-    Body { id: "io", name: "Io", a: 1_821_600.0, inv_f: 0.0 },
-    Body { id: "mercury", name: "Mercury", a: 2_439_400.0, inv_f: 0.0 },
-    Body { id: "pluto", name: "Pluto", a: 1_188_300.0, inv_f: 0.0 },
-    Body { id: "titan", name: "Titan", a: 2_574_730.0, inv_f: 0.0 },
-    Body { id: "venus", name: "Venus", a: 6_051_800.0, inv_f: 0.0 },
+    Body {
+        id: "moon",
+        name: "Moon",
+        a: 1_737_400.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "mars",
+        name: "Mars",
+        a: 3_396_190.0,
+        inv_f: 169.894_447,
+    },
+    Body {
+        id: "callisto",
+        name: "Callisto",
+        a: 2_410_300.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "charon",
+        name: "Charon",
+        a: 606_000.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "europa",
+        name: "Europa",
+        a: 1_560_800.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "ganymede",
+        name: "Ganymede",
+        a: 2_631_200.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "io",
+        name: "Io",
+        a: 1_821_600.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "mercury",
+        name: "Mercury",
+        a: 2_439_400.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "pluto",
+        name: "Pluto",
+        a: 1_188_300.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "titan",
+        name: "Titan",
+        a: 2_574_730.0,
+        inv_f: 0.0,
+    },
+    Body {
+        id: "venus",
+        name: "Venus",
+        a: 6_051_800.0,
+        inv_f: 0.0,
+    },
 ];
 
 impl Body {
     pub fn find(s: &str) -> Option<&'static Body> {
         let s = s.trim();
-        BODIES.iter().find(|b| b.id.eq_ignore_ascii_case(s) || b.name.eq_ignore_ascii_case(s))
+        BODIES
+            .iter()
+            .find(|b| b.id.eq_ignore_ascii_case(s) || b.name.eq_ignore_ascii_case(s))
     }
 
     pub fn get(id: &str) -> &'static Body {
@@ -139,7 +209,11 @@ impl Body {
     }
 
     pub fn b(&self) -> f64 {
-        if self.inv_f > 0.0 { self.a * (1.0 - 1.0 / self.inv_f) } else { self.a }
+        if self.inv_f > 0.0 {
+            self.a * (1.0 - 1.0 / self.inv_f)
+        } else {
+            self.a
+        }
     }
 
     pub fn mean_radius_m(&self) -> f64 {
@@ -147,7 +221,11 @@ impl Body {
     }
 
     pub fn ratio(&self) -> f64 {
-        if self.is_earth() { 1.0 } else { self.mean_radius_m() / EARTH_RADIUS_M }
+        if self.is_earth() {
+            1.0
+        } else {
+            self.mean_radius_m() / EARTH_RADIUS_M
+        }
     }
 
     pub fn length(&self, earth_m: f64) -> f64 {
@@ -173,7 +251,12 @@ pub fn haversine_m(c1: Coord, c2: Coord) -> f64 {
 
 /// WGS84 geodesic inverse problem: computes distance in metres and initial/final azimuths in degrees.
 /// Uses Vincenty's equations with robust spherical fallback if antipodal iteration fails.
-pub fn wgs84_inverse(lat1_deg: f64, lon1_deg: f64, lat2_deg: f64, lon2_deg: f64) -> (f64, f64, f64) {
+pub fn wgs84_inverse(
+    lat1_deg: f64,
+    lon1_deg: f64,
+    lat2_deg: f64,
+    lon2_deg: f64,
+) -> (f64, f64, f64) {
     let lat1 = lat1_deg.to_radians();
     let lon1 = lon1_deg.to_radians();
     let lat2 = lat2_deg.to_radians();
@@ -235,7 +318,10 @@ pub fn wgs84_inverse(lat1_deg: f64, lon1_deg: f64, lat2_deg: f64, lon2_deg: f64)
 
     if !converged {
         // Fallback to haversine for antipodal edge cases
-        let dist = haversine_m(Coord::new(lon1_deg, lat1_deg), Coord::new(lon2_deg, lat2_deg));
+        let dist = haversine_m(
+            Coord::new(lon1_deg, lat1_deg),
+            Coord::new(lon2_deg, lat2_deg),
+        );
         let dlon = lon2 - lon1;
         let y = dlon.sin() * lat2.cos();
         let x = lat1.cos() * lat2.sin() - lat1.sin() * lat2.cos() * dlon.cos();
@@ -249,8 +335,7 @@ pub fn wgs84_inverse(lat1_deg: f64, lon1_deg: f64, lat2_deg: f64, lon2_deg: f64)
     let delta_sigma = b_coeff
         * sin_sigma
         * (cos_2sigma_m
-            + b_coeff
-                / 4.0
+            + b_coeff / 4.0
                 * (cos_sigma * (-1.0 + 2.0 * cos_2sigma_m * cos_2sigma_m)
                     - b_coeff / 6.0
                         * cos_2sigma_m
@@ -301,8 +386,7 @@ pub fn wgs84_direct(lat1_deg: f64, lon1_deg: f64, alpha1_deg: f64, s_m: f64) -> 
         let delta_sigma = b_coeff
             * sin_sigma
             * (cos_2sigma_m
-                + b_coeff
-                    / 4.0
+                + b_coeff / 4.0
                     * (cos_sigma * (-1.0 + 2.0 * cos_2sigma_m * cos_2sigma_m)
                         - b_coeff / 6.0
                             * cos_2sigma_m
@@ -321,8 +405,8 @@ pub fn wgs84_direct(lat1_deg: f64, lon1_deg: f64, alpha1_deg: f64, s_m: f64) -> 
     let lat2 = (sin_u1 * cos_sigma + cos_u1 * sin_sigma * cos_alpha1)
         .atan2((1.0 - WGS84_F) * (sin_alpha * sin_alpha + tmp * tmp).sqrt());
 
-    let lambda = (sin_sigma * sin_alpha1)
-        .atan2(cos_u1 * cos_sigma - sin_u1 * sin_sigma * cos_alpha1);
+    let lambda =
+        (sin_sigma * sin_alpha1).atan2(cos_u1 * cos_sigma - sin_u1 * sin_sigma * cos_alpha1);
     let c = WGS84_F / 16.0 * cos_sq_alpha * (4.0 + WGS84_F * (4.0 - 3.0 * cos_sq_alpha));
     let omega = lambda
         - (1.0 - c)
@@ -330,8 +414,7 @@ pub fn wgs84_direct(lat1_deg: f64, lon1_deg: f64, alpha1_deg: f64, s_m: f64) -> 
             * sin_alpha
             * (sigma
                 + c * sin_sigma
-                    * (cos_2sigma_m
-                        + c * cos_sigma * (-1.0 + 2.0 * cos_2sigma_m * cos_2sigma_m)));
+                    * (cos_2sigma_m + c * cos_sigma * (-1.0 + 2.0 * cos_2sigma_m * cos_2sigma_m)));
 
     let lon2 = lon1 + omega;
     let alpha2 = sin_alpha.atan2(-tmp);
@@ -409,7 +492,9 @@ pub struct Sinusoidal {
 
 impl Sinusoidal {
     pub fn new(a: f64, es: f64, lon0: f64, x0: f64, y0: f64) -> Option<Self> {
-        let ok = [a, es, lon0, x0, y0].iter().all(|v| v.is_finite()) && a > 0.0 && (0.0..1.0).contains(&es);
+        let ok = [a, es, lon0, x0, y0].iter().all(|v| v.is_finite())
+            && a > 0.0
+            && (0.0..1.0).contains(&es);
         ok.then(|| Self {
             a,
             es,
@@ -549,8 +634,12 @@ where
     let h = (x_phi * x_phi + y_phi * y_phi).sqrt() / r_phi;
     let k = (x_lam * x_lam + y_lam * y_lam).sqrt() / r_lam;
 
-    let a_prime = (h * h + k * k + 2.0 * (x_lam * y_phi - y_lam * x_phi) / (r_lam * r_phi)).max(0.0).sqrt();
-    let b_prime = (h * h + k * k - 2.0 * (x_lam * y_phi - y_lam * x_phi) / (r_lam * r_phi)).max(0.0).sqrt();
+    let a_prime = (h * h + k * k + 2.0 * (x_lam * y_phi - y_lam * x_phi) / (r_lam * r_phi))
+        .max(0.0)
+        .sqrt();
+    let b_prime = (h * h + k * k - 2.0 * (x_lam * y_phi - y_lam * x_phi) / (r_lam * r_phi))
+        .max(0.0)
+        .sqrt();
 
     let a = (a_prime + b_prime) / 2.0;
     let b = (a_prime - b_prime).abs() / 2.0;

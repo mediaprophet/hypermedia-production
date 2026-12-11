@@ -110,12 +110,7 @@ pub fn parse_pes_header(b: &[u8]) -> Option<PesHeader> {
 }
 
 /// Create a PES packet containing `data` with optional PTS/DTS.
-pub fn build_pes_packet(
-    stream_id: u8,
-    pts: Option<i64>,
-    dts: Option<i64>,
-    data: &[u8],
-) -> Vec<u8> {
+pub fn build_pes_packet(stream_id: u8, pts: Option<i64>, dts: Option<i64>, data: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     out.push(0x00);
     out.push(0x00);

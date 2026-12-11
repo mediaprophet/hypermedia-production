@@ -5,8 +5,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::types::{
-    CellAlign, ContentAlign, CrossAlign, GridTrack, HConstraint, LayoutDirection, MainAlign, Padding, Rect,
-    SizingMode, VConstraint,
+    CellAlign, ContentAlign, CrossAlign, GridTrack, HConstraint, LayoutDirection, MainAlign,
+    Padding, Rect, SizingMode, VConstraint,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

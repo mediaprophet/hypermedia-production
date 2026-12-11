@@ -101,7 +101,11 @@ impl ArtBrush {
                 ArtScale::StretchBetweenGuides { start, end } => {
                     let middle = (end - start).max(1.0);
                     let non_stretching = art_w - middle;
-                    let s_along = if path_len > non_stretching { (path_len - non_stretching) / middle } else { 1.0 };
+                    let s_along = if path_len > non_stretching {
+                        (path_len - non_stretching) / middle
+                    } else {
+                        1.0
+                    };
                     let s_cross = (self.width_ratio / 100.0) * weight;
                     (s_along, s_cross)
                 }
@@ -143,7 +147,9 @@ impl ArtBrush {
         let xform = Affine::scale_non_uniform(flip_x, flip_y) * rot;
 
         let oriented = self.art.transformed(xform);
-        let b = oriented.bounds().unwrap_or(Rect::new(0.0, -10.0, 100.0, 10.0));
+        let b = oriented
+            .bounds()
+            .unwrap_or(Rect::new(0.0, -10.0, 100.0, 10.0));
         (oriented, b)
     }
 }

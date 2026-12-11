@@ -6,7 +6,8 @@
 //! - Line-breaking opportunities between adjacent East Asian ideographs.
 
 /// East Asian characters a line may NOT start with (closing brackets, commas, full stops).
-pub const NO_START: &str = "、。，．・：；？！゛゜ヽヾゝゞ々〻〉》」』】〕〗〙〛〞〟）］｝｠｡｣､･ﾞﾟ％￠";
+pub const NO_START: &str =
+    "、。，．・：；？！゛゜ヽヾゝゞ々〻〉》」』】〕〗〙〛〞〟）］｝｠｡｣､･ﾞﾟ％￠";
 
 /// East Asian characters a line may NOT end with (opening brackets, quotes, currency signs).
 pub const NO_END: &str = "〈《「『【〔〖〘〚〝（［｛｟｢＄￡￥";

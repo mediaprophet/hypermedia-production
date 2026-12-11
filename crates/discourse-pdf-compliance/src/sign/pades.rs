@@ -4,8 +4,8 @@
 
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
 use super::digest::sha256_slices;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ByteRange {
@@ -17,7 +17,12 @@ pub struct ByteRange {
 
 impl ByteRange {
     pub const fn new(start1: usize, len1: usize, start2: usize, len2: usize) -> Self {
-        ByteRange { start1, len1, start2, len2 }
+        ByteRange {
+            start1,
+            len1,
+            start2,
+            len2,
+        }
     }
 
     /// Verifies that the ByteRange covers the file cleanly without overlaps,
@@ -48,14 +53,17 @@ impl ByteRange {
     }
 
     pub fn to_pdf_string(&self) -> String {
-        format!("[ {} {} {} {} ]", self.start1, self.len1, self.start2, self.len2)
+        format!(
+            "[ {} {} {} {} ]",
+            self.start1, self.len1, self.start2, self.len2
+        )
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SignatureEnvelope {
-    pub filter: String,       // "Adobe.PPKLite"
-    pub sub_filter: String,   // "ETSI.CAdES.detached" for PAdES
+    pub filter: String,     // "Adobe.PPKLite"
+    pub sub_filter: String, // "ETSI.CAdES.detached" for PAdES
     pub byte_range: ByteRange,
     pub signer_name: Option<String>,
     pub signing_time: Option<String>,

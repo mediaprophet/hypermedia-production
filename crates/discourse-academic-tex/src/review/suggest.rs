@@ -43,7 +43,10 @@ pub enum ResolveStatus {
 }
 
 fn occurrences(src: &str, needle: &str) -> Vec<usize> {
-    src.match_indices(needle).take(256).map(|(i, _)| i).collect()
+    src.match_indices(needle)
+        .take(256)
+        .map(|(i, _)| i)
+        .collect()
 }
 
 fn context_ok(src: &str, start: usize, end: usize, prefix: &str, suffix: &str) -> bool {
@@ -58,7 +61,11 @@ pub fn resolve(src: &str, s: &Suggestion) -> ResolveStatus {
     if occ.is_empty() {
         return ResolveStatus::Missing;
     }
-    let hits: Vec<usize> = occ.iter().copied().filter(|&start| context_ok(src, start, start + s.exact.len(), &s.prefix, &s.suffix)).collect();
+    let hits: Vec<usize> = occ
+        .iter()
+        .copied()
+        .filter(|&start| context_ok(src, start, start + s.exact.len(), &s.prefix, &s.suffix))
+        .collect();
     match hits.as_slice() {
         [one] => ResolveStatus::Unique(*one, *one + s.exact.len()),
         [] => ResolveStatus::Missing,
@@ -72,7 +79,10 @@ pub fn context_around(src: &str, start: usize, end: usize) -> (String, String) {
     let post = src.get(end..).unwrap_or("");
     let take_tail: usize = pre.chars().rev().take(CTX).map(char::len_utf8).sum();
     let take_head: usize = post.chars().take(CTX).map(char::len_utf8).sum();
-    (pre.get(pre.len() - take_tail..).unwrap_or("").to_string(), post.get(..take_head).unwrap_or("").to_string())
+    (
+        pre.get(pre.len() - take_tail..).unwrap_or("").to_string(),
+        post.get(..take_head).unwrap_or("").to_string(),
+    )
 }
 
 /// Apply a suggestion to `src`, returning the new source if uniquely anchored.

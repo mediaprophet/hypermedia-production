@@ -175,7 +175,13 @@ pub fn convolve_rgba32f(src: &[f32], width: usize, height: usize, kernel: &Kerne
 
 /// Separable 2D Gaussian blur for RGBA8 buffer.
 /// Runs in O(2*radius) per pixel rather than O(radius^2).
-pub fn gaussian_blur_rgba8(src: &[u8], width: usize, height: usize, radius: f64, sigma: f64) -> Vec<u8> {
+pub fn gaussian_blur_rgba8(
+    src: &[u8],
+    width: usize,
+    height: usize,
+    radius: f64,
+    sigma: f64,
+) -> Vec<u8> {
     if width == 0 || height == 0 || src.len() != width * height * 4 {
         return Vec::new();
     }
@@ -193,7 +199,8 @@ pub fn gaussian_blur_rgba8(src: &[u8], width: usize, height: usize, radius: f64,
             let mut sum_b = 0.0;
             let mut sum_a = 0.0;
             for (k, &w) in kernel.iter().enumerate() {
-                let sx = (x as isize + k as isize - r as isize).clamp(0, width as isize - 1) as usize;
+                let sx =
+                    (x as isize + k as isize - r as isize).clamp(0, width as isize - 1) as usize;
                 let idx = row_idx + sx * 4;
                 sum_r += src[idx] as f64 * w;
                 sum_g += src[idx + 1] as f64 * w;
@@ -218,7 +225,8 @@ pub fn gaussian_blur_rgba8(src: &[u8], width: usize, height: usize, radius: f64,
             let mut sum_b = 0.0;
             let mut sum_a = 0.0;
             for (k, &w) in kernel.iter().enumerate() {
-                let sy = (y as isize + k as isize - r as isize).clamp(0, height as isize - 1) as usize;
+                let sy =
+                    (y as isize + k as isize - r as isize).clamp(0, height as isize - 1) as usize;
                 let idx = sy * width * 4 + x * 4;
                 sum_r += horiz[idx] * w;
                 sum_g += horiz[idx + 1] * w;
@@ -236,7 +244,13 @@ pub fn gaussian_blur_rgba8(src: &[u8], width: usize, height: usize, radius: f64,
 }
 
 /// Separable 2D Gaussian blur for RGBA32F buffer.
-pub fn gaussian_blur_rgba32f(src: &[f32], width: usize, height: usize, radius: f64, sigma: f64) -> Vec<f32> {
+pub fn gaussian_blur_rgba32f(
+    src: &[f32],
+    width: usize,
+    height: usize,
+    radius: f64,
+    sigma: f64,
+) -> Vec<f32> {
     if width == 0 || height == 0 || src.len() != width * height * 4 {
         return Vec::new();
     }
@@ -252,7 +266,8 @@ pub fn gaussian_blur_rgba32f(src: &[f32], width: usize, height: usize, radius: f
             let mut sum_b = 0.0f32;
             let mut sum_a = 0.0f32;
             for (k, &w) in kernel.iter().enumerate() {
-                let sx = (x as isize + k as isize - r as isize).clamp(0, width as isize - 1) as usize;
+                let sx =
+                    (x as isize + k as isize - r as isize).clamp(0, width as isize - 1) as usize;
                 let idx = row_idx + sx * 4;
                 let wf = w as f32;
                 sum_r += src[idx] * wf;
@@ -277,7 +292,8 @@ pub fn gaussian_blur_rgba32f(src: &[f32], width: usize, height: usize, radius: f
             let mut sum_b = 0.0f32;
             let mut sum_a = 0.0f32;
             for (k, &w) in kernel.iter().enumerate() {
-                let sy = (y as isize + k as isize - r as isize).clamp(0, height as isize - 1) as usize;
+                let sy =
+                    (y as isize + k as isize - r as isize).clamp(0, height as isize - 1) as usize;
                 let idx = sy * width * 4 + x * 4;
                 let wf = w as f32;
                 sum_r += horiz[idx] * wf;
@@ -328,24 +344,8 @@ pub fn unsharp_mask_rgba8(
 
 /// Sobel gradient magnitude edge detection for RGBA8 buffer.
 pub fn sobel_edge_rgba8(src: &[u8], width: usize, height: usize) -> Vec<u8> {
-    let kx = Kernel2D::new(
-        3,
-        3,
-        vec![
-            -1.0, 0.0, 1.0,
-            -2.0, 0.0, 2.0,
-            -1.0, 0.0, 1.0,
-        ],
-    );
-    let ky = Kernel2D::new(
-        3,
-        3,
-        vec![
-            -1.0, -2.0, -1.0,
-             0.0,  0.0,  0.0,
-             1.0,  2.0,  1.0,
-        ],
-    );
+    let kx = Kernel2D::new(3, 3, vec![-1.0, 0.0, 1.0, -2.0, 0.0, 2.0, -1.0, 0.0, 1.0]);
+    let ky = Kernel2D::new(3, 3, vec![-1.0, -2.0, -1.0, 0.0, 0.0, 0.0, 1.0, 2.0, 1.0]);
 
     let mut out = vec![0u8; width * height * 4];
     for y in 0..height {
@@ -358,7 +358,9 @@ pub fn sobel_edge_rgba8(src: &[u8], width: usize, height: usize) -> Vec<u8> {
                 for dx in 0..3 {
                     let sx = (x as isize + dx as isize - 1).clamp(0, width as isize - 1) as usize;
                     let idx = (sy * width + sx) * 4;
-                    let luma = 0.299 * src[idx] as f64 + 0.587 * src[idx + 1] as f64 + 0.114 * src[idx + 2] as f64;
+                    let luma = 0.299 * src[idx] as f64
+                        + 0.587 * src[idx + 1] as f64
+                        + 0.114 * src[idx + 2] as f64;
                     gx += luma * kx.weights[dy * 3 + dx];
                     gy += luma * ky.weights[dy * 3 + dx];
                 }
@@ -376,15 +378,7 @@ pub fn sobel_edge_rgba8(src: &[u8], width: usize, height: usize) -> Vec<u8> {
 
 /// Laplacian 2D second-derivative edge detector for RGBA8 buffer.
 pub fn laplacian_edge_rgba8(src: &[u8], width: usize, height: usize) -> Vec<u8> {
-    let kernel = Kernel2D::new(
-        3,
-        3,
-        vec![
-            0.0,  1.0, 0.0,
-            1.0, -4.0, 1.0,
-            0.0,  1.0, 0.0,
-        ],
-    );
+    let kernel = Kernel2D::new(3, 3, vec![0.0, 1.0, 0.0, 1.0, -4.0, 1.0, 0.0, 1.0, 0.0]);
     let mut out = vec![0u8; width * height * 4];
     for y in 0..height {
         let row_idx = y * width * 4;
@@ -395,7 +389,9 @@ pub fn laplacian_edge_rgba8(src: &[u8], width: usize, height: usize) -> Vec<u8> 
                 for dx in 0..3 {
                     let sx = (x as isize + dx as isize - 1).clamp(0, width as isize - 1) as usize;
                     let idx = (sy * width + sx) * 4;
-                    let luma = 0.299 * src[idx] as f64 + 0.587 * src[idx + 1] as f64 + 0.114 * src[idx + 2] as f64;
+                    let luma = 0.299 * src[idx] as f64
+                        + 0.587 * src[idx + 1] as f64
+                        + 0.114 * src[idx + 2] as f64;
                     sum += luma * kernel.weights[dy * 3 + dx];
                 }
             }

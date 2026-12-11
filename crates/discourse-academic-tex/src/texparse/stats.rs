@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use crate::texparse::lex::{lex, Tok};
-use crate::texparse::structure::{group_text, Issue};
+use crate::texparse::lex::{Tok, lex};
+use crate::texparse::structure::{Issue, group_text};
 
 /// Document statistics for analysis.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -42,7 +42,11 @@ pub fn analyze(src: &str) -> DocStats {
     let mut d = DocStats {
         chars: src.chars().count(),
         chars_no_space: src.chars().filter(|c| !c.is_whitespace()).count(),
-        lines: if src.is_empty() { 0 } else { src.matches('\n').count() + 1 },
+        lines: if src.is_empty() {
+            0
+        } else {
+            src.matches('\n').count() + 1
+        },
         ..DocStats::default()
     };
 
@@ -133,12 +137,24 @@ pub fn analyze(src: &str) -> DocStats {
 }
 
 fn is_section(name: &str) -> bool {
-    matches!(name, "part" | "chapter" | "section" | "subsection" | "subsubsection" | "paragraph" | "subparagraph")
+    matches!(
+        name,
+        "part"
+            | "chapter"
+            | "section"
+            | "subsection"
+            | "subsubsection"
+            | "paragraph"
+            | "subparagraph"
+    )
 }
 
 fn is_math_env(name: &str) -> bool {
     let base = name.strip_suffix('*').unwrap_or(name);
-    matches!(base, "equation" | "align" | "gather" | "multline" | "eqnarray")
+    matches!(
+        base,
+        "equation" | "align" | "gather" | "multline" | "eqnarray"
+    )
 }
 
 #[cfg(test)]

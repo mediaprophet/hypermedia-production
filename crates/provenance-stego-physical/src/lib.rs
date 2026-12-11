@@ -119,7 +119,9 @@ fn inverse(value: u8) -> u8 {
 }
 
 fn evaluate(polynomial: &[u8], point: u8) -> u8 {
-    polynomial.iter().rev().fold(0, |value, &coefficient| multiply(value, point) ^ coefficient)
+    polynomial.iter().rev().fold(0, |value, &coefficient| {
+        multiply(value, point) ^ coefficient
+    })
 }
 
 // Transpose an 8×8 symbol grid before framing to spread contiguous surface loss.
@@ -141,7 +143,9 @@ pub fn encode_anchor(anchor: CreationTreeAnchor) -> Result<[u8; CODEWORD_BYTES],
 /// Decode a framed RS block. Missing or low-confidence symbols are erasures.
 /// A block is correctable when twice the number of errors plus the number of
 /// erasures is at most 32.
-pub fn decode_anchor(packet: &[Option<u8>; CODEWORD_BYTES]) -> Result<CreationTreeAnchor, AnchorError> {
+pub fn decode_anchor(
+    packet: &[Option<u8>; CODEWORD_BYTES],
+) -> Result<CreationTreeAnchor, AnchorError> {
     let received = packet.iter().filter(|symbol| symbol.is_some()).count();
     if received < DATA_BYTES {
         return Err(AnchorError::TooManyErasures);
@@ -159,7 +163,10 @@ pub fn decode_anchor(packet: &[Option<u8>; CODEWORD_BYTES]) -> Result<CreationTr
     Err(AnchorError::Uncorrectable)
 }
 
-fn decode_message(packet: &[Option<u8>; CODEWORD_BYTES], errors: usize) -> Option<[u8; DATA_BYTES]> {
+fn decode_message(
+    packet: &[Option<u8>; CODEWORD_BYTES],
+    errors: usize,
+) -> Option<[u8; DATA_BYTES]> {
     // Berlekamp–Welch: Q(x) = y E(x), with E monic of degree 'errors'.
     let q_terms = DATA_BYTES + errors;
     let variables = q_terms + errors;
@@ -194,13 +201,19 @@ fn decode_message(packet: &[Option<u8>; CODEWORD_BYTES], errors: usize) -> Optio
         for (i, row) in matrix[..rows].iter_mut().enumerate() {
             let scale = row[column];
             if i != column && scale != 0 {
-                for (value, basis) in row[column..=variables].iter_mut().zip(&pivot_row[column..=variables]) {
+                for (value, basis) in row[column..=variables]
+                    .iter_mut()
+                    .zip(&pivot_row[column..=variables])
+                {
                     *value ^= multiply(scale, *basis);
                 }
             }
         }
     }
-    if matrix[variables..rows].iter().any(|row| row[variables] != 0) {
+    if matrix[variables..rows]
+        .iter()
+        .any(|row| row[variables] != 0)
+    {
         return None;
     }
     let mut numerator = [0; CODEWORD_BYTES];
@@ -208,7 +221,10 @@ fn decode_message(packet: &[Option<u8>; CODEWORD_BYTES], errors: usize) -> Optio
     for (coefficient, row) in numerator[..q_terms].iter_mut().zip(&matrix[..q_terms]) {
         *coefficient = row[variables];
     }
-    for (coefficient, row) in locator[..errors].iter_mut().zip(&matrix[q_terms..variables]) {
+    for (coefficient, row) in locator[..errors]
+        .iter_mut()
+        .zip(&matrix[q_terms..variables])
+    {
         *coefficient = row[variables];
     }
     locator[errors] = 1;
@@ -224,9 +240,12 @@ fn decode_message(packet: &[Option<u8>; CODEWORD_BYTES], errors: usize) -> Optio
     if numerator[..errors].iter().any(|&value| value != 0) {
         return None;
     }
-    let disagreements = (0..CODEWORD_BYTES).filter(|&symbol| {
-        packet[channel_slot(symbol)].is_some_and(|value| value != evaluate(&message, symbol as u8 + 1))
-    }).count();
+    let disagreements = (0..CODEWORD_BYTES)
+        .filter(|&symbol| {
+            packet[channel_slot(symbol)]
+                .is_some_and(|value| value != evaluate(&message, symbol as u8 + 1))
+        })
+        .count();
     (disagreements <= errors).then_some(message)
 }
 
@@ -256,7 +275,10 @@ mod tests {
         let checksum = SAMPLE.to_bytes().unwrap();
         let mut damaged = checksum;
         damaged[5] ^= 1;
-        assert_eq!(CreationTreeAnchor::from_bytes(damaged), Err(AnchorError::InvalidChecksum));
+        assert_eq!(
+            CreationTreeAnchor::from_bytes(damaged),
+            Err(AnchorError::InvalidChecksum)
+        );
         let mut observed = encode_anchor(SAMPLE).unwrap().map(Some);
         observed[..33].fill(None);
         assert_eq!(decode_anchor(&observed), Err(AnchorError::TooManyErasures));
@@ -286,8 +308,8 @@ mod tests {
     fn end_to_end_dihedral_orient_scratch_and_decode() {
         use anchor_v2::{Anchor92, AnchorMode};
         use dihedral_sync::{
-            deorient_16x16, detect_4x4, orient_16x16, orient_4x4, pilot_4x4_bipolar,
-            D4Orientation, Mirror, Rotation, SyncTopology,
+            D4Orientation, Mirror, Rotation, SyncTopology, deorient_16x16, detect_4x4, orient_4x4,
+            orient_16x16, pilot_4x4_bipolar,
         };
         use polar_256::{decode_anchor92_scl8, encode_anchor92};
 

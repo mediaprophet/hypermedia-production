@@ -71,14 +71,38 @@ pub struct D4Orientation {
 impl D4Orientation {
     /// All 8 elements of `D_4` in deterministic canonical order.
     pub const ALL: [Self; 8] = [
-        Self { rotation: Rotation::Deg0, mirror: Mirror::Normal },
-        Self { rotation: Rotation::Deg90, mirror: Mirror::Normal },
-        Self { rotation: Rotation::Deg180, mirror: Mirror::Normal },
-        Self { rotation: Rotation::Deg270, mirror: Mirror::Normal },
-        Self { rotation: Rotation::Deg0, mirror: Mirror::Mirrored },
-        Self { rotation: Rotation::Deg90, mirror: Mirror::Mirrored },
-        Self { rotation: Rotation::Deg180, mirror: Mirror::Mirrored },
-        Self { rotation: Rotation::Deg270, mirror: Mirror::Mirrored },
+        Self {
+            rotation: Rotation::Deg0,
+            mirror: Mirror::Normal,
+        },
+        Self {
+            rotation: Rotation::Deg90,
+            mirror: Mirror::Normal,
+        },
+        Self {
+            rotation: Rotation::Deg180,
+            mirror: Mirror::Normal,
+        },
+        Self {
+            rotation: Rotation::Deg270,
+            mirror: Mirror::Normal,
+        },
+        Self {
+            rotation: Rotation::Deg0,
+            mirror: Mirror::Mirrored,
+        },
+        Self {
+            rotation: Rotation::Deg90,
+            mirror: Mirror::Mirrored,
+        },
+        Self {
+            rotation: Rotation::Deg180,
+            mirror: Mirror::Mirrored,
+        },
+        Self {
+            rotation: Rotation::Deg270,
+            mirror: Mirror::Mirrored,
+        },
     ];
 
     /// Canonical index `0..8` into [`Self::ALL`].
@@ -266,10 +290,22 @@ const fn bits_to_bipolar(bits: [u8; 16]) -> [f32; 16] {
 
 /// Canonical `0xF9AD` 4x4 Hilbert coordinates verifying `SYNC_HILBERT_4X4 == 0xEE6D`.
 pub const HILBERT_4X4_COORDS: [(u8, u8); 16] = [
-    (0, 0), (1, 0), (1, 1), (0, 1),
-    (0, 2), (0, 3), (1, 3), (1, 2),
-    (2, 2), (2, 3), (3, 3), (3, 2),
-    (3, 1), (2, 1), (2, 0), (3, 0),
+    (0, 0),
+    (1, 0),
+    (1, 1),
+    (0, 1),
+    (0, 2),
+    (0, 3),
+    (1, 3),
+    (1, 2),
+    (2, 2),
+    (2, 3),
+    (3, 3),
+    (3, 2),
+    (3, 1),
+    (2, 1),
+    (2, 0),
+    (3, 0),
 ];
 
 /// Generate the canonical 16-chip `{0, 1}` pattern for a `4x4` pilot topology

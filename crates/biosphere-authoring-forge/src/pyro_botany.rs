@@ -145,7 +145,11 @@ pub fn step_pyro_botany_stems(
     for (idx, stem) in stems.iter_mut().enumerate() {
         let i_b = fireline_i_kw_m.get(idx).copied().unwrap_or(0.0).max(0.0);
         let z_cbh = crown_base_h_m.get(idx).copied().unwrap_or(4.0).max(0.5);
-        let fmc = foliar_mc_pct.get(idx).copied().unwrap_or(95.0).clamp(30.0, 200.0);
+        let fmc = foliar_mc_pct
+            .get(idx)
+            .copied()
+            .unwrap_or(95.0)
+            .clamp(30.0, 200.0);
 
         if i_b > 5.0 {
             // Active fire exposure: Van Wagner (1973) lethal scorch height h_s and (1977) critical I_0
@@ -156,8 +160,7 @@ pub fn step_pyro_botany_stems(
             let crown_top = (z_cbh * 2.5).max(z_cbh + 2.0);
             stem.crown_scorch_frac = ((h_s - z_cbh) / (crown_top - z_cbh)).clamp(0.0, 1.0);
             if i_b >= i_0 {
-                stem.crown_consumed_frac =
-                    ((i_b - i_0) / i_0.max(100.0) + 0.5).clamp(0.5, 1.0);
+                stem.crown_consumed_frac = ((i_b - i_0) / i_0.max(100.0) + 0.5).clamp(0.5, 1.0);
             }
 
             // Outer bark flame heating & charring recession
@@ -179,12 +182,14 @@ pub fn step_pyro_botany_stems(
             // 1D radial heat conduction across remaining uncharred bark thickness x_b
             let xb = stem.bark_thickness_m.max(0.0015);
             let tau_cond = (xb * xb) / (2.0 * ALPHA_BARK_M2_S);
-            stem.cambium_temp_c += (stem.surface_temp_c - stem.cambium_temp_c) * (dt / tau_cond).min(1.0);
+            stem.cambium_temp_c +=
+                (stem.surface_temp_c - stem.cambium_temp_c) * (dt / tau_cond).min(1.0);
 
             // First-order Arrhenius thermal injury to vascular cambium above 52°C
             if stem.cambium_temp_c > 52.0 {
                 let injury_rate = 0.015 * ((stem.cambium_temp_c - 60.0) / 6.0).exp();
-                stem.cambium_viability = (stem.cambium_viability * (-injury_rate * dt).exp()).clamp(0.0, 1.0);
+                stem.cambium_viability =
+                    (stem.cambium_viability * (-injury_rate * dt).exp()).clamp(0.0, 1.0);
             }
             stem.time_since_fire_s = 0.0;
         } else {
@@ -201,11 +206,16 @@ pub fn step_pyro_botany_stems(
             if defol > 0.40 && stem.cambium_viability > 0.50 && has_epicormic {
                 // Trunk & bough "fuzzy tree" epicormic eruption
                 stem.epicormic_vigor = (defol * stem.cambium_viability).clamp(0.0, 1.0);
-                stem.shoot_length_m = (stem.shoot_length_m + 2.5e-7 * stem.epicormic_vigor * dt).min(1.8);
+                stem.shoot_length_m =
+                    (stem.shoot_length_m + 2.5e-7 * stem.epicormic_vigor * dt).min(1.8);
                 resprouting_count += 1;
-            } else if stem.cambium_viability <= 0.50 && stem.lignotuber_viability > 0.50 && has_lignotuber {
+            } else if stem.cambium_viability <= 0.50
+                && stem.lignotuber_viability > 0.50
+                && has_lignotuber
+            {
                 // Aerial trunk killed -> basal lignotuber coppice multi-stem resprouting
-                stem.shoot_length_m = (stem.shoot_length_m + 3.2e-7 * stem.lignotuber_viability * dt).min(2.5);
+                stem.shoot_length_m =
+                    (stem.shoot_length_m + 3.2e-7 * stem.lignotuber_viability * dt).min(2.5);
                 resprouting_count += 1;
             }
         }
@@ -233,8 +243,10 @@ pub fn step_serotinous_follicles(
         } else {
             0.0
         };
-        pod.follicle_temp_c += ((t_ext + floret_boost) - pod.follicle_temp_c) * (dt * 0.12).min(1.0);
-        pod.seed_core_temp_c += (pod.follicle_temp_c - pod.seed_core_temp_c) * (dt * 0.008).min(1.0);
+        pod.follicle_temp_c +=
+            ((t_ext + floret_boost) - pod.follicle_temp_c) * (dt * 0.12).min(1.0);
+        pod.seed_core_temp_c +=
+            (pod.follicle_temp_c - pod.seed_core_temp_c) * (dt * 0.008).min(1.0);
 
         // Boltzmann sigmoid valve rupture above species opening threshold T_o (60..76 C)
         if pod.follicle_temp_c > pod.wax_melt_temp_c {
@@ -281,7 +293,8 @@ pub fn evaluate_pyrocumulus_column_zero_heap(col: &mut PyroPlumeColumn, ambient_
 
     let active_pyro_cu = col.plume_top_z_m >= col.lcl_height_m.max(500.0);
     if active_pyro_cu {
-        col.pyro_cu_lwc_kg_m3 = ((col.plume_top_z_m - col.lcl_height_m) * 3.5e-7).clamp(0.0001, 0.004);
+        col.pyro_cu_lwc_kg_m3 =
+            ((col.plume_top_z_m - col.lcl_height_m) * 3.5e-7).clamp(0.0001, 0.004);
         col.plume_top_z_m *= 1.25; // Latent heat release amplifies plume top
     } else {
         col.pyro_cu_lwc_kg_m3 = 0.0;
@@ -297,7 +310,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stringybark_insulates_cambium_for_epicormic_fuzzy_tree_resprouting_and_banksia_serotiny_opens() {
+    fn stringybark_insulates_cambium_for_epicormic_fuzzy_tree_resprouting_and_banksia_serotiny_opens()
+     {
         let mut stems = [PyroBotanyStemState {
             bark_thickness_m: 0.032, // 3.2 cm insulating stringybark
             char_depth_m: 0.0,
@@ -313,17 +327,21 @@ mod tests {
             ember_shed_rate: 0.0,
             shoot_length_m: 0.0,
             time_since_fire_s: 0.0,
-            bark_type: 1, // Stringybark
+            bark_type: 1,          // Stringybark
             strategy_flags: 1 | 2, // Epicormic + Lignotuber
         }];
         // 1. Expose to 1,500 kW/m surface fire for 30 seconds -> full crown scorch, cambium survives
         step_pyro_botany_stems(&mut stems, &[1500.0], &[4.0], &[90.0], 32.0, 3.0, 30.0);
         assert!(stems[0].crown_scorch_frac > 0.85);
-        assert!(stems[0].cambium_viability > 0.75, "3.2cm stringybark must insulate vascular cambium");
+        assert!(
+            stems[0].cambium_viability > 0.75,
+            "3.2cm stringybark must insulate vascular cambium"
+        );
         assert!(stems[0].ember_shed_rate > 0.0);
 
         // 2. Post-fire recovery step -> epicormic strands erupt along trunk
-        let resprouts = step_pyro_botany_stems(&mut stems, &[0.0], &[4.0], &[90.0], 24.0, 2.0, 86_400.0);
+        let resprouts =
+            step_pyro_botany_stems(&mut stems, &[0.0], &[4.0], &[90.0], 24.0, 2.0, 86_400.0);
         assert_eq!(resprouts, 1);
         assert!(stems[0].epicormic_vigor > 0.65);
         assert!(stems[0].shoot_length_m > 0.01);
@@ -344,7 +362,10 @@ mod tests {
         let mut released = [0u32; 1];
         step_serotinous_follicles(&mut pods, &[380.0], 0.0, 10.0, &mut released);
         assert!(pods[0].open_fraction > 0.90);
-        assert!(pods[0].seed_core_temp_c < 95.0, "woody follicle must shield seed core from lethal heat");
+        assert!(
+            pods[0].seed_core_temp_c < 95.0,
+            "woody follicle must shield seed core from lethal heat"
+        );
         let count = step_serotinous_follicles(&mut pods, &[22.0], 0.45, 60.0, &mut released);
         assert_eq!(count, 1);
     }

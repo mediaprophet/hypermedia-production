@@ -72,7 +72,8 @@ pub fn merge_hdr(
                 // Motion deghosting check
                 if deghost {
                     // Check if value deviates excessively from reference normalized exposure
-                    let expected_val = (ref_val * (b.exposure_time / ref_bracket.exposure_time)).clamp(0.0, 1.0);
+                    let expected_val =
+                        (ref_val * (b.exposure_time / ref_bracket.exposure_time)).clamp(0.0, 1.0);
                     let diff = (val - expected_val).abs();
                     if diff > options.deghost_threshold {
                         w *= (-diff * 10.0).exp();

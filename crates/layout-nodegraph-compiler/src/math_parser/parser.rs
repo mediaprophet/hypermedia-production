@@ -37,7 +37,8 @@ impl<'a> Parser<'a> {
         loop {
             // Check for implicit multiplication (e.g. `2pi`, `5(3+1)`, `10px`)
             if let Some(next_tok) = self.peek() {
-                let is_implicit = matches!(next_tok, Token::Number(_) | Token::Ident(_) | Token::LParen);
+                let is_implicit =
+                    matches!(next_tok, Token::Number(_) | Token::Ident(_) | Token::LParen);
                 if is_implicit && min_prec <= 3 {
                     let right = self.parse_precedence(4)?;
                     left = MathNode::Binary(BinaryOp::Mul, Box::new(left), Box::new(right));
@@ -45,7 +46,9 @@ impl<'a> Parser<'a> {
                 }
             }
 
-            let Some(op) = self.peek_binary_op() else { break };
+            let Some(op) = self.peek_binary_op() else {
+                break;
+            };
             let (l_prec, r_prec) = op_precedence(op);
             if l_prec < min_prec {
                 break;

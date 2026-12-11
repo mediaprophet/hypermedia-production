@@ -8,8 +8,8 @@
 
 #![forbid(unsafe_code)]
 
-use std::ops::Range;
 use serde::{Deserialize, Serialize};
+use std::ops::Range;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RedactionTarget {
@@ -29,11 +29,7 @@ pub struct VerificationReport {
 /// Applies irreversible, fail-closed redaction to an in-memory text buffer.
 /// Overwrites the exact target byte ranges with `replacement_char` (default `█` / `*`)
 /// ensuring no original glyph or character remains in the stream.
-pub fn apply_semantic_redaction(
-    text: &str,
-    ranges: &[Range<usize>],
-    replacement: char,
-) -> String {
+pub fn apply_semantic_redaction(text: &str, ranges: &[Range<usize>], replacement: char) -> String {
     let mut chars: Vec<char> = text.chars().collect();
     for r in ranges {
         let start = r.start.min(chars.len());
@@ -57,7 +53,10 @@ pub fn verify_zero_residue(
     for &sensitive in original_sensitive_strings {
         if !sensitive.is_empty() && redacted_text.contains(sensitive) {
             residual_found += 1;
-            details.push(format!("Sensitive fragment survived redaction: `{}`", sensitive));
+            details.push(format!(
+                "Sensitive fragment survived redaction: `{}`",
+                sensitive
+            ));
         }
     }
 

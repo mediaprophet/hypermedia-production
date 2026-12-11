@@ -304,19 +304,18 @@ pub fn octree_quantize_rgba32f(
     let (quantized_u8, palette_u8) =
         octree_quantize_rgba8(&u8_data, width, height, max_colors, dither);
 
-    let quantized_f32: Vec<f32> = quantized_u8
-        .iter()
-        .map(|&b| b as f32 / 255.0)
-        .collect();
+    let quantized_f32: Vec<f32> = quantized_u8.iter().map(|&b| b as f32 / 255.0).collect();
 
     let palette_f32: Vec<[f32; 4]> = palette_u8
         .iter()
-        .map(|p| [
-            p[0] as f32 / 255.0,
-            p[1] as f32 / 255.0,
-            p[2] as f32 / 255.0,
-            p[3] as f32 / 255.0,
-        ])
+        .map(|p| {
+            [
+                p[0] as f32 / 255.0,
+                p[1] as f32 / 255.0,
+                p[2] as f32 / 255.0,
+                p[3] as f32 / 255.0,
+            ]
+        })
         .collect();
 
     (quantized_f32, palette_f32)

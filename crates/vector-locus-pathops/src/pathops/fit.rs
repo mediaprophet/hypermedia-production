@@ -58,7 +58,12 @@ fn fit_rec(pts: &[Point], t0: Vec2, t1: Vec2, tol: f64, out: &mut Vec<CubicBez>,
     let n = pts.len();
     if n == 2 {
         let d = pts[0].distance(pts[1]) / 3.0;
-        out.push(CubicBez::new(pts[0], pts[0] + t0 * d, pts[1] - t1 * d, pts[1]));
+        out.push(CubicBez::new(
+            pts[0],
+            pts[0] + t0 * d,
+            pts[1] - t1 * d,
+            pts[1],
+        ));
         return;
     }
     let (c, err, split) = fit_single(pts, t0, t1);
@@ -78,7 +83,12 @@ pub fn fit_single(pts: &[Point], t0: Vec2, t1: Vec2) -> (CubicBez, f64, usize) {
 }
 
 /// Fit single starting from given parameter values `u`.
-pub fn fit_single_from(pts: &[Point], mut u: Vec<f64>, t0: Vec2, t1: Vec2) -> (CubicBez, f64, usize) {
+pub fn fit_single_from(
+    pts: &[Point],
+    mut u: Vec<f64>,
+    t0: Vec2,
+    t1: Vec2,
+) -> (CubicBez, f64, usize) {
     let mut best = generate(pts, &u, t0, t1);
     let (mut best_err, mut best_split) = max_error(pts, &best, &u);
     for _ in 0..MAX_REPARAM {
@@ -225,7 +235,9 @@ mod tests {
 
     #[test]
     fn splits_when_needed() {
-        let pts: Vec<Point> = (0..=40).map(|i| Point::new(i as f64, ((i as f64) * 0.5).sin() * 10.0)).collect();
+        let pts: Vec<Point> = (0..=40)
+            .map(|i| Point::new(i as f64, ((i as f64) * 0.5).sin() * 10.0))
+            .collect();
         let out = fit_cubics(&pts, Vec2::new(1.0, 0.0), Vec2::new(1.0, 0.0), 0.1);
         assert!(out.len() > 1);
         for w in out.windows(2) {

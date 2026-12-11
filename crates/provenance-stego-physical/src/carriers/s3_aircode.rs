@@ -9,9 +9,8 @@
 
 use super::math::{abs_f32, exp_f32};
 use super::{
-    check_femc_stress, decode_bits_with_erasures, encode_anchor_for_carrier, packet_bit,
-    validate_carrier_material, CarrierError, CarrierModality, MaterialOpticalProfile,
-    ANCHOR_CODEWORD_BITS,
+    ANCHOR_CODEWORD_BITS, CarrierError, CarrierModality, MaterialOpticalProfile, check_femc_stress,
+    decode_bits_with_erasures, encode_anchor_for_carrier, packet_bit, validate_carrier_material,
 };
 use crate::CreationTreeAnchor;
 

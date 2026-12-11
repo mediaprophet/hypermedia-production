@@ -130,7 +130,9 @@ impl SigVal {
 pub fn in_real<'a>(u: &'a [&'a SigVal], port: usize) -> Result<&'a [f64], SimError> {
     match u.get(port) {
         Some(SigVal::Real(v)) => Ok(v),
-        Some(SigVal::Bool(_)) => Err(SimError::Msg(format!("input port {port} expected real, got bool"))),
+        Some(SigVal::Bool(_)) => Err(SimError::Msg(format!(
+            "input port {port} expected real, got bool"
+        ))),
         None => Err(SimError::Msg(format!("input port {port} out of range"))),
     }
 }
@@ -138,7 +140,9 @@ pub fn in_real<'a>(u: &'a [&'a SigVal], port: usize) -> Result<&'a [f64], SimErr
 pub fn in_bool<'a>(u: &'a [&'a SigVal], port: usize) -> Result<&'a [bool], SimError> {
     match u.get(port) {
         Some(SigVal::Bool(v)) => Ok(v),
-        Some(SigVal::Real(_)) => Err(SimError::Msg(format!("input port {port} expected bool, got real"))),
+        Some(SigVal::Real(_)) => Err(SimError::Msg(format!(
+            "input port {port} expected bool, got real"
+        ))),
         None => Err(SimError::Msg(format!("input port {port} out of range"))),
     }
 }

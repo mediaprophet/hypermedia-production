@@ -27,7 +27,8 @@ mod tests {
     #[test]
     fn source_border_zero_radius_and_mask_length_refusal_are_preserved() {
         let current = [0, 255, 255, 0];
-        let outline = modify_layer_mask(Some(&current), 2, 2, Operation::Border, 0.0, limits()).unwrap();
+        let outline =
+            modify_layer_mask(Some(&current), 2, 2, Operation::Border, 0.0, limits()).unwrap();
         assert_eq!(outline, [0; 4]);
         assert_eq!(
             preflight_mask(Some(&current[..3]), 2, 2, Operation::Expand, 1.0, limits()),
@@ -40,9 +41,22 @@ mod tests {
         let current = [0, 255, 255, 0];
         let plan = preflight_mask(Some(&current), 2, 2, Operation::Expand, 1.0, limits()).unwrap();
         assert_eq!(plan.adapter_payload_bytes_upper_bound, 20);
-        assert_eq!(plan.total_work_units_upper_bound, plan.morphology.work_units_upper_bound + 8);
+        assert_eq!(
+            plan.total_work_units_upper_bound,
+            plan.morphology.work_units_upper_bound + 8
+        );
         assert!(matches!(
-            preflight_mask(Some(&current), 2, 2, Operation::Expand, 1.0, AdapterLimits { max_adapter_payload_bytes: 19, ..limits() }),
+            preflight_mask(
+                Some(&current),
+                2,
+                2,
+                Operation::Expand,
+                1.0,
+                AdapterLimits {
+                    max_adapter_payload_bytes: 19,
+                    ..limits()
+                }
+            ),
             Err(AdapterError::AdapterPayloadBudget),
         ));
     }

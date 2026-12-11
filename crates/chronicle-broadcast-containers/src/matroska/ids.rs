@@ -26,7 +26,10 @@ pub const CHAPTERS: u32 = 0x1043_A770;
 pub const TAGS: u32 = 0x1254_C367;
 
 pub fn is_top_level(id: u32) -> bool {
-    matches!(id, EBML | SEGMENT | SEEK_HEAD | INFO | TRACKS | CLUSTER | CUES | ATTACHMENTS | CHAPTERS | TAGS)
+    matches!(
+        id,
+        EBML | SEGMENT | SEEK_HEAD | INFO | TRACKS | CLUSTER | CUES | ATTACHMENTS | CHAPTERS | TAGS
+    )
 }
 
 // SeekHead

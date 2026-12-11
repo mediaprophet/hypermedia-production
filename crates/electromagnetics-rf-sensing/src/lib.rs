@@ -19,9 +19,7 @@ pub use csi_signal::{
     Complex32, CsiFrame, FresnelZoneGeometry, SPEED_OF_LIGHT, compute_doppler_spectrum,
     hampel_filter, sanitize_csi_phase, unwrap_phase,
 };
-pub use densepose::{
-    KeypointType, PrivacyWitnessReceipt, RfKeypoint, RfSkeletalPose,
-};
+pub use densepose::{KeypointType, PrivacyWitnessReceipt, RfKeypoint, RfSkeletalPose};
 pub use vitals::{FallDetector, FallState, VitalSigns, extract_vital_signs};
 
 #[cfg(test)]
@@ -35,7 +33,10 @@ mod tests {
         let mut raw_phases = Vec::new();
         for &k in &indices {
             let phi = (k as f32) * 0.15 + 1.2;
-            raw_phases.push((phi + std::f32::consts::PI).rem_euclid(2.0 * std::f32::consts::PI) - std::f32::consts::PI);
+            raw_phases.push(
+                (phi + std::f32::consts::PI).rem_euclid(2.0 * std::f32::consts::PI)
+                    - std::f32::consts::PI,
+            );
         }
 
         let unwrapped = unwrap_phase(&raw_phases);
@@ -64,8 +65,16 @@ mod tests {
         }
 
         let vitals = extract_vital_signs(&signal, sr).expect("Vital sign extraction failed");
-        assert!((vitals.breathing_bpm - 15.0).abs() < 3.0, "Estimated breathing: {}", vitals.breathing_bpm);
-        assert!((vitals.heart_rate_bpm - 72.0).abs() < 5.0, "Estimated heart rate: {}", vitals.heart_rate_bpm);
+        assert!(
+            (vitals.breathing_bpm - 15.0).abs() < 3.0,
+            "Estimated breathing: {}",
+            vitals.breathing_bpm
+        );
+        assert!(
+            (vitals.heart_rate_bpm - 72.0).abs() < 5.0,
+            "Estimated heart rate: {}",
+            vitals.heart_rate_bpm
+        );
     }
 
     #[test]
@@ -106,7 +115,10 @@ mod tests {
 
         let spectrum = music_aoa_spectrum(&ula, &snapshots, 1, 1.0);
         let peak_angle = find_dominant_aoa_peak(&spectrum).expect("No MUSIC peak found");
-        assert!((peak_angle - target_angle).abs() <= 2.0, "Estimated AoA: {peak_angle}, expected: {target_angle}");
+        assert!(
+            (peak_angle - target_angle).abs() <= 2.0,
+            "Estimated AoA: {peak_angle}, expected: {target_angle}"
+        );
     }
 
     #[test]
@@ -120,11 +132,17 @@ mod tests {
             &secret_seed,
         );
 
-        assert!(receipt.verify(), "Valid privacy witness receipt should verify");
+        assert!(
+            receipt.verify(),
+            "Valid privacy witness receipt should verify"
+        );
 
         // Tamper with occupancy count
         let mut tampered = receipt.clone();
         tampered.occupancy_count = 5;
-        assert!(!tampered.verify(), "Tampered receipt must fail verification");
+        assert!(
+            !tampered.verify(),
+            "Tampered receipt must fail verification"
+        );
     }
 }

@@ -6,4 +6,4 @@ pub mod transition;
 
 pub use interpolate::{clamp, lerp, lerp_rgba, morph_xfrm};
 pub use match_pairs::morph_pairs;
-pub use transition::{build_morph_frame, MorphFrame, MorphPath, MorphText};
+pub use transition::{MorphFrame, MorphPath, MorphText, build_morph_frame};

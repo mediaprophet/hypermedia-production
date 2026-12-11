@@ -28,13 +28,11 @@ pub use log::{Domain as LogDomain, LogCurve};
 pub use lut::{Lut, Lut1d, Lut3d, LutFormat};
 pub use matrix::{
     ColorInfo, HdrMetadata, Matrix, Primaries, Range, Transfer, denormalize_c, denormalize_y,
-    from_linear, hlg_inverse_oetf, hlg_oetf, hsl_to_rgb, linear_to_srgb, linear_to_srgb_u8, luma709,
-    normalize_c, normalize_y, parse_hex, pq_eotf, pq_inverse_eotf, rgb_to_hsl, rgb_to_ycbcr,
-    srgb_to_linear, to_hex, to_linear, ycbcr_to_rgb,
+    from_linear, hlg_inverse_oetf, hlg_oetf, hsl_to_rgb, linear_to_srgb, linear_to_srgb_u8,
+    luma709, normalize_c, normalize_y, parse_hex, pq_eotf, pq_inverse_eotf, rgb_to_hsl,
+    rgb_to_ycbcr, srgb_to_linear, to_hex, to_linear, ycbcr_to_rgb,
 };
-pub use spaces::{
-    ColorPipeline, ColorSpace, Curve, Gamut, WorkingSpace, apply3, gamut_matrix,
-};
+pub use spaces::{ColorPipeline, ColorSpace, Curve, Gamut, WorkingSpace, apply3, gamut_matrix};
 pub use transform::{DecodeTable, InputTransform, OutputTransform, ToneMap};
 
 #[cfg(test)]
@@ -55,7 +53,12 @@ mod tests {
 
     #[test]
     fn test_transfer_roundtrips() {
-        for t in [Transfer::Srgb, Transfer::Pq, Transfer::Hlg, Transfer::Linear] {
+        for t in [
+            Transfer::Srgb,
+            Transfer::Pq,
+            Transfer::Hlg,
+            Transfer::Linear,
+        ] {
             for v in [0.0f32, 0.1, 0.5, 0.9] {
                 let l = to_linear(v, t);
                 let back = from_linear(l, t);
@@ -109,7 +112,10 @@ mod tests {
             let x = 0.18; // 18% grey
             let encoded = curve.encode(x);
             let decoded = curve.decode(encoded);
-            assert!((x - decoded).abs() < 1e-3, "LogCurve {curve:?} roundtrip failed");
+            assert!(
+                (x - decoded).abs() < 1e-3,
+                "LogCurve {curve:?} roundtrip failed"
+            );
         }
     }
 

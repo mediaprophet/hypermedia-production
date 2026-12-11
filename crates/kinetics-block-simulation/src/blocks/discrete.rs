@@ -1,9 +1,9 @@
 //! Discrete-time blocks: UnitDelay, ZeroOrderHold.
 
+use crate::SimError;
 use crate::block::{Block, Params, SampleTime};
 use crate::blocks::params;
-use crate::signal::{in_real, PortReq, SigMeta, SigVal};
-use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal, in_real};
 use std::any::Any;
 
 pub struct UnitDelay {
@@ -33,13 +33,24 @@ impl Block for UnitDelay {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(self.held.len());
+        let w = ins
+            .first()
+            .copied()
+            .flatten()
+            .map(|m| m.width)
+            .unwrap_or(self.held.len());
         if self.held.len() == 1 && w > 1 {
             self.held = vec![self.held[0]; w];
         }
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.clone_from(&self.held);
         }
@@ -94,7 +105,13 @@ impl Block for ZeroOrderHold {
         self.held = vec![0.0; w];
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.clone_from(&self.held);
         }

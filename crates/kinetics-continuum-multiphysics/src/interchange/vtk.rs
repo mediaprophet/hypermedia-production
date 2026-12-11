@@ -16,7 +16,9 @@ pub fn export_vtu_hex(
 ) -> String {
     let mut out = String::new();
     out.push_str("<?xml version=\"1.0\"?>\n");
-    out.push_str("<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">\n");
+    out.push_str(
+        "<VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\">\n",
+    );
     out.push_str("  <UnstructuredGrid>\n");
     out.push_str(&format!(
         "    <Piece NumberOfPoints=\"{}\" NumberOfCells=\"{}\">\n",
@@ -26,7 +28,9 @@ pub fn export_vtu_hex(
 
     // Points
     out.push_str("      <Points>\n");
-    out.push_str("        <DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"ascii\">\n");
+    out.push_str(
+        "        <DataArray type=\"Float64\" NumberOfComponents=\"3\" format=\"ascii\">\n",
+    );
     for p in nodes {
         out.push_str(&format!("          {} {} {}\n", p.x, p.y, p.z));
     }

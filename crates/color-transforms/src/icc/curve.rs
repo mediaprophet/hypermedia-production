@@ -23,7 +23,15 @@ pub enum Curve {
 pub fn srgb_trc() -> Curve {
     Curve::Parametric {
         kind: 3,
-        p: [2.4, 1.0 / 1.055, 0.055 / 1.055, 1.0 / 12.92, 0.04045, 0.0, 0.0],
+        p: [
+            2.4,
+            1.0 / 1.055,
+            0.055 / 1.055,
+            1.0 / 12.92,
+            0.04045,
+            0.0,
+            0.0,
+        ],
     }
 }
 
@@ -45,9 +53,10 @@ impl Curve {
             Curve::Parametric { kind: 0, p } => (p[0] - 1.0).abs() < 1e-9,
             Curve::Table(t) => {
                 let n = t.len();
-                n < 2 || t.iter().enumerate().all(|(i, v)| {
-                    (*v as f64 - i as f64 / (n - 1) as f64).abs() < 1.0 / 65535.0
-                })
+                n < 2
+                    || t.iter()
+                        .enumerate()
+                        .all(|(i, v)| (*v as f64 - i as f64 / (n - 1) as f64).abs() < 1.0 / 65535.0)
             }
             _ => false,
         }
@@ -95,10 +104,34 @@ fn para(kind: u16, p: &[f64; 7], x: f64) -> f64 {
     let [g, a, b, c, d, e, f] = *p;
     mirror(x, |v| match kind {
         0 => v.powf(g),
-        1 => if v >= -b / a { (a * v + b).powf(g) } else { 0.0 },
-        2 => if v >= -b / a { (a * v + b).powf(g) + c } else { c },
-        3 => if v >= d { (a * v + b).powf(g) } else { c * v },
-        4 => if v >= d { (a * v + b).powf(g) + e } else { c * v + f },
+        1 => {
+            if v >= -b / a {
+                (a * v + b).powf(g)
+            } else {
+                0.0
+            }
+        }
+        2 => {
+            if v >= -b / a {
+                (a * v + b).powf(g) + c
+            } else {
+                c
+            }
+        }
+        3 => {
+            if v >= d {
+                (a * v + b).powf(g)
+            } else {
+                c * v
+            }
+        }
+        4 => {
+            if v >= d {
+                (a * v + b).powf(g) + e
+            } else {
+                c * v + f
+            }
+        }
         _ => v,
     })
 }
@@ -166,6 +199,10 @@ fn invert_table(t: &[f32], y: f32) -> f32 {
         }
     }
     let dy = t[hi] - t[lo];
-    let f = if dy.abs() > 1e-9 { (y - t[lo]) / dy } else { 0.0 };
+    let f = if dy.abs() > 1e-9 {
+        (y - t[lo]) / dy
+    } else {
+        0.0
+    };
     (lo as f32 + f) / (n - 1) as f32
 }

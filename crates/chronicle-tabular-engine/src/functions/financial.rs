@@ -115,7 +115,14 @@ pub fn ppmt(args: &[Value]) -> R<Value> {
 pub fn cumipmt(args: &[Value]) -> R<Value> {
     let (rate, np, pv_val) = (num(args, 0)?, num(args, 1)?, num(args, 2)?);
     let (start, end, typ) = (num(args, 3)?.trunc(), num(args, 4)?.trunc(), num(args, 5)?);
-    if rate <= 0.0 || np <= 0.0 || pv_val <= 0.0 || start < 1.0 || end < start || end > np || (typ != 0.0 && typ != 1.0) {
+    if rate <= 0.0
+        || np <= 0.0
+        || pv_val <= 0.0
+        || start < 1.0
+        || end < start
+        || end > np
+        || (typ != 0.0 && typ != 1.0)
+    {
         return Err(CellError::Num);
     }
     let mut sum = 0.0;
@@ -130,7 +137,14 @@ pub fn cumipmt(args: &[Value]) -> R<Value> {
 pub fn cumprinc(args: &[Value]) -> R<Value> {
     let (rate, np, pv_val) = (num(args, 0)?, num(args, 1)?, num(args, 2)?);
     let (start, end, typ) = (num(args, 3)?.trunc(), num(args, 4)?.trunc(), num(args, 5)?);
-    if rate <= 0.0 || np <= 0.0 || pv_val <= 0.0 || start < 1.0 || end < start || end > np || (typ != 0.0 && typ != 1.0) {
+    if rate <= 0.0
+        || np <= 0.0
+        || pv_val <= 0.0
+        || start < 1.0
+        || end < start
+        || end > np
+        || (typ != 0.0 && typ != 1.0)
+    {
         return Err(CellError::Num);
     }
     let p = pmt_calc(rate, np, pv_val, 0.0, typ);
@@ -265,7 +279,10 @@ fn dated_flows(val_arg: &Value, date_arg: &Value) -> R<(Vec<f64>, Vec<f64>)> {
 
 pub fn xnpv_calc(rate_val: f64, v: &[f64], d: &[f64]) -> f64 {
     let d0 = d.first().copied().unwrap_or(0.0);
-    v.iter().zip(d).map(|(x, t)| x / (1.0 + rate_val).powf((t - d0) / 365.0)).sum()
+    v.iter()
+        .zip(d)
+        .map(|(x, t)| x / (1.0 + rate_val).powf((t - d0) / 365.0))
+        .sum()
 }
 
 pub fn xnpv(args: &[Value]) -> R<Value> {
@@ -273,12 +290,18 @@ pub fn xnpv(args: &[Value]) -> R<Value> {
     if rate_val <= -1.0 {
         return Err(CellError::Num);
     }
-    let (v, d) = dated_flows(args.get(1).ok_or(CellError::Value)?, args.get(2).ok_or(CellError::Value)?)?;
+    let (v, d) = dated_flows(
+        args.get(1).ok_or(CellError::Value)?,
+        args.get(2).ok_or(CellError::Value)?,
+    )?;
     Ok(Value::Number(xnpv_calc(rate_val, &v, &d)))
 }
 
 pub fn xirr(args: &[Value]) -> R<Value> {
-    let (v, d) = dated_flows(args.get(0).ok_or(CellError::Value)?, args.get(1).ok_or(CellError::Value)?)?;
+    let (v, d) = dated_flows(
+        args.get(0).ok_or(CellError::Value)?,
+        args.get(1).ok_or(CellError::Value)?,
+    )?;
     let guess = opt_num(args, 2, 0.1)?;
     if !v.iter().any(|x| *x > 0.0) || !v.iter().any(|x| *x < 0.0) {
         return Err(CellError::Num);
@@ -364,21 +387,33 @@ pub fn nominal(args: &[Value]) -> R<Value> {
 pub fn dollarde(args: &[Value]) -> R<Value> {
     let (fractional, fraction) = (num(args, 0)?, num(args, 1)?);
     let f = fraction.trunc();
-    if f < 0.0 { return Err(CellError::Num); }
-    if f == 0.0 { return Err(CellError::Div0); }
+    if f < 0.0 {
+        return Err(CellError::Num);
+    }
+    if f == 0.0 {
+        return Err(CellError::Div0);
+    }
     let int_part = fractional.trunc();
     let frac_part = fractional - int_part;
-    Ok(Value::Number(int_part + frac_part * 10.0_f64.powf(f.log10().ceil()) / f))
+    Ok(Value::Number(
+        int_part + frac_part * 10.0_f64.powf(f.log10().ceil()) / f,
+    ))
 }
 
 pub fn dollarfr(args: &[Value]) -> R<Value> {
     let (decimal, fraction) = (num(args, 0)?, num(args, 1)?);
     let f = fraction.trunc();
-    if f < 0.0 { return Err(CellError::Num); }
-    if f == 0.0 { return Err(CellError::Div0); }
+    if f < 0.0 {
+        return Err(CellError::Num);
+    }
+    if f == 0.0 {
+        return Err(CellError::Div0);
+    }
     let int_part = decimal.trunc();
     let frac_part = decimal - int_part;
-    Ok(Value::Number(int_part + frac_part * f / 10.0_f64.powf(f.log10().ceil())))
+    Ok(Value::Number(
+        int_part + frac_part * f / 10.0_f64.powf(f.log10().ceil()),
+    ))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -398,13 +433,22 @@ pub fn syd(args: &[Value]) -> R<Value> {
     if life <= 0.0 || per < 1.0 || per > life {
         return Err(CellError::Num);
     }
-    Ok(Value::Number((cost - salvage) * (life - per + 1.0) * 2.0 / (life * (life + 1.0))))
+    Ok(Value::Number(
+        (cost - salvage) * (life - per + 1.0) * 2.0 / (life * (life + 1.0)),
+    ))
 }
 
 pub fn db(args: &[Value]) -> R<Value> {
     let (cost, salvage, life, per) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let month = opt_num(args, 4, 12.0)?;
-    if cost < 0.0 || salvage < 0.0 || life <= 0.0 || per < 1.0 || per > life + 1.0 || month < 1.0 || month > 12.0 {
+    if cost < 0.0
+        || salvage < 0.0
+        || life <= 0.0
+        || per < 1.0
+        || per > life + 1.0
+        || month < 1.0
+        || month > 12.0
+    {
         return Err(CellError::Num);
     }
     let rate_val = (1.0 - (salvage / cost).powf(1.0 / life) * 1000.0).round() / 1000.0;
@@ -433,21 +477,42 @@ pub fn ddb(args: &[Value]) -> R<Value> {
     let mut total = 0.0;
     let mut dep = 0.0;
     for _ in 1..=(per as usize) {
-        dep = ((cost - total) * rate_val).min(cost - salvage - total).max(0.0);
+        dep = ((cost - total) * rate_val)
+            .min(cost - salvage - total)
+            .max(0.0);
         total += dep;
     }
     Ok(Value::Number(dep))
 }
 
 pub fn vdb(args: &[Value]) -> R<Value> {
-    let (cost, salvage, life, start_per, end_per) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?, num(args, 4)?);
+    let (cost, salvage, life, start_per, end_per) = (
+        num(args, 0)?,
+        num(args, 1)?,
+        num(args, 2)?,
+        num(args, 3)?,
+        num(args, 4)?,
+    );
     let factor = opt_num(args, 5, 2.0)?;
-    if cost < 0.0 || salvage < 0.0 || life <= 0.0 || start_per < 0.0 || end_per < start_per || end_per > life || factor <= 0.0 {
+    if cost < 0.0
+        || salvage < 0.0
+        || life <= 0.0
+        || start_per < 0.0
+        || end_per < start_per
+        || end_per > life
+        || factor <= 0.0
+    {
         return Err(CellError::Num);
     }
     let mut total_dep = 0.0;
     for p in (start_per.floor() as usize + 1)..=(end_per.ceil() as usize) {
-        let v = ddb(&[Value::Number(cost), Value::Number(salvage), Value::Number(life), Value::Number(p as f64), Value::Number(factor)])?;
+        let v = ddb(&[
+            Value::Number(cost),
+            Value::Number(salvage),
+            Value::Number(life),
+            Value::Number(p as f64),
+            Value::Number(factor),
+        ])?;
         if let Value::Number(n) = v {
             total_dep += n;
         }
@@ -460,7 +525,13 @@ pub fn vdb(args: &[Value]) -> R<Value> {
 // ---------------------------------------------------------------------------------------------
 
 pub fn duration(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, coupon, yld, frequency) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?, num(args, 4)?);
+    let (settlement, maturity, coupon, yld, frequency) = (
+        num(args, 0)?,
+        num(args, 1)?,
+        num(args, 2)?,
+        num(args, 3)?,
+        num(args, 4)?,
+    );
     let f = frequency.trunc();
     if coupon < 0.0 || yld < 0.0 || settlement >= maturity || (f != 1.0 && f != 2.0 && f != 4.0) {
         return Err(CellError::Num);
@@ -471,7 +542,11 @@ pub fn duration(args: &[Value]) -> R<Value> {
     let mut mac_dur = 0.0;
     let mut pv_sum = 0.0;
     for t in 1..=(n as usize) {
-        let cash = if t == (n as usize) { 100.0 * (1.0 + c) } else { 100.0 * c };
+        let cash = if t == (n as usize) {
+            100.0 * (1.0 + c)
+        } else {
+            100.0 * c
+        };
         let pv_cash = cash / (1.0 + y).powf(t as f64);
         mac_dur += (t as f64) * pv_cash;
         pv_sum += pv_cash;
@@ -494,9 +569,21 @@ pub fn mduration(args: &[Value]) -> R<Value> {
 }
 
 pub fn price_bond(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, rate_val, yld, redemption, frequency) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?, num(args, 4)?, num(args, 5)?);
+    let (settlement, maturity, rate_val, yld, redemption, frequency) = (
+        num(args, 0)?,
+        num(args, 1)?,
+        num(args, 2)?,
+        num(args, 3)?,
+        num(args, 4)?,
+        num(args, 5)?,
+    );
     let f = frequency.trunc();
-    if rate_val < 0.0 || yld < 0.0 || redemption <= 0.0 || settlement >= maturity || (f != 1.0 && f != 2.0 && f != 4.0) {
+    if rate_val < 0.0
+        || yld < 0.0
+        || redemption <= 0.0
+        || settlement >= maturity
+        || (f != 1.0 && f != 2.0 && f != 4.0)
+    {
         return Err(CellError::Num);
     }
     let n = ((maturity - settlement) / (365.0 / f)).ceil();
@@ -511,7 +598,14 @@ pub fn price_bond(args: &[Value]) -> R<Value> {
 }
 
 pub fn yield_maturity(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, rate_val, pr, redemption, frequency) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?, num(args, 4)?, num(args, 5)?);
+    let (settlement, maturity, rate_val, pr, redemption, frequency) = (
+        num(args, 0)?,
+        num(args, 1)?,
+        num(args, 2)?,
+        num(args, 3)?,
+        num(args, 4)?,
+        num(args, 5)?,
+    );
     if pr <= 0.0 || redemption <= 0.0 || settlement >= maturity {
         return Err(CellError::Num);
     }
@@ -533,12 +627,17 @@ pub fn yield_maturity(args: &[Value]) -> R<Value> {
 }
 
 pub fn disc(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, pr, redemption) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
+    let (settlement, maturity, pr, redemption) =
+        (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let basis = opt_num(args, 4, 0.0)?;
     if pr <= 0.0 || redemption <= 0.0 || settlement >= maturity {
         return Err(CellError::Num);
     }
-    let b = if basis == 1.0 || basis == 3.0 { 365.0 } else { 360.0 };
+    let b = if basis == 1.0 || basis == 3.0 {
+        365.0
+    } else {
+        360.0
+    };
     let d = maturity - settlement;
     Ok(Value::Number(((redemption - pr) / redemption) * (b / d)))
 }
@@ -571,45 +670,67 @@ pub fn tbillyield(args: &[Value]) -> R<Value> {
 }
 
 pub fn received(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, investment, discount) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
+    let (settlement, maturity, investment, discount) =
+        (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let basis = opt_num(args, 4, 0.0)?;
     let d = maturity - settlement;
     if investment <= 0.0 || discount <= 0.0 || d <= 0.0 {
         return Err(CellError::Num);
     }
-    let b = if basis == 1.0 || basis == 3.0 { 365.0 } else { 360.0 };
+    let b = if basis == 1.0 || basis == 3.0 {
+        365.0
+    } else {
+        360.0
+    };
     Ok(Value::Number(investment / (1.0 - discount * d / b)))
 }
 
 pub fn intrate(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, investment, redemption) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
+    let (settlement, maturity, investment, redemption) =
+        (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let basis = opt_num(args, 4, 0.0)?;
     let d = maturity - settlement;
     if investment <= 0.0 || redemption <= 0.0 || d <= 0.0 {
         return Err(CellError::Num);
     }
-    let b = if basis == 1.0 || basis == 3.0 { 365.0 } else { 360.0 };
-    Ok(Value::Number(((redemption - investment) / investment) * (b / d)))
+    let b = if basis == 1.0 || basis == 3.0 {
+        365.0
+    } else {
+        360.0
+    };
+    Ok(Value::Number(
+        ((redemption - investment) / investment) * (b / d),
+    ))
 }
 
 pub fn pricedisc(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, discount, redemption) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
+    let (settlement, maturity, discount, redemption) =
+        (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let basis = opt_num(args, 4, 0.0)?;
     let d = maturity - settlement;
     if discount <= 0.0 || redemption <= 0.0 || d <= 0.0 {
         return Err(CellError::Num);
     }
-    let b = if basis == 1.0 || basis == 3.0 { 365.0 } else { 360.0 };
+    let b = if basis == 1.0 || basis == 3.0 {
+        365.0
+    } else {
+        360.0
+    };
     Ok(Value::Number(redemption - discount * redemption * d / b))
 }
 
 pub fn yielddisc(args: &[Value]) -> R<Value> {
-    let (settlement, maturity, pr, redemption) = (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
+    let (settlement, maturity, pr, redemption) =
+        (num(args, 0)?, num(args, 1)?, num(args, 2)?, num(args, 3)?);
     let basis = opt_num(args, 4, 0.0)?;
     let d = maturity - settlement;
     if pr <= 0.0 || redemption <= 0.0 || d <= 0.0 {
         return Err(CellError::Num);
     }
-    let b = if basis == 1.0 || basis == 3.0 { 365.0 } else { 360.0 };
+    let b = if basis == 1.0 || basis == 3.0 {
+        365.0
+    } else {
+        360.0
+    };
     Ok(Value::Number(((redemption - pr) / pr) * (b / d)))
 }

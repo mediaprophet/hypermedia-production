@@ -4,10 +4,10 @@ use std::collections::VecDeque;
 use std::hash::{BuildHasherDefault, Hasher};
 use std::sync::Arc;
 
-use crate::core::addr::{CellRef, RangeRef};
-use crate::core::value::{CellError, Value};
 use crate::calc::eval::{Area, Evaluator, Host, precedents};
 use crate::calc::model::Workbook;
+use crate::core::addr::{CellRef, RangeRef};
+use crate::core::value::{CellError, Value};
 
 #[derive(Default, Clone, Copy)]
 pub struct FxHasher(u64);
@@ -168,7 +168,9 @@ impl Calc {
             }
             let formula = {
                 let Some(sh) = wb.sheet(si) else { continue };
-                let Some(cell) = sh.cells.get(&c) else { continue };
+                let Some(cell) = sh.cells.get(&c) else {
+                    continue;
+                };
                 cell.formula.clone()
             };
             let Some(f) = formula else { continue };
@@ -199,14 +201,17 @@ impl Calc {
                                 let check_cell = CellRef::new(r, col);
                                 if check_cell != c {
                                     if let Some(existing) = sh.cells.get(&check_cell) {
-                                        if existing.formula.is_some() || !existing.value.is_empty() {
+                                        if existing.formula.is_some() || !existing.value.is_empty()
+                                        {
                                             blocked = true;
                                             break;
                                         }
                                     }
                                 }
                             }
-                            if blocked { break; }
+                            if blocked {
+                                break;
+                            }
                         }
                     }
 
@@ -220,7 +225,8 @@ impl Calc {
                             sh.spill_ranges.insert(c, spill_range);
                             for r in 0..arr.rows {
                                 for col in 0..arr.cols {
-                                    let cell_pos = CellRef::new(c.row + r as u32, c.col + col as u32);
+                                    let cell_pos =
+                                        CellRef::new(c.row + r as u32, c.col + col as u32);
                                     if cell_pos != c {
                                         if let Some(elem) = arr.get(r, col) {
                                             sh.spill.insert(cell_pos, elem.clone());
@@ -253,7 +259,10 @@ impl Host for PassHost<'_> {
     }
 
     fn cell_value(&mut self, sheet: usize, c: CellRef) -> Value {
-        self.wb.sheet(sheet).map(|s| s.value(c)).unwrap_or(Value::Empty)
+        self.wb
+            .sheet(sheet)
+            .map(|s| s.value(c))
+            .unwrap_or(Value::Empty)
     }
 
     fn now_serial(&self) -> f64 {

@@ -97,18 +97,39 @@ impl MotionPath {
                                     Tok::Num(y2),
                                     Tok::Num(x),
                                     Tok::Num(y),
-                                ) = (toks[i], toks[i + 1], toks[i + 2], toks[i + 3], toks[i + 4], toks[i + 5])
-                                {
+                                ) = (
+                                    toks[i],
+                                    toks[i + 1],
+                                    toks[i + 2],
+                                    toks[i + 3],
+                                    toks[i + 4],
+                                    toks[i + 5],
+                                ) {
                                     let (p0x, p0y) = cur;
-                                    let (p1x, p1y) = if rel { (cur.0 + x1, cur.1 + y1) } else { (x1, y1) };
-                                    let (p2x, p2y) = if rel { (cur.0 + x2, cur.1 + y2) } else { (x2, y2) };
-                                    let (p3x, p3y) = if rel { (cur.0 + x, cur.1 + y) } else { (x, y) };
+                                    let (p1x, p1y) = if rel {
+                                        (cur.0 + x1, cur.1 + y1)
+                                    } else {
+                                        (x1, y1)
+                                    };
+                                    let (p2x, p2y) = if rel {
+                                        (cur.0 + x2, cur.1 + y2)
+                                    } else {
+                                        (x2, y2)
+                                    };
+                                    let (p3x, p3y) =
+                                        if rel { (cur.0 + x, cur.1 + y) } else { (x, y) };
 
                                     for step in 1..=CURVE_STEPS {
                                         let t = step as f64 / CURVE_STEPS as f64;
                                         let u = 1.0 - t;
-                                        let px = u * u * u * p0x + 3.0 * u * u * t * p1x + 3.0 * u * t * t * p2x + t * t * t * p3x;
-                                        let py = u * u * u * p0y + 3.0 * u * u * t * p1y + 3.0 * u * t * t * p2y + t * t * t * p3y;
+                                        let px = u * u * u * p0x
+                                            + 3.0 * u * u * t * p1x
+                                            + 3.0 * u * t * t * p2x
+                                            + t * t * t * p3x;
+                                        let py = u * u * u * p0y
+                                            + 3.0 * u * u * t * p1y
+                                            + 3.0 * u * t * t * p2y
+                                            + t * t * t * p3y;
                                         pts.push((px, py));
                                     }
                                     cur = (p3x, p3y);
@@ -140,7 +161,10 @@ impl MotionPath {
             cum_len.push(total);
         }
 
-        MotionPath { points: pts, cum_len }
+        MotionPath {
+            points: pts,
+            cum_len,
+        }
     }
 
     pub fn total_length(&self) -> f64 {
@@ -165,7 +189,10 @@ impl MotionPath {
         }
 
         let target_d = t * tot;
-        let idx = match self.cum_len.binary_search_by(|d| d.partial_cmp(&target_d).unwrap()) {
+        let idx = match self
+            .cum_len
+            .binary_search_by(|d| d.partial_cmp(&target_d).unwrap())
+        {
             Ok(i) => return self.points[i],
             Err(i) => i,
         };
@@ -178,7 +205,11 @@ impl MotionPath {
         let d0 = self.cum_len[i0];
         let d1 = self.cum_len[i1];
         let span = d1 - d0;
-        let seg_t = if span > 1e-9 { (target_d - d0) / span } else { 0.0 };
+        let seg_t = if span > 1e-9 {
+            (target_d - d0) / span
+        } else {
+            0.0
+        };
 
         let p0 = self.points[i0];
         let p1 = self.points[i1];

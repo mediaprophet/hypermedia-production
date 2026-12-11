@@ -4,6 +4,6 @@ pub mod bevel;
 pub mod revolve;
 pub mod visibility;
 
-pub use bevel::{extrude, BevelStyle, Extrude};
-pub use revolve::{revolve, Edge, Face, Revolve, V3};
-pub use visibility::{visible_faces, VisibleFace};
+pub use bevel::{BevelStyle, Extrude, extrude};
+pub use revolve::{Edge, Face, Revolve, V3, revolve};
+pub use visibility::{VisibleFace, visible_faces};

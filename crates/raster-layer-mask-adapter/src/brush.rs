@@ -223,7 +223,10 @@ pub fn generate_dabs(
             let r_angle = pseudo_rand(seed, dab_index, 2);
             let r_scatter = pseudo_rand(seed, dab_index, 3);
 
-            let scale = settings.shape_dynamics.size.evaluate(&current_pt, dab_index, r_size);
+            let scale = settings
+                .shape_dynamics
+                .size
+                .evaluate(&current_pt, dab_index, r_size);
             let angle_jitter = (r_angle - 0.5) * settings.shape_dynamics.angle.jitter * 360.0;
             let scatter_offset = (r_scatter - 0.5) * settings.scattering.scatter * settings.size;
 

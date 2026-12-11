@@ -10,7 +10,9 @@ use crate::projective::Homography;
 pub const MAX_DEPTH: f64 = 100_000.0;
 
 /// Grid planes in perspective.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum Plane {
     #[default]
@@ -117,8 +119,16 @@ impl PerspectiveGrid {
         let kind = kind.clamp(1, 3);
         let horizon = bounds.y0 + 0.42 * h;
         let ground = bounds.y0 + 0.78 * h;
-        let ox = if kind == 1 { bounds.x0 + 0.3 * w } else { bounds.x0 + 0.5 * w };
-        let (vl, vr) = if kind == 1 { (bounds.x0 + 0.55 * w, bounds.x1) } else { (bounds.x0 + 0.02 * w, bounds.x1 - 0.02 * w) };
+        let ox = if kind == 1 {
+            bounds.x0 + 0.3 * w
+        } else {
+            bounds.x0 + 0.5 * w
+        };
+        let (vl, vr) = if kind == 1 {
+            (bounds.x0 + 0.55 * w, bounds.x1)
+        } else {
+            (bounds.x0 + 0.02 * w, bounds.x1 - 0.02 * w)
+        };
         Self {
             kind,
             origin: [ox, ground],
@@ -188,8 +198,13 @@ impl PerspectiveGrid {
         if (self.origin[1] - self.horizon).abs() < 1e-6 {
             return Err("ground level must differ from the horizon".into());
         }
-        let behind = |p: Plane| self.axes(p).is_some_and(|[.., n]| 1.0 + self.offset(p) * self.axis_col(n)[2] <= 1e-9);
-        if Plane::ALL.iter().any(|p| !self.offset(*p).is_finite() || self.offset(*p).abs() > MAX_DEPTH || behind(*p)) {
+        let behind = |p: Plane| {
+            self.axes(p)
+                .is_some_and(|[.., n]| 1.0 + self.offset(p) * self.axis_col(n)[2] <= 1e-9)
+        };
+        if Plane::ALL.iter().any(|p| {
+            !self.offset(*p).is_finite() || self.offset(*p).abs() > MAX_DEPTH || behind(*p)
+        }) {
             return Err("a plane is moved too far (behind the viewer)".into());
         }
         Ok(())
@@ -245,7 +260,11 @@ impl PerspectiveGrid {
             return None;
         }
         let c = self.axis_col(at.0);
-        let o = [self.origin[0] + at.1 * c[0], self.origin[1] + at.1 * c[1], 1.0 + at.1 * c[2]];
+        let o = [
+            self.origin[0] + at.1 * c[0],
+            self.origin[1] + at.1 * c[1],
+            1.0 + at.1 * c[2],
+        ];
         if o[2] <= 1e-9 {
             return None;
         }

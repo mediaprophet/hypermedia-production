@@ -53,8 +53,16 @@ fn test_nodegraph_pipeline_basic() {
         DocumentNode {
             name: "Add".into(),
             inputs: vec![
-                NodeInput::Node { node_id: id_a, output_index: 0, lambda: false },
-                NodeInput::Node { node_id: id_b, output_index: 0, lambda: false },
+                NodeInput::Node {
+                    node_id: id_a,
+                    output_index: 0,
+                    lambda: false,
+                },
+                NodeInput::Node {
+                    node_id: id_b,
+                    output_index: 0,
+                    lambda: false,
+                },
             ],
             implementation: NodeImplementation::ProtoNode("AddF64".into()),
             metadata: BTreeMap::new(),
@@ -89,8 +97,15 @@ fn test_composite_subnetwork_inlining() {
         DocumentNode {
             name: "MultiplyBy2".into(),
             inputs: vec![
-                NodeInput::Node { node_id: sub_in, output_index: 0, lambda: false },
-                NodeInput::Value { tagged_value: TaggedValue::F64(2.0), exposed: false },
+                NodeInput::Node {
+                    node_id: sub_in,
+                    output_index: 0,
+                    lambda: false,
+                },
+                NodeInput::Value {
+                    tagged_value: TaggedValue::F64(2.0),
+                    exposed: false,
+                },
             ],
             implementation: NodeImplementation::ProtoNode("MulF64".into()),
             metadata: BTreeMap::new(),
@@ -106,7 +121,10 @@ fn test_composite_subnetwork_inlining() {
         parent_val,
         DocumentNode {
             name: "Val".into(),
-            inputs: vec![NodeInput::Value { tagged_value: TaggedValue::F64(5.0), exposed: false }],
+            inputs: vec![NodeInput::Value {
+                tagged_value: TaggedValue::F64(5.0),
+                exposed: false,
+            }],
             implementation: NodeImplementation::ProtoNode("ConstF64".into()),
             metadata: BTreeMap::new(),
         },
@@ -116,7 +134,11 @@ fn test_composite_subnetwork_inlining() {
         parent_composite,
         DocumentNode {
             name: "Doubler".into(),
-            inputs: vec![NodeInput::Node { node_id: parent_val, output_index: 0, lambda: false }],
+            inputs: vec![NodeInput::Node {
+                node_id: parent_val,
+                output_index: 0,
+                lambda: false,
+            }],
             implementation: NodeImplementation::Network(sub),
             metadata: BTreeMap::new(),
         },
@@ -125,7 +147,12 @@ fn test_composite_subnetwork_inlining() {
 
     let flattened = flatten_network(&parent);
     // After flattening, composite node is inlined into atomic proto nodes
-    assert!(flattened.nodes.values().all(|n| matches!(n.implementation, NodeImplementation::ProtoNode(_))));
+    assert!(
+        flattened
+            .nodes
+            .values()
+            .all(|n| matches!(n.implementation, NodeImplementation::ProtoNode(_)))
+    );
     assert_eq!(flattened.nodes.len(), 3); // Val + inlined Input + inlined Multiply
 }
 
@@ -140,7 +167,10 @@ fn test_common_subexpression_elimination() {
         id_a1,
         DocumentNode {
             name: "Const42".into(),
-            inputs: vec![NodeInput::Value { tagged_value: TaggedValue::F64(42.0), exposed: false }],
+            inputs: vec![NodeInput::Value {
+                tagged_value: TaggedValue::F64(42.0),
+                exposed: false,
+            }],
             implementation: NodeImplementation::ProtoNode("ConstF64".into()),
             metadata: BTreeMap::new(),
         },
@@ -150,7 +180,10 @@ fn test_common_subexpression_elimination() {
         id_a2,
         DocumentNode {
             name: "Const42".into(),
-            inputs: vec![NodeInput::Value { tagged_value: TaggedValue::F64(42.0), exposed: false }],
+            inputs: vec![NodeInput::Value {
+                tagged_value: TaggedValue::F64(42.0),
+                exposed: false,
+            }],
             implementation: NodeImplementation::ProtoNode("ConstF64".into()),
             metadata: BTreeMap::new(),
         },
@@ -161,8 +194,16 @@ fn test_common_subexpression_elimination() {
         DocumentNode {
             name: "Add".into(),
             inputs: vec![
-                NodeInput::Node { node_id: id_a1, output_index: 0, lambda: false },
-                NodeInput::Node { node_id: id_a2, output_index: 0, lambda: false },
+                NodeInput::Node {
+                    node_id: id_a1,
+                    output_index: 0,
+                    lambda: false,
+                },
+                NodeInput::Node {
+                    node_id: id_a2,
+                    output_index: 0,
+                    lambda: false,
+                },
             ],
             implementation: NodeImplementation::ProtoNode("AddF64".into()),
             metadata: BTreeMap::new(),
@@ -176,8 +217,22 @@ fn test_common_subexpression_elimination() {
 
     // Check that Add inputs now point both to id_a1
     let add_node = &network.nodes[&id_sum];
-    assert_eq!(add_node.inputs[0], NodeInput::Node { node_id: id_a1, output_index: 0, lambda: false });
-    assert_eq!(add_node.inputs[1], NodeInput::Node { node_id: id_a1, output_index: 0, lambda: false });
+    assert_eq!(
+        add_node.inputs[0],
+        NodeInput::Node {
+            node_id: id_a1,
+            output_index: 0,
+            lambda: false
+        }
+    );
+    assert_eq!(
+        add_node.inputs[1],
+        NodeInput::Node {
+            node_id: id_a1,
+            output_index: 0,
+            lambda: false
+        }
+    );
 }
 
 #[test]

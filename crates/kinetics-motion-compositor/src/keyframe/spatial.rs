@@ -3,7 +3,13 @@
 use crate::keyframe::bezier::bez;
 
 /// Evaluate a 3D cubic Bézier curve at parameter `u` in [0, 1].
-pub fn eval_spatial_bezier(p0: [f64; 3], p1: [f64; 3], p2: [f64; 3], p3: [f64; 3], u: f64) -> [f64; 3] {
+pub fn eval_spatial_bezier(
+    p0: [f64; 3],
+    p1: [f64; 3],
+    p2: [f64; 3],
+    p3: [f64; 3],
+    u: f64,
+) -> [f64; 3] {
     [
         bez(p0[0], p1[0], p2[0], p3[0], u),
         bez(p0[1], p1[1], p2[1], p3[1], u),

@@ -3,7 +3,7 @@
 use crate::flow::model::{
     FlowBlock, FlowCell, FlowDoc, FlowFmt, FlowInline, FlowKind, FlowPara, FlowRow, FlowTable,
 };
-use crate::xml::dom::{escape_xml, parse_xml, XNode};
+use crate::xml::dom::{XNode, escape_xml, parse_xml};
 use crate::zip::minizip::ZipPackage;
 
 /// Serialize a `FlowDoc` into an OpenXML `.docx` ZIP package.
@@ -19,7 +19,9 @@ pub fn to_docx_package(doc: &FlowDoc) -> ZipPackage {
     pkg.insert("_rels/.rels", root_rels.as_bytes().to_vec());
 
     // 3. word/document.xml
-    let mut doc_xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <w:body>\n");
+    let mut doc_xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <w:body>\n",
+    );
 
     for block in &doc.blocks {
         match block {
@@ -28,7 +30,10 @@ pub fn to_docx_package(doc: &FlowDoc) -> ZipPackage {
                 // Paragraph properties
                 match p.kind {
                     FlowKind::Heading(lvl) => {
-                        doc_xml.push_str(&format!("      <w:pPr><w:pStyle w:val=\"Heading{}\"/></w:pPr>\n", lvl));
+                        doc_xml.push_str(&format!(
+                            "      <w:pPr><w:pStyle w:val=\"Heading{}\"/></w:pPr>\n",
+                            lvl
+                        ));
                     }
                     FlowKind::Title => {
                         doc_xml.push_str("      <w:pPr><w:pStyle w:val=\"Title\"/></w:pPr>\n");
@@ -41,7 +46,8 @@ pub fn to_docx_package(doc: &FlowDoc) -> ZipPackage {
                     match inline {
                         FlowInline::Text(t, fmt) => {
                             doc_xml.push_str("      <w:r>\n");
-                            let has_props = fmt.bold || fmt.italic || fmt.underline || fmt.strike || fmt.code;
+                            let has_props =
+                                fmt.bold || fmt.italic || fmt.underline || fmt.strike || fmt.code;
                             if has_props {
                                 doc_xml.push_str("        <w:rPr>\n");
                                 if fmt.bold {
@@ -66,7 +72,9 @@ pub fn to_docx_package(doc: &FlowDoc) -> ZipPackage {
                             doc_xml.push_str("</w:t>\n      </w:r>\n");
                         }
                         FlowInline::Math { expr, .. } => {
-                            doc_xml.push_str("      <w:r><w:rPr><w:i/></w:rPr><w:t xml:space=\"preserve\">");
+                            doc_xml.push_str(
+                                "      <w:r><w:rPr><w:i/></w:rPr><w:t xml:space=\"preserve\">",
+                            );
                             escape_xml(expr, &mut doc_xml);
                             doc_xml.push_str("</w:t></w:r>\n");
                         }

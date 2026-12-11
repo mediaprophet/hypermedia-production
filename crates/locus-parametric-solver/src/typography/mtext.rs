@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use drafting_geometry::{Bounds2, Vec2};
 use super::stroke::{char_advance, layout_stroke_line};
+use drafting_geometry::{Bounds2, Vec2};
 
 /// Decode `%%` control codes:
 /// - `%%d`: Degree symbol `°`
@@ -31,7 +31,12 @@ pub fn decode_controls(s: &str) -> Vec<(char, bool, bool)> {
                 'u' => under = !under,
                 'o' => over = !over,
                 d if d.is_ascii_digit() => {
-                    let digits: String = chars.iter().skip(i + 2).take(3).take_while(|c| c.is_ascii_digit()).collect();
+                    let digits: String = chars
+                        .iter()
+                        .skip(i + 2)
+                        .take(3)
+                        .take_while(|c| c.is_ascii_digit())
+                        .collect();
                     let n: u32 = digits.parse().unwrap_or(32);
                     out.push((char::from_u32(n).unwrap_or('?'), under, over));
                     i += 2 + digits.len();
@@ -178,7 +183,11 @@ pub fn layout_mtext(text: &str, params: &MTextParams) -> MTextLayout {
 
     // Word wrap if column width is positive
     let mut wrapped_lines = Vec::new();
-    let col_w = if params.width > 0.0 { params.width } else { f64::INFINITY };
+    let col_w = if params.width > 0.0 {
+        params.width
+    } else {
+        f64::INFINITY
+    };
 
     for line in raw_lines {
         if line.is_empty() {
@@ -195,7 +204,10 @@ pub fn layout_mtext(text: &str, params: &MTextParams) -> MTextLayout {
         let mut cur_w = 0.0;
 
         for word in words {
-            let word_w: f64 = word.chars().map(|c| char_advance(c) * params.height * params.width_factor).sum();
+            let word_w: f64 = word
+                .chars()
+                .map(|c| char_advance(c) * params.height * params.width_factor)
+                .sum();
             let space_w = char_advance(' ') * params.height * params.width_factor;
 
             if cur.is_empty() {
@@ -230,19 +242,23 @@ pub fn layout_mtext(text: &str, params: &MTextParams) -> MTextLayout {
         line_layouts.push((l.clone(), sl));
     }
 
-    let box_w = if params.width > 0.0 { params.width } else { max_w };
+    let box_w = if params.width > 0.0 {
+        params.width
+    } else {
+        max_w
+    };
 
     // Compute attachment offset relative to params.insert
     let (ox, oy) = match params.attach {
-        1 => (0.0, 0.0),                     // TL
-        2 => (-box_w * 0.5, 0.0),             // TC
-        3 => (-box_w, 0.0),                  // TR
-        4 => (0.0, total_h * 0.5),           // ML
-        5 => (-box_w * 0.5, total_h * 0.5),   // MC
-        6 => (-box_w, total_h * 0.5),        // MR
-        7 => (0.0, total_h),                 // BL
-        8 => (-box_w * 0.5, total_h),         // BC
-        9 => (-box_w, total_h),              // BR
+        1 => (0.0, 0.0),                    // TL
+        2 => (-box_w * 0.5, 0.0),           // TC
+        3 => (-box_w, 0.0),                 // TR
+        4 => (0.0, total_h * 0.5),          // ML
+        5 => (-box_w * 0.5, total_h * 0.5), // MC
+        6 => (-box_w, total_h * 0.5),       // MR
+        7 => (0.0, total_h),                // BL
+        8 => (-box_w * 0.5, total_h),       // BC
+        9 => (-box_w, total_h),             // BR
         _ => (0.0, 0.0),
     };
 
@@ -266,10 +282,18 @@ pub fn layout_mtext(text: &str, params: &MTextParams) -> MTextLayout {
                     // Apply rotation around params.insert
                     let rot_p = Vec2::new(lx, ly).rotate(params.rotation);
                     let final_p = params.insert + rot_p;
-                    if final_p.x < min_x { min_x = final_p.x; }
-                    if final_p.x > max_x { max_x = final_p.x; }
-                    if final_p.y < min_y { min_y = final_p.y; }
-                    if final_p.y > max_y { max_y = final_p.y; }
+                    if final_p.x < min_x {
+                        min_x = final_p.x;
+                    }
+                    if final_p.x > max_x {
+                        max_x = final_p.x;
+                    }
+                    if final_p.y < min_y {
+                        min_y = final_p.y;
+                    }
+                    if final_p.y > max_y {
+                        max_y = final_p.y;
+                    }
                     final_p
                 })
                 .collect();

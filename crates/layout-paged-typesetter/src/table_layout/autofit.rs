@@ -23,14 +23,24 @@ pub fn autofit_widths(table: &TableData, available_width: Option<f32>, font_size
         // Expand proportionally beyond max
         let excess = target - total_max;
         let n = bounds.len() as f32;
-        bounds.into_iter().map(|(_, max)| max + excess / n).collect()
+        bounds
+            .into_iter()
+            .map(|(_, max)| max + excess / n)
+            .collect()
     } else if target <= total_min {
         // Squeeze down to min widths proportionally
-        let ratio = if total_min > 0.0 { target / total_min } else { 1.0 };
+        let ratio = if total_min > 0.0 {
+            target / total_min
+        } else {
+            1.0
+        };
         bounds.into_iter().map(|(min, _)| min * ratio).collect()
     } else {
         // Interpolate between min and max
         let fraction = (target - total_min) / (total_max - total_min);
-        bounds.into_iter().map(|(min, max)| min + (max - min) * fraction).collect()
+        bounds
+            .into_iter()
+            .map(|(min, max)| min + (max - min) * fraction)
+            .collect()
     }
 }

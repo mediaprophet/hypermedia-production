@@ -157,20 +157,35 @@ pub fn paint_stroke(
         let uv = pt.uv;
         let radius = settings.size * 0.5 * pt.pressure.clamp(0.1, 1.0);
 
-        let pixel_dist = ((uv.x - last_uv.x) * image.width as f32).hypot((uv.y - last_uv.y) * image.height as f32);
+        let pixel_dist = ((uv.x - last_uv.x) * image.width as f32)
+            .hypot((uv.y - last_uv.y) * image.height as f32);
         dist_accum += pixel_dist;
 
         if dist_accum >= step || points.len() == 1 {
             match tool {
                 ToolKind::Brush => {
-                    apply_dab(image, uv, radius, settings.hardness, settings.color, settings.opacity);
+                    apply_dab(
+                        image,
+                        uv,
+                        radius,
+                        settings.hardness,
+                        settings.color,
+                        settings.opacity,
+                    );
                 }
                 ToolKind::Eraser => {
                     apply_eraser_dab(image, uv, radius, settings.hardness, settings.opacity);
                 }
                 ToolKind::Smudge | ToolKind::Clone | ToolKind::Polyfill => {
                     // Core fallback
-                    apply_dab(image, uv, radius, settings.hardness, settings.color, settings.opacity);
+                    apply_dab(
+                        image,
+                        uv,
+                        radius,
+                        settings.hardness,
+                        settings.color,
+                        settings.opacity,
+                    );
                 }
             }
             dist_accum = 0.0;
@@ -180,11 +195,7 @@ pub fn paint_stroke(
 }
 
 /// Fills a connected UV island or polygon bounding region with constant color.
-pub fn polyfill(
-    image: &mut RasterImage,
-    triangle_uvs: &[Vec2; 3],
-    color: [f32; 4],
-) {
+pub fn polyfill(image: &mut RasterImage, triangle_uvs: &[Vec2; 3], color: [f32; 4]) {
     let (w, h) = (image.width as f32, image.height as f32);
     let p0 = Vec2::new(triangle_uvs[0].x * w, triangle_uvs[0].y * h);
     let p1 = Vec2::new(triangle_uvs[1].x * w, triangle_uvs[1].y * h);

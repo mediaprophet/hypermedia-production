@@ -1,7 +1,7 @@
 //! Tokenizer for spreadsheet formulas.
 
-use std::fmt;
 use crate::core::value::CellError;
+use std::fmt;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tok {
@@ -62,7 +62,11 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
         let start = pos_of(i);
         let Some(c) = ch(i) else { break };
         let push = |out: &mut Vec<Token>, tok: Tok, end_i: usize| {
-            out.push(Token { tok, start, end: pos_of(end_i) });
+            out.push(Token {
+                tok,
+                start,
+                end: pos_of(end_i),
+            });
         };
 
         match c {
@@ -79,7 +83,12 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                 let mut j = i + 1;
                 loop {
                     match ch(j) {
-                        None => return Err(LexError { msg: "unterminated string".into(), pos: start }),
+                        None => {
+                            return Err(LexError {
+                                msg: "unterminated string".into(),
+                                pos: start,
+                            });
+                        }
                         Some('"') if ch(j + 1) == Some('"') => {
                             s.push('"');
                             j += 2;
@@ -102,7 +111,12 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                 let mut j = i + 1;
                 loop {
                     match ch(j) {
-                        None => return Err(LexError { msg: "unterminated quoted sheet name".into(), pos: start }),
+                        None => {
+                            return Err(LexError {
+                                msg: "unterminated quoted sheet name".into(),
+                                pos: start,
+                            });
+                        }
                         Some('\'') if ch(j + 1) == Some('\'') => {
                             s.push('\'');
                             j += 2;
@@ -126,7 +140,10 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                     }
                     i = j;
                 } else {
-                    return Err(LexError { msg: "expected '!' after quoted sheet name".into(), pos: pos_of(j) });
+                    return Err(LexError {
+                        msg: "expected '!' after quoted sheet name".into(),
+                        pos: pos_of(j),
+                    });
                 }
             }
             '[' => {
@@ -135,10 +152,15 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                 let mut s = String::new();
                 while j < n && depth > 0 {
                     match ch(j) {
-                        Some('[') => { depth += 1; s.push('['); }
+                        Some('[') => {
+                            depth += 1;
+                            s.push('[');
+                        }
                         Some(']') => {
                             depth -= 1;
-                            if depth > 0 { s.push(']'); }
+                            if depth > 0 {
+                                s.push(']');
+                            }
                         }
                         Some(x) => s.push(x),
                         None => break,
@@ -146,31 +168,79 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                     j += 1;
                 }
                 if depth > 0 {
-                    return Err(LexError { msg: "unterminated table reference [...]".into(), pos: start });
+                    return Err(LexError {
+                        msg: "unterminated table reference [...]".into(),
+                        pos: start,
+                    });
                 }
                 push(&mut out, Tok::Struct(s), j);
                 i = j;
             }
-            '(' => { push(&mut out, Tok::LParen, i + 1); i += 1; }
-            ')' => { push(&mut out, Tok::RParen, i + 1); i += 1; }
-            '{' => { push(&mut out, Tok::LBrace, i + 1); i += 1; }
-            '}' => { push(&mut out, Tok::RBrace, i + 1); i += 1; }
-            ',' => { push(&mut out, Tok::Comma, i + 1); i += 1; }
-            ';' => { push(&mut out, Tok::Semicolon, i + 1); i += 1; }
-            ':' => { push(&mut out, Tok::Colon, i + 1); i += 1; }
-            '+' => { push(&mut out, Tok::Op("+"), i + 1); i += 1; }
-            '-' => { push(&mut out, Tok::Op("-"), i + 1); i += 1; }
-            '*' => { push(&mut out, Tok::Op("*"), i + 1); i += 1; }
-            '/' => { push(&mut out, Tok::Op("/"), i + 1); i += 1; }
-            '^' => { push(&mut out, Tok::Op("^"), i + 1); i += 1; }
-            '&' => { push(&mut out, Tok::Op("&"), i + 1); i += 1; }
-            '%' => { push(&mut out, Tok::Op("%"), i + 1); i += 1; }
+            '(' => {
+                push(&mut out, Tok::LParen, i + 1);
+                i += 1;
+            }
+            ')' => {
+                push(&mut out, Tok::RParen, i + 1);
+                i += 1;
+            }
+            '{' => {
+                push(&mut out, Tok::LBrace, i + 1);
+                i += 1;
+            }
+            '}' => {
+                push(&mut out, Tok::RBrace, i + 1);
+                i += 1;
+            }
+            ',' => {
+                push(&mut out, Tok::Comma, i + 1);
+                i += 1;
+            }
+            ';' => {
+                push(&mut out, Tok::Semicolon, i + 1);
+                i += 1;
+            }
+            ':' => {
+                push(&mut out, Tok::Colon, i + 1);
+                i += 1;
+            }
+            '+' => {
+                push(&mut out, Tok::Op("+"), i + 1);
+                i += 1;
+            }
+            '-' => {
+                push(&mut out, Tok::Op("-"), i + 1);
+                i += 1;
+            }
+            '*' => {
+                push(&mut out, Tok::Op("*"), i + 1);
+                i += 1;
+            }
+            '/' => {
+                push(&mut out, Tok::Op("/"), i + 1);
+                i += 1;
+            }
+            '^' => {
+                push(&mut out, Tok::Op("^"), i + 1);
+                i += 1;
+            }
+            '&' => {
+                push(&mut out, Tok::Op("&"), i + 1);
+                i += 1;
+            }
+            '%' => {
+                push(&mut out, Tok::Op("%"), i + 1);
+                i += 1;
+            }
             '#' => {
                 let mut j = i + 1;
-                while matches!(ch(j), Some(c) if c.is_ascii_alphanumeric() || c == '/' || c == '?' || c == '!') {
+                while matches!(ch(j), Some(c) if c.is_ascii_alphanumeric() || c == '/' || c == '?' || c == '!')
+                {
                     let is_term = matches!(ch(j), Some('?' | '!'));
                     j += 1;
-                    if is_term { break; }
+                    if is_term {
+                        break;
+                    }
                 }
                 let slice = &src[start..pos_of(j)];
                 if let Some(err) = CellError::parse(slice) {
@@ -181,8 +251,14 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                     i += 1;
                 }
             }
-            '@' => { push(&mut out, Tok::Op("@"), i + 1); i += 1; }
-            '=' => { push(&mut out, Tok::Op("="), i + 1); i += 1; }
+            '@' => {
+                push(&mut out, Tok::Op("@"), i + 1);
+                i += 1;
+            }
+            '=' => {
+                push(&mut out, Tok::Op("="), i + 1);
+                i += 1;
+            }
             '<' => {
                 if ch(i + 1) == Some('>') {
                     push(&mut out, Tok::Op("<>"), i + 2);
@@ -232,7 +308,10 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                     push(&mut out, Tok::Number(n), j);
                     i = j;
                 } else {
-                    return Err(LexError { msg: "invalid number".into(), pos: start });
+                    return Err(LexError {
+                        msg: "invalid number".into(),
+                        pos: start,
+                    });
                 }
             }
             _ if is_word_char(c) => {
@@ -261,10 +340,17 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexError> {
                 }
             }
             _ => {
-                return Err(LexError { msg: format!("unexpected character '{c}'"), pos: start });
+                return Err(LexError {
+                    msg: format!("unexpected character '{c}'"),
+                    pos: start,
+                });
             }
         }
     }
-    out.push(Token { tok: Tok::Eof, start: src.len(), end: src.len() });
+    out.push(Token {
+        tok: Tok::Eof,
+        start: src.len(),
+        end: src.len(),
+    });
     Ok(out)
 }

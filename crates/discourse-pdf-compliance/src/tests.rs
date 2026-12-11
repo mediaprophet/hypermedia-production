@@ -7,19 +7,15 @@ use super::a11y::{
     AccessibleList, AccessibleTable, Rule, Status, check_accessibility, generate_html_report,
 };
 use super::forms::{
-    AcroForm, AcroFormField, CalcOp, CalculateRule, FormatRule, ValidateRule,
-    execute_calculation, export_xfdf, flatten_form, format_field, import_xfdf, validate_field,
+    AcroForm, AcroFormField, CalcOp, CalculateRule, FormatRule, ValidateRule, execute_calculation,
+    export_xfdf, flatten_form, format_field, import_xfdf, validate_field,
 };
-use super::preflight::{
-    PreflightSnapshot, StandardProfile, evaluate_preflight,
-};
+use super::preflight::{PreflightSnapshot, StandardProfile, evaluate_preflight};
 use super::redact::{
     HiddenCategory, SanitizeManifest, apply_semantic_redaction, luhn_check, sanitize_document,
     scan_all_pii, verify_zero_residue,
 };
-use super::sign::{
-    ByteRange, TimestampToken, verify_pades_byte_range, verify_rfc3161_timestamp,
-};
+use super::sign::{ByteRange, TimestampToken, verify_pades_byte_range, verify_rfc3161_timestamp};
 
 #[test]
 fn test_a11y_32_rules_and_report() {
@@ -66,8 +62,14 @@ fn test_a11y_32_rules_and_report() {
             items_have_lbl_lbody: true,
         }],
         headings: vec![
-            AccessibleHeading { level: 1, text: "Chapter 1".into() },
-            AccessibleHeading { level: 2, text: "Section 1.1".into() },
+            AccessibleHeading {
+                level: 1,
+                text: "Chapter 1".into(),
+            },
+            AccessibleHeading {
+                level: 2,
+                text: "Section 1.1".into(),
+            },
         ],
     };
 
@@ -84,7 +86,8 @@ fn test_a11y_32_rules_and_report() {
 
 #[test]
 fn test_redaction_pii_and_zero_residue() {
-    let sample = "Contact: john.doe@example.org, SSN: 123-45-6789, Tax: 12-3456789, Phone: +1 555 123 4567";
+    let sample =
+        "Contact: john.doe@example.org, SSN: 123-45-6789, Tax: 12-3456789, Phone: +1 555 123 4567";
     let matches = scan_all_pii(sample);
     assert!(matches.iter().any(|m| m.text == "john.doe@example.org"));
     assert!(matches.iter().any(|m| m.text == "123-45-6789"));
@@ -174,12 +177,36 @@ fn test_forms_validation_flattening_and_xfdf() {
     assert!((total_calc - 102.50).abs() < 1e-6);
 
     // Number formatting
-    let formatted = format_field("102.5", &FormatRule::Number { decimals: 2, currency_prefix: "$".into() });
+    let formatted = format_field(
+        "102.5",
+        &FormatRule::Number {
+            decimals: 2,
+            currency_prefix: "$".into(),
+        },
+    );
     assert_eq!(formatted, "$102.50");
 
     // Range validation
-    assert!(validate_field("50", &ValidateRule::Range { min: Some(10.0), max: Some(100.0) }).is_ok());
-    assert!(validate_field("5", &ValidateRule::Range { min: Some(10.0), max: Some(100.0) }).is_err());
+    assert!(
+        validate_field(
+            "50",
+            &ValidateRule::Range {
+                min: Some(10.0),
+                max: Some(100.0)
+            }
+        )
+        .is_ok()
+    );
+    assert!(
+        validate_field(
+            "5",
+            &ValidateRule::Range {
+                min: Some(10.0),
+                max: Some(100.0)
+            }
+        )
+        .is_err()
+    );
 
     // Export XFDF
     let xfdf = export_xfdf(&form);
@@ -188,7 +215,9 @@ fn test_forms_validation_flattening_and_xfdf() {
 
     // Import XFDF into fresh form
     let mut fresh_form = AcroForm::default();
-    fresh_form.fields.push(AcroFormField::new_text("Quantity", 0, [0.0; 4]));
+    fresh_form
+        .fields
+        .push(AcroFormField::new_text("Quantity", 0, [0.0; 4]));
     let imported_count = import_xfdf(&mut fresh_form, &xfdf).expect("import xfdf");
     assert_eq!(imported_count, 1);
     assert_eq!(fresh_form.field("Quantity").unwrap().value, "5");
@@ -231,5 +260,10 @@ fn test_preflight_pdfa_and_pdfx() {
     };
     let rep_x = evaluate_preflight(&bad_pdfx_snapshot, StandardProfile::PdfX1a);
     assert!(!rep_x.compliant);
-    assert!(rep_x.issues.iter().any(|i| i.message.contains("PDF/X-1a restricts color spaces")));
+    assert!(
+        rep_x
+            .issues
+            .iter()
+            .any(|i| i.message.contains("PDF/X-1a restricts color spaces"))
+    );
 }

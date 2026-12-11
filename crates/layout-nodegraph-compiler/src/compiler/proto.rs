@@ -2,8 +2,8 @@
 
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
 use super::node::{NodeId, TaggedValue};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ConstructionArgs {
@@ -39,10 +39,16 @@ impl ProtoNetwork {
     }
 
     pub fn node(&self, id: NodeId) -> Option<&ProtoNode> {
-        self.nodes.iter().find(|(nid, _)| *nid == id).map(|(_, n)| n)
+        self.nodes
+            .iter()
+            .find(|(nid, _)| *nid == id)
+            .map(|(_, n)| n)
     }
 
     pub fn node_mut(&mut self, id: NodeId) -> Option<&mut ProtoNode> {
-        self.nodes.iter_mut().find(|(nid, _)| *nid == id).map(|(_, n)| n)
+        self.nodes
+            .iter_mut()
+            .find(|(nid, _)| *nid == id)
+            .map(|(_, n)| n)
     }
 }

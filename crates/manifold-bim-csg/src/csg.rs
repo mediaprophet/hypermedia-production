@@ -58,7 +58,8 @@ impl Default for Meter {
     }
 }
 
-const TOO_MUCH: &str = "solid operation exceeded budget: simplify geometry or reduce triangle count";
+const TOO_MUCH: &str =
+    "solid operation exceeded budget: simplify geometry or reduce triangle count";
 
 impl Meter {
     pub fn new(work: u64, splits: u64) -> Self {
@@ -129,20 +130,19 @@ enum Side {
 }
 
 fn divide(n: P3, w: f64, p: Poly) -> Side {
-    let kinds: Vec<i8> = p
-        .v
-        .iter()
-        .map(|c| {
-            let d = dot(n, *c) - w;
-            if d > EPS {
-                1
-            } else if d < -EPS {
-                -1
-            } else {
-                0
-            }
-        })
-        .collect();
+    let kinds: Vec<i8> =
+        p.v.iter()
+            .map(|c| {
+                let d = dot(n, *c) - w;
+                if d > EPS {
+                    1
+                } else if d < -EPS {
+                    -1
+                } else {
+                    0
+                }
+            })
+            .collect();
 
     match (kinds.contains(&1), kinds.contains(&-1)) {
         (false, false) => {
@@ -316,7 +316,10 @@ impl Bsp {
     }
 
     pub fn polygons(&self) -> Vec<Poly> {
-        self.nodes.iter().flat_map(|n| n.polys.iter().cloned()).collect()
+        self.nodes
+            .iter()
+            .flat_map(|n| n.polys.iter().cloned())
+            .collect()
     }
 }
 
@@ -340,7 +343,9 @@ pub fn subtract(
 ) -> Result<Vec<[P3; 3]>, String> {
     for (what, n) in [("the form cut", solid.len()), ("the void", void.len())] {
         if n > MAX_TRIANGLES {
-            return Err(format!("{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"));
+            return Err(format!(
+                "{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"
+            ));
         }
     }
     let ((lo_s, hi_s), (lo_v, hi_v)) = (bounds(solid), bounds(void));
@@ -367,7 +372,9 @@ pub fn union(
 ) -> Result<Vec<[P3; 3]>, String> {
     for (what, n) in [("solid A", solid_a.len()), ("solid B", solid_b.len())] {
         if n > MAX_TRIANGLES {
-            return Err(format!("{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"));
+            return Err(format!(
+                "{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"
+            ));
         }
     }
     let (mut a, mut b) = (Bsp::of(solid_a, meter)?, Bsp::of(solid_b, meter)?);
@@ -388,7 +395,9 @@ pub fn intersect(
 ) -> Result<Vec<[P3; 3]>, String> {
     for (what, n) in [("solid A", solid_a.len()), ("solid B", solid_b.len())] {
         if n > MAX_TRIANGLES {
-            return Err(format!("{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"));
+            return Err(format!(
+                "{what} has {n} triangles; cannot exceed {MAX_TRIANGLES}"
+            ));
         }
     }
     let ((lo_a, hi_a), (lo_b, hi_b)) = (bounds(solid_a), bounds(solid_b));
@@ -408,7 +417,9 @@ pub fn intersect(
 
 /// Signed volume of a closed triangle mesh.
 pub fn volume(tris: &[[P3; 3]]) -> f64 {
-    tris.iter().map(|[a, b, c]| dot(*a, cross(*b, *c)) / 6.0).sum()
+    tris.iter()
+        .map(|[a, b, c]| dot(*a, cross(*b, *c)) / 6.0)
+        .sum()
 }
 
 /// Surface area of a triangle mesh.
@@ -426,7 +437,9 @@ mod tests {
     use super::*;
 
     pub fn cuboid(lo: P3, hi: P3) -> Vec<[P3; 3]> {
-        let v = |x: usize, y: usize, z: usize| [[lo[0], hi[0]][x], [lo[1], hi[1]][y], [lo[2], hi[2]][z]];
+        let v = |x: usize, y: usize, z: usize| {
+            [[lo[0], hi[0]][x], [lo[1], hi[1]][y], [lo[2], hi[2]][z]]
+        };
         [
             [v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)],
             [v(0, 0, 0), v(0, 1, 0), v(1, 1, 0), v(1, 0, 0)],
@@ -458,7 +471,10 @@ mod tests {
 
         let inter = intersect(&box_a, &box_b, &mut meter).unwrap();
         let v_inter = volume(&inter);
-        assert!((v_inter - 500_000.0).abs() < 1e-3, "intersect volume was {v_inter}");
+        assert!(
+            (v_inter - 500_000.0).abs() < 1e-3,
+            "intersect volume was {v_inter}"
+        );
 
         let mut meter2 = Meter::default();
         let u = union(&box_a, &box_b, &mut meter2).unwrap();

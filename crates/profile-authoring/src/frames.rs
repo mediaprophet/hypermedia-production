@@ -46,7 +46,10 @@ pub(crate) fn record(world: &Mat4, id: u64) -> Result<GpuInstanceRecord, Authori
     Ok(record)
 }
 
-pub(crate) fn normal(record: &GpuInstanceRecord, value: [f32; 3]) -> Result<[f32; 3], AuthoringError> {
+pub(crate) fn normal(
+    record: &GpuInstanceRecord,
+    value: [f32; 3],
+) -> Result<[f32; 3], AuthoringError> {
     if value.iter().any(|v| !v.is_finite()) {
         return Err(AuthoringError::Invalid("authored normal is nonfinite"));
     }

@@ -52,7 +52,9 @@ impl Parser {
                 self.next();
                 Ok(Stmt::Return)
             }
-            Tok::Ident(name) if self.pos + 1 < self.toks.len() && self.toks[self.pos + 1] == Tok::Eq => {
+            Tok::Ident(name)
+                if self.pos + 1 < self.toks.len() && self.toks[self.pos + 1] == Tok::Eq =>
+            {
                 let name = name.clone();
                 self.next(); // name
                 self.next(); // =
@@ -129,10 +131,18 @@ impl Parser {
         self.next(); // 'for'
         let var = match self.next() {
             Tok::Ident(id) => id,
-            _ => return Err(LangError { message: "expected loop variable".into(), line: 0 }),
+            _ => {
+                return Err(LangError {
+                    message: "expected loop variable".into(),
+                    line: 0,
+                });
+            }
         };
         if self.next() != Tok::Eq {
-            return Err(LangError { message: "expected '=' in for loop".into(), line: 0 });
+            return Err(LangError {
+                message: "expected '=' in for loop".into(),
+                line: 0,
+            });
         }
         let iter = self.expression()?;
         self.skip_newlines_and_semicolons();
@@ -223,7 +233,11 @@ impl Parser {
             if self.peek() == &Tok::Colon {
                 self.next();
                 let end = self.parse_add_sub()?;
-                Ok(Expr::Range(Box::new(left), Some(Box::new(mid_or_end)), Box::new(end)))
+                Ok(Expr::Range(
+                    Box::new(left),
+                    Some(Box::new(mid_or_end)),
+                    Box::new(end),
+                ))
             } else {
                 Ok(Expr::Range(Box::new(left), None, Box::new(mid_or_end)))
             }
@@ -247,7 +261,10 @@ impl Parser {
 
     fn parse_mul_div(&mut self) -> Result<Expr, LangError> {
         let mut left = self.parse_power()?;
-        while matches!(self.peek(), Tok::Star | Tok::Slash | Tok::DotStar | Tok::DotSlash) {
+        while matches!(
+            self.peek(),
+            Tok::Star | Tok::Slash | Tok::DotStar | Tok::DotSlash
+        ) {
             let op = match self.next() {
                 Tok::Star => BinOp::Mul,
                 Tok::Slash => BinOp::Div,
@@ -313,7 +330,10 @@ impl Parser {
                         }
                     }
                     if self.next() != Tok::RParen {
-                        return Err(LangError { message: "expected ')'".into(), line: 0 });
+                        return Err(LangError {
+                            message: "expected ')'".into(),
+                            line: 0,
+                        });
                     }
                     Ok(Expr::CallOrIndex(id, args))
                 } else {
@@ -323,7 +343,10 @@ impl Parser {
             Tok::LParen => {
                 let e = self.expression()?;
                 if self.next() != Tok::RParen {
-                    return Err(LangError { message: "expected ')'".into(), line: 0 });
+                    return Err(LangError {
+                        message: "expected ')'".into(),
+                        line: 0,
+                    });
                 }
                 Ok(e)
             }
@@ -356,7 +379,10 @@ impl Parser {
         }
 
         if self.next() != Tok::RBracket {
-            return Err(LangError { message: "expected ']' in matrix literal".into(), line: 0 });
+            return Err(LangError {
+                message: "expected ']' in matrix literal".into(),
+                line: 0,
+            });
         }
         if !current_row.is_empty() {
             rows.push(current_row);

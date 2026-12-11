@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use super::cse::{cse_deduplicate, prune_dead_nodes};
 use super::flatten::flatten_network;
 use super::node::{NodeId, NodeImplementation, NodeInput, NodeNetwork, TaggedValue};
-use super::proto::{ConstructionArgs, ProtoNode, ProtoNetwork};
+use super::proto::{ConstructionArgs, ProtoNetwork, ProtoNode};
 
 #[derive(Clone, Debug, Default)]
 pub struct CompilerOptions {
@@ -44,7 +44,9 @@ impl NodeGraphCompiler {
     }
 
     pub fn compile(&self, mut network: NodeNetwork) -> Result<ProtoNetwork, String> {
-        let output_id = network.output_node_id().ok_or("Node graph has no export or output node")?;
+        let output_id = network
+            .output_node_id()
+            .ok_or("Node graph has no export or output node")?;
 
         // 1. Inlining of composite subnetworks
         if self.options.enable_inlining {
@@ -96,11 +98,14 @@ impl NodeGraphCompiler {
                 ConstructionArgs::Value(val_arg)
             };
 
-            proto.add_node(id, ProtoNode {
-                identifier: ident,
-                construction_args: construction,
-                input_args: node_deps,
-            });
+            proto.add_node(
+                id,
+                ProtoNode {
+                    identifier: ident,
+                    construction_args: construction,
+                    input_args: node_deps,
+                },
+            );
         }
 
         Ok(proto)

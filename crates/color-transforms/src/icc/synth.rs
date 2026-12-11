@@ -75,9 +75,21 @@ pub fn synth_cmyk(p: &CmykParams) -> Profile {
         let b = (0.0557 * xyz[0] - 0.2040 * xyz[1] + 1.0570 * xyz[2]).clamp(0.0, 1.0);
 
         let mut k = 1.0 - r.max(g).max(b);
-        let c = if k < 1.0 { (1.0 - r - k) / (1.0 - k) } else { 0.0 };
-        let m = if k < 1.0 { (1.0 - g - k) / (1.0 - k) } else { 0.0 };
-        let y = if k < 1.0 { (1.0 - b - k) / (1.0 - k) } else { 0.0 };
+        let c = if k < 1.0 {
+            (1.0 - r - k) / (1.0 - k)
+        } else {
+            0.0
+        };
+        let m = if k < 1.0 {
+            (1.0 - g - k) / (1.0 - k)
+        } else {
+            0.0
+        };
+        let y = if k < 1.0 {
+            (1.0 - b - k) / (1.0 - k)
+        } else {
+            0.0
+        };
         k = k.min(p.k_max);
 
         cmyk[0] = c.clamp(0.0, 1.0) as f32;

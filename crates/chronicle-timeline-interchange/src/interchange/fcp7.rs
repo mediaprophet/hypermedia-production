@@ -92,7 +92,10 @@ pub fn parse_fcp7_xml(xml: &str) -> Result<TimelineSequence, String> {
 
     for marker_node in seq_node.children_named("marker") {
         let comment = marker_node.child_text("comment").unwrap_or("").to_string();
-        let name = marker_node.child_text("name").unwrap_or("Marker").to_string();
+        let name = marker_node
+            .child_text("name")
+            .unwrap_or("Marker")
+            .to_string();
         let in_f: i64 = marker_node
             .child_text("in")
             .and_then(|t| t.parse().ok())
@@ -113,7 +116,10 @@ fn parse_clipitem(node: &XmlNode, rate: FrameRate) -> Option<TimelineClip> {
     let name = node.child_text("name").unwrap_or("Clip").to_string();
     let start_f: i64 = node.child_text("start")?.parse().ok()?;
     let end_f: i64 = node.child_text("end")?.parse().ok()?;
-    let in_f: i64 = node.child_text("in").and_then(|t| t.parse().ok()).unwrap_or(0);
+    let in_f: i64 = node
+        .child_text("in")
+        .and_then(|t| t.parse().ok())
+        .unwrap_or(0);
     let out_f: i64 = node
         .child_text("out")
         .and_then(|t| t.parse().ok())

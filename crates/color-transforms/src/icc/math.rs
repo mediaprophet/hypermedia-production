@@ -72,7 +72,11 @@ pub fn s15f16_round(v: f64) -> f64 {
 
 /// Exact quantized D50 in ICC header fixed-point representation.
 pub fn d50_quantized() -> [f64; 3] {
-    [s15f16_round(D50[0]), s15f16_round(D50[1]), s15f16_round(D50[2])]
+    [
+        s15f16_round(D50[0]),
+        s15f16_round(D50[1]),
+        s15f16_round(D50[2]),
+    ]
 }
 
 /// XYZ (Y = 1) of a chromaticity `(x, y)`.
@@ -122,13 +126,21 @@ const KAPPA: f64 = 24389.0 / 27.0;
 
 #[inline]
 fn lab_f(t: f64) -> f64 {
-    if t > EPS { t.cbrt() } else { (KAPPA * t + 16.0) / 116.0 }
+    if t > EPS {
+        t.cbrt()
+    } else {
+        (KAPPA * t + 16.0) / 116.0
+    }
 }
 
 #[inline]
 fn lab_finv(f: f64) -> f64 {
     let f3 = f * f * f;
-    if f3 > EPS { f3 } else { (116.0 * f - 16.0) / KAPPA }
+    if f3 > EPS {
+        f3
+    } else {
+        (116.0 * f - 16.0) / KAPPA
+    }
 }
 
 /// CIE XYZ → CIE L*a*b* under white point `white`.
@@ -144,7 +156,11 @@ pub fn lab_to_xyz(lab: [f64; 3], white: [f64; 3]) -> [f64; 3] {
     let fy = (lab[0] + 16.0) / 116.0;
     let fx = fy + lab[1] / 500.0;
     let fz = fy - lab[2] / 200.0;
-    [lab_finv(fx) * white[0], lab_finv(fy) * white[1], lab_finv(fz) * white[2]]
+    [
+        lab_finv(fx) * white[0],
+        lab_finv(fy) * white[1],
+        lab_finv(fz) * white[2],
+    ]
 }
 
 /// CIE ΔE*ab (1976) Euclidean color difference.

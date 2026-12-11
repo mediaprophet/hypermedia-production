@@ -213,8 +213,7 @@ pub fn evaluate_vogel_phyllotaxis_and_vernation_zero_heap(
 
         // Fern circinate vernation logarithmic spiral uncoiling behind maturation front s_f
         let logistic_coil = 1.0 / (1.0 + (-(u - sf) / 0.06).exp());
-        prim.coil_curvature =
-            (base_coil_curvature_m_inv / (0.04 + 0.25 * u)) * logistic_coil;
+        prim.coil_curvature = (base_coil_curvature_m_inv / (0.04 + 0.25 * u)) * logistic_coil;
     }
 }
 
@@ -230,9 +229,11 @@ pub fn step_xylem_cavitation_and_wilt(
     for (idx, node) in nodes.iter_mut().enumerate() {
         let psi_soil = soil_psi_mpa.get(idx).copied().unwrap_or(-0.3).min(0.0);
         // Gravity head (-0.0098 MPa/m) + transpiration tension across current hydraulic conductance
-        let k_curr = (node.k_max_kg_s_mpa.max(1e-5) * (1.0 - node.plc_frac.clamp(0.0, 0.99))).max(1e-6);
+        let k_curr =
+            (node.k_max_kg_s_mpa.max(1e-5) * (1.0 - node.plc_frac.clamp(0.0, 0.99))).max(1e-6);
         let vpd_boost = 1.0 + 0.35 * node.vpd_kpa.max(0.0);
-        let psi_x = psi_soil - 0.0098 * node.height_z_m.max(0.0)
+        let psi_x = psi_soil
+            - 0.0098 * node.height_z_m.max(0.0)
             - (node.transpiration_kg_s.max(0.0) * vpd_boost) / k_curr;
         node.psi_xylem_mpa = psi_x.clamp(-15.0, 0.0);
 
@@ -240,8 +241,8 @@ pub fn step_xylem_cavitation_and_wilt(
         if node.psi_xylem_mpa < node.psi_min_hist_mpa {
             node.psi_min_hist_mpa = node.psi_xylem_mpa;
         } else if psi_soil > -0.25 && node.vpd_kpa < 0.5 {
-            node.psi_min_hist_mpa +=
-                (node.psi_xylem_mpa - node.psi_min_hist_mpa) * (node.refill_rate_s_inv * dt).clamp(0.0, 0.2);
+            node.psi_min_hist_mpa += (node.psi_xylem_mpa - node.psi_min_hist_mpa)
+                * (node.refill_rate_s_inv * dt).clamp(0.0, 0.2);
         }
 
         // Pammenter & Vander Willigen (1998) logistic vulnerability curve
@@ -280,8 +281,9 @@ pub fn eval_prospect_leaf_emf_bands(
     let dt = dt_s.max(0.0);
     let stress = stress_factor.clamp(0.0, 1.0);
     // Senescence chlorophyll breakdown and stress anthocyanin synthesis
-    leaf.chl_ug_cm2 = (leaf.chl_ug_cm2 * (-leaf.senescence_rate.max(0.0) * (1.0 + 2.0 * stress) * dt).exp())
-        .clamp(0.0, 100.0);
+    leaf.chl_ug_cm2 = (leaf.chl_ug_cm2
+        * (-leaf.senescence_rate.max(0.0) * (1.0 + 2.0 * stress) * dt).exp())
+    .clamp(0.0, 100.0);
     leaf.ant_ug_cm2 = (leaf.ant_ug_cm2 + 0.05 * stress * dt).clamp(0.0, 35.0);
 
     let n_meso = leaf.structure_n.clamp(1.0, 4.0);
@@ -303,7 +305,8 @@ pub fn eval_prospect_leaf_emf_bands(
             (k_chl[i] * chl + k_car[i] * car + k_ant[i] * ant + k_w[i] * cw + k_m[i] * cm) / n_meso;
         let tau_single = (-k_plate).exp().clamp(0.01, 0.98);
         // Plate multiple scattering across N_meso layers
-        let refl = (0.52 * (1.0 - (-0.45 * n_meso).exp()) * tau_single.powf(0.65)).clamp(0.02, 0.65);
+        let refl =
+            (0.52 * (1.0 - (-0.45 * n_meso).exp()) * tau_single.powf(0.65)).clamp(0.02, 0.65);
         let trans = ((1.0 - refl) * tau_single.powf(n_meso * 0.8)).clamp(0.005, 0.60);
         out_six_band_refl[i] = refl;
         out_six_band_trans[i] = trans;
@@ -367,7 +370,13 @@ mod tests {
         let mut r_senescent = [0.0f32; 6];
         let mut t_senescent = [0.0f32; 6];
         eval_prospect_leaf_emf_bands(&mut leaf, 1.0, 12.0, &mut r_senescent, &mut t_senescent);
-        assert!(leaf.red_edge_nm < re_healthy - 15.0, "senescence must shift red-edge blueward");
-        assert!(r_senescent[3] > r_healthy[3], "chlorophyll loss must increase red reflectance");
+        assert!(
+            leaf.red_edge_nm < re_healthy - 15.0,
+            "senescence must shift red-edge blueward"
+        );
+        assert!(
+            r_senescent[3] > r_healthy[3],
+            "chlorophyll loss must increase red reflectance"
+        );
     }
 }

@@ -94,7 +94,11 @@ pub fn trace_mask(mask: &[bool], w: usize, h: usize) -> Vec<Component> {
     let vw = w + 1;
     let mut dirs = vec![0u8; vw * (h + 1)];
     let inside = |x: isize, y: isize| {
-        x >= 0 && y >= 0 && (x as usize) < w && (y as usize) < h && mask[y as usize * w + x as usize]
+        x >= 0
+            && y >= 0
+            && (x as usize) < w
+            && (y as usize) < h
+            && mask[y as usize * w + x as usize]
     };
     for y in 0..h {
         for x in 0..w {

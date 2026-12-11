@@ -5,7 +5,7 @@
 use kurbo::Rect;
 use serde::{Deserialize, Serialize};
 
-use crate::layout::{layout_area_text, AreaTextOptions};
+use crate::layout::{AreaTextOptions, layout_area_text};
 
 /// A run of text within a story.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

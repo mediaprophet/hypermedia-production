@@ -57,9 +57,21 @@ impl<'a> Ctx<'a> {
 pub fn compatible(slide: PhType, other: PhType) -> bool {
     match slide {
         PhType::Title | PhType::CtrTitle => matches!(other, PhType::Title | PhType::CtrTitle),
-        PhType::SubTitle | PhType::Body | PhType::Obj | PhType::Chart | PhType::Table | PhType::Media | PhType::Picture => {
-            !matches!(other, PhType::Title | PhType::CtrTitle | PhType::Date | PhType::Footer | PhType::SlideNum | PhType::Header)
-        }
+        PhType::SubTitle
+        | PhType::Body
+        | PhType::Obj
+        | PhType::Chart
+        | PhType::Table
+        | PhType::Media
+        | PhType::Picture => !matches!(
+            other,
+            PhType::Title
+                | PhType::CtrTitle
+                | PhType::Date
+                | PhType::Footer
+                | PhType::SlideNum
+                | PhType::Header
+        ),
         k => k == other,
     }
 }
@@ -68,7 +80,8 @@ pub fn find_ph<'s>(shapes: &'s [Shape], shape: &Shape, by_idx: bool) -> Option<&
     let ph = shape.ph.as_ref()?;
     if by_idx && ph.idx != 0 {
         if let Some(s) = shapes.iter().find(|s| {
-            s.ph.as_ref().is_some_and(|p| p.idx == ph.idx && compatible(ph.kind, p.kind))
+            s.ph.as_ref()
+                .is_some_and(|p| p.idx == ph.idx && compatible(ph.kind, p.kind))
         }) {
             return Some(s);
         }
@@ -76,9 +89,22 @@ pub fn find_ph<'s>(shapes: &'s [Shape], shape: &Shape, by_idx: bool) -> Option<&
     // Same type first, then compatible
     shapes
         .iter()
-        .find(|s| s.ph.as_ref().is_some_and(|p| p.kind == ph.kind && (!by_idx || ph.idx == 0 || p.idx == ph.idx || ph.kind.is_title())))
-        .or_else(|| shapes.iter().find(|s| s.ph.as_ref().is_some_and(|p| p.kind == ph.kind)))
-        .or_else(|| shapes.iter().find(|s| s.ph.as_ref().is_some_and(|p| compatible(ph.kind, p.kind))))
+        .find(|s| {
+            s.ph.as_ref().is_some_and(|p| {
+                p.kind == ph.kind
+                    && (!by_idx || ph.idx == 0 || p.idx == ph.idx || ph.kind.is_title())
+            })
+        })
+        .or_else(|| {
+            shapes
+                .iter()
+                .find(|s| s.ph.as_ref().is_some_and(|p| p.kind == ph.kind))
+        })
+        .or_else(|| {
+            shapes
+                .iter()
+                .find(|s| s.ph.as_ref().is_some_and(|p| compatible(ph.kind, p.kind)))
+        })
 }
 
 pub fn master_ph(master: &Master, kind: PhType) -> Option<&Shape> {
@@ -92,7 +118,9 @@ pub fn master_ph(master: &Master, kind: PhType) -> Option<&Shape> {
 
 /// Layout and master placeholders a shape inherits from.
 pub fn parents<'a>(ctx: &Ctx<'a>, shape: &Shape) -> (Option<&'a Shape>, Option<&'a Shape>) {
-    let Some(ph) = shape.ph.as_ref() else { return (None, None) };
+    let Some(ph) = shape.ph.as_ref() else {
+        return (None, None);
+    };
     match ctx.owner {
         Owner::Slide => {
             let lp = ctx.layout.and_then(|l| find_ph(&l.shapes, shape, true));

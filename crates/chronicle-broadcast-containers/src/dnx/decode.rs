@@ -5,9 +5,7 @@ use crate::dnx::dct::idct8x8;
 use crate::dnx::header::{
     ChromaFormat, ColorVolume, FieldCode, FrameHeader, SCAN_INDEX_OFFSET, parse_frame_header,
 };
-use crate::dnx::tables::{
-    AMP_EOB, AMP_FINDEX, AMP_FRUN, CidInfo, VlcSet, ZIGZAG, cid_info, vlc,
-};
+use crate::dnx::tables::{AMP_EOB, AMP_FINDEX, AMP_FRUN, CidInfo, VlcSet, ZIGZAG, cid_info, vlc};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Frame {

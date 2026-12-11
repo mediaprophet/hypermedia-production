@@ -70,7 +70,9 @@ impl FilterExpr {
             }
             Self::In { field, values } => {
                 let actual = record.get(field).unwrap_or(&AttributeValue::Null);
-                values.iter().any(|v| compare_values(actual, ComparisonOp::Eq, v))
+                values
+                    .iter()
+                    .any(|v| compare_values(actual, ComparisonOp::Eq, v))
             }
             Self::And(children) => children.iter().all(|c| c.evaluate(record)),
             Self::Or(children) => children.iter().any(|c| c.evaluate(record)),

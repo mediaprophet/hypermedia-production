@@ -51,7 +51,10 @@ fn rdp_slice(pts: &[Point], a: usize, b: usize, tol: f64, keep: &mut [bool]) {
 
 /// The polygon approximating a closed loop of pixel-corner vertices within `tol`.
 pub(crate) fn polygon(loop_pts: &[(i32, i32)], tol: f64) -> Vec<Point> {
-    let raw: Vec<Point> = loop_pts.iter().map(|&(x, y)| Point::new(x as f64, y as f64)).collect();
+    let raw: Vec<Point> = loop_pts
+        .iter()
+        .map(|&(x, y)| Point::new(x as f64, y as f64))
+        .collect();
     if raw.len() < 4 {
         return raw;
     }
@@ -62,7 +65,11 @@ pub(crate) fn polygon(loop_pts: &[(i32, i32)], tol: f64) -> Vec<Point> {
         return pts;
     }
     let far = (1..n)
-        .max_by(|&i, &j| pts[i].distance_squared(pts[0]).total_cmp(&pts[j].distance_squared(pts[0])))
+        .max_by(|&i, &j| {
+            pts[i]
+                .distance_squared(pts[0])
+                .total_cmp(&pts[j].distance_squared(pts[0]))
+        })
         .unwrap_or(n / 2);
     let mut ext = pts.clone();
     ext.push(pts[0]);
@@ -105,7 +112,10 @@ fn dejag(v: &[(i32, i32)]) -> Vec<Point> {
         }
         if jog[i] {
             let (a, b) = (v[i], v[(i + 1) % n]);
-            out.push(Point::new((a.0 + b.0) as f64 / 2.0, (a.1 + b.1) as f64 / 2.0));
+            out.push(Point::new(
+                (a.0 + b.0) as f64 / 2.0,
+                (a.1 + b.1) as f64 / 2.0,
+            ));
         }
     }
     out
@@ -149,7 +159,11 @@ pub(crate) fn fit_polyline(pts: &[Point], closed: bool, o: &FitOptions) -> Optio
     if closed {
         ext.push(first);
         let far = (1..n)
-            .max_by(|&i, &j| pts[i].distance_squared(first).total_cmp(&pts[j].distance_squared(first)))
+            .max_by(|&i, &j| {
+                pts[i]
+                    .distance_squared(first)
+                    .total_cmp(&pts[j].distance_squared(first))
+            })
             .unwrap_or(n / 2);
         keep[far] = true;
         rdp_slice(&ext, 0, far, o.polygon_tol, &mut keep);
@@ -351,7 +365,11 @@ pub fn simplify_with(path: &PathData, opts: &SimplifyOptions) -> PathData {
             }
         }
         if let Some(s) = segs_to_subpath(&result, sp.closed) {
-            out.push(if opts.straight_lines { s } else { no_worse(sp, s) });
+            out.push(if opts.straight_lines {
+                s
+            } else {
+                no_worse(sp, s)
+            });
         }
     }
     PathData::new(out)
@@ -386,7 +404,11 @@ fn rdp_points(pts: &[Point], tol: f64) -> Vec<Point> {
             stack.push((best.1, b));
         }
     }
-    pts.iter().zip(keep).filter(|(_, k)| *k).map(|(p, _)| *p).collect()
+    pts.iter()
+        .zip(keep)
+        .filter(|(_, k)| *k)
+        .map(|(p, _)| *p)
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -442,7 +464,12 @@ fn fit_rec(pts: &[Point], t0: Vec2, t1: Vec2, tol: f64, out: &mut Vec<CubicBez>,
     let n = pts.len();
     if n == 2 {
         let d = pts[0].distance(pts[1]) / 3.0;
-        out.push(CubicBez::new(pts[0], pts[0] + t0 * d, pts[1] - t1 * d, pts[1]));
+        out.push(CubicBez::new(
+            pts[0],
+            pts[0] + t0 * d,
+            pts[1] - t1 * d,
+            pts[1],
+        ));
         return;
     }
     let (c, err, split) = fit_single(pts, t0, t1);

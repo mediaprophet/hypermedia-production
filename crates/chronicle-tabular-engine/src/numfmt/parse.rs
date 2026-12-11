@@ -16,7 +16,10 @@ pub enum DatePart {
 
 impl DatePart {
     pub fn is_calendar(self) -> bool {
-        matches!(self, DatePart::Year(_) | DatePart::Month(_) | DatePart::Day(_))
+        matches!(
+            self,
+            DatePart::Year(_) | DatePart::Month(_) | DatePart::Day(_)
+        )
     }
 }
 
@@ -44,7 +47,11 @@ impl Tok {
             Tok::Point => ".".into(),
             Tok::Comma => ",".into(),
             Tok::Percent => "%".into(),
-            Tok::Exp { upper, plus } => format!("{}{}", if *upper { 'E' } else { 'e' }, if *plus { '+' } else { '-' }),
+            Tok::Exp { upper, plus } => format!(
+                "{}{}",
+                if *upper { 'E' } else { 'e' },
+                if *plus { '+' } else { '-' }
+            ),
             Tok::Slash => "/".into(),
             Tok::Fill(_) | Tok::At | Tok::General | Tok::Date(_) => String::new(),
         }
@@ -134,9 +141,13 @@ pub fn parse_sections(code: &str) -> Vec<Section> {
                     }
                     let tag: String = chars[i + 1..j].iter().collect();
                     let u = tag.to_ascii_uppercase();
-                    if u == "RED" { color = Some(FormatColor::Red); }
-                    else if u == "BLUE" { color = Some(FormatColor::Blue); }
-                    else if u == "GREEN" { color = Some(FormatColor::Green); }
+                    if u == "RED" {
+                        color = Some(FormatColor::Red);
+                    } else if u == "BLUE" {
+                        color = Some(FormatColor::Blue);
+                    } else if u == "GREEN" {
+                        color = Some(FormatColor::Green);
+                    }
                     i = j + 1;
                 }
                 '"' => {

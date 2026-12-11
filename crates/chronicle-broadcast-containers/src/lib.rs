@@ -33,24 +33,23 @@ pub mod mxf;
 
 pub use dnx::{
     ChromaFormat as DnxChromaFormat, ColorVolume as DnxColorVolume, FieldCode as DnxFieldCode,
-    Frame as DnxFrame, FrameHeader as DnxFrameHeader, decode_frame as decode_dnx_frame,
-    fdct8x8, idct8x8, parse_frame_header as parse_dnx_frame_header,
+    Frame as DnxFrame, FrameHeader as DnxFrameHeader, decode_frame as decode_dnx_frame, fdct8x8,
+    idct8x8, parse_frame_header as parse_dnx_frame_header,
 };
 pub use matroska::{
     LacingMode, MatroskaBlock, MatroskaDemuxer, MatroskaTrack, MkvWriter, MuxOptions,
     TrackKind as MkvTrackKind, TrackSpec as MkvTrackSpec, demux_matroska,
 };
 pub use mpegts::{
-    Pat, PatProgram, PesHeader, Pmt, PmtStream, TS_PACKET_SIZE, TS_SYNC_BYTE, TsPacket,
-    build_pat, build_pes_packet, build_pmt, crc32_mpeg, parse_pat, parse_pes_header,
-    parse_pmt, parse_ts_packet, write_ts_packet,
+    Pat, PatProgram, PesHeader, Pmt, PmtStream, TS_PACKET_SIZE, TS_SYNC_BYTE, TsPacket, build_pat,
+    build_pes_packet, build_pmt, crc32_mpeg, parse_pat, parse_pes_header, parse_pmt,
+    parse_ts_packet, write_ts_packet,
 };
 pub use mxf::{
-    KeyClass, Metadata as MxfMetadata, MxfDemuxer, MxfEssencePacket, MxfTrackSpec,
-    MxfWriter, OperationalPattern as MxfOpPattern, Partition as MxfPartition,
+    KeyClass, Metadata as MxfMetadata, MxfDemuxer, MxfEssencePacket, MxfTrackSpec, MxfWriter,
+    OperationalPattern as MxfOpPattern, Partition as MxfPartition,
     PartitionKind as MxfPartitionKind, Pattern as MxfPattern, Primer as MxfPrimer,
-    Rational as MxfRational, Set as MxfSet, Ul as MxfUl, Umid, ber_length, classify,
-    demux_mxf,
+    Rational as MxfRational, Set as MxfSet, Ul as MxfUl, Umid, ber_length, classify, demux_mxf,
 };
 
 #[cfg(test)]
@@ -159,7 +158,14 @@ mod tests {
 
         let mut packet_buf = [0u8; TS_PACKET_SIZE];
         let pes_payload = build_pes_packet(0xE0, Some(90_000), None, &[0x00, 0x00, 0x01, 0xB3]);
-        write_ts_packet(0x101, true, 0, Some(27_000_000), &pes_payload[..32], &mut packet_buf);
+        write_ts_packet(
+            0x101,
+            true,
+            0,
+            Some(27_000_000),
+            &pes_payload[..32],
+            &mut packet_buf,
+        );
 
         let ts_parsed = parse_ts_packet(&packet_buf).expect("parse ts packet");
         assert_eq!(ts_parsed.pid, 0x101);

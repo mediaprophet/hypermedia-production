@@ -68,12 +68,19 @@ pub fn emit(kind: &str, key: &str, fields: &[(&str, String)]) -> String {
 
 /// First 4-digit run.
 pub fn year_of(raw: &str) -> String {
-    raw.split(|c: char| !c.is_ascii_digit()).find(|s| s.len() == 4).unwrap_or("").to_string()
+    raw.split(|c: char| !c.is_ascii_digit())
+        .find(|s| s.len() == 4)
+        .unwrap_or("")
+        .to_string()
 }
 
 /// Normalized title for duplicate detection.
 pub fn norm_title(t: &str) -> String {
-    let n: String = t.chars().filter(|c| c.is_alphanumeric() || c.is_whitespace()).collect::<String>().to_lowercase();
+    let n: String = t
+        .chars()
+        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
+        .collect::<String>()
+        .to_lowercase();
     n.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -85,7 +92,10 @@ fn csl_kind(v: &Value) -> &'static str {
         "chapter" => "inbook",
         "paper-conference" => "inproceedings",
         "thesis" => {
-            if v.get("genre").and_then(Value::as_str).is_some_and(|g| g.to_ascii_lowercase().contains("master")) {
+            if v.get("genre")
+                .and_then(Value::as_str)
+                .is_some_and(|g| g.to_ascii_lowercase().contains("master"))
+            {
                 "mastersthesis"
             } else {
                 "phdthesis"
@@ -128,11 +138,18 @@ pub fn csl_to_bibtex(v: &Value, key: &str) -> Option<String> {
     }
     let kind = csl_kind(v);
     let title = v.get("title").and_then(Value::as_str).unwrap_or("");
-    let container = v.get("container-title").and_then(Value::as_str).unwrap_or("");
+    let container = v
+        .get("container-title")
+        .and_then(Value::as_str)
+        .unwrap_or("");
     if title.is_empty() && container.is_empty() {
         return None;
     }
-    let venue_field = if matches!(kind, "article") { "journal" } else { "booktitle" };
+    let venue_field = if matches!(kind, "article") {
+        "journal"
+    } else {
+        "booktitle"
+    };
     let year = v
         .get("issued")
         .and_then(|i| {
@@ -144,7 +161,12 @@ pub fn csl_to_bibtex(v: &Value, key: &str) -> Option<String> {
                 .and_then(Value::as_i64)
         })
         .map(|y| y.to_string())
-        .or_else(|| v.get("issued").and_then(|i| i.get("raw")).and_then(Value::as_str).map(year_of))
+        .or_else(|| {
+            v.get("issued")
+                .and_then(|i| i.get("raw"))
+                .and_then(Value::as_str)
+                .map(year_of)
+        })
         .unwrap_or_default();
     let fields: Vec<(&str, String)> = vec![
         ("title", title.to_string()),
@@ -152,18 +174,90 @@ pub fn csl_to_bibtex(v: &Value, key: &str) -> Option<String> {
         ("editor", csl_names(v, "editor")),
         ("year", year),
         (venue_field, container.to_string()),
-        ("series", v.get("collection-title").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("volume", v.get("volume").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("number", v.get("issue").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("pages", v.get("page").and_then(Value::as_str).unwrap_or("").replace('-', "--")),
-        ("publisher", v.get("publisher").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("address", v.get("publisher-place").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("edition", v.get("edition").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("doi", v.get("DOI").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("isbn", v.get("ISBN").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("issn", v.get("ISSN").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("url", v.get("URL").and_then(Value::as_str).unwrap_or("").to_string()),
-        ("abstract", v.get("abstract").and_then(Value::as_str).unwrap_or("").to_string()),
+        (
+            "series",
+            v.get("collection-title")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "volume",
+            v.get("volume")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "number",
+            v.get("issue")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "pages",
+            v.get("page")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .replace('-', "--"),
+        ),
+        (
+            "publisher",
+            v.get("publisher")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "address",
+            v.get("publisher-place")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "edition",
+            v.get("edition")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "doi",
+            v.get("DOI")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "isbn",
+            v.get("ISBN")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "issn",
+            v.get("ISSN")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "url",
+            v.get("URL")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
+        (
+            "abstract",
+            v.get("abstract")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+        ),
     ];
     Some(emit(kind, key, &fields))
 }
@@ -188,14 +282,28 @@ pub fn ris_entries(data: &str) -> Vec<String> {
     let mut fields: Vec<(&'static str, String)> = Vec::new();
     let (mut sp, mut ep) = (String::new(), String::new());
 
-    fn flush(kind: &str, authors: &[String], fields: &[(&'static str, String)], sp: &str, ep: &str, out: &mut Vec<String>) {
+    fn flush(
+        kind: &str,
+        authors: &[String],
+        fields: &[(&'static str, String)],
+        sp: &str,
+        ep: &str,
+        out: &mut Vec<String>,
+    ) {
         if kind.is_empty() {
             return;
         }
         let mut f: Vec<(&'static str, String)> = fields.to_vec();
         f.insert(0, ("author", authors.join(" and ")));
         if !sp.is_empty() {
-            f.push(("pages", if ep.is_empty() { sp.to_string() } else { format!("{sp}--{ep}") }));
+            f.push((
+                "pages",
+                if ep.is_empty() {
+                    sp.to_string()
+                } else {
+                    format!("{sp}--{ep}")
+                },
+            ));
         }
         if f.iter().any(|(n, v)| n != &"author" && !v.is_empty()) {
             let key = format!("ref{}", out.len() + 1);
@@ -238,7 +346,14 @@ pub fn ris_entries(data: &str) -> Vec<String> {
             "AU" | "A1" => authors.push(val),
             "ED" | "A2" => fields.push(("editor", val)),
             "TI" | "T1" | "CT" => fields.push(("title", val)),
-            "T2" | "JO" | "JF" | "JA" | "BT" => fields.push((if ris_kind(kind) == "article" { "journal" } else { "booktitle" }, val)),
+            "T2" | "JO" | "JF" | "JA" | "BT" => fields.push((
+                if ris_kind(kind) == "article" {
+                    "journal"
+                } else {
+                    "booktitle"
+                },
+                val,
+            )),
             "PY" | "Y1" | "DA" => fields.push(("year", year_of(&val))),
             "VL" => fields.push(("volume", val)),
             "IS" => fields.push(("number", val)),
@@ -246,7 +361,14 @@ pub fn ris_entries(data: &str) -> Vec<String> {
             "EP" => ep = val,
             "DO" => fields.push(("doi", val)),
             "UR" | "L1" | "L2" => fields.push(("url", val)),
-            "SN" => fields.push((if ris_kind(kind) == "book" || ris_kind(kind) == "inbook" { "isbn" } else { "issn" }, val)),
+            "SN" => fields.push((
+                if ris_kind(kind) == "book" || ris_kind(kind) == "inbook" {
+                    "isbn"
+                } else {
+                    "issn"
+                },
+                val,
+            )),
             "PB" => fields.push(("publisher", val)),
             "CY" | "PP" => fields.push(("address", val)),
             "ET" => fields.push(("edition", val)),

@@ -41,7 +41,9 @@ pub fn sniff_delimiter(input: &str) -> Delimiter {
 /// Parse CSV/TSV input into a 2D matrix of strings (`Vec<Vec<String>>`).
 pub fn parse_csv(input: &str, delimiter: Option<Delimiter>) -> Vec<Vec<String>> {
     let clean_input = input.strip_prefix("\u{feff}").unwrap_or(input); // Strip UTF-8 BOM
-    let delim_char = delimiter.unwrap_or_else(|| sniff_delimiter(clean_input)).as_char();
+    let delim_char = delimiter
+        .unwrap_or_else(|| sniff_delimiter(clean_input))
+        .as_char();
 
     let mut rows = Vec::new();
     let mut cur_row = Vec::new();

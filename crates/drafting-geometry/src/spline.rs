@@ -23,7 +23,14 @@ impl Spline {
         let n = control.len();
         let degree = degree.clamp(1, n.saturating_sub(1).max(1));
         let knots = clamped_uniform_knots(n, degree);
-        Spline { degree, knots, control, weights: Vec::new(), fit: Vec::new(), closed: false }
+        Spline {
+            degree,
+            knots,
+            control,
+            weights: Vec::new(),
+            fit: Vec::new(),
+            closed: false,
+        }
     }
 
     /// Cubic interpolation through fit points (chord-length parametrisation, natural-ish ends
@@ -50,7 +57,12 @@ impl Spline {
         let mut u = vec![0.0; n];
         let mut total = 0.0;
         for i in 1..n {
-            total += fit.get(i).zip(fit.get(i - 1)).map(|(a, b)| a.dist(*b)).unwrap_or(0.0).max(1e-12);
+            total += fit
+                .get(i)
+                .zip(fit.get(i - 1))
+                .map(|(a, b)| a.dist(*b))
+                .unwrap_or(0.0)
+                .max(1e-12);
             if let Some(x) = u.get_mut(i) {
                 *x = total;
             }
@@ -83,8 +95,19 @@ impl Spline {
             s.fit = fit.to_vec();
             return s;
         };
-        let control = cx.into_iter().zip(cy).map(|(x, y)| Vec2::new(x, y)).collect();
-        Spline { degree, knots, control, weights: Vec::new(), fit: fit.to_vec(), closed: false }
+        let control = cx
+            .into_iter()
+            .zip(cy)
+            .map(|(x, y)| Vec2::new(x, y))
+            .collect();
+        Spline {
+            degree,
+            knots,
+            control,
+            weights: Vec::new(),
+            fit: fit.to_vec(),
+            closed: false,
+        }
     }
 
     /// Smooth closed (periodic) cubic interpolation through fit points. Chord-length parameters
@@ -93,7 +116,12 @@ impl Spline {
     /// curvature at the seam. A repeated closing fit point is dropped.
     pub fn from_fit_points_closed(fit: &[Vec2]) -> Spline {
         let mut pts = fit.to_vec();
-        if pts.len() > 3 && pts.first().zip(pts.last()).is_some_and(|(a, b)| a.near(*b, 1e-12)) {
+        if pts.len() > 3
+            && pts
+                .first()
+                .zip(pts.last())
+                .is_some_and(|(a, b)| a.near(*b, 1e-12))
+        {
             pts.pop();
         }
         let n = pts.len();
@@ -113,7 +141,12 @@ impl Spline {
         let mut t = vec![0.0; n + 1];
         let mut total = 0.0;
         for i in 1..=n {
-            total += pts.get(i - 1).zip(pts.get(i % n)).map(|(a, b)| a.dist(*b)).unwrap_or(0.0).max(1e-12);
+            total += pts
+                .get(i - 1)
+                .zip(pts.get(i % n))
+                .map(|(a, b)| a.dist(*b))
+                .unwrap_or(0.0)
+                .max(1e-12);
             if let Some(x) = t.get_mut(i) {
                 *x = total;
             }
@@ -127,7 +160,9 @@ impl Spline {
             t.get(r).copied().unwrap_or(0.0) + q as f64
         };
         let m = n + p;
-        let knots: Vec<f64> = (0..m + p + 1).map(|j| tk(j as isize - p as isize)).collect();
+        let knots: Vec<f64> = (0..m + p + 1)
+            .map(|j| tk(j as isize - p as isize))
+            .collect();
         // Interpolation at t_i; control index k and k + n are the same unknown.
         let mut a = vec![vec![0.0; n]; n];
         for (i, row) in a.iter_mut().enumerate() {
@@ -141,18 +176,35 @@ impl Spline {
         }
         let xs: Vec<f64> = pts.iter().map(|q| q.x).collect();
         let ys: Vec<f64> = pts.iter().map(|q| q.y).collect();
-        let (Some(cx), Some(cy)) = (solve(a.clone(), xs), solve(a, ys)) else { return fallback(&pts) };
-        let mut control: Vec<Vec2> = cx.into_iter().zip(cy).map(|(x, y)| Vec2::new(x, y)).collect();
+        let (Some(cx), Some(cy)) = (solve(a.clone(), xs), solve(a, ys)) else {
+            return fallback(&pts);
+        };
+        let mut control: Vec<Vec2> = cx
+            .into_iter()
+            .zip(cy)
+            .map(|(x, y)| Vec2::new(x, y))
+            .collect();
         if control.iter().any(|c| !c.x.is_finite() || !c.y.is_finite()) {
             return fallback(&pts);
         }
         control.extend_from_within(..p);
-        Spline { degree: p, knots, control, weights: Vec::new(), fit: pts, closed: true }
+        Spline {
+            degree: p,
+            knots,
+            control,
+            weights: Vec::new(),
+            fit: pts,
+            closed: true,
+        }
     }
 
     /// Interpolation through fit points, open or closed (see `from_fit_points_closed`).
     pub fn from_fit(fit: &[Vec2], closed: bool) -> Spline {
-        if closed { Spline::from_fit_points_closed(fit) } else { Spline::from_fit_points(fit) }
+        if closed {
+            Spline::from_fit_points_closed(fit)
+        } else {
+            Spline::from_fit_points(fit)
+        }
     }
 
     /// Closed with an unclamped (periodic) knot vector, as DXF flags it (group 70 bit 2).
@@ -162,7 +214,10 @@ impl Spline {
 
     pub fn is_valid(&self) -> bool {
         let n = self.control.len();
-        n > self.degree && self.degree >= 1 && self.knots.len() == n + self.degree + 1 && self.knots.windows(2).all(|w| w.first() <= w.get(1))
+        n > self.degree
+            && self.degree >= 1
+            && self.knots.len() == n + self.degree + 1
+            && self.knots.windows(2).all(|w| w.first() <= w.get(1))
     }
 
     pub fn domain(&self) -> (f64, f64) {
@@ -185,7 +240,11 @@ impl Spline {
         let mut wsum = 0.0;
         for (k, nb) in b.iter().enumerate() {
             let idx = span + k - self.degree;
-            let w = if self.weights.is_empty() { 1.0 } else { self.weights.get(idx).copied().unwrap_or(1.0) };
+            let w = if self.weights.is_empty() {
+                1.0
+            } else {
+                self.weights.get(idx).copied().unwrap_or(1.0)
+            };
             if let Some(c) = self.control.get(idx) {
                 p += *c * (nb * w);
                 wsum += nb * w;
@@ -200,10 +259,22 @@ impl Spline {
         }
         let (lo, hi) = self.domain();
         // Control-polygon length guides the sample count.
-        let poly: f64 = self.control.windows(2).map(|w| w.first().zip(w.get(1)).map(|(a, b)| a.dist(*b)).unwrap_or(0.0)).sum();
-        let n = ((poly / tol.max(1e-9)).sqrt() * 2.0).clamp(8.0, 2000.0) as usize * self.degree.max(1);
+        let poly: f64 = self
+            .control
+            .windows(2)
+            .map(|w| {
+                w.first()
+                    .zip(w.get(1))
+                    .map(|(a, b)| a.dist(*b))
+                    .unwrap_or(0.0)
+            })
+            .sum();
+        let n =
+            ((poly / tol.max(1e-9)).sqrt() * 2.0).clamp(8.0, 2000.0) as usize * self.degree.max(1);
         let n = n.min(4000);
-        (0..=n).map(|i| self.eval(lo + (hi - lo) * i as f64 / n as f64)).collect()
+        (0..=n)
+            .map(|i| self.eval(lo + (hi - lo) * i as f64 / n as f64))
+            .collect()
     }
 
     pub fn bounds(&self) -> Bounds2 {

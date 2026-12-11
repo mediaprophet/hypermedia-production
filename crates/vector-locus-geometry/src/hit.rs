@@ -55,12 +55,17 @@ fn closed(path: &BezPath) -> Cow<'_, BezPath> {
 
 /// Distance from `p` to the nearest point on the path outline.
 pub fn distance_to_outline(path: &BezPath, p: Point) -> f64 {
-    path.segments().map(|s| s.nearest(p, 1e-9).distance_sq).fold(f64::INFINITY, f64::min).sqrt()
+    path.segments()
+        .map(|s| s.nearest(p, 1e-9).distance_sq)
+        .fold(f64::INFINITY, f64::min)
+        .sqrt()
 }
 
 /// Is `p` within `tol` of the path's stroke of width `width`?
 pub fn stroke_contains(path: &BezPath, width: f64, tol: f64, p: Point) -> bool {
-    let quick = path.bounding_box().inflate(width / 2.0 + tol, width / 2.0 + tol);
+    let quick = path
+        .bounding_box()
+        .inflate(width / 2.0 + tol, width / 2.0 + tol);
     quick.contains(p) && distance_to_outline(path, p) <= width / 2.0 + tol
 }
 
@@ -98,8 +103,16 @@ mod tests {
     #[test]
     fn fill_hit() {
         let sq = shapes::rectangle(Rect::new(0.0, 0.0, 100.0, 100.0)).to_bezpath();
-        assert!(fill_contains(&sq, FillRule::NonZero, Point::new(50.0, 50.0)));
-        assert!(!fill_contains(&sq, FillRule::NonZero, Point::new(150.0, 50.0)));
+        assert!(fill_contains(
+            &sq,
+            FillRule::NonZero,
+            Point::new(50.0, 50.0)
+        ));
+        assert!(!fill_contains(
+            &sq,
+            FillRule::NonZero,
+            Point::new(150.0, 50.0)
+        ));
     }
 
     #[test]

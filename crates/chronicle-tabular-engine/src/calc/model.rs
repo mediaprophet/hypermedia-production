@@ -1,8 +1,8 @@
 //! Workbook, sheet and cell definitions for calculation.
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
-use serde::{Deserialize, Serialize};
 
 use crate::core::addr::{CellRef, RangeRef};
 use crate::core::date::DateSystem;
@@ -67,7 +67,10 @@ impl Formula {
     }
 
     pub fn expr(&self) -> Option<Expr> {
-        self.expr.as_deref().cloned().or_else(|| parse(&self.text).ok())
+        self.expr
+            .as_deref()
+            .cloned()
+            .or_else(|| parse(&self.text).ok())
     }
 }
 
@@ -101,7 +104,10 @@ impl Sheet {
         if let Some(v) = self.spill.get(&c) {
             return v.clone();
         }
-        self.cells.get(&c).map(|cell| cell.value.clone()).unwrap_or(Value::Empty)
+        self.cells
+            .get(&c)
+            .map(|cell| cell.value.clone())
+            .unwrap_or(Value::Empty)
     }
 
     pub fn set_value(&mut self, c: CellRef, v: Value) {
@@ -129,7 +135,10 @@ impl Sheet {
         }
 
         if found {
-            Some(RangeRef::new(CellRef::new(min_r, min_c), CellRef::new(max_r, max_c)))
+            Some(RangeRef::new(
+                CellRef::new(min_r, min_c),
+                CellRef::new(max_r, max_c),
+            ))
         } else {
             None
         }

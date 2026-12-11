@@ -1,8 +1,8 @@
 //! MXF OP1a / OP-Atom writer streaming to any Write + Seek sink.
 
-use std::io::{Seek, Write};
 use crate::mxf::klv::{Rational, write_ber4};
 use crate::mxf::labels::*;
+use std::io::{Seek, Write};
 
 /// A SMPTE ST 330 basic UMID (32 bytes).
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -34,7 +34,9 @@ fn hash128(seed: &[u8]) -> [u8; 16] {
     let mut b = 0x84222325_cbf29ce4u64 ^ seed.len() as u64;
     for &x in seed {
         a = (a ^ x as u64).wrapping_mul(0x0000_0100_0000_01B3);
-        b = (b ^ x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(23);
+        b = (b ^ x as u64)
+            .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            .rotate_left(23);
     }
     let mix = |mut z: u64| {
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);

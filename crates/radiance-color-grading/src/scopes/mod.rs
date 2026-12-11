@@ -153,11 +153,7 @@ impl Default for Params {
 
 impl Params {
     pub fn range(&self) -> (f32, f32) {
-        if self.clamp {
-            (0.0, 1.0)
-        } else {
-            (-0.1, 1.1)
-        }
+        if self.clamp { (0.0, 1.0) } else { (-0.1, 1.1) }
     }
 }
 
@@ -169,7 +165,10 @@ pub struct Signal {
 }
 
 fn steps(w: usize, h: usize, max_w: usize, max_h: usize) -> (usize, usize) {
-    (w.div_ceil(max_w.max(1)).max(1), h.div_ceil(max_h.max(1)).max(1))
+    (
+        w.div_ceil(max_w.max(1)).max(1),
+        h.div_ceil(max_h.max(1)).max(1),
+    )
 }
 
 impl Signal {
@@ -278,7 +277,12 @@ pub fn row_of(v: f32, lo: f32, hi: f32, rows: usize) -> Option<usize> {
 
 type Hits = ([(u8, f32); 4], usize);
 
-fn build(s: &Signal, p: &Params, names: &[&'static str], sample: impl Fn([f32; 3]) -> Hits) -> Waveform {
+fn build(
+    s: &Signal,
+    p: &Params,
+    names: &[&'static str],
+    sample: impl Fn([f32; 3]) -> Hits,
+) -> Waveform {
     let (lo, hi) = p.range();
     let rows = p.rows.max(2);
     let mut traces: Vec<Grid> = names.iter().map(|n| Grid::new(n, s.w, rows)).collect();
@@ -319,7 +323,10 @@ pub fn waveform(s: &Signal, kind: WaveformType, p: &Params) -> Waveform {
         WaveformType::Yc => build(s, p, &["Y", "C"], |[r, g, b]| {
             let [y, cb, cr] = rgb_to_ycbcr(r, g, b, m);
             let c = (cb * cb + cr * cr).sqrt();
-            ([(0, y), (1, y + c), (1, y - c), z], if c > 1e-6 { 3 } else { 2 })
+            (
+                [(0, y), (1, y + c), (1, y - c), z],
+                if c > 1e-6 { 3 } else { 2 },
+            )
         }),
     }
 }

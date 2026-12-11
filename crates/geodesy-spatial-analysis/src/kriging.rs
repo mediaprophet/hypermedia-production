@@ -53,12 +53,8 @@ impl VariogramParams {
                     c0 + c
                 }
             }
-            VariogramModel::Exponential => {
-                c0 + c * (1.0 - (-3.0 * h / a).exp())
-            }
-            VariogramModel::Gaussian => {
-                c0 + c * (1.0 - (-3.0 * (h / a).powi(2)).exp())
-            }
+            VariogramModel::Exponential => c0 + c * (1.0 - (-3.0 * h / a).exp()),
+            VariogramModel::Gaussian => c0 + c * (1.0 - (-3.0 * (h / a).powi(2)).exp()),
         }
     }
 }
@@ -88,7 +84,11 @@ pub struct VariogramBin {
 }
 
 /// Computes experimental semivariogram bins from sample points.
-pub fn empirical_variogram(points: &[SamplePoint], num_lags: usize, max_lag: Option<f64>) -> Vec<VariogramBin> {
+pub fn empirical_variogram(
+    points: &[SamplePoint],
+    num_lags: usize,
+    max_lag: Option<f64>,
+) -> Vec<VariogramBin> {
     if points.len() < 2 || num_lags == 0 {
         return Vec::new();
     }
@@ -97,7 +97,8 @@ pub fn empirical_variogram(points: &[SamplePoint], num_lags: usize, max_lag: Opt
     let mut max_dist = 0.0f64;
     for i in 0..points.len() {
         for j in (i + 1)..points.len() {
-            let d = (points[i].coord.x - points[j].coord.x).hypot(points[i].coord.y - points[j].coord.y);
+            let d = (points[i].coord.x - points[j].coord.x)
+                .hypot(points[i].coord.y - points[j].coord.y);
             if d > max_dist {
                 max_dist = d;
             }
@@ -113,7 +114,8 @@ pub fn empirical_variogram(points: &[SamplePoint], num_lags: usize, max_lag: Opt
 
     for i in 0..points.len() {
         for j in (i + 1)..points.len() {
-            let d = (points[i].coord.x - points[j].coord.x).hypot(points[i].coord.y - points[j].coord.y);
+            let d = (points[i].coord.x - points[j].coord.x)
+                .hypot(points[i].coord.y - points[j].coord.y);
             if d <= cutoff && d > 1e-12 {
                 let bin_idx = ((d / lag_size).floor() as usize).min(num_lags - 1);
                 let diff = points[i].value - points[j].value;
@@ -183,7 +185,11 @@ pub struct KrigingEstimate {
 }
 
 /// Solves Ordinary Kriging linear system for a target point.
-pub fn predict_kriging(points: &[SamplePoint], target: Coord, params: &VariogramParams) -> Option<KrigingEstimate> {
+pub fn predict_kriging(
+    points: &[SamplePoint],
+    target: Coord,
+    params: &VariogramParams,
+) -> Option<KrigingEstimate> {
     let n = points.len();
     if n == 0 {
         return None;
@@ -202,7 +208,8 @@ pub fn predict_kriging(points: &[SamplePoint], target: Coord, params: &Variogram
 
     for i in 0..n {
         for j in 0..n {
-            let dist = (points[i].coord.x - points[j].coord.x).hypot(points[i].coord.y - points[j].coord.y);
+            let dist = (points[i].coord.x - points[j].coord.x)
+                .hypot(points[i].coord.y - points[j].coord.y);
             a[i * dim + j] = params.semivariance(dist);
         }
         a[i * dim + n] = 1.0;

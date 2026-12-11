@@ -121,9 +121,17 @@ fn carve_one_vertical_seam_rgba8(src: &[u8], w: usize, h: usize) -> Vec<u8> {
         let prev_row = (y - 1) * w;
         let cur_row = y * w;
         for x in 0..w {
-            let left = if x > 0 { dp[prev_row + x - 1] } else { f32::INFINITY };
+            let left = if x > 0 {
+                dp[prev_row + x - 1]
+            } else {
+                f32::INFINITY
+            };
             let center = dp[prev_row + x];
-            let right = if x + 1 < w { dp[prev_row + x + 1] } else { f32::INFINITY };
+            let right = if x + 1 < w {
+                dp[prev_row + x + 1]
+            } else {
+                f32::INFINITY
+            };
             let min_parent = center.min(left.min(right));
             dp[cur_row + x] = energy[cur_row + x] + min_parent;
         }
@@ -236,9 +244,17 @@ fn carve_one_vertical_seam_rgba32f(src: &[f32], w: usize, h: usize) -> Vec<f32> 
         let prev_row = (y - 1) * w;
         let cur_row = y * w;
         for x in 0..w {
-            let left = if x > 0 { dp[prev_row + x - 1] } else { f32::INFINITY };
+            let left = if x > 0 {
+                dp[prev_row + x - 1]
+            } else {
+                f32::INFINITY
+            };
             let center = dp[prev_row + x];
-            let right = if x + 1 < w { dp[prev_row + x + 1] } else { f32::INFINITY };
+            let right = if x + 1 < w {
+                dp[prev_row + x + 1]
+            } else {
+                f32::INFINITY
+            };
             let min_parent = center.min(left.min(right));
             dp[cur_row + x] = energy[cur_row + x] + min_parent;
         }

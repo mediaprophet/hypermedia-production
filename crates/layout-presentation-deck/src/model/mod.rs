@@ -6,12 +6,12 @@ pub mod shape;
 pub mod types;
 
 pub use master::{CustomShow, Layout, Master, Presentation, ShowSettings, Slide, Theme};
-pub use resolve::{resolve_fill, resolve_line, resolve_xfrm, Ctx, Owner};
+pub use resolve::{Ctx, Owner, resolve_fill, resolve_line, resolve_xfrm};
 pub use shape::{
     ParaProps, Paragraph, Placeholder, Run, RunProps, Shape, ShapeContent, SlideTransition, Table,
     TableCell, TableRow, TextAlign, TextBody, TransitionKind,
 };
 pub use types::{
-    ColorRef, ColorScheme, Fill, LayoutId, Line, MasterId, PhType, Rect, Rgba, SchemeSlot,
-    ShapeId, ShapeKind, Size, SlideId, Xfrm,
+    ColorRef, ColorScheme, Fill, LayoutId, Line, MasterId, PhType, Rect, Rgba, SchemeSlot, ShapeId,
+    ShapeKind, Size, SlideId, Xfrm,
 };

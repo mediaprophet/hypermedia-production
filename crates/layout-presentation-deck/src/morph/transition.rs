@@ -1,10 +1,10 @@
 //! Slide transition blending and morph frame generation.
 
+use super::interpolate::{clamp, morph_xfrm};
+use super::match_pairs::morph_pairs;
 use crate::model::master::Slide;
 use crate::model::shape::Shape;
 use crate::model::types::{ShapeId, Xfrm};
-use super::interpolate::{clamp, morph_xfrm};
-use super::match_pairs::morph_pairs;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct MorphPath {
@@ -35,7 +35,11 @@ pub struct MorphFrame {
 
 impl MorphFrame {
     pub fn opacity_of(&self, id: ShapeId) -> f64 {
-        self.opacity.iter().find(|(s, _)| *s == id).map(|(_, o)| *o).unwrap_or(1.0)
+        self.opacity
+            .iter()
+            .find(|(s, _)| *s == id)
+            .map(|(_, o)| *o)
+            .unwrap_or(1.0)
     }
 }
 

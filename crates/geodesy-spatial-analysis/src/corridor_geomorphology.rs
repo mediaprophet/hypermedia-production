@@ -414,9 +414,8 @@ pub fn generate_analytical_valley_ridge_dem(
         } else {
             0.0
         };
-        let thalweg_e = origin_easting_m
-            + 0.5 * span_e
-            + 0.14 * span_e * (v_norm * 2.0 * PI + phase).sin();
+        let thalweg_e =
+            origin_easting_m + 0.5 * span_e + 0.14 * span_e * (v_norm * 2.0 * PI + phase).sin();
 
         for col in 0..w {
             let easting = origin_easting_m + (col as f64) * step;
@@ -598,44 +597,49 @@ impl LithologyRegime {
 
     /// Returns the full physical specification and mineral/biomantle palette for this regime.
     pub const fn physical_spec(&self) -> LithologyPhysicalSpec {
-        let (bedrock_dark_rgba, bedrock_light_rgba, dry_loam_rgba, moist_riparian_rgba, shingle_sand_rgba) =
-            match self {
-                Self::GraniteBatholith => (
-                    [0.36, 0.34, 0.32, 1.0],
-                    [0.56, 0.53, 0.49, 1.0],
-                    [0.35, 0.39, 0.22, 1.0],
-                    [0.21, 0.43, 0.19, 1.0],
-                    [0.68, 0.60, 0.46, 1.0],
-                ),
-                Self::HawkesburySandstone => (
-                    [0.64, 0.46, 0.30, 1.0],
-                    [0.82, 0.65, 0.44, 1.0],
-                    [0.44, 0.38, 0.25, 1.0],
-                    [0.24, 0.38, 0.20, 1.0],
-                    [0.84, 0.75, 0.58, 1.0],
-                ),
-                Self::LimestoneKarst => (
-                    [0.54, 0.55, 0.56, 1.0],
-                    [0.78, 0.77, 0.74, 1.0],
-                    [0.42, 0.32, 0.22, 1.0],
-                    [0.22, 0.42, 0.21, 1.0],
-                    [0.70, 0.66, 0.58, 1.0],
-                ),
-                Self::ColumnarBasalt => (
-                    [0.24, 0.23, 0.26, 1.0],
-                    [0.38, 0.35, 0.34, 1.0],
-                    [0.46, 0.44, 0.28, 1.0],
-                    [0.20, 0.42, 0.22, 1.0],
-                    [0.62, 0.58, 0.52, 1.0],
-                ),
-                Self::AlluvialFloodplain => (
-                    [0.44, 0.42, 0.39, 1.0],
-                    [0.62, 0.59, 0.54, 1.0],
-                    [0.34, 0.37, 0.21, 1.0],
-                    [0.19, 0.39, 0.18, 1.0],
-                    [0.76, 0.70, 0.56, 1.0],
-                ),
-            };
+        let (
+            bedrock_dark_rgba,
+            bedrock_light_rgba,
+            dry_loam_rgba,
+            moist_riparian_rgba,
+            shingle_sand_rgba,
+        ) = match self {
+            Self::GraniteBatholith => (
+                [0.36, 0.34, 0.32, 1.0],
+                [0.56, 0.53, 0.49, 1.0],
+                [0.35, 0.39, 0.22, 1.0],
+                [0.21, 0.43, 0.19, 1.0],
+                [0.68, 0.60, 0.46, 1.0],
+            ),
+            Self::HawkesburySandstone => (
+                [0.64, 0.46, 0.30, 1.0],
+                [0.82, 0.65, 0.44, 1.0],
+                [0.44, 0.38, 0.25, 1.0],
+                [0.24, 0.38, 0.20, 1.0],
+                [0.84, 0.75, 0.58, 1.0],
+            ),
+            Self::LimestoneKarst => (
+                [0.54, 0.55, 0.56, 1.0],
+                [0.78, 0.77, 0.74, 1.0],
+                [0.42, 0.32, 0.22, 1.0],
+                [0.22, 0.42, 0.21, 1.0],
+                [0.70, 0.66, 0.58, 1.0],
+            ),
+            Self::ColumnarBasalt => (
+                [0.24, 0.23, 0.26, 1.0],
+                [0.38, 0.35, 0.34, 1.0],
+                [0.46, 0.44, 0.28, 1.0],
+                [0.20, 0.42, 0.22, 1.0],
+                [0.62, 0.58, 0.52, 1.0],
+            ),
+            Self::AlluvialFloodplain => (
+                [0.44, 0.42, 0.39, 1.0],
+                [0.62, 0.59, 0.54, 1.0],
+                [0.34, 0.37, 0.21, 1.0],
+                [0.19, 0.39, 0.18, 1.0],
+                [0.76, 0.70, 0.56, 1.0],
+            ),
+        };
         LithologyPhysicalSpec {
             regime: *self,
             rock_density_kg_m3: self.rock_density_kg_m3(),
@@ -811,9 +815,8 @@ impl SlgaSixHorizonProfile {
 
         let mut cum_depths = [0.0_f64; 6];
         for i in 0..5 {
-            let lateral_wave = 1.0
-                + 0.14
-                    * (easting_m * 0.09 + northing_m * 0.07 + (i as f64) * 1.15).sin();
+            let lateral_wave =
+                1.0 + 0.14 * (easting_m * 0.09 + northing_m * 0.07 + (i as f64) * 1.15).sin();
             let t_i = (base_thicknesses[i] * slope_attenuation * lateral_wave).max(0.01);
             cum_depths[i + 1] = cum_depths[i] + t_i;
         }
@@ -976,10 +979,10 @@ where
         if z_clean < min_surf_z {
             min_surf_z = z_clean;
         }
-        let dz_de =
-            (sample_surface_z(e + grad_eps, n) - sample_surface_z(e - grad_eps, n)) / (2.0 * grad_eps);
-        let dz_dn =
-            (sample_surface_z(e, n + grad_eps) - sample_surface_z(e, n - grad_eps)) / (2.0 * grad_eps);
+        let dz_de = (sample_surface_z(e + grad_eps, n) - sample_surface_z(e - grad_eps, n))
+            / (2.0 * grad_eps);
+        let dz_dn = (sample_surface_z(e, n + grad_eps) - sample_surface_z(e, n - grad_eps))
+            / (2.0 * grad_eps);
         let slope = if dz_de.is_finite() && dz_dn.is_finite() {
             dz_de.hypot(dz_dn)
         } else {
@@ -1263,7 +1266,10 @@ fn sample_thalweg_second_deriv(config: &GeomorphSectorConfig, northing_m: f64) -
     let k = 2.0 * PI / wave_len;
     let rel_n = northing_m - config.origin_northing_m;
     -config.river_thalweg_amplitude_m * k * k * (rel_n * k + phase).sin()
-        - 0.32 * config.river_thalweg_amplitude_m * (2.0 * k) * (2.0 * k)
+        - 0.32
+            * config.river_thalweg_amplitude_m
+            * (2.0 * k)
+            * (2.0 * k)
             * (rel_n * 2.0 * k - 0.5 * phase).cos()
 }
 
@@ -1295,8 +1301,7 @@ pub fn sample_geomorph_sector_elevation_m(
     // 2. Cobble point-bar shelf on inner meander bends (`0.42 * half_w .. 1.05 * half_w`)
     let inner_weight = (0.5 - 0.5 * bend_bias).clamp(0.10, 1.0);
     let bar_ring = (-(((dist_river - 0.68 * half_w) / (0.28 * half_w)).powi(2))).exp();
-    let point_bar_lift =
-        mods.cobble_point_bar_aggradation_m * inner_weight * bar_ring;
+    let point_bar_lift = mods.cobble_point_bar_aggradation_m * inner_weight * bar_ring;
 
     // 3. Plunge-pool bathymetric depression along thalweg
     let pool_n = config
@@ -1312,13 +1317,17 @@ pub fn sample_geomorph_sector_elevation_m(
     // 4. Valley wall mask suppresses fractal/spur noise inside active river bed
     let valley_wall_mask = smoothstep_f64(0.55 * half_w, 1.85 * half_w, dist_river);
     let fbm = fbm_2d(easting_m * 0.032, northing_m * 0.032, 4, config.seed);
-    let micro_noise = value_noise_2d(easting_m * 0.14, northing_m * 0.14, config.seed ^ 0xA5A5_5A5A);
+    let micro_noise = value_noise_2d(
+        easting_m * 0.14,
+        northing_m * 0.14,
+        config.seed ^ 0xA5A5_5A5A,
+    );
 
     // Lithology-specific structural benches and karst solution fluting on valley walls
     let bench_amp = config.lithology.cliff_step_benching_amplitude_m();
     let wall_dist = (dist_river - 0.75 * half_w).max(0.0);
-    let raw_wall = (wall_dist / (0.5 * config.width_m.max(10.0))).powf(1.22)
-        * config.relief_amplitude_m;
+    let raw_wall =
+        (wall_dist / (0.5 * config.width_m.max(10.0))).powf(1.22) * config.relief_amplitude_m;
     let litho_relief = match config.lithology {
         LithologyRegime::HawkesburySandstone | LithologyRegime::ColumnarBasalt => {
             let phase = raw_wall / bench_amp.max(0.5);
@@ -1347,7 +1356,12 @@ pub fn sample_geomorph_sector_elevation_m(
                 + raster.sample_elevation_m(easting_m, northing_m - span)
                 + raster.sample_elevation_m(easting_m, northing_m + span));
         let high_pass = (center_z - mean_z) * 0.35 * valley_wall_mask;
-        center_z + high_pass + (0.28 * fbm + 0.08 * micro_noise) * config.relief_amplitude_m * 0.20 * valley_wall_mask
+        center_z
+            + high_pass
+            + (0.28 * fbm + 0.08 * micro_noise)
+                * config.relief_amplitude_m
+                * 0.20
+                * valley_wall_mask
     } else {
         let v_norm = if config.length_m > 0.0 {
             ((northing_m - config.origin_northing_m) / config.length_m).clamp(0.0, 1.0)
@@ -1444,14 +1458,14 @@ pub fn build_geomorph_sector_mesh(
                 plunge_pool_min = z;
             }
 
-            let z_e_pos =
-                sample_geomorph_sector_elevation_m(dem, config, easting + eps, northing).elevation_m;
-            let z_e_neg =
-                sample_geomorph_sector_elevation_m(dem, config, easting - eps, northing).elevation_m;
-            let z_n_pos =
-                sample_geomorph_sector_elevation_m(dem, config, easting, northing + eps).elevation_m;
-            let z_n_neg =
-                sample_geomorph_sector_elevation_m(dem, config, easting, northing - eps).elevation_m;
+            let z_e_pos = sample_geomorph_sector_elevation_m(dem, config, easting + eps, northing)
+                .elevation_m;
+            let z_e_neg = sample_geomorph_sector_elevation_m(dem, config, easting - eps, northing)
+                .elevation_m;
+            let z_n_pos = sample_geomorph_sector_elevation_m(dem, config, easting, northing + eps)
+                .elevation_m;
+            let z_n_neg = sample_geomorph_sector_elevation_m(dem, config, easting, northing - eps)
+                .elevation_m;
 
             let dz_de = (z_e_pos - z_e_neg) / (2.0 * eps);
             let dz_dn = (z_n_pos - z_n_neg) / (2.0 * eps);
@@ -1517,8 +1531,10 @@ pub fn build_geomorph_sector_mesh(
             let spread = config.river_half_width_m * (0.08 + 0.20 * h0.sqrt());
             let se = (ec + ang.cos() * spread * 0.85)
                 .clamp(config.origin_easting_m, config.origin_easting_m + width_m);
-            let sn = (nc + ang.sin() * spread * 1.15)
-                .clamp(config.origin_northing_m, config.origin_northing_m + length_m);
+            let sn = (nc + ang.sin() * spread * 1.15).clamp(
+                config.origin_northing_m,
+                config.origin_northing_m + length_m,
+            );
             let sample = sample_geomorph_sector_elevation_m(dem, config, se, sn);
             if sample.elevation_m <= config.water_elevation_m + 1.25 {
                 let is_anchor = s == 0;
@@ -1618,7 +1634,12 @@ fn classify_terrain_rgba(
 
     if dist_water < -0.45 {
         let depth_atten = (1.0 - ((-dist_water - 0.45) * 0.14).clamp(0.0, 0.50)) as f32;
-        [0.36 * depth_atten, 0.34 * depth_atten, 0.28 * depth_atten, 1.0]
+        [
+            0.36 * depth_atten,
+            0.34 * depth_atten,
+            0.28 * depth_atten,
+            1.0,
+        ]
     } else if dist_water < 0.55 || point_bar_lift > 0.22 {
         let wet_t = smoothstep_f64(-0.45, 0.55, dist_water) as f32;
         let damp = 0.74 + 0.26 * wet_t;
@@ -1723,11 +1744,7 @@ fn fbm_2d(x: f64, y: f64, octaves: usize, seed: u64) -> f64 {
         amp *= 0.5;
         freq *= 2.03;
     }
-    if norm > 0.0 {
-        sum / norm
-    } else {
-        0.0
-    }
+    if norm > 0.0 { sum / norm } else { 0.0 }
 }
 
 #[cfg(test)]
@@ -1753,7 +1770,8 @@ mod tests {
             }
         }
         let bytes = encode_elevations_m_to_le_mm(&elev_m);
-        let dem = DemMillimeterRasterRef::new(&bytes, width, height, cell_size_m, origin_e, origin_n);
+        let dem =
+            DemMillimeterRasterRef::new(&bytes, width, height, cell_size_m, origin_e, origin_n);
         assert!(dem.is_valid());
 
         // Exact grid node match: col=2 (dx=20), row=3 (dy=30) -> 100 + 40 + 90 = 230.0 m
@@ -1789,7 +1807,14 @@ mod tests {
         assert!((neg_dem.cell_elevation_m(0, 0).unwrap() - (-12.345)).abs() < 1e-9);
 
         // Truncated buffer safely returns None / invalid without panic
-        let trunc = DemMillimeterRasterRef::new(&bytes[..10], width, height, cell_size_m, origin_e, origin_n);
+        let trunc = DemMillimeterRasterRef::new(
+            &bytes[..10],
+            width,
+            height,
+            cell_size_m,
+            origin_e,
+            origin_n,
+        );
         assert!(!trunc.is_valid());
         assert_eq!(trunc.try_sample_elevation_m(origin_e, origin_n), None);
     }
@@ -1810,9 +1835,14 @@ mod tests {
         assert!(dem.is_valid());
         let mid_z = dem.sample_elevation_m(500_000.0 + 62.0, 6_060_000.0 + 62.0);
         let wall_z = dem.sample_elevation_m(500_000.0 + 4.0, 6_060_000.0 + 62.0);
-        assert!(wall_z > mid_z, "Valley ridge should rise above thalweg: wall={wall_z}, mid={mid_z}");
+        assert!(
+            wall_z > mid_z,
+            "Valley ridge should rise above thalweg: wall={wall_z}, mid={mid_z}"
+        );
 
-        let grid = dem.to_dem_grid_top_down().expect("DemGrid conversion failed");
+        let grid = dem
+            .to_dem_grid_top_down()
+            .expect("DemGrid conversion failed");
         assert_eq!(grid.width, 32);
         assert_eq!(grid.height, 32);
     }
@@ -1833,8 +1863,12 @@ mod tests {
                 > LithologyRegime::AlluvialFloodplain.cliff_step_benching_amplitude_m()
         );
         assert!(
-            LithologyRegime::LimestoneKarst.channel_modifiers().karst_solution_fluting_m
-                > LithologyRegime::GraniteBatholith.channel_modifiers().karst_solution_fluting_m
+            LithologyRegime::LimestoneKarst
+                .channel_modifiers()
+                .karst_solution_fluting_m
+                > LithologyRegime::GraniteBatholith
+                    .channel_modifiers()
+                    .karst_solution_fluting_m
         );
     }
 
@@ -1851,14 +1885,8 @@ mod tests {
         for &lith in &lithologies {
             for &slope in &slopes {
                 for &base_z in &base_zs {
-                    let prof = SlgaSixHorizonProfile::evaluate_at(
-                        120.0,
-                        85.0,
-                        450.0,
-                        slope,
-                        lith,
-                        base_z,
-                    );
+                    let prof =
+                        SlgaSixHorizonProfile::evaluate_at(120.0, 85.0, 450.0, slope, lith, base_z);
                     assert!(
                         prof.is_monotonic(),
                         "Monotonicity violated for {:?}, slope={slope}, base={base_z}",

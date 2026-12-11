@@ -37,7 +37,10 @@ fn test_kinsoku_line_breaking() {
     // Kinsoku: no line starts with closing quote or comma
     for &byte_pos in &opps {
         let ch = ja[byte_pos..].chars().next().unwrap();
-        assert!(!NO_START.contains(ch), "Kinsoku violation: line starts with '{ch}'");
+        assert!(
+            !NO_START.contains(ch),
+            "Kinsoku violation: line starts with '{ch}'"
+        );
     }
 }
 
@@ -45,7 +48,10 @@ fn test_kinsoku_line_breaking() {
 fn test_table_autofit() {
     let table = TableData {
         rows: vec![
-            vec![TableCellData::new("Name"), TableCellData::new("Description of item")],
+            vec![
+                TableCellData::new("Name"),
+                TableCellData::new("Description of item"),
+            ],
             vec![TableCellData::new("A"), TableCellData::new("Short text")],
         ],
     };
@@ -72,8 +78,12 @@ fn test_pagination_widow_orphan() {
 
     let paras = vec![
         ParaDoc::heading("Introduction", 1),
-        ParaDoc::new("This is the first line of the test paragraph that will be typeset across the short page height with full widow and orphan control enabled so that single lines are never left alone."),
-        ParaDoc::new("Another paragraph with some content to verify multi-page flow and footnote placement."),
+        ParaDoc::new(
+            "This is the first line of the test paragraph that will be typeset across the short page height with full widow and orphan control enabled so that single lines are never left alone.",
+        ),
+        ParaDoc::new(
+            "Another paragraph with some content to verify multi-page flow and footnote placement.",
+        ),
     ];
 
     let pages = typesetter.paginate(&paras, &[]);

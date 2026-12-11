@@ -19,18 +19,21 @@ pub mod layout;
 pub mod subset;
 pub mod thread;
 
-pub use bidi::{bidi_class, reorder_visual, resolve_bidi_runs, BidiClass, BidiRun, Direction as BidiDirection};
-pub use composer::{compose, Breakpoint, Params as ComposerParams, SGlyph};
-pub use features::{OtFeatures, LIGATURE_TRACKING_LIMITS};
+pub use bidi::{
+    BidiClass, BidiRun, Direction as BidiDirection, bidi_class, reorder_visual, resolve_bidi_runs,
+};
+pub use composer::{Breakpoint, Params as ComposerParams, SGlyph, compose};
+pub use features::{LIGATURE_TRACKING_LIMITS, OtFeatures};
 pub use hyphen::{
-    hyphen_points, hyphenate_word, hyphenation_exceptions, set_hyphenation_exceptions, MIN_AFTER, MIN_BEFORE, MIN_WORD,
+    MIN_AFTER, MIN_BEFORE, MIN_WORD, hyphen_points, hyphenate_word, hyphenation_exceptions,
+    set_hyphenation_exceptions,
 };
 pub use layout::{
-    layout_area_text, layout_text_on_path, AreaTextOptions, FirstBaseline, LayoutResult, LineBox, PathAlign,
-    TextOnPathOptions,
+    AreaTextOptions, FirstBaseline, LayoutResult, LineBox, PathAlign, TextOnPathOptions,
+    layout_area_text, layout_text_on_path,
 };
-pub use subset::{build_sfnt_font, calc_table_checksum, parse_sfnt_directory, SfntTable};
-pub use thread::{distribute, story, Slice as ThreadSlice, TextFrame, TextRun};
+pub use subset::{SfntTable, build_sfnt_font, calc_table_checksum, parse_sfnt_directory};
+pub use thread::{Slice as ThreadSlice, TextFrame, TextRun, distribute, story};
 
 #[cfg(test)]
 mod tests {
@@ -64,7 +67,13 @@ mod tests {
 
         // 5. Knuth-Plass composition
         let glyphs: Vec<SGlyph> = (0..10).map(|_| SGlyph::char_glyph(10.0)).collect();
-        let breaks = compose(&glyphs, &|_| 60.0, &|_| 0.0, &[], &ComposerParams::default());
+        let breaks = compose(
+            &glyphs,
+            &|_| 60.0,
+            &|_| 0.0,
+            &[],
+            &ComposerParams::default(),
+        );
         assert!(breaks.is_some());
     }
 }

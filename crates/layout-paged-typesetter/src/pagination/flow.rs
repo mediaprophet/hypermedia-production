@@ -1,7 +1,7 @@
 //! Multi-page and multi-column pagination engine with widow/orphan control.
 
-use serde::{Deserialize, Serialize};
 use crate::pagination::types::{Page, PlacedItem, Rect, SectionProps};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ParaDoc {
@@ -176,7 +176,8 @@ impl Typesetter {
             let mut l_idx = 0;
             while l_idx < total_lines {
                 let remaining_lines = total_lines - l_idx;
-                let available_lines = ((content_h - curr_y - p.space_before) / p.line_height).floor() as usize;
+                let available_lines =
+                    ((content_h - curr_y - p.space_before) / p.line_height).floor() as usize;
 
                 if available_lines == 0 && curr_y > 0.0 {
                     // Advance column / page
@@ -227,7 +228,12 @@ impl Typesetter {
                 let col_x = self.section.margin_left + (curr_col_idx as f32) * (col_w + col_gap);
                 for i in 0..take_lines {
                     let line_text = &lines[l_idx + i];
-                    let mut line_rect = Rect::new(col_x, self.section.margin_top + curr_y, col_w, p.line_height);
+                    let mut line_rect = Rect::new(
+                        col_x,
+                        self.section.margin_top + curr_y,
+                        col_w,
+                        p.line_height,
+                    );
                     for fig in figures {
                         if line_rect.intersects(fig) {
                             let bumped_y = (fig.bottom() - self.section.margin_top).max(curr_y);
@@ -267,8 +273,15 @@ impl Typesetter {
             // Append footnotes
             for fn_text in &p.footnotes {
                 let fn_h = 12.0;
-                let fn_y = self.section.page_h - self.section.margin_bottom - (curr_page.footnotes.len() as f32 + 1.0) * fn_h;
-                let fn_rect = Rect::new(self.section.margin_left, fn_y, self.section.content_width(), fn_h);
+                let fn_y = self.section.page_h
+                    - self.section.margin_bottom
+                    - (curr_page.footnotes.len() as f32 + 1.0) * fn_h;
+                let fn_rect = Rect::new(
+                    self.section.margin_left,
+                    fn_y,
+                    self.section.content_width(),
+                    fn_h,
+                );
                 curr_page.footnotes.push(PlacedItem::Footnote {
                     rect: fn_rect,
                     number: footnote_counter,

@@ -108,9 +108,21 @@ pub fn scan_ssns(text: &str) -> Vec<PiiMatch> {
             && chars[i + 9].is_ascii_digit()
             && chars[i + 10].is_ascii_digit()
         {
-            let area: u32 = chars[i..i + 3].iter().collect::<String>().parse().unwrap_or(0);
-            let group: u32 = chars[i + 4..i + 6].iter().collect::<String>().parse().unwrap_or(0);
-            let serial: u32 = chars[i + 7..i + 11].iter().collect::<String>().parse().unwrap_or(0);
+            let area: u32 = chars[i..i + 3]
+                .iter()
+                .collect::<String>()
+                .parse()
+                .unwrap_or(0);
+            let group: u32 = chars[i + 4..i + 6]
+                .iter()
+                .collect::<String>()
+                .parse()
+                .unwrap_or(0);
+            let serial: u32 = chars[i + 7..i + 11]
+                .iter()
+                .collect::<String>()
+                .parse()
+                .unwrap_or(0);
 
             // Valid SSN checks: area != 000, 666, 900..999; group != 00; serial != 0000
             if area > 0 && area != 666 && area < 900 && group > 0 && serial > 0 {

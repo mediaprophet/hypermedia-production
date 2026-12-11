@@ -42,7 +42,10 @@ fn key(p: Vec2, origin: Vec2, q: f64) -> (i64, i64) {
     // The drawing may be georeferenced far from (0, 0). Quantizing absolute
     // coordinates saturates i64 and aliases distinct vertices into one key.
     // Shift to the bounds origin before converting to tolerance-sized bins.
-    (((p.x - origin.x) / q).round() as i64, ((p.y - origin.y) / q).round() as i64)
+    (
+        ((p.x - origin.x) / q).round() as i64,
+        ((p.y - origin.y) / q).round() as i64,
+    )
 }
 
 struct Graph {
@@ -81,8 +84,12 @@ fn build(polys: &[Vec<Vec2>], tol: f64) -> Option<Graph> {
     let ch = (bb.height() / cells as f64).max(1e-12);
     let cell = |p: Vec2| {
         (
-            ((p.x - bb.min.x) / cw).floor().clamp(0.0, (cells - 1) as f64) as usize,
-            ((p.y - bb.min.y) / ch).floor().clamp(0.0, (cells - 1) as f64) as usize,
+            ((p.x - bb.min.x) / cw)
+                .floor()
+                .clamp(0.0, (cells - 1) as f64) as usize,
+            ((p.y - bb.min.y) / ch)
+                .floor()
+                .clamp(0.0, (cells - 1) as f64) as usize,
         )
     };
     let mut grid: HashMap<(usize, usize), Vec<usize>> = HashMap::new();
@@ -112,7 +119,9 @@ fn build(polys: &[Vec<Vec2>], tol: f64) -> Option<Graph> {
                 if i == j || !tested.insert((i.min(j), i.max(j))) {
                     continue;
                 }
-                let (Some(si), Some(sj)) = (segs.get(i), segs.get(j)) else { continue };
+                let (Some(si), Some(sj)) = (segs.get(i), segs.get(j)) else {
+                    continue;
+                };
                 let li = Line::new(si.0, si.1);
                 let lj = Line::new(sj.0, sj.1);
                 if let Some(x) = line_line(&li, &lj) {
@@ -129,7 +138,11 @@ fn build(polys: &[Vec<Vec2>], tol: f64) -> Option<Graph> {
             }
         }
     }
-    let mut g = Graph { pts: Vec::new(), adj: Vec::new(), src: Vec::with_capacity(n) };
+    let mut g = Graph {
+        pts: Vec::new(),
+        adj: Vec::new(),
+        src: Vec::with_capacity(n),
+    };
     let mut index: HashMap<(i64, i64), usize> = HashMap::new();
     let mut vid = |p: Vec2, g: &mut Graph| -> usize {
         let k = key(p, bb.min, tol);
@@ -216,7 +229,9 @@ fn outer_face(g: &Graph, p: Vec2) -> Option<Vec<usize>> {
             if u >= v {
                 continue;
             }
-            let (Some(a), Some(b)) = (g.pts.get(u), g.pts.get(v)) else { continue };
+            let (Some(a), Some(b)) = (g.pts.get(u), g.pts.get(v)) else {
+                continue;
+            };
             if (a.y > p.y) != (b.y > p.y) {
                 let x = a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y);
                 if x > p.x {
@@ -229,7 +244,11 @@ fn outer_face(g: &Graph, p: Vec2) -> Option<Vec<usize>> {
     let max_steps = g.pts.len().saturating_mul(2).max(16);
     for (_, a, b) in hits.into_iter().take(64) {
         let (pa, pb) = (*g.pts.get(a)?, *g.pts.get(b)?);
-        let (u, v) = if (pb - pa).cross(p - pa) > 0.0 { (a, b) } else { (b, a) };
+        let (u, v) = if (pb - pa).cross(p - pa) > 0.0 {
+            (a, b)
+        } else {
+            (b, a)
+        };
         if let Some(ids) = trace(g, u, v, max_steps)
             && ids.len() >= 3
             && let Some(lp) = points(g, &ids)
@@ -268,7 +287,9 @@ fn components(g: &Graph) -> Vec<usize> {
 /// only edges on cycles are left.
 fn prune(g: &Graph) -> Graph {
     let mut adj = g.adj.clone();
-    let mut stack: Vec<usize> = (0..adj.len()).filter(|&u| adj.get(u).is_some_and(|l| l.len() == 1)).collect();
+    let mut stack: Vec<usize> = (0..adj.len())
+        .filter(|&u| adj.get(u).is_some_and(|l| l.len() == 1))
+        .collect();
     while let Some(u) = stack.pop() {
         let Some(l) = adj.get_mut(u) else { continue };
         if l.len() != 1 {
@@ -284,21 +305,30 @@ fn prune(g: &Graph) -> Graph {
             }
         }
     }
-    Graph { pts: g.pts.clone(), adj, src: Vec::new() }
+    Graph {
+        pts: g.pts.clone(),
+        adj,
+        src: Vec::new(),
+    }
 }
 
 /// Outlines of the groups of curves inside the face `outer` (vertex indices into `g`).
 fn islands(g: &Graph, outer: &[usize], p: Vec2) -> Vec<Island> {
     let comp = components(g);
-    let outer_comp: std::collections::HashSet<usize> = outer.iter().filter_map(|&i| comp.get(i).copied()).collect();
-    let Some(outer_pts) = points(g, outer) else { return Vec::new() };
+    let outer_comp: std::collections::HashSet<usize> =
+        outer.iter().filter_map(|&i| comp.get(i).copied()).collect();
+    let Some(outer_pts) = points(g, outer) else {
+        return Vec::new();
+    };
     let ob = Bounds2::from_points(outer_pts.iter().copied());
     let core = prune(g);
     // Leftmost (then lowest) vertex still on a cycle, per component.
     let mut start: HashMap<usize, usize> = HashMap::new();
     let mut edges: HashMap<usize, usize> = HashMap::new();
     for (u, ns) in core.adj.iter().enumerate() {
-        let (Some(&c), Some(q)) = (comp.get(u), core.pts.get(u)) else { continue };
+        let (Some(&c), Some(q)) = (comp.get(u), core.pts.get(u)) else {
+            continue;
+        };
         if ns.is_empty() || outer_comp.contains(&c) {
             continue;
         }
@@ -337,22 +367,39 @@ fn islands(g: &Graph, outer: &[usize], p: Vec2) -> Vec<Island> {
                 if a > crate::PI { a - crate::TAU } else { a }
             })
         };
-        let Some(w) = core.adj.get(u).into_iter().flatten().filter_map(|w| Some((signed(w)?, *w))).max_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, w)| w)
+        let Some(w) = core
+            .adj
+            .get(u)
+            .into_iter()
+            .flatten()
+            .filter_map(|w| Some((signed(w)?, *w)))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, w)| w)
         else {
             continue;
         };
         let steps = edges.get(&c).copied().unwrap_or(0).saturating_add(4);
-        let Some(mut lp) = trace(&core, u, w, steps).and_then(|ids| points(&core, &ids)) else { continue };
+        let Some(mut lp) = trace(&core, u, w, steps).and_then(|ids| points(&core, &ids)) else {
+            continue;
+        };
         lp.reverse();
         let area = shoelace(&lp);
         let ib = Bounds2::from_points(lp.iter().copied());
-        if lp.len() < 3 || !area.is_finite() || area <= 0.0 || !ob.contains_box(&ib) || point_in_polygon(&lp, p) {
+        if lp.len() < 3
+            || !area.is_finite()
+            || area <= 0.0
+            || !ob.contains_box(&ib)
+            || point_in_polygon(&lp, p)
+        {
             continue;
         }
         let mut src = sources.remove(&c).unwrap_or_default();
         src.sort_unstable();
         src.dedup();
-        out.push(Island { outline: lp, sources: src });
+        out.push(Island {
+            outline: lp,
+            sources: src,
+        });
     }
     out
 }
@@ -377,7 +424,13 @@ mod tests {
     use super::*;
 
     fn square(x0: f64, y0: f64, s: f64) -> Vec<Vec2> {
-        vec![Vec2::new(x0, y0), Vec2::new(x0 + s, y0), Vec2::new(x0 + s, y0 + s), Vec2::new(x0, y0 + s), Vec2::new(x0, y0)]
+        vec![
+            Vec2::new(x0, y0),
+            Vec2::new(x0 + s, y0),
+            Vec2::new(x0 + s, y0 + s),
+            Vec2::new(x0, y0 + s),
+            Vec2::new(x0, y0),
+        ]
     }
 
     #[test]
@@ -398,7 +451,8 @@ mod tests {
         assert!((shoelace(&found) - 10_000.0).abs() < 1e-5);
 
         // Island detection uses the same graph and must preserve its loop.
-        let result = boundary_at(&[square(origin, origin, 100.0)], picked, 1e-9).expect("boundary with islands");
+        let result = boundary_at(&[square(origin, origin, 100.0)], picked, 1e-9)
+            .expect("boundary with islands");
         assert_eq!(result.outer.len(), 4);
         assert!(result.islands.is_empty());
     }
@@ -406,7 +460,10 @@ mod tests {
     #[test]
     fn crossing_lines_make_faces() {
         // A square cut by a diagonal: the face is a triangle.
-        let polys = vec![square(0.0, 0.0, 10.0), vec![Vec2::new(0.0, 0.0), Vec2::new(10.0, 10.0)]];
+        let polys = vec![
+            square(0.0, 0.0, 10.0),
+            vec![Vec2::new(0.0, 0.0), Vec2::new(10.0, 10.0)],
+        ];
         let l = enclosing_loop(&polys, Vec2::new(7.0, 2.0), 1e-9).unwrap();
         assert!((shoelace(&l) - 50.0).abs() < 1e-9);
     }
@@ -426,7 +483,11 @@ mod tests {
 
     #[test]
     fn open_shape_has_no_boundary() {
-        let polys = vec![vec![Vec2::new(0.0, 0.0), Vec2::new(10.0, 0.0), Vec2::new(10.0, 10.0)]];
+        let polys = vec![vec![
+            Vec2::new(0.0, 0.0),
+            Vec2::new(10.0, 0.0),
+            Vec2::new(10.0, 10.0),
+        ]];
         assert!(enclosing_loop(&polys, Vec2::new(5.0, 2.0), 1e-9).is_none());
         assert!(enclosing_loop(&[], Vec2::ZERO, 1e-9).is_none());
     }
@@ -453,11 +514,19 @@ mod tests {
         assert!((shoelace(&b.outer) - 400.0).abs() < 1e-9);
         assert_eq!(b.islands.len(), 1);
         let isl = &b.islands[0];
-        assert!((shoelace(&isl.outline) - 25.0).abs() < 1e-9, "counter-clockwise square");
+        assert!(
+            (shoelace(&isl.outline) - 25.0).abs() < 1e-9,
+            "counter-clockwise square"
+        );
         assert_eq!(isl.outline.len(), 4);
         assert_eq!(isl.sources, vec![1, 2, 3, 4]);
         // The same square as one closed polyline: same island.
-        let b2 = boundary_at(&[square(0.0, 0.0, 20.0), square(5.0, 5.0, 5.0)], Vec2::new(2.0, 2.0), 1e-9).unwrap();
+        let b2 = boundary_at(
+            &[square(0.0, 0.0, 20.0), square(5.0, 5.0, 5.0)],
+            Vec2::new(2.0, 2.0),
+            1e-9,
+        )
+        .unwrap();
         assert_eq!(b2.islands.len(), 1);
         assert_eq!(b2.islands[0].sources, vec![1]);
         // Picking inside the square gives the square, with no islands.
@@ -483,9 +552,18 @@ mod tests {
         let polys = vec![
             square(0.0, 0.0, 20.0),
             // An open U inside the region.
-            vec![Vec2::new(5.0, 10.0), Vec2::new(5.0, 5.0), Vec2::new(10.0, 5.0), Vec2::new(10.0, 10.0)],
+            vec![
+                Vec2::new(5.0, 10.0),
+                Vec2::new(5.0, 5.0),
+                Vec2::new(10.0, 5.0),
+                Vec2::new(10.0, 10.0),
+            ],
             // A closed shape touching the outer boundary is part of the boundary, not an island.
-            vec![Vec2::new(20.0, 15.0), Vec2::new(15.0, 15.0), Vec2::new(15.0, 20.0)],
+            vec![
+                Vec2::new(20.0, 15.0),
+                Vec2::new(15.0, 15.0),
+                Vec2::new(15.0, 20.0),
+            ],
         ];
         let b = boundary_at(&polys, Vec2::new(2.0, 2.0), 1e-9).unwrap();
         assert!(b.islands.is_empty());
@@ -514,7 +592,11 @@ mod tests {
     fn hostile_input_does_not_panic() {
         let nan = Vec2::new(f64::NAN, 0.0);
         let inf = Vec2::new(f64::INFINITY, 1.0);
-        let mut polys = vec![square(0.0, 0.0, 20.0), vec![nan, inf, Vec2::new(5.0, 5.0)], vec![Vec2::new(3.0, 3.0); 3]];
+        let mut polys = vec![
+            square(0.0, 0.0, 20.0),
+            vec![nan, inf, Vec2::new(5.0, 5.0)],
+            vec![Vec2::new(3.0, 3.0); 3],
+        ];
         polys.extend(lines_of(&square(5.0, 5.0, 5.0)));
         let b = boundary_at(&polys, Vec2::new(2.0, 2.0), 1e-9).unwrap();
         assert_eq!(b.islands.len(), 1);

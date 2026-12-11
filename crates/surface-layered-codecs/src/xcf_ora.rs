@@ -187,14 +187,16 @@ pub fn parse_xcf(bytes: &[u8]) -> Result<XcfDocument, String> {
 
         // Layer name (Pascal/length string)
         let name_len = if cur + 4 <= bytes.len() {
-            u32::from_be_bytes([bytes[cur], bytes[cur + 1], bytes[cur + 2], bytes[cur + 3]]) as usize
+            u32::from_be_bytes([bytes[cur], bytes[cur + 1], bytes[cur + 2], bytes[cur + 3]])
+                as usize
         } else {
             0
         };
         cur += 4;
 
         let name = if cur + name_len <= bytes.len() && name_len > 0 {
-            let s = String::from_utf8_lossy(&bytes[cur..cur + name_len.saturating_sub(1)]).to_string();
+            let s =
+                String::from_utf8_lossy(&bytes[cur..cur + name_len.saturating_sub(1)]).to_string();
             cur += name_len;
             s
         } else {
@@ -208,12 +210,8 @@ pub fn parse_xcf(bytes: &[u8]) -> Result<XcfDocument, String> {
         let mut off_y = 0i32;
 
         while cur + 8 <= bytes.len() {
-            let p_type = u32::from_be_bytes([
-                bytes[cur],
-                bytes[cur + 1],
-                bytes[cur + 2],
-                bytes[cur + 3],
-            ]);
+            let p_type =
+                u32::from_be_bytes([bytes[cur], bytes[cur + 1], bytes[cur + 2], bytes[cur + 3]]);
             let p_len = u32::from_be_bytes([
                 bytes[cur + 4],
                 bytes[cur + 5],

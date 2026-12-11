@@ -8,10 +8,10 @@
     reason = "False positives as this module is used at build time."
 )]
 
-use naga::{Arena, GlobalVariable, back::glsl::ReflectionInfo};
+use prism::{Arena, GlobalVariable, back::glsl::ReflectionInfo};
 use std::collections::BTreeMap;
 
-/// `ReflectionMap` is a simplified derivative of [`naga::back::glsl::ReflectionInfo`], mapping the
+/// `ReflectionMap` is a simplified derivative of [`prism::back::glsl::ReflectionInfo`], mapping the
 /// wgsl variable names to the generated glsl names.
 #[derive(Debug)]
 pub(crate) struct ReflectionMap {
@@ -23,7 +23,7 @@ pub(crate) struct ReflectionMap {
 }
 
 impl ReflectionMap {
-    /// Create a new `ReflectionMap` given the [`naga`] compile info.
+    /// Create a new `ReflectionMap` given the [`prism`] compile info.
     pub(crate) fn new(
         info: ReflectionInfo,
         global_vars: &Arena<GlobalVariable>,
@@ -90,7 +90,7 @@ pub(crate) struct CompiledGlsl {
 
 impl CompiledGlsl {
     /// Generate Rust modules that contain vertex and fragment source code. Uniforms and texture
-    /// identifier mappings are also generated from the wgsl identifier to the compiled naga
+    /// identifier mappings are also generated from the wgsl identifier to the compiled prism
     /// identifier.
     pub(crate) fn to_generated_code(&self, shader_name: &str) -> String {
         let mut code = format!("/// Compiled GLSL for `{shader_name}.wesl`.\n");
@@ -157,7 +157,7 @@ impl CompiledGlsl {
 
 #[cfg(test)]
 mod tests {
-    use naga::{
+    use prism::{
         ShaderStage,
         back::glsl::{self, PipelineOptions, Version},
         front::wgsl,

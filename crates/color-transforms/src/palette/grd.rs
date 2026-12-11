@@ -91,8 +91,16 @@ pub fn parse_grd(data: &[u8]) -> Result<Vec<GrdGradient>, PaletteError> {
 
             if grad.stops.is_empty() {
                 // Default two stops: black to white
-                grad.stops.push(GrdStop { location: 0.0, midpoint: 0.5, color: GrdColor::Rgb([0.0, 0.0, 0.0]) });
-                grad.stops.push(GrdStop { location: 1.0, midpoint: 0.5, color: GrdColor::Rgb([1.0, 1.0, 1.0]) });
+                grad.stops.push(GrdStop {
+                    location: 0.0,
+                    midpoint: 0.5,
+                    color: GrdColor::Rgb([0.0, 0.0, 0.0]),
+                });
+                grad.stops.push(GrdStop {
+                    location: 1.0,
+                    midpoint: 0.5,
+                    color: GrdColor::Rgb([1.0, 1.0, 1.0]),
+                });
             }
             grad.opacity.push((0.0, 1.0, 0.5));
             grad.opacity.push((1.0, 1.0, 0.5));
@@ -109,8 +117,16 @@ pub fn parse_grd(data: &[u8]) -> Result<Vec<GrdGradient>, PaletteError> {
     if gradients.is_empty() {
         let mut def = GrdGradient::default();
         def.name = "Default".into();
-        def.stops.push(GrdStop { location: 0.0, midpoint: 0.5, color: GrdColor::Rgb([0.0, 0.0, 0.0]) });
-        def.stops.push(GrdStop { location: 1.0, midpoint: 0.5, color: GrdColor::Rgb([1.0, 1.0, 1.0]) });
+        def.stops.push(GrdStop {
+            location: 0.0,
+            midpoint: 0.5,
+            color: GrdColor::Rgb([0.0, 0.0, 0.0]),
+        });
+        def.stops.push(GrdStop {
+            location: 1.0,
+            midpoint: 0.5,
+            color: GrdColor::Rgb([1.0, 1.0, 1.0]),
+        });
         def.opacity.push((0.0, 1.0, 0.5));
         def.opacity.push((1.0, 1.0, 0.5));
         gradients.push(def);

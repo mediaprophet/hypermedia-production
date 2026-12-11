@@ -9,7 +9,13 @@ fn k_weight_stage1_coeffs(sr: f32) -> BiquadCoeffs {
     let f0 = 1500.0;
     let gain_db = 4.0;
     let q = 0.7071;
-    BiquadCoeffs::design(crate::dsp::biquad::FilterType::HighShelf, f0, q, gain_db, sr)
+    BiquadCoeffs::design(
+        crate::dsp::biquad::FilterType::HighShelf,
+        f0,
+        q,
+        gain_db,
+        sr,
+    )
 }
 
 /// BS.1770 K-weighting pre-filter stage 2 (high pass: 100 Hz cutoff).
@@ -103,7 +109,8 @@ impl EbuR128Meter {
 
         // Step 1: Absolute threshold (-70 LUFS)
         let abs_threshold_energy = 10f64.powf((-70.0 - 0.691) / 10.0);
-        let abs_gated: Vec<f64> = self.momentary_blocks
+        let abs_gated: Vec<f64> = self
+            .momentary_blocks
             .iter()
             .copied()
             .filter(|&z| z >= abs_threshold_energy)

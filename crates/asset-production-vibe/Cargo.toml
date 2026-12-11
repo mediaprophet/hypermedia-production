@@ -89,7 +89,7 @@ sha2 = "0.10"
 etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge", default-features = false, features = ["std", "wgsl"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "222744c58a2e11b2eb9df494c069b2cd7a71c4a0" }
+etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "3a4af736cea3693f92ecb26f702a7348b7689421" }
 
 [lints]
 workspace = true

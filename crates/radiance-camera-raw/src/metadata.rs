@@ -73,7 +73,11 @@ impl GpxTracklog {
         if idx == 0 {
             let p0 = &self.points[0];
             return if (p0.time - time).abs() <= max_gap_sec {
-                Some(GpsCoord { latitude: p0.latitude, longitude: p0.longitude, altitude: p0.altitude })
+                Some(GpsCoord {
+                    latitude: p0.latitude,
+                    longitude: p0.longitude,
+                    altitude: p0.altitude,
+                })
             } else {
                 None
             };
@@ -81,7 +85,11 @@ impl GpxTracklog {
         if idx >= self.points.len() {
             let p_last = self.points.last()?;
             return if (time - p_last.time).abs() <= max_gap_sec {
-                Some(GpsCoord { latitude: p_last.latitude, longitude: p_last.longitude, altitude: p_last.altitude })
+                Some(GpsCoord {
+                    latitude: p_last.latitude,
+                    longitude: p_last.longitude,
+                    altitude: p_last.altitude,
+                })
             } else {
                 None
             };
@@ -96,7 +104,11 @@ impl GpxTracklog {
             let d1 = (p1.time - time).abs();
             return if d0.min(d1) <= max_gap_sec {
                 let near = if d0 <= d1 { p0 } else { p1 };
-                Some(GpsCoord { latitude: near.latitude, longitude: near.longitude, altitude: near.altitude })
+                Some(GpsCoord {
+                    latitude: near.latitude,
+                    longitude: near.longitude,
+                    altitude: near.altitude,
+                })
             } else {
                 None
             };
@@ -126,7 +138,11 @@ impl GpxTracklog {
             (None, None) => None,
         };
 
-        Some(GpsCoord { latitude: lat, longitude: lon, altitude: alt })
+        Some(GpsCoord {
+            latitude: lat,
+            longitude: lon,
+            altitude: alt,
+        })
     }
 }
 
@@ -136,16 +152,34 @@ impl GpxTracklog {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum JournalAction {
-    SetRating { photo_id: u64, old_rating: u8, new_rating: u8 },
-    AddTag { photo_id: u64, tag: String },
-    RemoveTag { photo_id: u64, tag: String },
-    SetAlbum { photo_id: u64, old_album: Option<String>, new_album: Option<String> },
+    SetRating {
+        photo_id: u64,
+        old_rating: u8,
+        new_rating: u8,
+    },
+    AddTag {
+        photo_id: u64,
+        tag: String,
+    },
+    RemoveTag {
+        photo_id: u64,
+        tag: String,
+    },
+    SetAlbum {
+        photo_id: u64,
+        old_album: Option<String>,
+        new_album: Option<String>,
+    },
 }
 
 impl JournalAction {
     pub fn inverse(&self) -> JournalAction {
         match self {
-            JournalAction::SetRating { photo_id, old_rating, new_rating } => JournalAction::SetRating {
+            JournalAction::SetRating {
+                photo_id,
+                old_rating,
+                new_rating,
+            } => JournalAction::SetRating {
                 photo_id: *photo_id,
                 old_rating: *new_rating,
                 new_rating: *old_rating,
@@ -158,7 +192,11 @@ impl JournalAction {
                 photo_id: *photo_id,
                 tag: tag.clone(),
             },
-            JournalAction::SetAlbum { photo_id, old_album, new_album } => JournalAction::SetAlbum {
+            JournalAction::SetAlbum {
+                photo_id,
+                old_album,
+                new_album,
+            } => JournalAction::SetAlbum {
                 photo_id: *photo_id,
                 old_album: new_album.clone(),
                 new_album: old_album.clone(),

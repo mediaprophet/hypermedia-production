@@ -95,7 +95,11 @@ pub fn parse_markdown(input: &str) -> FlowDoc {
         }
 
         // 4. Horizontal rule (--- or ***)
-        if (trimmed.starts_with("---") || trimmed.starts_with("***")) && trimmed.chars().all(|c| c == '-' || c == '*' || c.is_whitespace()) {
+        if (trimmed.starts_with("---") || trimmed.starts_with("***"))
+            && trimmed
+                .chars()
+                .all(|c| c == '-' || c == '*' || c.is_whitespace())
+        {
             doc.push_para(FlowPara::new(FlowKind::Rule));
             i += 1;
             continue;
@@ -114,11 +118,16 @@ pub fn parse_markdown(input: &str) -> FlowDoc {
         // 6. GFM Table (| Col 1 | Col 2 |)
         if trimmed.starts_with('|') && trimmed.ends_with('|') {
             let mut table_rows = Vec::new();
-            while i < lines.len() && lines[i].trim().starts_with('|') && lines[i].trim().ends_with('|') {
+            while i < lines.len()
+                && lines[i].trim().starts_with('|')
+                && lines[i].trim().ends_with('|')
+            {
                 let row_str = lines[i].trim();
                 // Check if delimiter row (| --- | --- |)
                 let inner = &row_str[1..row_str.len() - 1];
-                let is_sep = inner.chars().all(|c| c == '-' || c == ':' || c == '|' || c.is_whitespace());
+                let is_sep = inner
+                    .chars()
+                    .all(|c| c == '-' || c == ':' || c == '|' || c.is_whitespace());
                 if !is_sep {
                     let cell_texts: Vec<&str> = inner.split('|').map(|s| s.trim()).collect();
                     let cells = cell_texts
@@ -142,7 +151,8 @@ pub fn parse_markdown(input: &str) -> FlowDoc {
 
         // 7. Unordered / Ordered list
         let is_ul = trimmed.starts_with("- ") || trimmed.starts_with("* ");
-        let is_ol = trimmed.chars().next().is_some_and(|c| c.is_ascii_digit()) && trimmed.contains(". ");
+        let is_ol =
+            trimmed.chars().next().is_some_and(|c| c.is_ascii_digit()) && trimmed.contains(". ");
 
         if is_ul || is_ol {
             let indent = line.chars().take_while(|c| c.is_whitespace()).count();
@@ -261,13 +271,16 @@ pub fn parse_inlines(input: &str) -> Vec<FlowInline> {
             if let Some(close_bracket) = chars[i + 1..].iter().position(|&c| c == ']') {
                 let link_text_end = i + 1 + close_bracket;
                 if link_text_end + 1 < chars.len() && chars[link_text_end + 1] == '(' {
-                    if let Some(close_paren) = chars[link_text_end + 2..].iter().position(|&c| c == ')') {
+                    if let Some(close_paren) =
+                        chars[link_text_end + 2..].iter().position(|&c| c == ')')
+                    {
                         let link_url_end = link_text_end + 2 + close_paren;
                         if !cur_text.is_empty() {
                             out.push(FlowInline::plain_text(std::mem::take(&mut cur_text)));
                         }
                         let text_val: String = chars[i + 1..link_text_end].iter().collect();
-                        let url_val: String = chars[link_text_end + 2..link_url_end].iter().collect();
+                        let url_val: String =
+                            chars[link_text_end + 2..link_url_end].iter().collect();
                         out.push(FlowInline::Text(
                             text_val,
                             FlowFmt {
@@ -299,53 +312,51 @@ pub fn to_markdown(doc: &FlowDoc) -> String {
 
     for block in &doc.blocks {
         match block {
-            FlowBlock::Para(para) => {
-                match para.kind {
-                    FlowKind::Heading(level) => {
-                        for _ in 0..level.clamp(1, 6) {
-                            out.push('#');
+            FlowBlock::Para(para) => match para.kind {
+                FlowKind::Heading(level) => {
+                    for _ in 0..level.clamp(1, 6) {
+                        out.push('#');
+                    }
+                    out.push(' ');
+                    write_inlines(&para.inlines, &mut out);
+                    out.push_str("\n\n");
+                }
+                FlowKind::Title => {
+                    out.push_str("# ");
+                    write_inlines(&para.inlines, &mut out);
+                    out.push_str("\n\n");
+                }
+                FlowKind::Quote => {
+                    out.push_str("> ");
+                    write_inlines(&para.inlines, &mut out);
+                    out.push_str("\n\n");
+                }
+                FlowKind::Code => {
+                    out.push_str("```\n");
+                    write_inlines(&para.inlines, &mut out);
+                    out.push_str("\n```\n\n");
+                }
+                FlowKind::Rule => {
+                    out.push_str("---\n\n");
+                }
+                FlowKind::Normal => {
+                    if let Some(list) = &para.list {
+                        for _ in 0..list.level {
+                            out.push_str("  ");
                         }
-                        out.push(' ');
-                        write_inlines(&para.inlines, &mut out);
-                        out.push_str("\n\n");
-                    }
-                    FlowKind::Title => {
-                        out.push_str("# ");
-                        write_inlines(&para.inlines, &mut out);
-                        out.push_str("\n\n");
-                    }
-                    FlowKind::Quote => {
-                        out.push_str("> ");
-                        write_inlines(&para.inlines, &mut out);
-                        out.push_str("\n\n");
-                    }
-                    FlowKind::Code => {
-                        out.push_str("```\n");
-                        write_inlines(&para.inlines, &mut out);
-                        out.push_str("\n```\n\n");
-                    }
-                    FlowKind::Rule => {
-                        out.push_str("---\n\n");
-                    }
-                    FlowKind::Normal => {
-                        if let Some(list) = &para.list {
-                            for _ in 0..list.level {
-                                out.push_str("  ");
-                            }
-                            if list.ordered {
-                                out.push_str("1. ");
-                            } else {
-                                out.push_str("- ");
-                            }
-                            write_inlines(&para.inlines, &mut out);
-                            out.push('\n');
+                        if list.ordered {
+                            out.push_str("1. ");
                         } else {
-                            write_inlines(&para.inlines, &mut out);
-                            out.push_str("\n\n");
+                            out.push_str("- ");
                         }
+                        write_inlines(&para.inlines, &mut out);
+                        out.push('\n');
+                    } else {
+                        write_inlines(&para.inlines, &mut out);
+                        out.push_str("\n\n");
                     }
                 }
-            }
+            },
             FlowBlock::Table(table) => {
                 if table.rows.is_empty() {
                     continue;

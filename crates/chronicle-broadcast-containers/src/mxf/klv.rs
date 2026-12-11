@@ -14,7 +14,11 @@ impl Ul {
     }
     /// Compare ignoring byte 7 (the registry version, which varies between writers).
     pub fn matches(&self, other: &[u8; 16]) -> bool {
-        self.0.iter().zip(other).enumerate().all(|(i, (a, b))| i == 7 || a == b)
+        self.0
+            .iter()
+            .zip(other)
+            .enumerate()
+            .all(|(i, (a, b))| i == 7 || a == b)
     }
     /// Bytes 8.. start with `prefix` (registry-independent comparison of the item designator).
     pub fn item_starts_with(&self, prefix: &[u8]) -> bool {
@@ -93,7 +97,8 @@ pub fn classify(k: &Ul) -> KeyClass {
             status: b[14],
         };
     }
-    if b[4] == 0x02 && b[5] == 0x05 && b[8..16] == [0x0D, 0x01, 0x02, 0x01, 0x01, 0x05, 0x01, 0x00] {
+    if b[4] == 0x02 && b[5] == 0x05 && b[8..16] == [0x0D, 0x01, 0x02, 0x01, 0x01, 0x05, 0x01, 0x00]
+    {
         return KeyClass::Primer;
     }
     if b[4] == 0x02 && b[5] == 0x05 && b[8..16] == [0x0D, 0x01, 0x02, 0x01, 0x01, 17, 1, 0] {
@@ -160,10 +165,12 @@ impl<'a> Cur<'a> {
         self.bytes(2).map(|b| u16::from_be_bytes([b[0], b[1]]))
     }
     pub fn u32(&mut self) -> Option<u32> {
-        self.bytes(4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+        self.bytes(4)
+            .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
     }
     pub fn u64(&mut self) -> Option<u64> {
-        self.bytes(8).map(|b| u64::from_be_bytes(b.try_into().unwrap_or([0; 8])))
+        self.bytes(8)
+            .map(|b| u64::from_be_bytes(b.try_into().unwrap_or([0; 8])))
     }
     pub fn ul(&mut self) -> Option<Ul> {
         self.bytes(16).map(|b| Ul(b.try_into().unwrap_or([0; 16])))

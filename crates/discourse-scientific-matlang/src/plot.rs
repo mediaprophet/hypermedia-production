@@ -303,7 +303,11 @@ viewBox=\"0 0 {width:.0} {height:.0}\" font-family=\"sans-serif\">\n"
                         let proj = |r: usize, c: usize, z_val: f64| -> (f64, f64) {
                             let u = c as f64 / cols as f64;
                             let v = r as f64 / rows as f64;
-                            let norm_z = if max_z > min_z { (z_val - min_z) / (max_z - min_z) } else { 0.5 };
+                            let norm_z = if max_z > min_z {
+                                (z_val - min_z) / (max_z - min_z)
+                            } else {
+                                0.5
+                            };
                             let px = pad_l + plot_w * (0.5 + 0.4 * (u - v));
                             let py = pad_t + plot_h * (0.6 + 0.25 * (u + v) - 0.35 * norm_z);
                             (px, py)
@@ -322,7 +326,11 @@ viewBox=\"0 0 {width:.0} {height:.0}\" font-family=\"sans-serif\">\n"
                                 let (p3x, p3y) = proj(r + 1, c, z01);
 
                                 let avg_z = (z00 + z10 + z11 + z01) * 0.25;
-                                let t = if max_z > min_z { (avg_z - min_z) / (max_z - min_z) } else { 0.5 };
+                                let t = if max_z > min_z {
+                                    (avg_z - min_z) / (max_z - min_z)
+                                } else {
+                                    0.5
+                                };
                                 let (cr, cg, cb) = cmap.sample(t);
 
                                 svg.push_str(&format!(

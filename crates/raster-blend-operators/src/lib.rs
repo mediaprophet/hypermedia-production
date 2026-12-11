@@ -258,9 +258,8 @@ pub fn composite(mode: BlendMode, backdrop: [f32; 4], source: [f32; 4]) -> [f32;
         [backdrop[0], backdrop[1], backdrop[2]],
         [source[0], source[1], source[2]],
     );
-    let c = |i: usize| {
-        ((1.0 - ab) * source[i] + ab * mixed[i]) * as_ + (1.0 - as_) * ab * backdrop[i]
-    };
+    let c =
+        |i: usize| ((1.0 - ab) * source[i] + ab * mixed[i]) * as_ + (1.0 - as_) * ab * backdrop[i];
     [c(0) / ao, c(1) / ao, c(2) / ao, ao]
 }
 
@@ -531,7 +530,10 @@ mod tests {
 
     #[test]
     fn burn_and_dodge_treat_near_extremes_as_exact() {
-        assert_eq!(blend_channel(BlendOperator::ColorBurn, 1.0 - 1e-6, 0.0), 1.0);
+        assert_eq!(
+            blend_channel(BlendOperator::ColorBurn, 1.0 - 1e-6, 0.0),
+            1.0
+        );
         assert_eq!(blend_channel(BlendOperator::ColorDodge, 1e-6, 1.0), 0.0);
         assert!((blend_channel(BlendOperator::ColorBurn, 0.5, 0.5)).abs() < 1e-6);
         assert!((blend_channel(BlendOperator::ColorDodge, 0.25, 0.5) - 0.5).abs() < 1e-6);

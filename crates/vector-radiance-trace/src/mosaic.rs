@@ -55,10 +55,7 @@ mod tests {
                 [0, 0, 255, 255]
             }
         });
-        assert_eq!(
-            mosaic(&img, 2, 1),
-            vec![[255, 0, 0, 255], [0, 0, 255, 255]]
-        );
+        assert_eq!(mosaic(&img, 2, 1), vec![[255, 0, 0, 255], [0, 0, 255, 255]]);
         let m = mosaic(&img, 1, 1);
         assert_eq!(m[0][3], 255);
         assert!((m[0][0] as i32 - 127).abs() <= 1 && (m[0][2] as i32 - 127).abs() <= 1);

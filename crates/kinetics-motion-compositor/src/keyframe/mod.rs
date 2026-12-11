@@ -171,15 +171,29 @@ impl KeyframeTrack {
         let progress = if k0.out_interp == Interp::Bezier || k1.in_interp == Interp::Bezier {
             let out_ease = k0.out_ease.first().copied().unwrap_or_default();
             let in_ease = k1.in_ease.first().copied().unwrap_or_default();
-            ease_progress(out_ease.speed, out_ease.influence, in_ease.speed, in_ease.influence, local_t)
+            ease_progress(
+                out_ease.speed,
+                out_ease.influence,
+                in_ease.speed,
+                in_ease.influence,
+                local_t,
+            )
         } else {
             local_t
         };
 
         // If spatial 3D property
         if let (Value::Vec3(p0), Value::Vec3(p3)) = (&k0.value, &k1.value) {
-            let p1 = [p0[0] + k0.spatial_out[0], p0[1] + k0.spatial_out[1], p0[2] + k0.spatial_out[2]];
-            let p2 = [p3[0] + k1.spatial_in[0], p3[1] + k1.spatial_in[1], p3[2] + k1.spatial_in[2]];
+            let p1 = [
+                p0[0] + k0.spatial_out[0],
+                p0[1] + k0.spatial_out[1],
+                p0[2] + k0.spatial_out[2],
+            ];
+            let p2 = [
+                p3[0] + k1.spatial_in[0],
+                p3[1] + k1.spatial_in[1],
+                p3[2] + k1.spatial_in[2],
+            ];
             let table = ArcLengthTable::build(*p0, p1, p2, *p3, 32);
             let u = table.u_at_progress(progress);
             let pt = spatial::eval_spatial_bezier(*p0, p1, p2, *p3, u);

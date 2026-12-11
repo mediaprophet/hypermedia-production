@@ -14,7 +14,10 @@ use std::sync::Arc;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GeoStudioError {
     InvalidParameter(&'static str),
-    ByteBudgetExceeded { current_bytes: usize, budget_bytes: usize },
+    ByteBudgetExceeded {
+        current_bytes: usize,
+        budget_bytes: usize,
+    },
     TileNotFound(i32, i32),
     StrokeAlreadyActive,
     NoActiveStroke,
@@ -24,7 +27,10 @@ impl std::fmt::Display for GeoStudioError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidParameter(msg) => write!(f, "Invalid parameter: {msg}"),
-            Self::ByteBudgetExceeded { current_bytes, budget_bytes } => {
+            Self::ByteBudgetExceeded {
+                current_bytes,
+                budget_bytes,
+            } => {
                 write!(f, "Byte budget exceeded: {current_bytes} > {budget_bytes}")
             }
             Self::TileNotFound(tx, ty) => write!(f, "Tile ({tx}, {ty}) not found"),
@@ -69,7 +75,9 @@ impl BrushFalloff {
             }
             Self::Gaussian => (-3.0 * t * t).exp(),
             Self::Plateau => {
-                if t < 0.5 { 1.0 } else {
+                if t < 0.5 {
+                    1.0
+                } else {
                     let u = (1.0 - t) * 2.0;
                     u * u * (3.0 - 2.0 * u)
                 }
@@ -93,9 +101,13 @@ impl BrushOperation {
     pub fn from_sample(sample: &StrokeSample) -> Self {
         match sample.op_code {
             1 => Self::Lower,
-            2 => Self::Flatten { target_height: sample.target_height_m },
+            2 => Self::Flatten {
+                target_height: sample.target_height_m,
+            },
             3 => Self::Smooth,
-            4 => Self::Terrace { step_m: sample.step_m },
+            4 => Self::Terrace {
+                step_m: sample.step_m,
+            },
             5 => Self::HydraulicDrop,
             _ => Self::Raise,
         }
@@ -155,32 +167,66 @@ pub struct CowTerrainTileGrid {
 }
 
 impl CowTerrainTileGrid {
-    pub fn new(tile_size: usize, cell_size_m: f32, byte_budget: usize) -> Result<Self, GeoStudioError> {
-        if tile_size == 0 { return Err(GeoStudioError::InvalidParameter("tile_size must be positive")); }
-        if cell_size_m <= 0.0 || !cell_size_m.is_finite() {
-            return Err(GeoStudioError::InvalidParameter("cell_size_m must be finite and positive"));
+    pub fn new(
+        tile_size: usize,
+        cell_size_m: f32,
+        byte_budget: usize,
+    ) -> Result<Self, GeoStudioError> {
+        if tile_size == 0 {
+            return Err(GeoStudioError::InvalidParameter(
+                "tile_size must be positive",
+            ));
         }
-        if byte_budget == 0 { return Err(GeoStudioError::InvalidParameter("byte_budget must be positive")); }
+        if cell_size_m <= 0.0 || !cell_size_m.is_finite() {
+            return Err(GeoStudioError::InvalidParameter(
+                "cell_size_m must be finite and positive",
+            ));
+        }
+        if byte_budget == 0 {
+            return Err(GeoStudioError::InvalidParameter(
+                "byte_budget must be positive",
+            ));
+        }
         Ok(Self {
-            tile_size, cell_size_m, tiles: HashMap::new(), undo_stack: Vec::new(), redo_stack: Vec::new(),
-            active_baseline: HashMap::new(), active_strokes: Vec::new(), byte_budget, next_commit_id: 1, is_stroke_active: false,
+            tile_size,
+            cell_size_m,
+            tiles: HashMap::new(),
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+            active_baseline: HashMap::new(),
+            active_strokes: Vec::new(),
+            byte_budget,
+            next_commit_id: 1,
+            is_stroke_active: false,
         })
     }
 
-    pub fn ensure_tile(&mut self, tx: i32, ty: i32, initial_height: f32) -> Result<(), GeoStudioError> {
-        if self.tiles.contains_key(&(tx, ty)) { return Ok(()); }
+    pub fn ensure_tile(
+        &mut self,
+        tx: i32,
+        ty: i32,
+        initial_height: f32,
+    ) -> Result<(), GeoStudioError> {
+        if self.tiles.contains_key(&(tx, ty)) {
+            return Ok(());
+        }
         let data = vec![initial_height; self.tile_size * self.tile_size];
         self.tiles.insert((tx, ty), Arc::new(data));
         let mem = self.estimate_memory_bytes();
         if mem > self.byte_budget {
             self.tiles.remove(&(tx, ty));
-            return Err(GeoStudioError::ByteBudgetExceeded { current_bytes: mem, budget_bytes: self.byte_budget });
+            return Err(GeoStudioError::ByteBudgetExceeded {
+                current_bytes: mem,
+                budget_bytes: self.byte_budget,
+            });
         }
         Ok(())
     }
 
     pub fn begin_stroke(&mut self) -> Result<(), GeoStudioError> {
-        if self.is_stroke_active { return Err(GeoStudioError::StrokeAlreadyActive); }
+        if self.is_stroke_active {
+            return Err(GeoStudioError::StrokeAlreadyActive);
+        }
         self.is_stroke_active = true;
         self.active_baseline.clear();
         self.active_strokes.clear();
@@ -188,8 +234,12 @@ impl CowTerrainTileGrid {
     }
 
     pub fn apply_stroke_sample(&mut self, sample: StrokeSample) -> Result<usize, GeoStudioError> {
-        if !self.is_stroke_active { return Err(GeoStudioError::NoActiveStroke); }
-        if sample.radius_m <= 0.0 || !sample.radius_m.is_finite() { return Ok(0); }
+        if !self.is_stroke_active {
+            return Err(GeoStudioError::NoActiveStroke);
+        }
+        if sample.radius_m <= 0.0 || !sample.radius_m.is_finite() {
+            return Ok(0);
+        }
         self.active_strokes.push(sample);
         let tile_span = self.tile_size as f32 * self.cell_size_m;
         let min_tx = ((sample.center_x_m - sample.radius_m) / tile_span).floor() as i32;
@@ -202,37 +252,74 @@ impl CowTerrainTileGrid {
 
         for ty in min_ty..=max_ty {
             for tx in min_tx..=max_tx {
-                if !self.tiles.contains_key(&(tx, ty)) { continue; }
+                if !self.tiles.contains_key(&(tx, ty)) {
+                    continue;
+                }
                 let (tile_min_x, tile_min_y) = (tx as f32 * tile_span, ty as f32 * tile_span);
-                let (rmin_x, rmax_x) = (sample.center_x_m - sample.radius_m - tile_min_x, sample.center_x_m + sample.radius_m - tile_min_x);
-                let (rmin_y, rmax_y) = (sample.center_y_m - sample.radius_m - tile_min_y, sample.center_y_m + sample.radius_m - tile_min_y);
-                if rmax_x < 0.0 || rmin_x > tile_span || rmax_y < 0.0 || rmin_y > tile_span { continue; }
+                let (rmin_x, rmax_x) = (
+                    sample.center_x_m - sample.radius_m - tile_min_x,
+                    sample.center_x_m + sample.radius_m - tile_min_x,
+                );
+                let (rmin_y, rmax_y) = (
+                    sample.center_y_m - sample.radius_m - tile_min_y,
+                    sample.center_y_m + sample.radius_m - tile_min_y,
+                );
+                if rmax_x < 0.0 || rmin_x > tile_span || rmax_y < 0.0 || rmin_y > tile_span {
+                    continue;
+                }
 
                 let start_lx = (rmin_x / self.cell_size_m).floor().max(0.0) as usize;
-                let end_lx = (rmax_x / self.cell_size_m).ceil().min((self.tile_size - 1) as f32) as usize;
+                let end_lx = (rmax_x / self.cell_size_m)
+                    .ceil()
+                    .min((self.tile_size - 1) as f32) as usize;
                 let start_ly = (rmin_y / self.cell_size_m).floor().max(0.0) as usize;
-                let end_ly = (rmax_y / self.cell_size_m).ceil().min((self.tile_size - 1) as f32) as usize;
-                if start_lx > end_lx || start_ly > end_ly { continue; }
+                let end_ly = (rmax_y / self.cell_size_m)
+                    .ceil()
+                    .min((self.tile_size - 1) as f32) as usize;
+                if start_lx > end_lx || start_ly > end_ly {
+                    continue;
+                }
 
                 let rad_sq = sample.radius_m * sample.radius_m;
                 let has_affected = (start_ly..=end_ly).any(|ly| {
                     (start_lx..=end_lx).any(|lx| {
-                        let (vx, vy) = (tile_min_x + lx as f32 * self.cell_size_m, tile_min_y + ly as f32 * self.cell_size_m);
-                        (vx - sample.center_x_m).powi(2) + (vy - sample.center_y_m).powi(2) <= rad_sq
+                        let (vx, vy) = (
+                            tile_min_x + lx as f32 * self.cell_size_m,
+                            tile_min_y + ly as f32 * self.cell_size_m,
+                        );
+                        (vx - sample.center_x_m).powi(2) + (vy - sample.center_y_m).powi(2)
+                            <= rad_sq
                     })
                 });
-                if !has_affected { continue; }
+                if !has_affected {
+                    continue;
+                }
 
-                self.active_baseline.entry((tx, ty)).or_insert_with(|| Arc::clone(&self.tiles[&(tx, ty)]));
+                self.active_baseline
+                    .entry((tx, ty))
+                    .or_insert_with(|| Arc::clone(&self.tiles[&(tx, ty)]));
                 let tile_vec = Arc::make_mut(self.tiles.get_mut(&(tx, ty)).unwrap());
 
                 for ly in start_ly..=end_ly {
                     for lx in start_lx..=end_lx {
-                        let (vx, vy) = (tile_min_x + lx as f32 * self.cell_size_m, tile_min_y + ly as f32 * self.cell_size_m);
-                        let dist = ((vx - sample.center_x_m).powi(2) + (vy - sample.center_y_m).powi(2)).sqrt();
+                        let (vx, vy) = (
+                            tile_min_x + lx as f32 * self.cell_size_m,
+                            tile_min_y + ly as f32 * self.cell_size_m,
+                        );
+                        let dist = ((vx - sample.center_x_m).powi(2)
+                            + (vy - sample.center_y_m).powi(2))
+                        .sqrt();
                         if dist <= sample.radius_m {
                             let weight = falloff.compute_weight(dist, sample.radius_m);
-                            apply_op_to_vertex(op, sample.strength, weight, self.tile_size, lx, ly, tile_vec);
+                            apply_op_to_vertex(
+                                op,
+                                sample.strength,
+                                weight,
+                                self.tile_size,
+                                lx,
+                                ly,
+                                tile_vec,
+                            );
                         }
                     }
                 }
@@ -243,7 +330,9 @@ impl CowTerrainTileGrid {
     }
 
     pub fn commit_stroke(&mut self, label: &str) -> Result<u64, GeoStudioError> {
-        if !self.is_stroke_active { return Err(GeoStudioError::NoActiveStroke); }
+        if !self.is_stroke_active {
+            return Err(GeoStudioError::NoActiveStroke);
+        }
         let commit_id = self.next_commit_id;
         self.next_commit_id += 1;
         self.is_stroke_active = false;
@@ -252,52 +341,90 @@ impl CowTerrainTileGrid {
         for (coord, before_tile) in self.active_baseline.drain() {
             if let Some(after_tile) = self.tiles.get(&coord) {
                 if !Arc::ptr_eq(&before_tile, after_tile) {
-                    modified_tiles.push(TileDeltaPatch { tile_coord: coord, before_tile, after_tile: Arc::clone(after_tile) });
+                    modified_tiles.push(TileDeltaPatch {
+                        tile_coord: coord,
+                        before_tile,
+                        after_tile: Arc::clone(after_tile),
+                    });
                 }
             }
         }
         modified_tiles.sort_by_key(|p| p.tile_coord);
         let stroke_samples = std::mem::take(&mut self.active_strokes);
-        self.undo_stack.push(UndoCommitEntry { commit_id, label: label.to_string(), modified_tiles, stroke_samples });
+        self.undo_stack.push(UndoCommitEntry {
+            commit_id,
+            label: label.to_string(),
+            modified_tiles,
+            stroke_samples,
+        });
         self.redo_stack.clear();
 
         let current_bytes = self.estimate_memory_bytes();
         if current_bytes > self.byte_budget {
             if let Some(failed_entry) = self.undo_stack.pop() {
-                for patch in failed_entry.modified_tiles { self.tiles.insert(patch.tile_coord, patch.before_tile); }
+                for patch in failed_entry.modified_tiles {
+                    self.tiles.insert(patch.tile_coord, patch.before_tile);
+                }
             }
-            return Err(GeoStudioError::ByteBudgetExceeded { current_bytes, budget_bytes: self.byte_budget });
+            return Err(GeoStudioError::ByteBudgetExceeded {
+                current_bytes,
+                budget_bytes: self.byte_budget,
+            });
         }
         Ok(commit_id)
     }
 
     pub fn undo(&mut self) -> Result<Option<u64>, GeoStudioError> {
-        if self.is_stroke_active { return Err(GeoStudioError::StrokeAlreadyActive); }
-        let Some(entry) = self.undo_stack.pop() else { return Ok(None); };
-        for patch in &entry.modified_tiles { self.tiles.insert(patch.tile_coord, Arc::clone(&patch.before_tile)); }
+        if self.is_stroke_active {
+            return Err(GeoStudioError::StrokeAlreadyActive);
+        }
+        let Some(entry) = self.undo_stack.pop() else {
+            return Ok(None);
+        };
+        for patch in &entry.modified_tiles {
+            self.tiles
+                .insert(patch.tile_coord, Arc::clone(&patch.before_tile));
+        }
         let commit_id = entry.commit_id;
         self.redo_stack.push(entry);
         Ok(Some(commit_id))
     }
 
     pub fn redo(&mut self) -> Result<Option<u64>, GeoStudioError> {
-        if self.is_stroke_active { return Err(GeoStudioError::StrokeAlreadyActive); }
-        let Some(entry) = self.redo_stack.pop() else { return Ok(None); };
-        for patch in &entry.modified_tiles { self.tiles.insert(patch.tile_coord, Arc::clone(&patch.after_tile)); }
+        if self.is_stroke_active {
+            return Err(GeoStudioError::StrokeAlreadyActive);
+        }
+        let Some(entry) = self.redo_stack.pop() else {
+            return Ok(None);
+        };
+        for patch in &entry.modified_tiles {
+            self.tiles
+                .insert(patch.tile_coord, Arc::clone(&patch.after_tile));
+        }
         let commit_id = entry.commit_id;
         self.undo_stack.push(entry);
         Ok(Some(commit_id))
     }
 
-    pub fn replay_stroke_journal(&mut self, journal: &[StrokeSample], label: &str) -> Result<u64, GeoStudioError> {
+    pub fn replay_stroke_journal(
+        &mut self,
+        journal: &[StrokeSample],
+        label: &str,
+    ) -> Result<u64, GeoStudioError> {
         self.begin_stroke()?;
-        for sample in journal { self.apply_stroke_sample(*sample)?; }
+        for sample in journal {
+            self.apply_stroke_sample(*sample)?;
+        }
         self.commit_stroke(label)
     }
 
     pub fn sample_height(&self, tx: i32, ty: i32, lx: usize, ly: usize) -> Option<f32> {
-        if lx >= self.tile_size || ly >= self.tile_size { return None; }
-        self.tiles.get(&(tx, ty)).map(|t| t[ly * self.tile_size + lx])
+        if lx >= self.tile_size || ly >= self.tile_size {
+            return None;
+        }
+        self.tiles
+            .get(&(tx, ty))
+            .map(|t| t[ly * self.tile_size + lx])
     }
 
     pub fn tile_arc(&self, tx: i32, ty: i32) -> Option<&Arc<Vec<f32>>> {
@@ -306,24 +433,42 @@ impl CowTerrainTileGrid {
 
     fn estimate_memory_bytes(&self) -> usize {
         let mut unique_arcs = HashSet::new();
-        for tile in self.tiles.values() { unique_arcs.insert(Arc::as_ptr(tile) as usize); }
+        for tile in self.tiles.values() {
+            unique_arcs.insert(Arc::as_ptr(tile) as usize);
+        }
         for entry in self.undo_stack.iter().chain(self.redo_stack.iter()) {
             for patch in &entry.modified_tiles {
                 unique_arcs.insert(Arc::as_ptr(&patch.before_tile) as usize);
                 unique_arcs.insert(Arc::as_ptr(&patch.after_tile) as usize);
             }
         }
-        for tile in self.active_baseline.values() { unique_arcs.insert(Arc::as_ptr(tile) as usize); }
+        for tile in self.active_baseline.values() {
+            unique_arcs.insert(Arc::as_ptr(tile) as usize);
+        }
         let tile_bytes = self.tile_size * self.tile_size * core::mem::size_of::<f32>();
         let samples_count = self.active_strokes.len()
-            + self.undo_stack.iter().map(|e| e.stroke_samples.len()).sum::<usize>()
-            + self.redo_stack.iter().map(|e| e.stroke_samples.len()).sum::<usize>();
+            + self
+                .undo_stack
+                .iter()
+                .map(|e| e.stroke_samples.len())
+                .sum::<usize>()
+            + self
+                .redo_stack
+                .iter()
+                .map(|e| e.stroke_samples.len())
+                .sum::<usize>();
         unique_arcs.len() * tile_bytes + samples_count * core::mem::size_of::<StrokeSample>()
     }
 }
 
 fn apply_op_to_vertex(
-    op: BrushOperation, strength: f32, weight: f32, tile_size: usize, lx: usize, ly: usize, tile_vec: &mut [f32],
+    op: BrushOperation,
+    strength: f32,
+    weight: f32,
+    tile_size: usize,
+    lx: usize,
+    ly: usize,
+    tile_vec: &mut [f32],
 ) {
     let idx = ly * tile_size + lx;
     let h = tile_vec[idx];
@@ -363,9 +508,20 @@ mod tests {
 
     fn make_sample(id: u64, x: f32, y: f32, r: f32, s: f32, op: u8, falloff: u8) -> StrokeSample {
         StrokeSample {
-            stroke_id: id, timestamp_ms: 100, center_x_m: x, center_y_m: y, radius_m: r, strength: s,
-            target_height_m: 0.0, step_m: 0.0, op_code: op, falloff_code: falloff, layer_index: 0,
-            flags: 0, seed: 42, pad: [0; 2],
+            stroke_id: id,
+            timestamp_ms: 100,
+            center_x_m: x,
+            center_y_m: y,
+            radius_m: r,
+            strength: s,
+            target_height_m: 0.0,
+            step_m: 0.0,
+            op_code: op,
+            falloff_code: falloff,
+            layer_index: 0,
+            flags: 0,
+            seed: 42,
+            pad: [0; 2],
         }
     }
 
@@ -444,14 +600,21 @@ mod tests {
             make_sample(1, 10.0, 8.0, 4.0, 0.5, 3, 1),
         ];
 
-        grid1.replay_stroke_journal(&journal, "journal_replay").unwrap();
-        grid2.replay_stroke_journal(&journal, "journal_replay").unwrap();
+        grid1
+            .replay_stroke_journal(&journal, "journal_replay")
+            .unwrap();
+        grid2
+            .replay_stroke_journal(&journal, "journal_replay")
+            .unwrap();
 
         let tile1 = grid1.tile_arc(0, 0).unwrap();
         let tile2 = grid2.tile_arc(0, 0).unwrap();
         assert_eq!(tile1.as_slice(), tile2.as_slice());
         assert_eq!(grid1.undo_stack[0].label, "journal_replay");
-        assert_eq!(GeoStudioError::TileNotFound(9, 9).to_string(), "Tile (9, 9) not found");
+        assert_eq!(
+            GeoStudioError::TileNotFound(9, 9).to_string(),
+            "Tile (9, 9) not found"
+        );
 
         let mut low_budget_grid = CowTerrainTileGrid::new(16, 1.0, 500).unwrap();
         let err = low_budget_grid.ensure_tile(0, 0, 1.0).unwrap_err();

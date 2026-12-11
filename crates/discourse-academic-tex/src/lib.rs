@@ -13,16 +13,19 @@
 pub mod bibliography;
 pub mod catalog;
 pub mod review;
-pub mod texpdf;
 pub mod texparse;
+pub mod texpdf;
 pub mod typeset;
 
-pub use bibliography::{audit_bib as audit_bib_file, sniff as sniff_format, AuditReport as BibAuditReport, Format as BibFormat};
-pub use catalog::{catalog, CommandSpec as CommandSignature};
-pub use review::{apply_suggestion, enrich_diagnostics, expand_snippet, Suggestion, TeXDiagnostic};
+pub use bibliography::{
+    AuditReport as BibAuditReport, Format as BibFormat, audit_bib as audit_bib_file,
+    sniff as sniff_format,
+};
+pub use catalog::{CommandSpec as CommandSignature, catalog};
+pub use review::{Suggestion, TeXDiagnostic, apply_suggestion, enrich_diagnostics, expand_snippet};
+pub use texparse::{DocStats, DocStructure, ProjectGraph, parse_bib, parse_magic, parse_structure};
 pub use texpdf::{Doc as PdfDoc, Page as PdfPage, Ttf};
-pub use texparse::{parse_bib, parse_magic, parse_structure, DocStats, DocStructure, ProjectGraph};
-pub use typeset::{math as layout_formula, Fragment as MathMetrics, Item, Style};
+pub use typeset::{Fragment as MathMetrics, Item, Style, math as layout_formula};
 
 #[cfg(test)]
 mod tests {
@@ -30,7 +33,8 @@ mod tests {
 
     #[test]
     fn full_discourse_pipeline_smoke() {
-        let tex = "\\documentclass{article}\n\\begin{document}\nHello world $E=mc^2$\n\\end{document}\n";
+        let tex =
+            "\\documentclass{article}\n\\begin{document}\nHello world $E=mc^2$\n\\end{document}\n";
         let structure = parse_structure(tex);
         assert_eq!(structure.issues.len(), 0);
         assert_eq!(structure.envs.len(), 1);

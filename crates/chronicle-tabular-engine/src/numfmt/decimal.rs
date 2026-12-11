@@ -9,7 +9,10 @@ pub(crate) fn decimal_digits(a: f64) -> ([u8; 15], i32) {
     }
     let s = format!("{:.14e}", a);
     let (mant, exp) = s.split_once('e').unwrap_or((s.as_str(), "0"));
-    for (slot, b) in digits.iter_mut().zip(mant.bytes().filter(u8::is_ascii_digit)) {
+    for (slot, b) in digits
+        .iter_mut()
+        .zip(mant.bytes().filter(u8::is_ascii_digit))
+    {
         *slot = b - b'0';
     }
     (digits, exp.parse().unwrap_or(0))
@@ -19,7 +22,11 @@ pub(crate) fn fixed_from_digits(digits: &[u8; 15], exp: i32, decimals: usize) ->
     let decimals_calc = decimals.min(MAX_DECIMALS);
     let keep = exp as i64 + decimals_calc as i64 + 1;
     let mut m: Vec<u8> = if keep <= 0 {
-        if keep == 0 && digits.first().copied().unwrap_or(0) >= 5 { vec![1] } else { Vec::new() }
+        if keep == 0 && digits.first().copied().unwrap_or(0) >= 5 {
+            vec![1]
+        } else {
+            Vec::new()
+        }
     } else if keep as usize >= digits.len() {
         let mut v = digits.to_vec();
         v.resize(keep as usize, 0);
@@ -53,7 +60,10 @@ pub(crate) fn fixed_from_digits(digits: &[u8; 15], exp: i32, decimals: usize) ->
         (String::new(), f)
     } else {
         let split = m.len() - decimals_calc;
-        (to_s(m.get(..split).unwrap_or(&[])), to_s(m.get(split..).unwrap_or(&[])))
+        (
+            to_s(m.get(..split).unwrap_or(&[])),
+            to_s(m.get(split..).unwrap_or(&[])),
+        )
     };
     if decimals > decimals_calc {
         frac.push_str(&"0".repeat(decimals - decimals_calc));
@@ -106,9 +116,5 @@ pub fn format_general_fit(n: f64, max_chars: usize) -> Option<String> {
     }
     // Scientific notation fallback
     let s = format!("{sign}{:.2e}", n.abs());
-    if s.len() <= max_chars {
-        Some(s)
-    } else {
-        None
-    }
+    if s.len() <= max_chars { Some(s) } else { None }
 }

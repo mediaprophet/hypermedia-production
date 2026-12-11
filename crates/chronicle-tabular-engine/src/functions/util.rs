@@ -1,7 +1,7 @@
 //! Utility helpers for tabular functions.
 
-use std::sync::Arc;
 use crate::core::value::{Array, CellError, Value};
+use std::sync::Arc;
 
 pub type R<T> = Result<T, CellError>;
 

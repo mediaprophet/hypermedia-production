@@ -16,7 +16,7 @@ include!(concat!(env!("OUT_DIR"), "/compiled_shaders.rs"));
 
 #[cfg(all(test, feature = "glsl"))]
 mod tests {
-    use naga::front::wgsl;
+    use prism::front::wgsl;
 
     use crate::lint::lint;
 

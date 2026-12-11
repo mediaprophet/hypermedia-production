@@ -6,7 +6,7 @@
 //! [`lint`] is the entry point. Each individual pass lives in its own submodule
 //! under `lint::*` and exposes a `check(module: &Module) -> Option<LintReport>`.
 
-use naga::Module;
+use prism::Module;
 
 mod no_dynamic_indexing;
 mod no_structs_in_fragment;

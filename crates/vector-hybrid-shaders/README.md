@@ -15,7 +15,7 @@ generated GLSL shader programs, used by the Vello GPU renderer.
 
 - Single source of truth authored as [WESL](https://wesl-lang.dev/) programs.
 - Automated build step that links WESL, then uses
-  [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga) to minify the resulting
+  [prism](https://github.com/gfx-rs/wgpu/tree/trunk/prism) to minify the resulting
   WGSL.
 - Optional generation of minified GLSL and reflection metadata for WebGL.
 
@@ -37,7 +37,7 @@ cargo run -p vello_gpu_shaders --features glsl
 
 The generated files will be written into the `generated_glsl` folder.
 
-To retain authored identifiers and Naga's readable formatting for debugging,
+To retain authored identifiers and Prism's readable formatting for debugging,
 enable the diagnostic `unminified` feature as well:
 
 ```sh

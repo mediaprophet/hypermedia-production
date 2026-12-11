@@ -30,9 +30,13 @@ pub fn verify_rfc3161_timestamp(
     let valid = imprint_matches && !token.gen_time_utc.is_empty();
 
     let message = if valid {
-        format!("RFC 3161 timestamp valid, certified at UTC {}", token.gen_time_utc)
+        format!(
+            "RFC 3161 timestamp valid, certified at UTC {}",
+            token.gen_time_utc
+        )
     } else if !imprint_matches {
-        "RFC 3161 message imprint mismatch: timestamp was created for different signature content".into()
+        "RFC 3161 message imprint mismatch: timestamp was created for different signature content"
+            .into()
     } else {
         "RFC 3161 timestamp token malformed or missing generation time".into()
     };

@@ -118,7 +118,12 @@ pub fn layout_equation(nodes: &[MNode], font_size: f32) -> MathLayout {
                 layout.descent = layout.descent.max(-den_y + den_layout.descent);
                 x_cursor += frac_w + em * 0.1;
             }
-            MNode::Script { kind, base, sub, sup } => {
+            MNode::Script {
+                kind,
+                base,
+                sub,
+                sup,
+            } => {
                 let mut base_layout = layout_equation(base, font_size);
                 base_layout.shift(x_cursor, 0.0);
                 layout.items.extend(base_layout.items);
@@ -226,7 +231,9 @@ pub fn layout_equation(nodes: &[MNode], font_size: f32) -> MathLayout {
                     x_cursor += em * 0.4;
                 }
             }
-            MNode::Nary { chr, sub, sup, e, .. } => {
+            MNode::Nary {
+                chr, sub, sup, e, ..
+            } => {
                 let mut nary_w = em * 0.8;
                 layout.items.push(MItem::Text {
                     x: x_cursor,
@@ -271,7 +278,8 @@ pub fn layout_equation(nodes: &[MNode], font_size: f32) -> MathLayout {
                     }
                 }
 
-                let total_w: f32 = max_col_w.iter().sum::<f32>() + (max_col_w.len().saturating_sub(1) as f32) * col_gap;
+                let total_w: f32 = max_col_w.iter().sum::<f32>()
+                    + (max_col_w.len().saturating_sub(1) as f32) * col_gap;
                 let total_h = rows.len() as f32 * (em + row_gap);
 
                 let mut curr_y = (total_h / 2.0) - em * 0.5;

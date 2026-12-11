@@ -77,7 +77,10 @@ mod tests {
         track.keyframes.push(k1);
 
         assert_eq!(track.evaluate(Tick::ZERO).unwrap().as_f64(), 10.0);
-        assert_eq!(track.evaluate(Tick::from_seconds(2.0)).unwrap().as_f64(), 30.0);
+        assert_eq!(
+            track.evaluate(Tick::from_seconds(2.0)).unwrap().as_f64(),
+            30.0
+        );
 
         // At midpoint 1.0s, value should be 20.0
         let mid_val = track.evaluate(Tick::from_seconds(1.0)).unwrap().as_f64();

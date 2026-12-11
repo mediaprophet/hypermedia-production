@@ -125,7 +125,8 @@ pub fn step_bio_acoustic_emitters(
             }
             4 => {
                 // Orthoptera tree/field cricket stridulation (Dolbear temperature-shifted carrier 3.0..4.8 kHz)
-                em.carrier_freq_hz = (2800.0 + 62.0 * (temp_c - 12.0).max(0.0)).clamp(2500.0, 5200.0);
+                em.carrier_freq_hz =
+                    (2800.0 + 62.0 * (temp_c - 12.0).max(0.0)).clamp(2500.0, 5200.0);
                 em.pulse_rate_hz = (12.0 + 1.4 * (temp_c - 10.0).max(0.0)).clamp(5.0, 65.0);
                 em.env_amp = 0.78;
             }
@@ -142,8 +143,8 @@ pub fn step_bio_acoustic_emitters(
             }
         }
 
-        em.phase_rad =
-            (em.phase_rad + core::f32::consts::TAU * em.pulse_rate_hz.max(1.0) * dt).rem_euclid(core::f32::consts::TAU);
+        em.phase_rad = (em.phase_rad + core::f32::consts::TAU * em.pulse_rate_hz.max(1.0) * dt)
+            .rem_euclid(core::f32::consts::TAU);
         if em.env_amp > 0.01 {
             active_count += 1;
         }
@@ -179,7 +180,9 @@ pub fn eval_acoustic_refraction_loss_db(
 
     // Frequency-interpolated atmospheric absorption + sqrt(f) forest trunk scattering
     let f_khz = (freq_hz.max(50.0)) * 0.001;
-    let alpha_air_km = profile.air_abs_db_km_1k + (profile.air_abs_db_km_4k - profile.air_abs_db_km_1k) * ((f_khz - 1.0) / 3.0).clamp(0.0, 2.0);
+    let alpha_air_km = profile.air_abs_db_km_1k
+        + (profile.air_abs_db_km_4k - profile.air_abs_db_km_1k)
+            * ((f_khz - 1.0) / 3.0).clamp(0.0, 2.0);
     let air_db = alpha_air_km.max(0.2) * (r * 0.001);
     let forest_db = profile.forest_scatter_db_m.max(0.0) * r * f_khz.sqrt();
 
@@ -216,6 +219,9 @@ mod tests {
         let mut delay = 0.0f32;
         let loss_night = eval_acoustic_refraction_loss_db(&night_duct, 400.0, 2000.0, &mut delay);
         let loss_day = eval_acoustic_refraction_loss_db(&day_lapse, 400.0, 2000.0, &mut delay);
-        assert!(loss_day - loss_night > 18.0, "nighttime inversion duct must carry sound >18 dB louder than daytime shadow");
+        assert!(
+            loss_day - loss_night > 18.0,
+            "nighttime inversion duct must carry sound >18 dB louder than daytime shadow"
+        );
     }
 }

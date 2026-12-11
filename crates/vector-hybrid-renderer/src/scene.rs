@@ -1000,11 +1000,7 @@ mod tests {
         use alloc::vec;
         use alloc::vec::Vec;
 
-        fn push_table(
-            dir: &mut Vec<(u32, Vec<u8>)>,
-            tag: &[u8; 4],
-            data: Vec<u8>,
-        ) {
+        fn push_table(dir: &mut Vec<(u32, Vec<u8>)>, tag: &[u8; 4], data: Vec<u8>) {
             dir.push((u32::from_be_bytes(*tag), data));
         }
 
@@ -1085,9 +1081,9 @@ mod tests {
                 data.push(0);
             }
             let padded_len = data.len() as u32;
-            let checksum = data
-                .chunks_exact(4)
-                .fold(0u32, |acc, c| acc.wrapping_add(u32::from_be_bytes([c[0], c[1], c[2], c[3]])));
+            let checksum = data.chunks_exact(4).fold(0u32, |acc, c| {
+                acc.wrapping_add(u32::from_be_bytes([c[0], c[1], c[2], c[3]]))
+            });
             dir_records.push((tag, checksum, offset, len, data));
             offset += padded_len;
         }

@@ -25,7 +25,9 @@ impl fmt::Display for SolveError {
             SolveError::Expr { name, err } => write!(f, "parameter `{name}`: {err}"),
             SolveError::Invalid { id, msg } => write!(f, "constraint {id}: {msg}"),
             SolveError::Conflict { ids } => write!(f, "constraints conflict: {}", ids_text(ids)),
-            SolveError::Redundant { ids } => write!(f, "redundant constraint with {}", ids_text(ids)),
+            SolveError::Redundant { ids } => {
+                write!(f, "redundant constraint with {}", ids_text(ids))
+            }
             SolveError::TooLarge => write!(f, "constraint system too large to solve"),
             SolveError::Other(s) => write!(f, "{s}"),
         }
@@ -38,7 +40,10 @@ fn ids_text(ids: &[u32]) -> String {
     if ids.is_empty() {
         return "existing constraints".into();
     }
-    ids.iter().map(|i| format!("#{i}")).collect::<Vec<_>>().join(", ")
+    ids.iter()
+        .map(|i| format!("#{i}"))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 #[derive(Clone, Debug, Default)]
@@ -72,12 +77,7 @@ pub fn eval_target(c: &Constraint, env: &Env) -> Result<f64, SolveError> {
 }
 
 /// Check if a candidate constraint is redundant with existing active constraints.
-pub fn check_redundancy(
-    m: &Model,
-    active: &[Built],
-    cand: &Built,
-    free: &[usize],
-) -> bool {
+pub fn check_redundancy(m: &Model, active: &[Built], cand: &Built, free: &[usize]) -> bool {
     let old_rows: usize = active.iter().map(|b| b.rows).sum();
     let new_rows = old_rows + cand.rows;
     if cand.rows == 0 {
@@ -184,7 +184,12 @@ pub fn solve_system(
         // Find conflicting constraints by probing removal
         let mut conflict_ids = Vec::new();
         for i in 0..built.len() {
-            let probe_built: Vec<_> = built.iter().enumerate().filter(|&(idx, _)| idx != i).map(|(_, b)| b.clone()).collect();
+            let probe_built: Vec<_> = built
+                .iter()
+                .enumerate()
+                .filter(|&(idx, _)| idx != i)
+                .map(|(_, b)| b.clone())
+                .collect();
             let f_probe = |x: &[f64], out: &mut Vec<f64>| {
                 for b in &probe_built {
                     b.eval(&m, x, out);

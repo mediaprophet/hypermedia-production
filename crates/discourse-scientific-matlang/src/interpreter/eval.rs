@@ -2,7 +2,7 @@
 
 use crate::interpreter::ast::{BinOp, Expr, Stmt, UnOp};
 use crate::interpreter::lexer::LangError;
-use crate::matrix::{chol, lu, qr, svd, Matrix};
+use crate::matrix::{Matrix, chol, lu, qr, svd};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -59,7 +59,8 @@ impl Workspace {
             vars: HashMap::new(),
             output: Vec::new(),
         };
-        ws.vars.insert("pi".to_string(), Value::Num(std::f64::consts::PI));
+        ws.vars
+            .insert("pi".to_string(), Value::Num(std::f64::consts::PI));
         ws.vars.insert("eps".to_string(), Value::Num(f64::EPSILON));
         ws
     }
@@ -67,7 +68,11 @@ impl Workspace {
     pub fn exec(&mut self, stmts: &[Stmt]) -> Result<(), LangError> {
         for stmt in stmts {
             match stmt {
-                Stmt::Assign { name, value, suppress } => {
+                Stmt::Assign {
+                    name,
+                    value,
+                    suppress,
+                } => {
                     let v = self.eval_expr(value)?;
                     if !suppress {
                         self.output.push(format!("{name} = {:?}", v));
@@ -81,7 +86,11 @@ impl Workspace {
                     }
                     self.vars.insert("ans".to_string(), v);
                 }
-                Stmt::If { cond, then_body, else_body } => {
+                Stmt::If {
+                    cond,
+                    then_body,
+                    else_body,
+                } => {
                     let c = self.eval_expr(cond)?;
                     if c.is_truthy() {
                         self.exec(then_body)?;
@@ -119,14 +128,10 @@ impl Workspace {
         match expr {
             Expr::Num(n) => Ok(Value::Num(*n)),
             Expr::Str(s) => Ok(Value::Str(s.clone())),
-            Expr::Ident(id) => self
-                .vars
-                .get(id)
-                .cloned()
-                .ok_or_else(|| LangError {
-                    message: format!("undefined variable `{id}`"),
-                    line: 0,
-                }),
+            Expr::Ident(id) => self.vars.get(id).cloned().ok_or_else(|| LangError {
+                message: format!("undefined variable `{id}`"),
+                line: 0,
+            }),
             Expr::Range(start_e, step_e, end_e) => {
                 let start = self.eval_expr(start_e)?.as_num().unwrap_or(0.0);
                 let step = if let Some(se) = step_e {
@@ -171,10 +176,11 @@ impl Workspace {
                 if num_rows == 0 || num_cols == 0 {
                     return Ok(Value::Mat(Matrix::zeros(0, 0)));
                 }
-                let mat = Matrix::from_row_major(num_rows, num_cols, &data).map_err(|e| LangError {
-                    message: format!("matrix literal error: {e}"),
-                    line: 0,
-                })?;
+                let mat =
+                    Matrix::from_row_major(num_rows, num_cols, &data).map_err(|e| LangError {
+                        message: format!("matrix literal error: {e}"),
+                        line: 0,
+                    })?;
                 Ok(Value::Mat(mat))
             }
             Expr::Transpose(e) => {
@@ -208,7 +214,10 @@ impl Workspace {
     }
 
     fn eval_binop(&self, op: BinOp, left: &Value, right: &Value) -> Result<Value, LangError> {
-        let err = |msg: String| LangError { message: msg, line: 0 };
+        let err = |msg: String| LangError {
+            message: msg,
+            line: 0,
+        };
         match (left, right) {
             (Value::Num(a), Value::Num(b)) => match op {
                 BinOp::Add => Ok(Value::Num(a + b)),
@@ -229,10 +238,16 @@ impl Workspace {
                 let ma = left.as_matrix();
                 let mb = right.as_matrix();
                 match op {
-                    BinOp::Add => Ok(Value::Mat(ma.elem_add(&mb).map_err(|e| err(e.to_string()))?)),
-                    BinOp::Sub => Ok(Value::Mat(ma.elem_sub(&mb).map_err(|e| err(e.to_string()))?)),
+                    BinOp::Add => Ok(Value::Mat(
+                        ma.elem_add(&mb).map_err(|e| err(e.to_string()))?,
+                    )),
+                    BinOp::Sub => Ok(Value::Mat(
+                        ma.elem_sub(&mb).map_err(|e| err(e.to_string()))?,
+                    )),
                     BinOp::Mul => Ok(Value::Mat(ma.matmul(&mb).map_err(|e| err(e.to_string()))?)),
-                    BinOp::ElemMul => Ok(Value::Mat(ma.elem_mul(&mb).map_err(|e| err(e.to_string()))?)),
+                    BinOp::ElemMul => Ok(Value::Mat(
+                        ma.elem_mul(&mb).map_err(|e| err(e.to_string()))?,
+                    )),
                     BinOp::Div | BinOp::ElemDiv => {
                         let mut out = ma.clone();
                         for (a, &b) in out.data.iter_mut().zip(&mb.data) {
@@ -242,14 +257,20 @@ impl Workspace {
                     }
                     BinOp::Eq => Ok(Value::Bool(ma == mb)),
                     BinOp::Neq => Ok(Value::Bool(ma != mb)),
-                    _ => Err(err(format!("unsupported binary operation on matrices: {:?}", op))),
+                    _ => Err(err(format!(
+                        "unsupported binary operation on matrices: {:?}",
+                        op
+                    ))),
                 }
             }
         }
     }
 
     fn eval_call(&mut self, name: &str, args: &[Value]) -> Result<Value, LangError> {
-        let err = |msg: String| LangError { message: msg, line: 0 };
+        let err = |msg: String| LangError {
+            message: msg,
+            line: 0,
+        };
 
         // 1. Check if name is in workspace (1-based Matrix indexing)
         if let Some(val) = self.vars.get(name) {
@@ -287,57 +308,93 @@ impl Workspace {
                 Ok(Value::Mat(Matrix::eye(r, c)))
             }
             "det" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("det needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("det needs 1 arg".into()))?;
                 let d = m.det().map_err(|e| err(e.to_string()))?;
                 Ok(Value::Num(d))
             }
             "inv" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("inv needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("inv needs 1 arg".into()))?;
                 let inv_m = m.inverse().map_err(|e| err(e.to_string()))?;
                 Ok(Value::Mat(inv_m))
             }
             "lu" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("lu needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("lu needs 1 arg".into()))?;
                 let (l, u, _p) = lu(&m).map_err(|e| err(e.to_string()))?;
                 Ok(Value::Mat(l.elem_add(&u).unwrap()))
             }
             "qr" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("qr needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("qr needs 1 arg".into()))?;
                 let (_q, r) = qr(&m).map_err(|e| err(e.to_string()))?;
                 Ok(Value::Mat(r))
             }
             "chol" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("chol needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("chol needs 1 arg".into()))?;
                 let r = chol(&m).map_err(|e| err(e.to_string()))?;
                 Ok(Value::Mat(r))
             }
             "svd" => {
-                let m = args.first().map(Value::as_matrix).ok_or_else(|| err("svd needs 1 arg".into()))?;
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .ok_or_else(|| err("svd needs 1 arg".into()))?;
                 let (_u, s, _v) = svd(&m).map_err(|e| err(e.to_string()))?;
                 Ok(Value::Mat(s))
             }
             "sin" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(0.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(0.0));
                 Ok(Value::Mat(m.map(|x| x.sin())))
             }
             "cos" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(0.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(0.0));
                 Ok(Value::Mat(m.map(|x| x.cos())))
             }
             "exp" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(0.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(0.0));
                 Ok(Value::Mat(m.map(|x| x.exp())))
             }
             "log" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(1.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(1.0));
                 Ok(Value::Mat(m.map(|x| x.ln())))
             }
             "sqrt" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(0.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(0.0));
                 Ok(Value::Mat(m.map(|x| x.sqrt())))
             }
             "sum" => {
-                let m = args.first().map(Value::as_matrix).unwrap_or_else(|| Matrix::scalar(0.0));
+                let m = args
+                    .first()
+                    .map(Value::as_matrix)
+                    .unwrap_or_else(|| Matrix::scalar(0.0));
                 let total: f64 = m.data.iter().sum();
                 Ok(Value::Num(total))
             }

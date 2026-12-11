@@ -6,7 +6,7 @@
 //! The final period absorbs any rounding difference to ensure exact cent reconciliation.
 
 use crate::journal::{JLine, JournalLedger};
-use crate::money::{div_round, Cents};
+use crate::money::{Cents, div_round};
 use serde::{Deserialize, Serialize};
 
 /// An individual scheduled recognition entry for one monthly period.
@@ -156,10 +156,7 @@ mod tests {
         assert_eq!(sched.entries[0].amount, 3333);
         assert_eq!(sched.entries[1].amount, 3333);
         assert_eq!(sched.entries[2].amount, 3334);
-        assert_eq!(
-            sched.entries.iter().map(|e| e.amount).sum::<Cents>(),
-            10000
-        );
+        assert_eq!(sched.entries.iter().map(|e| e.amount).sum::<Cents>(), 10000);
     }
 
     #[test]
@@ -177,7 +174,10 @@ mod tests {
                 "2026-01-01",
                 "INV-1200",
                 "Annual contract upfront payment",
-                vec![JLine::debit(bank, 120_000), JLine::credit(deferred, 120_000)],
+                vec![
+                    JLine::debit(bank, 120_000),
+                    JLine::credit(deferred, 120_000),
+                ],
                 None,
             )
             .unwrap();

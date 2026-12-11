@@ -79,7 +79,9 @@ pub fn parse_ase(data: &[u8]) -> Result<AseFile, PaletteError> {
             break;
         }
         let block_type = u16::from_be_bytes([data[pos], data[pos + 1]]);
-        let block_len = u32::from_be_bytes([data[pos + 2], data[pos + 3], data[pos + 4], data[pos + 5]]) as usize;
+        let block_len =
+            u32::from_be_bytes([data[pos + 2], data[pos + 3], data[pos + 4], data[pos + 5]])
+                as usize;
         pos += 6;
         if pos + block_len > data.len() {
             return Err(PaletteError::UnexpectedEof);
@@ -108,7 +110,10 @@ pub fn parse_ase(data: &[u8]) -> Result<AseFile, PaletteError> {
                 if let Some(prev) = current_group.take() {
                     out.groups.push(prev);
                 }
-                current_group = Some(AseGroup { name, entries: Vec::new() });
+                current_group = Some(AseGroup {
+                    name,
+                    entries: Vec::new(),
+                });
             }
             0xC002 => {
                 // Group end
@@ -159,12 +164,31 @@ pub fn parse_ase(data: &[u8]) -> Result<AseFile, PaletteError> {
                 };
 
                 let (color, kind_off) = match &model {
-                    b"RGB " => (AseColor::Rgb([read_f32(comp_off), read_f32(comp_off + 4), read_f32(comp_off + 8)]), comp_off + 12),
+                    b"RGB " => (
+                        AseColor::Rgb([
+                            read_f32(comp_off),
+                            read_f32(comp_off + 4),
+                            read_f32(comp_off + 8),
+                        ]),
+                        comp_off + 12,
+                    ),
                     b"CMYK" => (
-                        AseColor::Cmyk([read_f32(comp_off), read_f32(comp_off + 4), read_f32(comp_off + 8), read_f32(comp_off + 12)]),
+                        AseColor::Cmyk([
+                            read_f32(comp_off),
+                            read_f32(comp_off + 4),
+                            read_f32(comp_off + 8),
+                            read_f32(comp_off + 12),
+                        ]),
                         comp_off + 16,
                     ),
-                    b"LAB " => (AseColor::Lab([read_f32(comp_off), read_f32(comp_off + 4), read_f32(comp_off + 8)]), comp_off + 12),
+                    b"LAB " => (
+                        AseColor::Lab([
+                            read_f32(comp_off),
+                            read_f32(comp_off + 4),
+                            read_f32(comp_off + 8),
+                        ]),
+                        comp_off + 12,
+                    ),
                     b"Gray" => (AseColor::Gray(read_f32(comp_off)), comp_off + 4),
                     _ => {
                         let remaining = if block_data.len() >= comp_off + 2 {
@@ -183,7 +207,10 @@ pub fn parse_ase(data: &[u8]) -> Result<AseFile, PaletteError> {
                 };
 
                 let kind = if kind_off + 2 <= block_data.len() {
-                    AseKind::from_u16(u16::from_be_bytes([block_data[kind_off], block_data[kind_off + 1]]))
+                    AseKind::from_u16(u16::from_be_bytes([
+                        block_data[kind_off],
+                        block_data[kind_off + 1],
+                    ]))
                 } else {
                     AseKind::Process
                 };

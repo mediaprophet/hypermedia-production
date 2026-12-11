@@ -1,8 +1,8 @@
 //! Statistical distribution functions and aggregations.
 
-use std::f64::consts::PI;
 use crate::core::value::{CellError, Value};
 use crate::functions::util::{R, flatten_numbers, num, opt_num};
+use std::f64::consts::PI;
 
 // ---------------------------------------------------------------------------------------------
 // Normal Distribution
@@ -16,16 +16,16 @@ pub fn std_norm_pdf(x: f64) -> f64 {
 /// Error function erf(x) via Chebyshev approximation
 pub fn erf(x: f64) -> f64 {
     let t = 1.0 / (1.0 + 0.5 * x.abs());
-    let tau = t * (-x * x - 1.26551223
-        + t * (1.00002368
-            + t * (0.37409196
-                + t * (0.09678418
-                    + t * (-0.18628806
-                        + t * (0.27886807
-                            + t * (-1.13520398
-                                + t * (1.48851587
-                                    + t * (-0.82215223
-                                        + t * 0.17087277))))))))).exp();
+    let tau = t
+        * (-x * x - 1.26551223
+            + t * (1.00002368
+                + t * (0.37409196
+                    + t * (0.09678418
+                        + t * (-0.18628806
+                            + t * (0.27886807
+                                + t * (-1.13520398
+                                    + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))))
+            .exp();
     if x >= 0.0 { 1.0 - tau } else { tau - 1.0 }
 }
 
@@ -74,17 +74,23 @@ pub fn std_norm_inv(p: f64) -> Option<f64> {
 
     if p < p_low {
         let q = (-2.0 * p.ln()).sqrt();
-        Some(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]
-            / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0))
+        Some(
+            ((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q
+                + C[5] / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0),
+        )
     } else if p <= p_high {
         let q = p - 0.5;
         let r = q * q;
-        Some((((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) * q
-            / (((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1.0))
+        Some(
+            (((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) * q
+                / (((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1.0),
+        )
     } else {
         let q = (-2.0 * (1.0 - p).ln()).sqrt();
-        Some(-(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]
-            / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)))
+        Some(
+            -(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q
+                + C[5] / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)),
+        )
     }
 }
 
@@ -190,7 +196,8 @@ pub fn gamma_dist(args: &[Value]) -> R<Value> {
     let dx = x / steps as f64;
     for i in 0..steps {
         let mid = (i as f64 + 0.5) * dx;
-        let pdf = ((alpha - 1.0) * mid.ln() - (mid / beta) - alpha * beta.ln() - gamma_ln(alpha)).exp();
+        let pdf =
+            ((alpha - 1.0) * mid.ln() - (mid / beta) - alpha * beta.ln() - gamma_ln(alpha)).exp();
         sum += pdf * dx;
     }
     Ok(Value::Number(sum.min(1.0)))
@@ -206,7 +213,9 @@ pub fn weibull_dist(args: &[Value]) -> R<Value> {
     if cumulative {
         Ok(Value::Number(1.0 - (-z.powf(alpha)).exp()))
     } else {
-        Ok(Value::Number((alpha / beta) * z.powf(alpha - 1.0) * (-z.powf(alpha)).exp()))
+        Ok(Value::Number(
+            (alpha / beta) * z.powf(alpha - 1.0) * (-z.powf(alpha)).exp(),
+        ))
     }
 }
 
@@ -216,7 +225,12 @@ pub fn chisq_dist(args: &[Value]) -> R<Value> {
     if x < 0.0 || deg_f < 1.0 {
         return Err(CellError::Num);
     }
-    gamma_dist(&[Value::Number(x), Value::Number(deg_f / 2.0), Value::Number(2.0), Value::Number(if cumulative { 1.0 } else { 0.0 })])
+    gamma_dist(&[
+        Value::Number(x),
+        Value::Number(deg_f / 2.0),
+        Value::Number(2.0),
+        Value::Number(if cumulative { 1.0 } else { 0.0 }),
+    ])
 }
 
 pub fn t_dist(args: &[Value]) -> R<Value> {

@@ -6,9 +6,7 @@
 const NEIGHBOUR_X: [i32; 8] = [-1, 0, 1, -1, 1, -1, 0, 1];
 const NEIGHBOUR_Y: [i32; 8] = [-1, -1, -1, 0, 0, 1, 1, 1];
 const DIAGONAL: f32 = 0.7071068; // 1 / sqrt(2)
-const NEIGHBOUR_WEIGHT: [f32; 8] = [
-    DIAGONAL, 1.0, DIAGONAL, 1.0, 1.0, DIAGONAL, 1.0, DIAGONAL,
-];
+const NEIGHBOUR_WEIGHT: [f32; 8] = [DIAGONAL, 1.0, DIAGONAL, 1.0, 1.0, DIAGONAL, 1.0, DIAGONAL];
 
 /// Configuration settings for the snow accumulation and transport solver.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -104,7 +102,11 @@ pub fn simulate_snow(
                         let n_idx = (ny as usize) * width + (nx as usize);
                         let n_total_h = heights[n_idx] + snow[n_idx];
                         let drop = cur_total_h - n_total_h;
-                        let dist = if dx != 0 && dy != 0 { std::f32::consts::SQRT_2 } else { 1.0 };
+                        let dist = if dx != 0 && dy != 0 {
+                            std::f32::consts::SQRT_2
+                        } else {
+                            1.0
+                        };
                         let slope = drop / dist;
                         if slope > talus_slope {
                             let excess = (slope - talus_slope) * NEIGHBOUR_WEIGHT[i];

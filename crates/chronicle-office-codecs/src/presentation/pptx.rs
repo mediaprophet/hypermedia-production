@@ -13,7 +13,9 @@ pub fn to_pptx_package(pres: &Presentation) -> ZipPackage {
     let slide_count = pres.slides.len().max(1);
 
     // 1. [Content_Types].xml
-    let mut ct = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n");
+    let mut ct = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n",
+    );
     ct.push_str("  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n");
     ct.push_str("  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n");
     ct.push_str("  <Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml\"/>\n");
@@ -28,7 +30,9 @@ pub fn to_pptx_package(pres: &Presentation) -> ZipPackage {
     pkg.insert("_rels/.rels", root_rels.as_bytes().to_vec());
 
     // 3. ppt/_rels/presentation.xml.rels
-    let mut pres_rels = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n");
+    let mut pres_rels = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n",
+    );
     for i in 1..=slide_count {
         pres_rels.push_str(&format!("  <Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide\" Target=\"slides/slide{}.xml\"/>\n", i, i));
     }
@@ -36,9 +40,15 @@ pub fn to_pptx_package(pres: &Presentation) -> ZipPackage {
     pkg.insert("ppt/_rels/presentation.xml.rels", pres_rels.into_bytes());
 
     // 4. ppt/presentation.xml
-    let mut pres_xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:presentation xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <p:sldIdLst>\n");
+    let mut pres_xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:presentation xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <p:sldIdLst>\n",
+    );
     for i in 1..=slide_count {
-        pres_xml.push_str(&format!("    <p:sldId id=\"{}\" r:id=\"rId{}\"/>\n", 255 + i, i));
+        pres_xml.push_str(&format!(
+            "    <p:sldId id=\"{}\" r:id=\"rId{}\"/>\n",
+            255 + i,
+            i
+        ));
     }
     pres_xml.push_str("  </p:sldIdLst>\n</p:presentation>");
     pkg.insert("ppt/presentation.xml", pres_xml.into_bytes());
@@ -53,7 +63,9 @@ pub fn to_pptx_package(pres: &Presentation) -> ZipPackage {
 
     for (s_idx, slide) in slides_slice.iter().enumerate() {
         let slide_num = s_idx + 1;
-        let mut sld_xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\n  <p:cSld>\n    <p:spTree>\n      <p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:grpSpPr/></p:nvGrpSpPr>\n      <p:grpSpPr/>\n");
+        let mut sld_xml = String::from(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\n  <p:cSld>\n    <p:spTree>\n      <p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:grpSpPr/></p:nvGrpSpPr>\n      <p:grpSpPr/>\n",
+        );
 
         for shape in &slide.shapes {
             sld_xml.push_str("      <p:sp>\n");
@@ -77,7 +89,10 @@ pub fn to_pptx_package(pres: &Presentation) -> ZipPackage {
         }
 
         sld_xml.push_str("    </p:spTree>\n  </p:cSld>\n</p:sld>");
-        pkg.insert(format!("ppt/slides/slide{}.xml", slide_num), sld_xml.into_bytes());
+        pkg.insert(
+            format!("ppt/slides/slide{}.xml", slide_num),
+            sld_xml.into_bytes(),
+        );
     }
 
     pkg
@@ -141,14 +156,26 @@ pub fn parse_pptx_package(pkg: &ZipPackage) -> Result<Presentation, String> {
                         if let Some(sppr) = sp_el.find_child("spPr") {
                             if let Some(xfrm_el) = sppr.find_child("xfrm") {
                                 if let Some(off) = xfrm_el.find_child("off") {
-                                    let x_emu = off.attr("x").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
-                                    let y_emu = off.attr("y").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+                                    let x_emu = off
+                                        .attr("x")
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .unwrap_or(0.0);
+                                    let y_emu = off
+                                        .attr("y")
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .unwrap_or(0.0);
                                     xfrm.x = x_emu / 12700.0;
                                     xfrm.y = y_emu / 12700.0;
                                 }
                                 if let Some(ext) = xfrm_el.find_child("ext") {
-                                    let cx_emu = ext.attr("cx").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
-                                    let cy_emu = ext.attr("cy").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+                                    let cx_emu = ext
+                                        .attr("cx")
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .unwrap_or(0.0);
+                                    let cy_emu = ext
+                                        .attr("cy")
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .unwrap_or(0.0);
                                     xfrm.w = cx_emu / 12700.0;
                                     xfrm.h = cy_emu / 12700.0;
                                 }

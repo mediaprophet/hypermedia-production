@@ -57,7 +57,9 @@ impl ProfileDoc {
         limits: ProfileLimits,
     ) -> Result<Self, AuthoringError> {
         if self.id.is_empty() || self.id.len() > 4096 || self.revision != expected_revision {
-            return Err(AuthoringError::Invalid("profile identifier/revision mismatch"));
+            return Err(AuthoringError::Invalid(
+                "profile identifier/revision mismatch",
+            ));
         }
         profile.points(limits)?;
         Ok(Self {

@@ -409,11 +409,7 @@ fn refine(used: &[Used], mut centers: Vec<[f64; 3]>) -> Vec<[f64; 3]> {
         let mut moved = 0.0f64;
         for j in 0..centers.len() {
             if cnt[j] > 0.0 {
-                let m = [
-                    sum[j][0] / cnt[j],
-                    sum[j][1] / cnt[j],
-                    sum[j][2] / cnt[j],
-                ];
+                let m = [sum[j][0] / cnt[j], sum[j][1] / cnt[j], sum[j][2] / cnt[j]];
                 moved = moved.max(dist2(m, centers[j]));
                 centers[j] = m;
             }

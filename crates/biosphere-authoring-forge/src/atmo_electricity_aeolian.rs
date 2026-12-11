@@ -177,7 +177,8 @@ pub fn eval_atmo_electro_field_cell(cell: &mut AtmoElectroFieldCell, flower_heig
     if cell.balloon_lift_n > 2.0e-7 {
         cell.storm_flags |= 4; // Sufficient electrostatic lift to balloon a small Erigone spider
     }
-    cell.floral_bias_v = ez_abs * flower_height_m.max(0.05) * (1.0 - 0.5 * (-cell.pollinator_decay_s / 120.0).exp());
+    cell.floral_bias_v =
+        ez_abs * flower_height_m.max(0.05) * (1.0 - 0.5 * (-cell.pollinator_decay_s / 120.0).exp());
     cell.leader_step_prob = ((ez_abs - 45_000.0).max(0.0) / 65_000.0).clamp(0.0, 1.0);
 }
 
@@ -198,7 +199,11 @@ pub fn step_aeolian_saltation_field(
     let mut active_count = 0usize;
 
     for (idx, cell) in cells.iter_mut().enumerate() {
-        let u_star = wind_u_star.get(idx).copied().unwrap_or(cell.u_star_m_s).max(0.0);
+        let u_star = wind_u_star
+            .get(idx)
+            .copied()
+            .unwrap_or(cell.u_star_m_s)
+            .max(0.0);
         cell.u_star_m_s = u_star;
         let d = cell.grain_d50_m.clamp(2.0e-5, 2.0e-3);
 
@@ -214,10 +219,12 @@ pub fn step_aeolian_saltation_field(
             cell.flux_sat_kg_m_s = 1.8 * (RHO_AIR / G) * u2_diff * u_star;
             // Relax toward saturated flux over saturation length L_sat ≈ 15 m
             cell.flux_kg_m_s += (cell.flux_sat_kg_m_s - cell.flux_kg_m_s) * (dt * 0.25).min(1.0);
-            cell.saltation_height_m = 150.0 * (0.00025 / d.sqrt()) * (u_star - cell.u_star_thresh_m_s) / G.sqrt();
+            cell.saltation_height_m =
+                150.0 * (0.00025 / d.sqrt()) * (u_star - cell.u_star_thresh_m_s) / G.sqrt();
             cell.ripple_wavelength_m = (20.0 * cell.saltation_height_m).clamp(0.04, 1.8);
             cell.ripple_height_m = cell.ripple_wavelength_m / 28.0;
-            cell.ripple_phase_rad = (cell.ripple_phase_rad + 0.8 * u_star * dt).rem_euclid(core::f32::consts::TAU);
+            cell.ripple_phase_rad =
+                (cell.ripple_phase_rad + 0.8 * u_star * dt).rem_euclid(core::f32::consts::TAU);
             cell.active_flag = if d < 6.0e-5 { 2 } else { 1 };
             active_count += 1;
         } else {
@@ -301,7 +308,10 @@ pub fn eval_atmo_optics_wavefront(wf: &mut AtmoOpticsWavefront, pressure_hpa: f3
         wf.halo22_rad_bands[k] = 2.0 * (nice[k] * half_prism_sin).asin() - prism_60_rad;
     }
     wf.rb1_dolp = 0.95;
-    wf.optics_flags = u32::from(wf.dt_dz_k_m < -0.0343) | (u32::from(wf.dt_dz_k_m > 0.10) << 1) | (1 << 2) | (1 << 3);
+    wf.optics_flags = u32::from(wf.dt_dz_k_m < -0.0343)
+        | (u32::from(wf.dt_dz_k_m > 0.10) << 1)
+        | (1 << 2)
+        | (1 << 3);
 }
 
 #[cfg(test)]
@@ -343,10 +353,19 @@ mod tests {
             optics_flags: 0,
         };
         eval_atmo_optics_wavefront(&mut wf, 1013.25, 310.0);
-        assert!(wf.ray_curv_m_inv < 0.0, "superheated surface must curve optical rays upward (inferior mirage)");
+        assert!(
+            wf.ray_curv_m_inv < 0.0,
+            "superheated surface must curve optical rays upward (inferior mirage)"
+        );
         let rb_red_deg = wf.rb1_rad_bands[2].to_degrees();
         let halo_red_deg = wf.halo22_rad_bands[2].to_degrees();
-        assert!((rb_red_deg - 42.3).abs() < 0.6, "primary red rainbow must sit near 42.3 deg");
-        assert!((halo_red_deg - 21.7).abs() < 0.6, "22-deg hexagonal ice halo must sit near 21.7..22.0 deg");
+        assert!(
+            (rb_red_deg - 42.3).abs() < 0.6,
+            "primary red rainbow must sit near 42.3 deg"
+        );
+        assert!(
+            (halo_red_deg - 21.7).abs() < 0.6,
+            "22-deg hexagonal ice halo must sit near 21.7..22.0 deg"
+        );
     }
 }

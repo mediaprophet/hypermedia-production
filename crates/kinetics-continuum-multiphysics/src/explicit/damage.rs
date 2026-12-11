@@ -33,7 +33,7 @@ impl JohnsonCookDamage {
 
         let t_star = ((temperature - self.room_temperature)
             / (self.melting_temperature - self.room_temperature).max(1.0))
-            .clamp(0.0, 1.0);
+        .clamp(0.0, 1.0);
         let temp_term = 1.0 + self.d5 * t_star;
 
         (triaxiality_term * rate_term * temp_term).max(1e-4)

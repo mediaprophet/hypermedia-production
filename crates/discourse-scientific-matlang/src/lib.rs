@@ -12,8 +12,8 @@ pub mod interpreter;
 pub mod matrix;
 pub mod plot;
 
-pub use interpreter::{eval_m_code, LangError, Parser, Value, Workspace};
-pub use matrix::{chol, eig_symmetric, lu, qr, svd, MatError, Matrix};
+pub use interpreter::{LangError, Parser, Value, Workspace, eval_m_code};
+pub use matrix::{MatError, Matrix, chol, eig_symmetric, lu, qr, svd};
 pub use plot::{Colormap, Figure, Series, SeriesKind};
 
 #[cfg(test)]
@@ -65,17 +65,18 @@ mod tests {
 
         // 7. SVD: A = U * S * V'
         let (u_svd, s_svd, v_svd) = svd(&a).unwrap();
-        let usv = u_svd.matmul(&s_svd).unwrap().matmul(&v_svd.transpose()).unwrap();
+        let usv = u_svd
+            .matmul(&s_svd)
+            .unwrap()
+            .matmul(&v_svd.transpose())
+            .unwrap();
         assert!((usv.get(0, 0).unwrap() - a.get(0, 0).unwrap()).abs() < 1e-4);
     }
 
     #[test]
     fn test_matrix_slicing() {
-        let m = Matrix::from_row_major(3, 3, &[
-            1.0, 2.0, 3.0,
-            4.0, 5.0, 6.0,
-            7.0, 8.0, 9.0,
-        ]).unwrap();
+        let m =
+            Matrix::from_row_major(3, 3, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]).unwrap();
 
         let sub = m.slice(1, 3, 1, 3).unwrap();
         assert_eq!(sub.shape(), (2, 2));
@@ -118,10 +119,7 @@ mod tests {
         let y = vec![0.0, 0.8, 0.3, 1.0];
         fig.add_series(Series::line(x, y, "#0066cc"));
 
-        let z = vec![
-            1.0, 2.0,
-            3.0, 4.0,
-        ];
+        let z = vec![1.0, 2.0, 3.0, 4.0];
         fig.add_series(Series::surface(z, 2, 2));
 
         let svg = fig.to_svg(600.0, 400.0);

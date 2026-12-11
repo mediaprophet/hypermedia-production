@@ -35,10 +35,24 @@ pub const OPPOSITE: [usize; 19] = [
 /// Lattice weights for D3Q19.
 pub const WEIGHTS: [f64; 19] = [
     1.0 / 3.0,
-    1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0, 1.0 / 18.0,
-    1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0,
-    1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0,
-    1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0, 1.0 / 36.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 18.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
+    1.0 / 36.0,
 ];
 
 /// Equilibrium distribution for incompressible Navier-Stokes.
@@ -139,8 +153,9 @@ impl LbmGrid3D {
                         let feq_sym = 0.5 * (feq[i] + feq[opp]);
                         let feq_asym = 0.5 * (feq[i] - feq[opp]);
 
-                        self.f_coll[cell_start + i] =
-                            f_cell[i] - omega_plus * (f_sym - feq_sym) - omega_minus * (f_asym - feq_asym);
+                        self.f_coll[cell_start + i] = f_cell[i]
+                            - omega_plus * (f_sym - feq_sym)
+                            - omega_minus * (f_asym - feq_asym);
                     }
                 }
             }

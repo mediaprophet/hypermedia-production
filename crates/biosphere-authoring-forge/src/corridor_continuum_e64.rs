@@ -1066,10 +1066,7 @@ impl StudySiteDescriptor {
             ));
         }
         if !self.mean_annual_rainfall_mm.is_finite() || self.mean_annual_rainfall_mm < 0.0 {
-            return Err(format!(
-                "Invalid rainfall for site `{}`",
-                self.site_slug
-            ));
+            return Err(format!("Invalid rainfall for site `{}`", self.site_slug));
         }
         if self.lithology.trim().is_empty() || self.biome_class.trim().is_empty() {
             return Err(format!(
@@ -1193,7 +1190,11 @@ impl RegionalCorridorWorld {
     }
 
     /// Evaluates LOD assignment with hysteresis promotion/demotion thresholds.
-    pub fn assign_lod_with_hysteresis(&self, prev_lod: Option<TerrainLod>, distance_m: f32) -> TerrainLod {
+    pub fn assign_lod_with_hysteresis(
+        &self,
+        prev_lod: Option<TerrainLod>,
+        distance_m: f32,
+    ) -> TerrainLod {
         let m = self.hysteresis_margin_m.max(0.0);
         match prev_lod {
             None => {
@@ -1632,19 +1633,27 @@ impl ContinuumExplorationSession {
     }
 
     /// Advances the exploration session by `dt_s` seconds and refreshes the resident Hilbert ring.
-    pub fn step_tick(&mut self, input: &ExplorationTickInput, dt_s: f32) -> ExplorationTelemetrySnapshot {
+    pub fn step_tick(
+        &mut self,
+        input: &ExplorationTickInput,
+        dt_s: f32,
+    ) -> ExplorationTelemetrySnapshot {
         let dt = dt_s.clamp(0.0, 0.25);
         self.yaw_rad += input.look_delta_yaw;
         self.pitch_rad = (self.pitch_rad + input.look_delta_pitch).clamp(-1.3, 1.3);
 
         match self.mode {
             ExplorationMode::RoverDriving => {
-                let accel = input.throttle.clamp(-1.0, 1.0) * 8.0 - input.brake.clamp(0.0, 1.0) * 14.0;
+                let accel =
+                    input.throttle.clamp(-1.0, 1.0) * 8.0 - input.brake.clamp(0.0, 1.0) * 14.0;
                 self.rover_speed_mps = (self.rover_speed_mps + accel * dt).clamp(-6.0, 28.0);
                 if input.throttle.abs() < 0.01 && input.brake < 0.01 {
                     self.rover_speed_mps *= (1.0 - 1.5 * dt).max(0.0);
                 }
-                self.rover_heading_rad += input.steer.clamp(-1.0, 1.0) * 0.9 * dt * (self.rover_speed_mps.abs() / 6.0).min(1.0);
+                self.rover_heading_rad += input.steer.clamp(-1.0, 1.0)
+                    * 0.9
+                    * dt
+                    * (self.rover_speed_mps.abs() / 6.0).min(1.0);
                 let dx = self.rover_heading_rad.sin() * self.rover_speed_mps * dt;
                 let dz = self.rover_heading_rad.cos() * self.rover_speed_mps * dt;
                 self.rover_pos_m[0] += dx;
@@ -1662,7 +1671,9 @@ impl ContinuumExplorationSession {
                 };
                 if input.cycle_camera {
                     self.camera_mode = match self.camera_mode {
-                        ExplorationCameraMode::RoverChaseCam => ExplorationCameraMode::RoverCabFirstPerson,
+                        ExplorationCameraMode::RoverChaseCam => {
+                            ExplorationCameraMode::RoverCabFirstPerson
+                        }
                         _ => ExplorationCameraMode::RoverChaseCam,
                     };
                 }
@@ -1731,8 +1742,9 @@ impl ContinuumExplorationSession {
                 }
                 self.loupe.state.cutaway_plane_01 =
                     (self.loupe.state.cutaway_plane_01 + input.loupe_cutaway_delta).clamp(0.0, 1.0);
-                self.loupe.state.explode_layers_01 =
-                    (self.loupe.state.explode_layers_01 + input.loupe_explode_delta).clamp(0.0, 1.0);
+                self.loupe.state.explode_layers_01 = (self.loupe.state.explode_layers_01
+                    + input.loupe_explode_delta)
+                    .clamp(0.0, 1.0);
                 if input.toggle_loupe {
                     self.mode = ExplorationMode::OnFootExploration;
                     self.camera_mode = ExplorationCameraMode::WalkerThirdPerson;
@@ -1761,7 +1773,11 @@ impl ContinuumExplorationSession {
             ExplorationCameraMode::RoverChaseCam => {
                 let f = [self.rover_heading_rad.sin(), self.rover_heading_rad.cos()];
                 (
-                    [active_pos[0] - f[0] * 7.5, active_pos[1] + 2.8, active_pos[2] - f[1] * 7.5],
+                    [
+                        active_pos[0] - f[0] * 7.5,
+                        active_pos[1] + 2.8,
+                        active_pos[2] - f[1] * 7.5,
+                    ],
                     [active_pos[0], active_pos[1] + 1.2, active_pos[2]],
                 )
             }
@@ -1773,7 +1789,11 @@ impl ContinuumExplorationSession {
             ExplorationCameraMode::WalkerThirdPerson => {
                 let f = [self.yaw_rad.sin(), self.yaw_rad.cos()];
                 (
-                    [active_pos[0] - f[0] * 3.2, active_pos[1] + 2.0, active_pos[2] - f[1] * 3.2],
+                    [
+                        active_pos[0] - f[0] * 3.2,
+                        active_pos[1] + 2.0,
+                        active_pos[2] - f[1] * 3.2,
+                    ],
                     [active_pos[0], active_pos[1] + 1.5, active_pos[2]],
                 )
             }
@@ -1784,7 +1804,14 @@ impl ContinuumExplorationSession {
                     -self.pitch_rad.sin(),
                     self.yaw_rad.cos() * self.pitch_rad.cos(),
                 ];
-                (eye, [eye[0] + f[0] * 15.0, eye[1] + f[1] * 15.0, eye[2] + f[2] * 15.0])
+                (
+                    eye,
+                    [
+                        eye[0] + f[0] * 15.0,
+                        eye[1] + f[1] * 15.0,
+                        eye[2] + f[2] * 15.0,
+                    ],
+                )
             }
             ExplorationCameraMode::LoupeOrbitalMicroscope => {
                 let focus = [active_pos[0], active_pos[1] + 1.2, active_pos[2]];
@@ -1920,11 +1947,26 @@ mod tests {
         let mut world = RegionalCorridorWorld::from_sites_json(&json_payload).unwrap();
 
         // Verify hysteresis at the 50m LOD0/LOD1 boundary with 8m margin.
-        assert_eq!(world.assign_lod_with_hysteresis(None, 49.0), TerrainLod::LOD0);
-        assert_eq!(world.assign_lod_with_hysteresis(Some(TerrainLod::LOD0), 55.0), TerrainLod::LOD0);
-        assert_eq!(world.assign_lod_with_hysteresis(Some(TerrainLod::LOD0), 59.0), TerrainLod::LOD1);
-        assert_eq!(world.assign_lod_with_hysteresis(Some(TerrainLod::LOD1), 45.0), TerrainLod::LOD1);
-        assert_eq!(world.assign_lod_with_hysteresis(Some(TerrainLod::LOD1), 41.0), TerrainLod::LOD0);
+        assert_eq!(
+            world.assign_lod_with_hysteresis(None, 49.0),
+            TerrainLod::LOD0
+        );
+        assert_eq!(
+            world.assign_lod_with_hysteresis(Some(TerrainLod::LOD0), 55.0),
+            TerrainLod::LOD0
+        );
+        assert_eq!(
+            world.assign_lod_with_hysteresis(Some(TerrainLod::LOD0), 59.0),
+            TerrainLod::LOD1
+        );
+        assert_eq!(
+            world.assign_lod_with_hysteresis(Some(TerrainLod::LOD1), 45.0),
+            TerrainLod::LOD1
+        );
+        assert_eq!(
+            world.assign_lod_with_hysteresis(Some(TerrainLod::LOD1), 41.0),
+            TerrainLod::LOD0
+        );
 
         let ring = world.update_active_resident_ring(0.0, 0.0, 180.0);
         assert!(!ring.is_empty());

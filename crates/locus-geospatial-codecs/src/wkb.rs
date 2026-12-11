@@ -34,7 +34,11 @@ impl<'a> WkbReader<'a> {
         if self.remaining() >= 4 {
             let bytes: [u8; 4] = self.data[self.offset..self.offset + 4].try_into().ok()?;
             self.offset += 4;
-            Some(if is_le { u32::from_le_bytes(bytes) } else { u32::from_be_bytes(bytes) })
+            Some(if is_le {
+                u32::from_le_bytes(bytes)
+            } else {
+                u32::from_be_bytes(bytes)
+            })
         } else {
             None
         }
@@ -44,7 +48,11 @@ impl<'a> WkbReader<'a> {
         if self.remaining() >= 8 {
             let bytes: [u8; 8] = self.data[self.offset..self.offset + 8].try_into().ok()?;
             self.offset += 8;
-            Some(if is_le { f64::from_le_bytes(bytes) } else { f64::from_be_bytes(bytes) })
+            Some(if is_le {
+                f64::from_le_bytes(bytes)
+            } else {
+                f64::from_be_bytes(bytes)
+            })
         } else {
             None
         }

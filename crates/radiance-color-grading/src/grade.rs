@@ -170,7 +170,11 @@ impl AscCdl {
             c
         };
         let l = c[0] * CDL_LUMA[0] + c[1] * CDL_LUMA[1] + c[2] * CDL_LUMA[2];
-        let s = if self.sat.abs() < 1e-9 { 1e-9 } else { self.sat };
+        let s = if self.sat.abs() < 1e-9 {
+            1e-9
+        } else {
+            self.sat
+        };
         let o = c.map(|v| l + (v - l) / s);
         let mut r = [0.0; 3];
         for i in 0..3 {
@@ -247,7 +251,10 @@ fn tag<'a>(xml: &'a str, name: &str) -> Option<&'a str> {
 }
 
 fn nums3(s: &str) -> Option<[f64; 3]> {
-    let v: Vec<f64> = s.split_whitespace().filter_map(|t| t.parse().ok()).collect();
+    let v: Vec<f64> = s
+        .split_whitespace()
+        .filter_map(|t| t.parse().ok())
+        .collect();
     if v.len() >= 3 {
         Some([v[0], v[1], v[2]])
     } else {

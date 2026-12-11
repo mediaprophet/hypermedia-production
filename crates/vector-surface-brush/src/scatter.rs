@@ -4,9 +4,9 @@ use kurbo::{Affine, BezPath, Rect};
 use serde::{Deserialize, Serialize};
 use vector_locus_geometry::PathData;
 
+use crate::BrushInputSample;
 use crate::calligraphic::Variation;
 use crate::track::{Rng, normal, seed_of, tracks};
-use crate::BrushInputSample;
 
 /// Scatter brush definition.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -41,15 +41,32 @@ pub fn default_dot_art() -> PathData {
 }
 
 impl ScatterBrush {
-    pub const RANGES: [(f64, f64); 4] = [(1.0, 10000.0), (1.0, 10000.0), (-1000.0, 1000.0), (-180.0, 180.0)];
+    pub const RANGES: [(f64, f64); 4] = [
+        (1.0, 10000.0),
+        (1.0, 10000.0),
+        (-1000.0, 1000.0),
+        (-180.0, 180.0),
+    ];
 
     pub fn modes(&self) -> [Variation; 4] {
         self.modes.unwrap_or_else(|| {
-            [self.size, self.spacing, self.scatter, self.rotation].map(|(a, b)| if (a - b).abs() > 1e-6 { Variation::Random } else { Variation::Fixed })
+            [self.size, self.spacing, self.scatter, self.rotation].map(|(a, b)| {
+                if (a - b).abs() > 1e-6 {
+                    Variation::Random
+                } else {
+                    Variation::Fixed
+                }
+            })
         })
     }
 
-    pub fn expand(&self, bp: &BezPath, weight: f64, samples: Option<&[BrushInputSample]>, salt: &str) -> Vec<PathData> {
+    pub fn expand(
+        &self,
+        bp: &BezPath,
+        weight: f64,
+        samples: Option<&[BrushInputSample]>,
+        salt: &str,
+    ) -> Vec<PathData> {
         let mut rng = Rng::new(seed_of(bp, salt));
         let art_bounds = self.art.bounds().unwrap_or(Rect::new(-5.0, -5.0, 5.0, 5.0));
         let (art_w, art_h) = (art_bounds.width().max(1.0), art_bounds.height().max(1.0));
@@ -65,7 +82,8 @@ impl ScatterBrush {
             while s <= l {
                 let f = s / l;
                 let pressure = sample_pressure(samples, f);
-                let (scale_pct, spacing_pct, scatter_pct, rot_deg) = self.eval_params(pressure, &mut rng);
+                let (scale_pct, spacing_pct, scatter_pct, rot_deg) =
+                    self.eval_params(pressure, &mut rng);
                 let size_scale = (scale_pct / 100.0) * weight;
 
                 let (pos, tg) = t.frame(s);
@@ -118,13 +136,19 @@ fn sample_pressure(samples: Option<&[BrushInputSample]>, f: f64) -> f64 {
     }
     let total_len = s.last().unwrap().distance.max(1e-6);
     let target_d = f * total_len;
-    let idx = s.partition_point(|p| p.distance < target_d).saturating_sub(1);
+    let idx = s
+        .partition_point(|p| p.distance < target_d)
+        .saturating_sub(1);
     let next_idx = (idx + 1).min(s.len() - 1);
     if idx == next_idx {
         return s[idx].pressure.clamp(0.0, 1.0);
     }
     let seg = s[next_idx].distance - s[idx].distance;
-    let t = if seg > 1e-9 { ((target_d - s[idx].distance) / seg).clamp(0.0, 1.0) } else { 0.0 };
+    let t = if seg > 1e-9 {
+        ((target_d - s[idx].distance) / seg).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     (s[idx].pressure + (s[next_idx].pressure - s[idx].pressure) * t).clamp(0.0, 1.0)
 }
 

@@ -32,7 +32,9 @@ pub enum SchedError {
 impl fmt::Display for SchedError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            SchedError::CycleDetected(ids) => write!(f, "dependency cycle detected involving task IDs: {ids:?}"),
+            SchedError::CycleDetected(ids) => {
+                write!(f, "dependency cycle detected involving task IDs: {ids:?}")
+            }
             SchedError::InvalidInput(m) => write!(f, "invalid scheduling input: {m}"),
         }
     }
@@ -60,7 +62,10 @@ pub fn topological_sort(project: &Project) -> Result<Vec<usize>, SchedError> {
     let mut in_degree = vec![0usize; n];
     let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
     for dep in &project.dependencies {
-        if let (Some(&u), Some(&v)) = (id_to_idx.get(&dep.predecessor_id), id_to_idx.get(&dep.successor_id)) {
+        if let (Some(&u), Some(&v)) = (
+            id_to_idx.get(&dep.predecessor_id),
+            id_to_idx.get(&dep.successor_id),
+        ) {
             if let Some(list) = adj.get_mut(u) {
                 list.push(v);
             }
@@ -70,7 +75,11 @@ pub fn topological_sort(project: &Project) -> Result<Vec<usize>, SchedError> {
         }
     }
 
-    let mut queue: Vec<usize> = in_degree.iter().enumerate().filter_map(|(i, &d)| (d == 0).then_some(i)).collect();
+    let mut queue: Vec<usize> = in_degree
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &d)| (d == 0).then_some(i))
+        .collect();
     let mut order = Vec::with_capacity(n);
     let mut head = 0;
     while let Some(&u) = queue.get(head) {
@@ -127,7 +136,11 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
         let d = dur.get(idx).copied().unwrap_or(0.0);
         let mut start = es.get(idx).copied().unwrap_or(0.0);
 
-        for dep in project.dependencies.iter().filter(|dep| dep.successor_id == task_id) {
+        for dep in project
+            .dependencies
+            .iter()
+            .filter(|dep| dep.successor_id == task_id)
+        {
             if let Some(&pred_idx) = id_to_idx.get(&dep.predecessor_id) {
                 let p_es = es.get(pred_idx).copied().unwrap_or(0.0);
                 let p_ef = ef.get(pred_idx).copied().unwrap_or(0.0);
@@ -149,7 +162,10 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
                 TaskConstraint::Fnet(c) => start = start.max(c - d),
                 TaskConstraint::Mso(c) => start = c.max(0.0),
                 TaskConstraint::Mfo(c) => start = (c - d).max(0.0),
-                TaskConstraint::Asap | TaskConstraint::Alap | TaskConstraint::Snlt(_) | TaskConstraint::Fnlt(_) => {}
+                TaskConstraint::Asap
+                | TaskConstraint::Alap
+                | TaskConstraint::Snlt(_)
+                | TaskConstraint::Fnlt(_) => {}
             }
         }
         start = start.max(0.0);
@@ -171,7 +187,11 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
         let d = dur.get(idx).copied().unwrap_or(0.0);
         let mut finish = project_duration;
 
-        for dep in project.dependencies.iter().filter(|dep| dep.predecessor_id == task_id) {
+        for dep in project
+            .dependencies
+            .iter()
+            .filter(|dep| dep.predecessor_id == task_id)
+        {
             if let Some(&succ_idx) = id_to_idx.get(&dep.successor_id) {
                 let s_ls = ls.get(succ_idx).copied().unwrap_or(project_duration);
                 let s_lf = lf.get(succ_idx).copied().unwrap_or(project_duration);
@@ -191,7 +211,10 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
             match t.constraint {
                 TaskConstraint::Fnlt(c) | TaskConstraint::Mfo(c) => finish = finish.min(c),
                 TaskConstraint::Snlt(c) | TaskConstraint::Mso(c) => finish = finish.min(c + d),
-                TaskConstraint::Asap | TaskConstraint::Alap | TaskConstraint::Snet(_) | TaskConstraint::Fnet(_) => {}
+                TaskConstraint::Asap
+                | TaskConstraint::Alap
+                | TaskConstraint::Snet(_)
+                | TaskConstraint::Fnet(_) => {}
             }
         }
         if let Some(f) = lf.get_mut(idx) {
@@ -224,7 +247,11 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
         let total_slack = (my_ls - my_es).max(0.0);
 
         let mut min_succ_gap = f64::INFINITY;
-        for dep in project.dependencies.iter().filter(|dep| dep.predecessor_id == task_id) {
+        for dep in project
+            .dependencies
+            .iter()
+            .filter(|dep| dep.predecessor_id == task_id)
+        {
             if let Some(&succ_idx) = id_to_idx.get(&dep.successor_id) {
                 let s_es = es.get(succ_idx).copied().unwrap_or(0.0);
                 let s_ef = ef.get(succ_idx).copied().unwrap_or(0.0);
@@ -239,7 +266,11 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
                 }
             }
         }
-        let free_slack = if min_succ_gap.is_finite() { min_succ_gap.max(0.0) } else { total_slack };
+        let free_slack = if min_succ_gap.is_finite() {
+            min_succ_gap.max(0.0)
+        } else {
+            total_slack
+        };
         let is_critical = total_slack <= 1e-6;
         if is_critical {
             critical_task_ids.push(task_id);
@@ -256,8 +287,15 @@ pub fn schedule_project(project: &mut Project) -> Result<ScheduleSummary, SchedE
         }
     }
 
-    let topo_ids: Vec<u32> = order.iter().filter_map(|&i| project.tasks.get(i).map(|t| t.id)).collect();
-    let total_planned_cost: f64 = project.tasks.iter().map(|t| project.planned_task_cost(t.id)).sum();
+    let topo_ids: Vec<u32> = order
+        .iter()
+        .filter_map(|&i| project.tasks.get(i).map(|t| t.id))
+        .collect();
+    let total_planned_cost: f64 = project
+        .tasks
+        .iter()
+        .map(|t| project.planned_task_cost(t.id))
+        .sum();
 
     Ok(ScheduleSummary {
         project_duration_days: project_duration,
@@ -341,14 +379,23 @@ impl WorkloadReport {
 }
 
 pub fn compute_workload(project: &Project) -> WorkloadReport {
-    let max_ef = project.tasks.iter().map(|t| t.early_finish.ceil() as usize).max().unwrap_or(0);
+    let max_ef = project
+        .tasks
+        .iter()
+        .map(|t| t.early_finish.ceil() as usize)
+        .max()
+        .unwrap_or(0);
     let horizon = max_ef.clamp(1, MAX_HORIZON_DAYS);
     let mut rows = Vec::with_capacity(project.resources.len());
     let mut total_over = 0usize;
 
     for res in &project.resources {
         let mut daily = vec![0.0_f64; horizon];
-        for a in project.assignments.iter().filter(|a| a.resource_id == res.id) {
+        for a in project
+            .assignments
+            .iter()
+            .filter(|a| a.resource_id == res.id)
+        {
             if let Some(task) = project.task(a.task_id) {
                 if task.duration_days <= 0.0 {
                     continue;
@@ -417,7 +464,11 @@ pub fn level_resources(project: &mut Project) -> Result<LevelResult, SchedError>
     let max_passes = project.tasks.len().saturating_mul(8).clamp(8, 256);
     for _ in 0..max_passes {
         let report = compute_workload(project);
-        let Some((res_row, conflict_day)) = report.resources.iter().find_map(|r| r.overallocated_days.first().copied().map(|d| (r, d))) else {
+        let Some((res_row, conflict_day)) = report
+            .resources
+            .iter()
+            .find_map(|r| r.overallocated_days.first().copied().map(|d| (r, d)))
+        else {
             break;
         };
 
@@ -432,7 +483,14 @@ pub fn level_resources(project: &mut Project) -> Result<LevelResult, SchedError>
             .filter_map(|a| {
                 let t = project.task(a.task_id)?;
                 if t.duration_days > 0.0 && t.early_start <= day_f && t.early_finish > day_f {
-                    Some((t.id, t.key.clone(), t.priority.weight(), t.total_slack, t.early_start, t.early_finish))
+                    Some((
+                        t.id,
+                        t.key.clone(),
+                        t.priority.weight(),
+                        t.total_slack,
+                        t.early_start,
+                        t.early_finish,
+                    ))
                 } else {
                     None
                 }
@@ -449,8 +507,12 @@ pub fn level_resources(project: &mut Project) -> Result<LevelResult, SchedError>
                 .then_with(|| a.0.cmp(&b.0))
         });
 
-        let Some(winner) = active.first().cloned() else { break };
-        let Some(loser) = active.last().cloned() else { break };
+        let Some(winner) = active.first().cloned() else {
+            break;
+        };
+        let Some(loser) = active.last().cloned() else {
+            break;
+        };
         if winner.0 == loser.0 {
             break;
         }
@@ -460,7 +522,10 @@ pub fn level_resources(project: &mut Project) -> Result<LevelResult, SchedError>
             t.levelled_delay += shift;
         }
         let _ = schedule_project(project)?;
-        let new_es = project.task(loser.0).map(|t| t.early_start).unwrap_or(loser.4 + shift);
+        let new_es = project
+            .task(loser.0)
+            .map(|t| t.early_start)
+            .unwrap_or(loser.4 + shift);
         actions.push(LevelAction {
             task_id: loser.0,
             task_key: loser.1,
@@ -477,7 +542,11 @@ pub fn level_resources(project: &mut Project) -> Result<LevelResult, SchedError>
     }
 
     let after_over = compute_workload(project).total_overallocated_days();
-    let new_dur = project.tasks.iter().map(|t| t.early_finish).fold(0.0_f64, f64::max);
+    let new_dur = project
+        .tasks
+        .iter()
+        .map(|t| t.early_finish)
+        .fold(0.0_f64, f64::max);
     Ok(LevelResult {
         actions,
         before_overallocated_days: before_over,
@@ -523,10 +592,21 @@ pub fn compute_evm(project: &Project, status_day_override: Option<f64>) -> EvmMe
 
     let mut task_budgets: Vec<(f64, f64, f64, f64, f64)> = Vec::with_capacity(project.tasks.len());
     for t in &project.tasks {
-        let (start, finish, dur, budget) = match baseline.and_then(|b| b.tasks.iter().find(|bt| bt.task_id == t.id)) {
-            Some(bt) => (bt.start_day, bt.finish_day, bt.duration_days, bt.planned_cost),
-            None => (t.early_start, t.early_finish, t.duration_days, project.planned_task_cost(t.id)),
-        };
+        let (start, finish, dur, budget) =
+            match baseline.and_then(|b| b.tasks.iter().find(|bt| bt.task_id == t.id)) {
+                Some(bt) => (
+                    bt.start_day,
+                    bt.finish_day,
+                    bt.duration_days,
+                    bt.planned_cost,
+                ),
+                None => (
+                    t.early_start,
+                    t.early_finish,
+                    t.duration_days,
+                    project.planned_task_cost(t.id),
+                ),
+            };
         let planned_pct = planned_fraction_at(start, finish, dur, status_day);
         bac += budget;
         pv += budget * planned_pct;
@@ -539,10 +619,18 @@ pub fn compute_evm(project: &Project, status_day_override: Option<f64>) -> EvmMe
     let cv = ev - ac;
     let spi = if pv > 1e-9 { ev / pv } else { 1.0 };
     let cpi = if ac > 1e-9 { ev / ac } else { 1.0 };
-    let eac = if cpi > 1e-9 { bac / cpi } else { bac + (ac - ev) };
+    let eac = if cpi > 1e-9 {
+        bac / cpi
+    } else {
+        bac + (ac - ev)
+    };
     let etc = (eac - ac).max(0.0);
     let vac = bac - eac;
-    let tcpi = if (bac - ac).abs() > 1e-9 { (bac - ev) / (bac - ac) } else { 1.0 };
+    let tcpi = if (bac - ac).abs() > 1e-9 {
+        (bac - ev) / (bac - ac)
+    } else {
+        1.0
+    };
 
     let horizon = project
         .tasks
@@ -556,11 +644,23 @@ pub fn compute_evm(project: &Project, status_day_override: Option<f64>) -> EvmMe
     let mut curve = Vec::with_capacity(horizon + 1);
     for d in 0..=horizon {
         let day = d as f64;
-        let day_pv: f64 = task_budgets.iter().map(|&(s, f, dur, b, _)| b * planned_fraction_at(s, f, dur, day)).sum();
-        let ratio = if status_day > 1e-9 { (day / status_day).clamp(0.0, 1.0) } else { 1.0 };
+        let day_pv: f64 = task_budgets
+            .iter()
+            .map(|&(s, f, dur, b, _)| b * planned_fraction_at(s, f, dur, day))
+            .sum();
+        let ratio = if status_day > 1e-9 {
+            (day / status_day).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
         let day_ev = if day <= status_day { ev * ratio } else { ev };
         let day_ac = if day <= status_day { ac * ratio } else { ac };
-        curve.push(EvmCurvePoint { day, pv: day_pv, ev: day_ev, ac: day_ac });
+        curve.push(EvmCurvePoint {
+            day,
+            pv: day_pv,
+            ev: day_ev,
+            ac: day_ac,
+        });
     }
 
     EvmMetrics {
@@ -630,7 +730,11 @@ struct XorShift64(u64);
 
 impl XorShift64 {
     fn new(seed: u64) -> Self {
-        XorShift64(if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed })
+        XorShift64(if seed == 0 {
+            0x9E37_79B9_7F4A_7C15
+        } else {
+            seed
+        })
     }
 
     fn next_u64(&mut self) -> u64 {
@@ -660,12 +764,18 @@ impl XorShift64 {
     }
 }
 
-pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<MonteCarloReport, SchedError> {
+pub fn run_monte_carlo(
+    project: &Project,
+    trials: usize,
+    seed: u64,
+) -> Result<MonteCarloReport, SchedError> {
     let trials = trials.clamp(10, MAX_MONTE_CARLO_TRIALS);
     let order = topological_sort(project)?;
     let n = project.tasks.len();
     if n == 0 {
-        return Err(SchedError::InvalidInput("cannot run Monte Carlo on an empty project".to_string()));
+        return Err(SchedError::InvalidInput(
+            "cannot run Monte Carlo on an empty project".to_string(),
+        ));
     }
 
     let mut id_to_idx = BTreeMap::new();
@@ -691,7 +801,11 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
             } else {
                 let (o, m, p) = match (t.optimistic_days, t.most_likely_days, t.pessimistic_days) {
                     (Some(o), Some(m), Some(p)) if o >= 0.0 && m >= o && p >= m => (o, m, p),
-                    _ => (t.duration_days * 0.85, t.duration_days, t.duration_days * 1.35),
+                    _ => (
+                        t.duration_days * 0.85,
+                        t.duration_days,
+                        t.duration_days * 1.35,
+                    ),
                 };
                 rng.sample_triangular(o, m, p)
             };
@@ -708,14 +822,22 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
             let task_id = project.tasks.get(idx).map(|t| t.id).unwrap_or(0);
             let d = sample_dur.get(idx).copied().unwrap_or(0.0);
             let mut start = 0.0_f64;
-            for dep in project.dependencies.iter().filter(|dep| dep.successor_id == task_id) {
+            for dep in project
+                .dependencies
+                .iter()
+                .filter(|dep| dep.successor_id == task_id)
+            {
                 if let Some(&p_idx) = id_to_idx.get(&dep.predecessor_id) {
                     let p_ef = ef.get(p_idx).copied().unwrap_or(0.0);
                     let candidate = match dep.kind {
                         DepKind::FinishToStart => p_ef + dep.lag_days,
-                        DepKind::StartToStart => es.get(p_idx).copied().unwrap_or(0.0) + dep.lag_days,
+                        DepKind::StartToStart => {
+                            es.get(p_idx).copied().unwrap_or(0.0) + dep.lag_days
+                        }
                         DepKind::FinishToFinish => p_ef + dep.lag_days - d,
-                        DepKind::StartToFinish => es.get(p_idx).copied().unwrap_or(0.0) + dep.lag_days - d,
+                        DepKind::StartToFinish => {
+                            es.get(p_idx).copied().unwrap_or(0.0) + dep.lag_days - d
+                        }
                     };
                     if candidate > start {
                         start = candidate;
@@ -739,7 +861,11 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
             let task_id = project.tasks.get(idx).map(|t| t.id).unwrap_or(0);
             let d = sample_dur.get(idx).copied().unwrap_or(0.0);
             let mut finish = trial_duration;
-            for dep in project.dependencies.iter().filter(|dep| dep.predecessor_id == task_id) {
+            for dep in project
+                .dependencies
+                .iter()
+                .filter(|dep| dep.predecessor_id == task_id)
+            {
                 if let Some(&s_idx) = id_to_idx.get(&dep.successor_id) {
                     let s_ls = ls.get(s_idx).copied().unwrap_or(trial_duration);
                     let s_lf = lf.get(s_idx).copied().unwrap_or(trial_duration);
@@ -775,7 +901,11 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
 
     durations_out.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let mean: f64 = durations_out.iter().sum::<f64>() / (trials as f64);
-    let variance: f64 = durations_out.iter().map(|&x| (x - mean).powi(2)).sum::<f64>() / (trials as f64);
+    let variance: f64 = durations_out
+        .iter()
+        .map(|&x| (x - mean).powi(2))
+        .sum::<f64>()
+        / (trials as f64);
     let std_dev = variance.sqrt();
 
     let percentile = |pct: f64| -> f64 {
@@ -791,13 +921,28 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
     let max_dur = durations_out.last().copied().unwrap_or(mean);
 
     let bin_count = 10usize;
-    let bin_width = if max_dur > min_dur { (max_dur - min_dur) / (bin_count as f64) } else { 1.0 };
+    let bin_width = if max_dur > min_dur {
+        (max_dur - min_dur) / (bin_count as f64)
+    } else {
+        1.0
+    };
     let mut histogram = Vec::with_capacity(bin_count);
     for b in 0..bin_count {
         let low = min_dur + (b as f64) * bin_width;
-        let high = if b + 1 == bin_count { max_dur + 1e-6 } else { low + bin_width };
-        let count = durations_out.iter().filter(|&&d| d >= low && d < high).count();
-        histogram.push(RiskBin { low_days: low, high_days: high, count });
+        let high = if b + 1 == bin_count {
+            max_dur + 1e-6
+        } else {
+            low + bin_width
+        };
+        let count = durations_out
+            .iter()
+            .filter(|&&d| d >= low && d < high)
+            .count();
+        histogram.push(RiskBin {
+            low_days: low,
+            high_days: high,
+            count,
+        });
     }
 
     let mut criticality = Vec::with_capacity(n);
@@ -813,7 +958,11 @@ pub fn run_monte_carlo(project: &Project, trials: usize, seed: u64) -> Result<Mo
         });
     }
 
-    let deterministic_duration = project.tasks.iter().map(|t| t.early_finish).fold(0.0_f64, f64::max);
+    let deterministic_duration = project
+        .tasks
+        .iter()
+        .map(|t| t.early_finish)
+        .fold(0.0_f64, f64::max);
 
     Ok(MonteCarloReport {
         trials,

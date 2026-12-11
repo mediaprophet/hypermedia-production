@@ -126,7 +126,8 @@ pub fn xlookup(args: &[Value]) -> R<Value> {
                 for c in 0..return_arr.cols {
                     row_vals.push(return_arr.get(r, c).cloned().unwrap_or(Value::Empty));
                 }
-                let arr = crate::core::value::Array::new(1, return_arr.cols, row_vals).ok_or(CellError::Value)?;
+                let arr = crate::core::value::Array::new(1, return_arr.cols, row_vals)
+                    .ok_or(CellError::Value)?;
                 Ok(Value::Array(std::sync::Arc::new(arr)))
             } else {
                 Ok(return_arr.data.get(idx).cloned().unwrap_or(Value::Empty))

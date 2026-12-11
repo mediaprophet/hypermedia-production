@@ -48,15 +48,32 @@ impl SpatialGraph {
         id
     }
 
-    pub fn add_edge(&mut self, from: usize, to: usize, length_m: f64, cost_weight: f64, bidirectional: bool) {
+    pub fn add_edge(
+        &mut self,
+        from: usize,
+        to: usize,
+        length_m: f64,
+        cost_weight: f64,
+        bidirectional: bool,
+    ) {
         let edge_idx = self.edges.len();
-        self.edges.push(NetworkEdge { from, to, length_m, cost_weight });
+        self.edges.push(NetworkEdge {
+            from,
+            to,
+            length_m,
+            cost_weight,
+        });
         if from < self.adj.len() {
             self.adj[from].push((to, edge_idx));
         }
         if bidirectional {
             let back_idx = self.edges.len();
-            self.edges.push(NetworkEdge { from: to, to: from, length_m, cost_weight });
+            self.edges.push(NetworkEdge {
+                from: to,
+                to: from,
+                length_m,
+                cost_weight,
+            });
             if to < self.adj.len() {
                 self.adj[to].push((from, back_idx));
             }
@@ -88,7 +105,10 @@ impl Eq for State {}
 
 impl Ord for State {
     fn cmp(&self, other: &Self) -> Ordering {
-        other.cost.partial_cmp(&self.cost).unwrap_or(Ordering::Equal)
+        other
+            .cost
+            .partial_cmp(&self.cost)
+            .unwrap_or(Ordering::Equal)
     }
 }
 
@@ -108,7 +128,11 @@ pub struct RouteResult {
 }
 
 /// Computes the shortest route between start_node and end_node using Dijkstra's algorithm.
-pub fn dijkstra_shortest_path(graph: &SpatialGraph, start: usize, end: usize) -> Option<RouteResult> {
+pub fn dijkstra_shortest_path(
+    graph: &SpatialGraph,
+    start: usize,
+    end: usize,
+) -> Option<RouteResult> {
     if start >= graph.nodes.len() || end >= graph.nodes.len() {
         return None;
     }
@@ -119,7 +143,10 @@ pub fn dijkstra_shortest_path(graph: &SpatialGraph, start: usize, end: usize) ->
     let mut heap = BinaryHeap::new();
 
     dist[start] = 0.0;
-    heap.push(State { cost: 0.0, position: start });
+    heap.push(State {
+        cost: 0.0,
+        position: start,
+    });
 
     while let Some(State { cost, position }) = heap.pop() {
         if position == end {
@@ -135,7 +162,10 @@ pub fn dijkstra_shortest_path(graph: &SpatialGraph, start: usize, end: usize) ->
                 dist[next] = next_cost;
                 prev[next] = Some(position);
                 prev_edge[next] = Some(edge_idx);
-                heap.push(State { cost: next_cost, position: next });
+                heap.push(State {
+                    cost: next_cost,
+                    position: next,
+                });
             }
         }
     }
@@ -178,7 +208,10 @@ pub fn calculate_isochrone(graph: &SpatialGraph, start: usize, max_cost: f64) ->
     let mut heap = BinaryHeap::new();
 
     dist[start] = 0.0;
-    heap.push(State { cost: 0.0, position: start });
+    heap.push(State {
+        cost: 0.0,
+        position: start,
+    });
 
     while let Some(State { cost, position }) = heap.pop() {
         if cost > max_cost || cost > dist[position] {
@@ -189,7 +222,10 @@ pub fn calculate_isochrone(graph: &SpatialGraph, start: usize, max_cost: f64) ->
             let next_cost = cost + graph.edges[edge_idx].effective_cost();
             if next_cost <= max_cost && next_cost < dist[next] {
                 dist[next] = next_cost;
-                heap.push(State { cost: next_cost, position: next });
+                heap.push(State {
+                    cost: next_cost,
+                    position: next,
+                });
             }
         }
     }
@@ -225,7 +261,8 @@ pub fn tsp_2opt_solver(points: &[Coord]) -> Vec<usize> {
         let mut best_next = current;
         for candidate in 0..n {
             if !visited[candidate] {
-                let d = (points[current].x - points[candidate].x).hypot(points[current].y - points[candidate].y);
+                let d = (points[current].x - points[candidate].x)
+                    .hypot(points[current].y - points[candidate].y);
                 if d < best_dist {
                     best_dist = d;
                     best_next = candidate;
@@ -282,7 +319,10 @@ pub fn check_duplicate_vertices(polyline: &[Coord], tolerance_m: f64) -> Vec<Top
             violations.push(TopologyViolation {
                 rule: "NoDuplicateVertices",
                 location: p1,
-                description: format!("Duplicate vertex at index {i} and {} (distance {d:.4} <= {tolerance_m})", i + 1),
+                description: format!(
+                    "Duplicate vertex at index {i} and {} (distance {d:.4} <= {tolerance_m})",
+                    i + 1
+                ),
             });
         }
     }
@@ -303,7 +343,11 @@ pub fn check_self_intersections(polyline: &[Coord]) -> Vec<TopologyViolation> {
 
         for j in (i + 2)..(n - 1) {
             // Skip adjacent segments
-            if i == 0 && j == n - 2 && (polyline[0].x - polyline[n - 1].x).hypot(polyline[0].y - polyline[n - 1].y) < 1e-9 {
+            if i == 0
+                && j == n - 2
+                && (polyline[0].x - polyline[n - 1].x).hypot(polyline[0].y - polyline[n - 1].y)
+                    < 1e-9
+            {
                 continue;
             }
             let b1 = polyline[j];
@@ -313,7 +357,11 @@ pub fn check_self_intersections(polyline: &[Coord]) -> Vec<TopologyViolation> {
                 violations.push(TopologyViolation {
                     rule: "NoSelfIntersection",
                     location: pt,
-                    description: format!("Self-intersection between segment {i}-{} and {j}-{}", i + 1, j + 1),
+                    description: format!(
+                        "Self-intersection between segment {i}-{} and {j}-{}",
+                        i + 1,
+                        j + 1
+                    ),
                 });
             }
         }

@@ -6,7 +6,7 @@ pub mod lexer;
 pub mod parser;
 
 pub use eval::{Value, Workspace};
-pub use lexer::{lex, LangError};
+pub use lexer::{LangError, lex};
 pub use parser::Parser;
 
 pub fn eval_m_code(source: &str) -> Result<Workspace, LangError> {

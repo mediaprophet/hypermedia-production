@@ -2,4 +2,4 @@
 
 pub mod dom;
 
-pub use dom::{escape_xml, parse_xml, unescape_xml, XEl, XNode, XmlParseError};
+pub use dom::{XEl, XNode, XmlParseError, escape_xml, parse_xml, unescape_xml};

@@ -22,7 +22,13 @@ pub enum Style {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Item {
     /// Text run: chars share one style and size; `x`,`y` is the baseline origin of the first glyph.
-    Text { x: f64, y: f64, size: f64, style: Style, text: String },
+    Text {
+        x: f64,
+        y: f64,
+        size: f64,
+        style: Style,
+        text: String,
+    },
     /// Filled rule — fraction bars, radical overlines.
     Rule { x: f64, y: f64, w: f64, h: f64 },
 }
@@ -48,9 +54,24 @@ pub enum Class {
 /// One parsed atom: nucleus + optional scripts.
 #[derive(Debug, Clone)]
 enum Atom {
-    Sym { ch: char, class: Class, italic: bool, sup: Option<Box<Atom>>, sub: Option<Box<Atom>> },
-    Frac { num: Vec<Atom>, den: Vec<Atom>, sup: Option<Box<Atom>>, sub: Option<Box<Atom>> },
-    Sqrt { inner: Vec<Atom>, sup: Option<Box<Atom>>, sub: Option<Box<Atom>> },
+    Sym {
+        ch: char,
+        class: Class,
+        italic: bool,
+        sup: Option<Box<Atom>>,
+        sub: Option<Box<Atom>>,
+    },
+    Frac {
+        num: Vec<Atom>,
+        den: Vec<Atom>,
+        sup: Option<Box<Atom>>,
+        sub: Option<Box<Atom>>,
+    },
+    Sqrt {
+        inner: Vec<Atom>,
+        sup: Option<Box<Atom>>,
+        sub: Option<Box<Atom>>,
+    },
     Group(Vec<Atom>),
     Space(f64),
 }
@@ -167,9 +188,12 @@ pub fn symbol_of(cmd: &str) -> Option<char> {
 /// Class of a raw character for spacing purposes.
 pub fn char_class(c: char) -> Class {
     match c {
-        '+' | '-' | '∗' | '⋆' | '∘' | '⊕' | '⊗' | '∪' | '∩' | '∨' | '∧' | '¬' | '·' | '×' | '÷' | '±' | '∓' => Class::Bin,
-        '=' | '<' | '>' | '≤' | '≥' | '≠' | '≈' | '∼' | '≃' | '≡' | '∝' | '∈' | '∉' | '⊂' | '⊃' | '⊆' | '⊇' | '→' | '←' | '⇒' | '⇐' | '↔' | '↦'
-        | '↑' | '↓' | '⊥' | '∥' => Class::Rel,
+        '+' | '-' | '∗' | '⋆' | '∘' | '⊕' | '⊗' | '∪' | '∩' | '∨' | '∧' | '¬' | '·' | '×' | '÷'
+        | '±' | '∓' => Class::Bin,
+        '=' | '<' | '>' | '≤' | '≥' | '≠' | '≈' | '∼' | '≃' | '≡' | '∝' | '∈' | '∉' | '⊂' | '⊃'
+        | '⊆' | '⊇' | '→' | '←' | '⇒' | '⇐' | '↔' | '↦' | '↑' | '↓' | '⊥' | '∥' => {
+            Class::Rel
+        }
         ',' | ';' | ':' | '(' | ')' | '[' | ']' | '|' => Class::Inner,
         _ => Class::Ord,
     }
@@ -179,9 +203,16 @@ pub fn char_class(c: char) -> Class {
 fn sep(left: Class, right: Class, size: f64) -> f64 {
     let em = size;
     match (left, right) {
-        (Class::Ord, Class::Bin) | (Class::Bin, Class::Ord) | (Class::Bin, Class::Bin) => em * (4.0 / 18.0),
-        (Class::Bin, Class::Rel) | (Class::Rel, Class::Ord) | (Class::Ord, Class::Rel) | (Class::Rel, Class::Rel) => em * (5.0 / 18.0),
-        (Class::Inner, _) | (Class::Rel, Class::Inner) | (Class::Bin, Class::Inner) => em * (1.0 / 6.0),
+        (Class::Ord, Class::Bin) | (Class::Bin, Class::Ord) | (Class::Bin, Class::Bin) => {
+            em * (4.0 / 18.0)
+        }
+        (Class::Bin, Class::Rel)
+        | (Class::Rel, Class::Ord)
+        | (Class::Ord, Class::Rel)
+        | (Class::Rel, Class::Rel) => em * (5.0 / 18.0),
+        (Class::Inner, _) | (Class::Rel, Class::Inner) | (Class::Bin, Class::Inner) => {
+            em * (1.0 / 6.0)
+        }
         _ => 0.0,
     }
 }
@@ -197,7 +228,12 @@ fn parse(src: &str) -> Option<Vec<Atom>> {
 
 fn parse_list(chars: &[char], pos: usize, stop: Option<char>) -> Option<(Vec<Atom>, usize)> {
     const MAX_DEPTH: usize = 32;
-    fn inner(chars: &[char], pos: usize, stop: Option<char>, depth: usize) -> Option<(Vec<Atom>, usize)> {
+    fn inner(
+        chars: &[char],
+        pos: usize,
+        stop: Option<char>,
+        depth: usize,
+    ) -> Option<(Vec<Atom>, usize)> {
         if depth > MAX_DEPTH {
             return None;
         }
@@ -246,16 +282,27 @@ fn parse_list(chars: &[char], pos: usize, stop: Option<char>) -> Option<(Vec<Ato
                         "frac" | "dfrac" | "tfrac" | "cfrac" => {
                             let num = braced(chars, &mut i, depth)?;
                             let den = braced(chars, &mut i, depth)?;
-                            out.push(Atom::Frac { num, den, sup: None, sub: None });
+                            out.push(Atom::Frac {
+                                num,
+                                den,
+                                sup: None,
+                                sub: None,
+                            });
                         }
                         "sqrt" => {
                             if chars.get(i) == Some(&'[') {
                                 return None;
                             }
                             let inner_v = braced(chars, &mut i, depth)?;
-                            out.push(Atom::Sqrt { inner: inner_v, sup: None, sub: None });
+                            out.push(Atom::Sqrt {
+                                inner: inner_v,
+                                sup: None,
+                                sub: None,
+                            });
                         }
-                        "left" | "right" | "big" | "Big" | "bigg" | "Bigg" | "left." | "right." => return None,
+                        "left" | "right" | "big" | "Big" | "bigg" | "Bigg" | "left." | "right." => {
+                            return None;
+                        }
                         "mathrm" | "mathbf" | "text" | "operatorname" => {
                             let g = braced(chars, &mut i, depth)?;
                             for a in g {
@@ -268,14 +315,26 @@ fn parse_list(chars: &[char], pos: usize, stop: Option<char>) -> Option<(Vec<Ato
                                 "sum" | "prod" | "int" | "oint" => Class::Inner,
                                 _ => char_class(ch),
                             };
-                            out.push(Atom::Sym { ch, class, italic: false, sup: None, sub: None });
+                            out.push(Atom::Sym {
+                                ch,
+                                class,
+                                italic: false,
+                                sup: None,
+                                sub: None,
+                            });
                         }
                     }
                 }
                 '$' => i += 1,
                 _ => {
                     let italic = c.is_ascii_alphabetic();
-                    out.push(Atom::Sym { ch: c, class: char_class(c), italic, sup: None, sub: None });
+                    out.push(Atom::Sym {
+                        ch: c,
+                        class: char_class(c),
+                        italic,
+                        sup: None,
+                        sub: None,
+                    });
                     i += 1;
                 }
             }
@@ -304,7 +363,11 @@ fn parse_script(chars: &[char], i: &mut usize, _depth: usize) -> Option<Vec<Atom
 }
 
 fn attach_script(atom: &mut Atom, is_sup: bool, script: Vec<Atom>) -> Option<()> {
-    let boxed = if script.len() == 1 { script.into_iter().next().map(Box::new) } else { Some(Box::new(Atom::Group(script))) };
+    let boxed = if script.len() == 1 {
+        script.into_iter().next().map(Box::new)
+    } else {
+        Some(Box::new(Atom::Group(script)))
+    };
     let slot = match atom {
         Atom::Sym { sup, sub, .. } | Atom::Frac { sup, sub, .. } | Atom::Sqrt { sup, sub, .. } => {
             if is_sup {
@@ -345,7 +408,19 @@ fn braced(chars: &[char], i: &mut usize, _depth: usize) -> Option<Vec<Atom>> {
 
 fn force_regular(a: Atom) -> Atom {
     match a {
-        Atom::Sym { ch, class, sup, sub, .. } => Atom::Sym { ch, class, italic: false, sup, sub },
+        Atom::Sym {
+            ch,
+            class,
+            sup,
+            sub,
+            ..
+        } => Atom::Sym {
+            ch,
+            class,
+            italic: false,
+            sup,
+            sub,
+        },
         other => other,
     }
 }
@@ -361,7 +436,13 @@ struct Lay<'a> {
 impl<'a> Lay<'a> {
     fn text(&mut self, ch: char, y: f64, size: f64, style: Style) -> f64 {
         let w = (self.measure)(ch, size, style);
-        self.items.push(Item::Text { x: self.x, y, size, style, text: ch.to_string() });
+        self.items.push(Item::Text {
+            x: self.x,
+            y,
+            size,
+            style,
+            text: ch.to_string(),
+        });
         self.top = self.top.max(y + size * 0.8);
         self.bottom = self.bottom.min(y);
         self.x += w;
@@ -384,8 +465,18 @@ fn layout_atom(a: &Atom, lay: &mut Lay, y: f64, size: f64, prev: Option<Class>) 
                 lay.x += sep(p, cls, size);
             }
             match a {
-                Atom::Sym { ch, italic, sup, sub, .. } => {
-                    let style = if *italic { Style::Italic } else { Style::Regular };
+                Atom::Sym {
+                    ch,
+                    italic,
+                    sup,
+                    sub,
+                    ..
+                } => {
+                    let style = if *italic {
+                        Style::Italic
+                    } else {
+                        Style::Regular
+                    };
                     lay.text(*ch, y, size, style);
                     scripts(sup, sub, lay, y, size, ch_w(lay, *ch, size, style));
                 }
@@ -402,7 +493,12 @@ fn layout_atom(a: &Atom, lay: &mut Lay, y: f64, size: f64, prev: Option<Class>) 
                     let den_w = width_of(den, lay, size * 0.9);
                     let w = num_w.max(den_w).max(size * 0.6);
                     let x0 = lay.x;
-                    lay.items.push(Item::Rule { x: x0, y: y + axis - 0.4, w, h: 0.8 });
+                    lay.items.push(Item::Rule {
+                        x: x0,
+                        y: y + axis - 0.4,
+                        w,
+                        h: 0.8,
+                    });
                     let num_y = y + axis + gap + size * 0.5;
                     lay.x = x0 + (w - num_w) / 2.0;
                     let mut p = None;
@@ -426,7 +522,12 @@ fn layout_atom(a: &Atom, lay: &mut Lay, y: f64, size: f64, prev: Option<Class>) 
                     let rad_w = ch_w(lay, rad, size, Style::Regular);
                     lay.text(rad, y, size, Style::Regular);
                     let body_y = y;
-                    lay.items.push(Item::Rule { x: lay.x, y: body_y + size * 0.95, w: inner_w + size * 0.15, h: 0.6 });
+                    lay.items.push(Item::Rule {
+                        x: lay.x,
+                        y: body_y + size * 0.95,
+                        w: inner_w + size * 0.15,
+                        h: 0.6,
+                    });
                     for n in inner {
                         layout_atom(n, lay, body_y, size, None);
                     }
@@ -441,7 +542,13 @@ fn layout_atom(a: &Atom, lay: &mut Lay, y: f64, size: f64, prev: Option<Class>) 
 }
 
 fn width_of(atoms: &[Atom], lay: &Lay, size: f64) -> f64 {
-    let mut scratch = Lay { measure: lay.measure, items: Vec::new(), x: 0.0, top: f64::MIN, bottom: f64::MAX };
+    let mut scratch = Lay {
+        measure: lay.measure,
+        items: Vec::new(),
+        x: 0.0,
+        top: f64::MIN,
+        bottom: f64::MAX,
+    };
     let mut p = None;
     for a in atoms {
         p = layout_atom(a, &mut scratch, 0.0, size, p);
@@ -449,7 +556,14 @@ fn width_of(atoms: &[Atom], lay: &Lay, size: f64) -> f64 {
     scratch.x
 }
 
-fn scripts(sup: &Option<Box<Atom>>, sub: &Option<Box<Atom>>, lay: &mut Lay, y: f64, size: f64, _base_w: f64) {
+fn scripts(
+    sup: &Option<Box<Atom>>,
+    sub: &Option<Box<Atom>>,
+    lay: &mut Lay,
+    y: f64,
+    size: f64,
+    _base_w: f64,
+) {
     let s_size = size * 0.7;
     let x = lay.x;
     let mut end = x;
@@ -487,7 +601,13 @@ pub fn math(src: &str, size: f64, measure: &dyn Fn(char, f64, Style) -> f64) -> 
         return None;
     }
     let atoms = parse(src)?;
-    let mut lay = Lay { measure, items: Vec::new(), x: 0.0, top: 0.0, bottom: 0.0 };
+    let mut lay = Lay {
+        measure,
+        items: Vec::new(),
+        x: 0.0,
+        top: 0.0,
+        bottom: 0.0,
+    };
     let mut prev = None;
     for a in &atoms {
         prev = layout_atom(a, &mut lay, 0.0, size, prev);
@@ -503,7 +623,12 @@ pub fn math(src: &str, size: f64, measure: &dyn Fn(char, f64, Style) -> f64) -> 
             Item::Rule { y, .. } => *y += depth,
         }
     }
-    Some(Fragment { items: lay.items, width: lay.x, height: height + depth, depth: 0.0 })
+    Some(Fragment {
+        items: lay.items,
+        width: lay.x,
+        height: height + depth,
+        depth: 0.0,
+    })
 }
 
 #[cfg(test)]
@@ -544,7 +669,21 @@ mod tests {
 
     #[test]
     fn hostile_never_panics() {
-        for junk in ["", "^", "_", "{", "}", "{{{{{{{{", "\\frac", "\\frac{", "x^{", "\\\\", "\\frac{a}", "^{^{^{", "x^{{"] {
+        for junk in [
+            "",
+            "^",
+            "_",
+            "{",
+            "}",
+            "{{{{{{{{",
+            "\\frac",
+            "\\frac{",
+            "x^{",
+            "\\\\",
+            "\\frac{a}",
+            "^{^{^{",
+            "x^{{",
+        ] {
             let _ = math(junk, 10.0, &fixed);
         }
         let deep = "{".repeat(200);

@@ -5,10 +5,10 @@
 //! reciprocal intercompany accounts, and produces a consolidated balance sheet
 //! and income statement.
 
-use std::collections::BTreeMap;
 use crate::accounts::AccountClass;
-use crate::money::{to_base, Cents};
+use crate::money::{Cents, to_base};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Financial statement summary for an individual entity.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -142,7 +142,11 @@ mod tests {
         );
         accts_a.insert(
             "1250".into(),
-            ("Intercompany Loan to B".into(), AccountClass::Asset, 200_000), // $2,000 receivable
+            (
+                "Intercompany Loan to B".into(),
+                AccountClass::Asset,
+                200_000,
+            ), // $2,000 receivable
         );
         accts_a.insert(
             "4000".into(),
@@ -187,16 +191,28 @@ mod tests {
 
         assert_eq!(report.entity_names.len(), 2);
         // Cash should be 500,000 + 150,000 = 650,000
-        let cash_row = report.rows.iter().find(|r| r.account_code == "1000").unwrap();
+        let cash_row = report
+            .rows
+            .iter()
+            .find(|r| r.account_code == "1000")
+            .unwrap();
         assert_eq!(cash_row.consolidated_total, 650_000);
 
         // Intercompany loan receivable (1250) eliminated to 0
-        let ic_rec = report.rows.iter().find(|r| r.account_code == "1250").unwrap();
+        let ic_rec = report
+            .rows
+            .iter()
+            .find(|r| r.account_code == "1250")
+            .unwrap();
         assert!(ic_rec.is_eliminated);
         assert_eq!(ic_rec.consolidated_total, 0);
 
         // Intercompany loan payable (2250) eliminated to 0
-        let ic_pay = report.rows.iter().find(|r| r.account_code == "2250").unwrap();
+        let ic_pay = report
+            .rows
+            .iter()
+            .find(|r| r.account_code == "2250")
+            .unwrap();
         assert!(ic_pay.is_eliminated);
         assert_eq!(ic_pay.consolidated_total, 0);
     }

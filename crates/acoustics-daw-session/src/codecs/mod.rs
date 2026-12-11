@@ -90,7 +90,8 @@ pub fn decode_wav(bytes: &[u8]) -> Option<AudioBuffer> {
 
     while offset + 8 <= bytes.len() {
         let chunk_id = &bytes[offset..offset + 4];
-        let chunk_size = u32::from_le_bytes(bytes[offset + 4..offset + 8].try_into().ok()?) as usize;
+        let chunk_size =
+            u32::from_le_bytes(bytes[offset + 4..offset + 8].try_into().ok()?) as usize;
         offset += 8;
 
         if chunk_id == b"fmt " {
@@ -125,10 +126,12 @@ pub fn decode_wav(bytes: &[u8]) -> Option<AudioBuffer> {
         for ch in 0..num_channels as usize {
             let sample_offset = frame_offset + ch * bytes_per_sample;
             if format_tag == 1 && bits_per_sample == 16 {
-                let val = i16::from_le_bytes(bytes[sample_offset..sample_offset + 2].try_into().ok()?);
+                let val =
+                    i16::from_le_bytes(bytes[sample_offset..sample_offset + 2].try_into().ok()?);
                 channels[ch][frame] = (val as f32) / 32768.0;
             } else if format_tag == 3 && bits_per_sample == 32 {
-                let val = f32::from_le_bytes(bytes[sample_offset..sample_offset + 4].try_into().ok()?);
+                let val =
+                    f32::from_le_bytes(bytes[sample_offset..sample_offset + 4].try_into().ok()?);
                 channels[ch][frame] = val;
             }
         }
@@ -230,8 +233,11 @@ pub fn encode_flac(buffer: &AudioBuffer) -> Vec<u8> {
     // Packed sr(20), channels(3), bps(5), total_samples(36)
     let b0 = (sample_rate >> 12) as u8;
     let b1 = (sample_rate >> 4) as u8;
-    let b2 = (((sample_rate & 0x0f) << 4) | (((num_channels as u32 - 1) & 0x07) << 1) | ((bits_per_sample - 1) >> 4)) as u8;
-    let b3 = ((((bits_per_sample - 1) & 0x0f) << 4) | (((num_frames as u64 >> 32) & 0x0f) as u32)) as u8;
+    let b2 = (((sample_rate & 0x0f) << 4)
+        | (((num_channels as u32 - 1) & 0x07) << 1)
+        | ((bits_per_sample - 1) >> 4)) as u8;
+    let b3 =
+        ((((bits_per_sample - 1) & 0x0f) << 4) | (((num_frames as u64 >> 32) & 0x0f) as u32)) as u8;
     out.push(b0);
     out.push(b1);
     out.push(b2);
@@ -265,8 +271,12 @@ impl PeakFile {
                 let mut min_val = f32::INFINITY;
                 let mut max_val = f32::NEG_INFINITY;
                 for &s in chunk {
-                    if s < min_val { min_val = s; }
-                    if s > max_val { max_val = s; }
+                    if s < min_val {
+                        min_val = s;
+                    }
+                    if s > max_val {
+                        max_val = s;
+                    }
                 }
                 (min_val, max_val)
             })
@@ -286,8 +296,12 @@ impl PeakFile {
                     let mut min_val = f32::INFINITY;
                     let mut max_val = f32::NEG_INFINITY;
                     for &(low, high) in chunk {
-                        if low < min_val { min_val = low; }
-                        if high > max_val { max_val = high; }
+                        if low < min_val {
+                            min_val = low;
+                        }
+                        if high > max_val {
+                            max_val = high;
+                        }
                     }
                     (min_val, max_val)
                 })

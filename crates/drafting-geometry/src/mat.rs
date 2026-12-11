@@ -20,24 +20,50 @@ impl Default for Mat3 {
 }
 
 impl Mat3 {
-    pub const IDENTITY: Mat3 = Mat3 { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0 };
+    pub const IDENTITY: Mat3 = Mat3 {
+        a: 1.0,
+        b: 0.0,
+        c: 0.0,
+        d: 1.0,
+        e: 0.0,
+        f: 0.0,
+    };
 
     pub fn translate(v: Vec2) -> Mat3 {
-        Mat3 { e: v.x, f: v.y, ..Mat3::IDENTITY }
+        Mat3 {
+            e: v.x,
+            f: v.y,
+            ..Mat3::IDENTITY
+        }
     }
     pub fn scale(sx: f64, sy: f64) -> Mat3 {
-        Mat3 { a: sx, d: sy, ..Mat3::IDENTITY }
+        Mat3 {
+            a: sx,
+            d: sy,
+            ..Mat3::IDENTITY
+        }
     }
     pub fn rotate(angle: f64) -> Mat3 {
         let (s, c) = angle.sin_cos();
-        Mat3 { a: c, b: s, c: -s, d: c, e: 0.0, f: 0.0 }
+        Mat3 {
+            a: c,
+            b: s,
+            c: -s,
+            d: c,
+            e: 0.0,
+            f: 0.0,
+        }
     }
     /// Scale about `base`.
     pub fn scale_about(base: Vec2, s: f64) -> Mat3 {
-        Mat3::translate(base).then_before(Mat3::scale(s, s)).then_before(Mat3::translate(-base))
+        Mat3::translate(base)
+            .then_before(Mat3::scale(s, s))
+            .then_before(Mat3::translate(-base))
     }
     pub fn rotate_about(base: Vec2, angle: f64) -> Mat3 {
-        Mat3::translate(base).then_before(Mat3::rotate(angle)).then_before(Mat3::translate(-base))
+        Mat3::translate(base)
+            .then_before(Mat3::rotate(angle))
+            .then_before(Mat3::translate(-base))
     }
     /// Reflection across the line through `p1`, `p2`.
     pub fn mirror(p1: Vec2, p2: Vec2) -> Mat3 {
@@ -46,8 +72,17 @@ impl Mat3 {
             return Mat3::IDENTITY;
         }
         let (c2, s2) = (d.x * d.x - d.y * d.y, 2.0 * d.x * d.y);
-        let r = Mat3 { a: c2, b: s2, c: s2, d: -c2, e: 0.0, f: 0.0 };
-        Mat3::translate(p1).then_before(r).then_before(Mat3::translate(-p1))
+        let r = Mat3 {
+            a: c2,
+            b: s2,
+            c: s2,
+            d: -c2,
+            e: 0.0,
+            f: 0.0,
+        };
+        Mat3::translate(p1)
+            .then_before(r)
+            .then_before(Mat3::translate(-p1))
     }
     /// `self * o`: apply `o` first, then `self`.
     pub fn then_before(self, o: Mat3) -> Mat3 {
@@ -65,7 +100,10 @@ impl Mat3 {
         o.then_before(self)
     }
     pub fn apply(&self, p: Vec2) -> Vec2 {
-        Vec2::new(self.a * p.x + self.c * p.y + self.e, self.b * p.x + self.d * p.y + self.f)
+        Vec2::new(
+            self.a * p.x + self.c * p.y + self.e,
+            self.b * p.x + self.d * p.y + self.f,
+        )
     }
     pub fn apply_vec(&self, v: Vec2) -> Vec2 {
         Vec2::new(self.a * v.x + self.c * v.y, self.b * v.x + self.d * v.y)
@@ -113,7 +151,14 @@ impl Default for Mat4 {
 }
 
 impl Mat4 {
-    pub const IDENTITY: Mat4 = Mat4 { m: [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]] };
+    pub const IDENTITY: Mat4 = Mat4 {
+        m: [
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ],
+    };
     pub fn mul(&self, o: &Mat4) -> Mat4 {
         let mut r = [[0.0; 4]; 4];
         for (i, row) in r.iter_mut().enumerate() {
@@ -134,7 +179,14 @@ impl Mat4 {
         )
     }
     pub fn from_mat3(t: &Mat3) -> Mat4 {
-        Mat4 { m: [[t.a, t.c, 0.0, t.e], [t.b, t.d, 0.0, t.f], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]] }
+        Mat4 {
+            m: [
+                [t.a, t.c, 0.0, t.e],
+                [t.b, t.d, 0.0, t.f],
+                [0.0, 0.0, 1.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+            ],
+        }
     }
     /// The "arbitrary axis algorithm" frame for an extrusion direction (DXF OCS → WCS).
     pub fn ocs(normal: Vec3) -> Mat4 {
@@ -142,8 +194,20 @@ impl Mat4 {
         if n == Vec3::ZERO || (n.x.abs() < 1e-12 && n.y.abs() < 1e-12 && n.z > 0.0) {
             return Mat4::IDENTITY;
         }
-        let ax = if n.x.abs() < 1.0 / 64.0 && n.y.abs() < 1.0 / 64.0 { Vec3::new(0.0, 1.0, 0.0).cross(n) } else { Vec3::Z.cross(n) }.normalized();
+        let ax = if n.x.abs() < 1.0 / 64.0 && n.y.abs() < 1.0 / 64.0 {
+            Vec3::new(0.0, 1.0, 0.0).cross(n)
+        } else {
+            Vec3::Z.cross(n)
+        }
+        .normalized();
         let ay = n.cross(ax).normalized();
-        Mat4 { m: [[ax.x, ay.x, n.x, 0.0], [ax.y, ay.y, n.y, 0.0], [ax.z, ay.z, n.z, 0.0], [0.0, 0.0, 0.0, 1.0]] }
+        Mat4 {
+            m: [
+                [ax.x, ay.x, n.x, 0.0],
+                [ax.y, ay.y, n.y, 0.0],
+                [ax.z, ay.z, n.z, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+            ],
+        }
     }
 }

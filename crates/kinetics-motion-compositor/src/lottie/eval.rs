@@ -38,7 +38,10 @@ pub fn eval_scalar_prop(prop: &LottiePropScalar, frame: f64) -> f64 {
             return extract_val(&keys[0], "s");
         }
         let last_idx = keys.len() - 1;
-        let last_t = keys[last_idx].get("t").and_then(Value::as_f64).unwrap_or(first_t);
+        let last_t = keys[last_idx]
+            .get("t")
+            .and_then(Value::as_f64)
+            .unwrap_or(first_t);
         if frame >= last_t {
             return extract_val(&keys[last_idx], "s");
         }
@@ -94,7 +97,10 @@ pub fn eval_multi_prop(prop: &LottiePropMulti, frame: f64) -> [f64; 2] {
             return extract_multi_val(&keys[0], "s");
         }
         let last_idx = keys.len() - 1;
-        let last_t = keys[last_idx].get("t").and_then(Value::as_f64).unwrap_or(first_t);
+        let last_t = keys[last_idx]
+            .get("t")
+            .and_then(Value::as_f64)
+            .unwrap_or(first_t);
         if frame >= last_t {
             return extract_multi_val(&keys[last_idx], "s");
         }

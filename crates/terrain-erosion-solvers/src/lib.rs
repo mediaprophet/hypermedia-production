@@ -31,9 +31,7 @@ pub mod lacustrine_fill;
 pub mod snow_accumulation;
 pub mod thermal_shaper;
 
-pub use crater_morphology::{
-    Crater, CraterfieldConfig, apply_crater, generate_craterfield,
-};
+pub use crater_morphology::{Crater, CraterfieldConfig, apply_crater, generate_craterfield};
 pub use drainage_pyramid::{
     D8_DISTANCES, D8_OFFSETS, DrainageNetwork, carve_channels, d8_flow_directions,
     drainage_network, flow_accumulation, priority_flood_fill,

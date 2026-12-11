@@ -37,7 +37,13 @@ pub enum ConstraintKind {
 
 impl ConstraintKind {
     pub fn is_dimensional(self) -> bool {
-        matches!(self, ConstraintKind::Distance(_) | ConstraintKind::Angular | ConstraintKind::Radius | ConstraintKind::Diameter)
+        matches!(
+            self,
+            ConstraintKind::Distance(_)
+                | ConstraintKind::Angular
+                | ConstraintKind::Radius
+                | ConstraintKind::Diameter
+        )
     }
     pub fn name(self) -> &'static str {
         match self {
@@ -130,7 +136,15 @@ impl Built {
         let ln = |i: usize| r_at(c, i).and_then(|r| m.line(x, r));
         let ci = |i: usize| r_at(c, i).and_then(|r| m.circle(x, r));
         let n = c.refs.len();
-        let mut b = Built { id: c.id, kind: c.kind, refs, form: Form::PP, target, sign: 1.0, rows: 0 };
+        let mut b = Built {
+            id: c.id,
+            kind: c.kind,
+            refs,
+            form: Form::PP,
+            target,
+            sign: 1.0,
+            rows: 0,
+        };
         let need = |what: &str| Err(format!("{} needs {what}", c.kind.name()));
 
         match c.kind {
@@ -221,7 +235,11 @@ impl Built {
                 }
                 b.rows = 1;
                 if let Form::LC { swap } = b.form {
-                    let ((la, lb), (cc, r)) = if swap { (ln(1).unwrap(), ci(0).unwrap()) } else { (ln(0).unwrap(), ci(1).unwrap()) };
+                    let ((la, lb), (cc, r)) = if swap {
+                        (ln(1).unwrap(), ci(0).unwrap())
+                    } else {
+                        (ln(0).unwrap(), ci(1).unwrap())
+                    };
                     let d = dir_n(la, lb);
                     b.sign = sgn(d.cross(cc - la) - r);
                 }
@@ -248,7 +266,9 @@ impl Built {
                     let reflect = |p: Vec2| p - sn * (2.0 * (p - sa).dot(sn));
                     let d_direct = (a2 - reflect(a1)).len2() + (b2 - reflect(b1)).len2();
                     let d_cross = (b2 - reflect(a1)).len2() + (a2 - reflect(b1)).len2();
-                    b.form = Form::SymLines { crossed: d_cross < d_direct };
+                    b.form = Form::SymLines {
+                        crossed: d_cross < d_direct,
+                    };
                     b.rows = 4;
                 } else {
                     return need("two points or two lines, and a symmetry line");
@@ -273,10 +293,17 @@ impl Built {
                     b.form = Form::L1;
                 } else if n == 2 && pt(0).is_some() && pt(1).is_some() {
                     b.form = Form::P2;
-                } else if n == 2 && ((pt(0).is_some() && ln(1).is_some()) || (pt(1).is_some() && ln(0).is_some())) {
+                } else if n == 2
+                    && ((pt(0).is_some() && ln(1).is_some())
+                        || (pt(1).is_some() && ln(0).is_some()))
+                {
                     let swap = pt(1).is_some();
                     b.form = Form::PL { swap };
-                    let (p, (la, lb)) = if swap { (pt(1).unwrap(), ln(0).unwrap()) } else { (pt(0).unwrap(), ln(1).unwrap()) };
+                    let (p, (la, lb)) = if swap {
+                        (pt(1).unwrap(), ln(0).unwrap())
+                    } else {
+                        (pt(0).unwrap(), ln(1).unwrap())
+                    };
                     b.sign = sgn(dir_n(la, lb).perp().dot(p - la));
                 } else if n == 2 && ln(0).is_some() && ln(1).is_some() {
                     b.form = Form::LL;
@@ -286,10 +313,18 @@ impl Built {
                     return need("one line, two points, point and line, or two parallel lines");
                 }
                 if let DistAxis::Horizontal = axis {
-                    let (p0, p1) = if b.form == Form::L1 { ln(0).unwrap() } else { (pt(0).unwrap(), pt(1).unwrap()) };
+                    let (p0, p1) = if b.form == Form::L1 {
+                        ln(0).unwrap()
+                    } else {
+                        (pt(0).unwrap(), pt(1).unwrap())
+                    };
                     b.sign = sgn(p1.x - p0.x);
                 } else if let DistAxis::Vertical = axis {
-                    let (p0, p1) = if b.form == Form::L1 { ln(0).unwrap() } else { (pt(0).unwrap(), pt(1).unwrap()) };
+                    let (p0, p1) = if b.form == Form::L1 {
+                        ln(0).unwrap()
+                    } else {
+                        (pt(0).unwrap(), pt(1).unwrap())
+                    };
                     b.sign = sgn(p1.y - p0.y);
                 }
             }
@@ -323,30 +358,40 @@ impl Built {
         match self.kind {
             K::Coincident => match self.form {
                 Form::PP => {
-                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else { return pad(out, 2) };
+                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else {
+                        return pad(out, 2);
+                    };
                     out.push(p0.x - p1.x);
                     out.push(p0.y - p1.y);
                 }
                 Form::PL { swap } => {
                     let (p, l) = if swap { (pt(1), ln(0)) } else { (pt(0), ln(1)) };
-                    let (Some(p), Some((a, b))) = (p, l) else { return pad(out, 1) };
+                    let (Some(p), Some((a, b))) = (p, l) else {
+                        return pad(out, 1);
+                    };
                     out.push(dir_n(a, b).cross(p - a));
                 }
                 Form::PC { swap } => {
                     let (p, c) = if swap { (pt(1), ci(0)) } else { (pt(0), ci(1)) };
-                    let (Some(p), Some((cc, r))) = (p, c) else { return pad(out, 1) };
+                    let (Some(p), Some((cc, r))) = (p, c) else {
+                        return pad(out, 1);
+                    };
                     out.push((p - cc).len() - r);
                 }
                 _ => pad(out, self.rows),
             },
             K::Collinear => {
-                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 2) };
+                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                    return pad(out, 2);
+                };
                 let d = dir_n(a1, b1);
                 out.push(d.cross(a2 - a1));
                 out.push(d.cross(b2 - a1));
             }
             K::Concentric => {
-                let (Some((c1, _)), Some((c2, _))) = (ci(0), ci(1)) else { return pad(out, 2) };
+                let (Some((c1, _)), Some((c2, _))) = (ci(0), ci(1)) else {
+                    return pad(out, 2);
+                };
                 out.push(c1.x - c2.x);
                 out.push(c1.y - c2.y);
             }
@@ -360,31 +405,43 @@ impl Built {
                 _ => pad(out, self.rows),
             },
             K::Parallel => {
-                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 1) };
+                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                    return pad(out, 1);
+                };
                 out.push(dir_n(a1, b1).cross(dir_n(a2, b2)));
             }
             K::Perpendicular => {
-                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 1) };
+                let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                    return pad(out, 1);
+                };
                 out.push(dir_n(a1, b1).dot(dir_n(a2, b2)));
             }
             K::Horizontal => match self.form {
                 Form::L1 => {
-                    let Some((a, b)) = ln(0) else { return pad(out, 1) };
+                    let Some((a, b)) = ln(0) else {
+                        return pad(out, 1);
+                    };
                     out.push(b.y - a.y);
                 }
                 Form::P2 => {
-                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else { return pad(out, 1) };
+                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else {
+                        return pad(out, 1);
+                    };
                     out.push(p1.y - p0.y);
                 }
                 _ => pad(out, 1),
             },
             K::Vertical => match self.form {
                 Form::L1 => {
-                    let Some((a, b)) = ln(0) else { return pad(out, 1) };
+                    let Some((a, b)) = ln(0) else {
+                        return pad(out, 1);
+                    };
                     out.push(b.x - a.x);
                 }
                 Form::P2 => {
-                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else { return pad(out, 1) };
+                    let (Some(p0), Some(p1)) = (pt(0), pt(1)) else {
+                        return pad(out, 1);
+                    };
                     out.push(p1.x - p0.x);
                 }
                 _ => pad(out, 1),
@@ -392,31 +449,45 @@ impl Built {
             K::Tangent | K::Smooth => match self.form {
                 Form::LC { swap } => {
                     let (l, c) = if swap { (ln(1), ci(0)) } else { (ln(0), ci(1)) };
-                    let (Some((la, lb)), Some((cc, r))) = (l, c) else { return pad(out, 1) };
+                    let (Some((la, lb)), Some((cc, r))) = (l, c) else {
+                        return pad(out, 1);
+                    };
                     let dist = dir_n(la, lb).cross(cc - la);
                     out.push(dist - self.sign * r);
                 }
                 Form::CC => {
-                    let (Some((c1, r1)), Some((c2, r2))) = (ci(0), ci(1)) else { return pad(out, 1) };
+                    let (Some((c1, r1)), Some((c2, r2))) = (ci(0), ci(1)) else {
+                        return pad(out, 1);
+                    };
                     let d = (c2 - c1).len();
-                    let diff = if (d - (r1 + r2)).abs() < (d - (r1 - r2).abs()).abs() { d - (r1 + r2) } else { d - (r1 - r2).abs() };
+                    let diff = if (d - (r1 + r2)).abs() < (d - (r1 - r2).abs()).abs() {
+                        d - (r1 + r2)
+                    } else {
+                        d - (r1 - r2).abs()
+                    };
                     out.push(diff);
                 }
                 _ => pad(out, 1),
             },
             K::Symmetric => {
-                let Some((sa, sb)) = ln(2) else { return pad(out, self.rows) };
+                let Some((sa, sb)) = ln(2) else {
+                    return pad(out, self.rows);
+                };
                 let sn = dir_n(sa, sb).perp();
                 let reflect = |p: Vec2| p - sn * (2.0 * (p - sa).dot(sn));
                 match self.form {
                     Form::PP => {
-                        let (Some(p0), Some(p1)) = (pt(0), pt(1)) else { return pad(out, 2) };
+                        let (Some(p0), Some(p1)) = (pt(0), pt(1)) else {
+                            return pad(out, 2);
+                        };
                         let r = reflect(p0);
                         out.push(p1.x - r.x);
                         out.push(p1.y - r.y);
                     }
                     Form::SymLines { crossed } => {
-                        let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 4) };
+                        let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                            return pad(out, 4);
+                        };
                         let (ra1, rb1) = (reflect(a1), reflect(b1));
                         let (ta2, tb2) = if crossed { (b2, a2) } else { (a2, b2) };
                         out.push(ta2.x - ra1.x);
@@ -429,11 +500,15 @@ impl Built {
             }
             K::Equal => match self.form {
                 Form::LL => {
-                    let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 1) };
+                    let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                        return pad(out, 1);
+                    };
                     out.push((b1 - a1).len() - (b2 - a2).len());
                 }
                 Form::CC => {
-                    let (Some((_, r1)), Some((_, r2))) = (ci(0), ci(1)) else { return pad(out, 1) };
+                    let (Some((_, r1)), Some((_, r2))) = (ci(0), ci(1)) else {
+                        return pad(out, 1);
+                    };
                     out.push(r1 - r2);
                 }
                 _ => pad(out, 1),
@@ -463,7 +538,9 @@ impl Built {
                     }
                     _ => (None, None),
                 };
-                let (Some(p0), Some(p1)) = (p0, p1) else { return pad(out, 1) };
+                let (Some(p0), Some(p1)) = (p0, p1) else {
+                    return pad(out, 1);
+                };
                 match axis {
                     DistAxis::Aligned => out.push((p1 - p0).len() - self.target),
                     DistAxis::Horizontal => out.push((p1.x - p0.x) * self.sign - self.target),
@@ -472,12 +549,16 @@ impl Built {
             }
             K::Angular => match self.form {
                 Form::ArcSweep => {
-                    let Some((_, _, start, end)) = m.arc(x, &self.refs[0]) else { return pad(out, 1) };
+                    let Some((_, _, start, end)) = m.arc(x, &self.refs[0]) else {
+                        return pad(out, 1);
+                    };
                     let sweep = (end - start).rem_euclid(std::f64::consts::TAU);
                     out.push(wrap(sweep - self.target.to_radians()));
                 }
                 Form::LL => {
-                    let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else { return pad(out, 1) };
+                    let (Some((a1, b1)), Some((a2, b2))) = (ln(0), ln(1)) else {
+                        return pad(out, 1);
+                    };
                     let (d1, d2) = (dir_n(a1, b1), dir_n(a2, b2));
                     let a = d1.cross(d2).atan2(d1.dot(d2)).abs();
                     out.push(wrap(a - self.target.to_radians()));
@@ -485,11 +566,15 @@ impl Built {
                 _ => pad(out, 1),
             },
             K::Radius => {
-                let Some((_, r)) = ci(0) else { return pad(out, 1) };
+                let Some((_, r)) = ci(0) else {
+                    return pad(out, 1);
+                };
                 out.push(r - self.target);
             }
             K::Diameter => {
-                let Some((_, r)) = ci(0) else { return pad(out, 1) };
+                let Some((_, r)) = ci(0) else {
+                    return pad(out, 1);
+                };
                 out.push(2.0 * r - self.target);
             }
         }

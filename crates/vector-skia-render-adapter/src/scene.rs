@@ -360,10 +360,7 @@ impl SkiaScenePainter<'_> {
         Some(normalized_typeface)
     }
 
-    fn get_or_cache_typeface<'a>(
-        &'a mut self,
-        font: &'a peniko::FontData,
-    ) -> Option<Typeface> {
+    fn get_or_cache_typeface<'a>(&'a mut self, font: &'a peniko::FontData) -> Option<Typeface> {
         let cache_key = (font.data.id(), font.index);
 
         #[cfg(any(target_os = "macos", target_os = "ios"))]

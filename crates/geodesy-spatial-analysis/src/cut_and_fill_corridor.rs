@@ -104,7 +104,9 @@ impl CubicHermiteCorridorSpline {
             if !wp.position_enu_m.iter().all(|v| v.is_finite())
                 || !wp.tangent_enu_m.iter().all(|v| v.is_finite())
             {
-                return Err(format!("Waypoint {i} contains non-finite coordinates or tangents"));
+                return Err(format!(
+                    "Waypoint {i} contains non-finite coordinates or tangents"
+                ));
             }
         }
         if !config.design_speed_mps.is_finite()
@@ -138,7 +140,9 @@ impl CubicHermiteCorridorSpline {
                 lut_arc_lengths_m.push(accum_s);
             }
             if seg_len < 1e-6 {
-                return Err(format!("Corridor segment {seg_idx} has near-zero arc length"));
+                return Err(format!(
+                    "Corridor segment {seg_idx} has near-zero arc length"
+                ));
             }
         }
 
@@ -258,7 +262,8 @@ impl CubicHermiteCorridorSpline {
         let e_max = self.config.max_superelevation_rate.max(0.0);
         let f_max = self.config.side_friction_max.max(0.0);
         let superelevation_rate = if e_max > 0.0 && (e_max + f_max) > 1e-9 {
-            let demand = (self.config.design_speed_mps * self.config.design_speed_mps
+            let demand = (self.config.design_speed_mps
+                * self.config.design_speed_mps
                 * horizontal_curvature_inv_m)
                 / self.config.gravity_mps2;
             let share = e_max / (e_max + f_max);
@@ -541,7 +546,8 @@ impl CorridorActorPlacement {
         let pga_motor = [rw, rx, ry, rz, -dx, -dy, -dz, dw];
 
         let slot = role.default_archetype_slot_key().to_string();
-        let entity_id_hash = compute_actor_entity_hash(&slot, station_arc_length_m, lateral_offset_m, ordinal);
+        let entity_id_hash =
+            compute_actor_entity_hash(&slot, station_arc_length_m, lateral_offset_m, ordinal);
 
         Self {
             role,
@@ -690,7 +696,12 @@ where
     for i in 0..num_stations {
         let s = (i as f64 / num_intervals as f64) * total_len;
         let sample = spline.sample_at_arc_length(s);
-        evals.push(evaluate_cross_section(sample, section, config, &sample_ground_z_m));
+        evals.push(evaluate_cross_section(
+            sample,
+            section,
+            config,
+            &sample_ground_z_m,
+        ));
     }
 
     let mut stations = Vec::with_capacity(num_stations);
@@ -749,12 +760,7 @@ where
         right_daylight_toe_polyline.push(ev.right.daylight_enu_m);
     }
 
-    let culvert_candidates = detect_thalweg_culverts(
-        section,
-        config,
-        &evals,
-        &sample_ground_z_m,
-    );
+    let culvert_candidates = detect_thalweg_culverts(section, config, &evals, &sample_ground_z_m);
 
     let actor_placements = generate_corridor_actor_placements(
         spline,
@@ -849,7 +855,11 @@ where
 
     let cut_slope_hv = config
         .lithology
-        .map(|l| section.cut_batter_slope_hv.max(l.channel_modifiers().bedrock_cut_batter_hv))
+        .map(|l| {
+            section
+                .cut_batter_slope_hv
+                .max(l.channel_modifiers().bedrock_cut_batter_hv)
+        })
         .unwrap_or(section.cut_batter_slope_hv);
 
     let eval_design_past = |d: f64| -> f64 {
@@ -987,7 +997,11 @@ where
     };
     let cut_slope_hv = config
         .lithology
-        .map(|l| section.cut_batter_slope_hv.max(l.channel_modifiers().bedrock_cut_batter_hv))
+        .map(|l| {
+            section
+                .cut_batter_slope_hv
+                .max(l.channel_modifiers().bedrock_cut_batter_hv)
+        })
         .unwrap_or(section.cut_batter_slope_hv);
 
     // Piecewise spans so breakpoints at -half_road, ditch toe, and +half_road land on exact nodes
@@ -1158,7 +1172,8 @@ where
                     let cross_slope_ratio = (inlet_enu_m[2] - outlet_enu_m[2]) / (2.0 * cross_w);
                     let recommended_diameter_m =
                         (0.60 + 0.22 * valley_prominence_m).clamp(0.60, 2.40);
-                    let requires_bridge_span = cover_depth_m >= config.bridge_fill_height_threshold_m;
+                    let requires_bridge_span =
+                        cover_depth_m >= config.bridge_fill_height_threshold_m;
 
                     raw_candidates.push(CulvertCrossingCandidate {
                         station_arc_length_m: ev.sample.arc_length_m,
@@ -1229,8 +1244,18 @@ where
         let bank_tan = roll.tan();
 
         let sides = [
-            (0usize, -1.0_f64, ev.left.fill_height_m, ev.left.cut_height_m),
-            (1usize, 1.0_f64, ev.right.fill_height_m, ev.right.cut_height_m),
+            (
+                0usize,
+                -1.0_f64,
+                ev.left.fill_height_m,
+                ev.left.cut_height_m,
+            ),
+            (
+                1usize,
+                1.0_f64,
+                ev.right.fill_height_m,
+                ev.right.cut_height_m,
+            ),
         ];
 
         for (side_idx, sign, fill_h, cut_h) in sides {
@@ -1308,7 +1333,11 @@ where
             cross_yaw,
             cross_pitch,
             0.0,
-            [pipe_len, culv.recommended_diameter_m, culv.recommended_diameter_m],
+            [
+                pipe_len,
+                culv.recommended_diameter_m,
+                culv.recommended_diameter_m,
+            ],
             ordinal,
         ));
         ordinal += 1;
@@ -1352,11 +1381,8 @@ where
         let lat = half_road - 0.25;
         let pe = sp.position_enu_m[0] + sp.horizontal_right_unit[0] * lat;
         let pn = sp.position_enu_m[1] + sp.horizontal_right_unit[1] * lat;
-        let pz = clean_finite(
-            sample_ground_z_m(pe, pn),
-            sp.position_enu_m[2],
-        )
-        .max(sp.position_enu_m[2] + lat * sp.superelevation_bank_rad.tan());
+        let pz = clean_finite(sample_ground_z_m(pe, pn), sp.position_enu_m[2])
+            .max(sp.position_enu_m[2] + lat * sp.superelevation_bank_rad.tan());
         let yaw = sp.horizontal_tangent_unit[1].atan2(sp.horizontal_tangent_unit[0]) + 0.5 * PI;
 
         actors.push(CorridorActorPlacement::new(
@@ -1379,11 +1405,7 @@ where
 
 #[inline]
 fn clean_finite(v: f64, fallback: f64) -> f64 {
-    if v.is_finite() {
-        v
-    } else {
-        fallback
-    }
+    if v.is_finite() { v } else { fallback }
 }
 
 #[inline]
@@ -1591,7 +1613,7 @@ fn compute_actor_entity_hash(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::corridor_geomorphology::{generate_analytical_valley_ridge_dem, LithologyRegime};
+    use crate::corridor_geomorphology::{LithologyRegime, generate_analytical_valley_ridge_dem};
 
     #[test]
     fn test_cubic_hermite_spline_arc_length_curvature_and_superelevation() {
@@ -1623,7 +1645,8 @@ mod tests {
         .expect("curved spline failed");
 
         let expected_arc = 0.5 * PI * r;
-        let approx_arc_2d = (curved.total_arc_length_m() * curved.total_arc_length_m() - 16.0).sqrt();
+        let approx_arc_2d =
+            (curved.total_arc_length_m() * curved.total_arc_length_m() - 16.0).sqrt();
         assert!(
             (approx_arc_2d - expected_arc).abs() < 0.25,
             "Quarter-circle arc mismatch: got {approx_arc_2d}, expected {expected_arc}"
@@ -1633,8 +1656,7 @@ mod tests {
         assert!(mid_c.horizontal_curvature_inv_m > 0.005);
         assert!(mid_c.superelevation_bank_rad > 0.0);
         assert!(
-            mid_c.superelevation_bank_rad
-                <= curved.config().max_superelevation_rate.atan() + 1e-9
+            mid_c.superelevation_bank_rad <= curved.config().max_superelevation_rate.atan() + 1e-9
         );
     }
 
@@ -1649,7 +1671,7 @@ mod tests {
         .unwrap();
         let section = CorridorCrossSectionSpec {
             carriageway_width_m: 8.0,
-            shoulder_width_m: 1.0, // total formation width = 10.0 m
+            shoulder_width_m: 1.0,    // total formation width = 10.0 m
             cut_batter_slope_hv: 1.0, // 1H:1V -> top width = 10 + 2*2 = 14.0 m
             fill_batter_slope_hv: 1.5,
             drain_ditch_depth_m: 0.0,
@@ -1722,8 +1744,10 @@ mod tests {
         let config = CorridorEarthworksConfig::default();
 
         let base = solve_corridor_cut_and_fill_dem(&base_spline, &section, &config, &dem).unwrap();
-        let raised = solve_corridor_cut_and_fill_dem(&raised_spline, &section, &config, &dem).unwrap();
-        let lowered = solve_corridor_cut_and_fill_dem(&lowered_spline, &section, &config, &dem).unwrap();
+        let raised =
+            solve_corridor_cut_and_fill_dem(&raised_spline, &section, &config, &dem).unwrap();
+        let lowered =
+            solve_corridor_cut_and_fill_dem(&lowered_spline, &section, &config, &dem).unwrap();
 
         assert!(base.total_cut_volume_m3 >= 0.0);
         assert!(base.total_fill_volume_m3 >= 0.0);
@@ -1779,7 +1803,11 @@ mod tests {
             assert!(c.inlet_enu_m[2] >= c.outlet_enu_m[2]);
         }
         // Deepest valley at x=160 (ground ~90 vs road 101 -> ~11 m fill) triggers bridge span
-        assert!(res.culvert_candidates.iter().any(|c| c.requires_bridge_span));
+        assert!(
+            res.culvert_candidates
+                .iter()
+                .any(|c| c.requires_bridge_span)
+        );
 
         // Verify all 5 actor roles are populated and their PGA motors transform cleanly
         let has_role = |r: CorridorActorRole| res.actor_placements.iter().any(|a| a.role == r);

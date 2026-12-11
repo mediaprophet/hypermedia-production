@@ -20,7 +20,7 @@ _Explicit dynamics: central-difference time integration, hourglass control, and 
 | `impl ExplicitIntegrator::new` | 3 | `crates/kinetics-continuum-multiphysics/src/explicit/dynamics.rs:27` | physics |  |
 | `impl ExplicitIntegrator::step` | 3 | `crates/kinetics-continuum-multiphysics/src/explicit/dynamics.rs:47` | - | Advance one time step using central differences: |
 | `single_dof_harmonic_oscillator` | 0 | `crates/kinetics-continuum-multiphysics/src/explicit/dynamics.rs:73` | - |  |
-| `flanagan_belytschko_hex8` | 5 | `crates/kinetics-continuum-multiphysics/src/explicit/hourglass.rs:14` | - | Compute Flanagan-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs). |
+| `flaprismn_belytschko_hex8` | 5 | `crates/kinetics-continuum-multiphysics/src/explicit/hourglass.rs:14` | - | Compute Flaprismn-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs). |
 | `hourglass_zero_for_rigid_translation` | 0 | `crates/kinetics-continuum-multiphysics/src/explicit/hourglass.rs:53` | - |  |
 | `impl ElasticIsotropic::new` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/constitutive.rs:16` | - |  |
 | `impl ElasticIsotropic::lame_lambda` | 1 | `crates/kinetics-continuum-multiphysics/src/fem/constitutive.rs:25` | - | First Lamé parameter lambda = E * nu / ((1 + nu) * (1 - 2*nu)). |

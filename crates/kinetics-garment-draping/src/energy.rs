@@ -63,9 +63,8 @@ pub fn axial<S: Scalar>(strain: S, stiffness: f64, m: &FabricMaterial) -> S {
 /// Nonlinear orthotropic membrane energy on a single triangle.
 pub fn membrane<S: Scalar>(x: [[S; 3]; 3], t: &Triangle, m: &FabricMaterial) -> S {
     let ds = [sub(x[1], x[0]), sub(x[2], x[0])];
-    let f: [[S; 3]; 2] = [t.inv_dm.x_axis, t.inv_dm.y_axis].map(|c| {
-        std::array::from_fn(|k| ds[0][k] * S::c(c.x) + ds[1][k] * S::c(c.y))
-    });
+    let f: [[S; 3]; 2] = [t.inv_dm.x_axis, t.inv_dm.y_axis]
+        .map(|c| std::array::from_fn(|k| ds[0][k] * S::c(c.x) + ds[1][k] * S::c(c.y)));
     let (s, c) = (m.grain_degrees * std::f64::consts::PI / 180.0).sin_cos();
     let w = std::array::from_fn(|i| f[0][i] * S::c(c) + f[1][i] * S::c(s));
     let v = std::array::from_fn(|i| f[0][i] * S::c(-s) + f[1][i] * S::c(c));

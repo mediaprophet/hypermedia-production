@@ -37,7 +37,9 @@ pub fn to_xlsx_package(wb: &XlsxWorkbook) -> ZipPackage {
     let mut pkg = ZipPackage::new();
 
     // 1. [Content_Types].xml
-    let mut ct = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n");
+    let mut ct = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n",
+    );
     ct.push_str("  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n");
     ct.push_str("  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n");
     ct.push_str("  <Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>\n");
@@ -53,7 +55,9 @@ pub fn to_xlsx_package(wb: &XlsxWorkbook) -> ZipPackage {
     pkg.insert("_rels/.rels", root_rels.as_bytes().to_vec());
 
     // 3. xl/_rels/workbook.xml.rels
-    let mut wb_rels = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n");
+    let mut wb_rels = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n",
+    );
     let sheet_count = wb.sheets.len().max(1);
     for i in 1..=sheet_count {
         wb_rels.push_str(&format!("  <Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{}.xml\"/>\n", i, i));
@@ -76,7 +80,9 @@ pub fn to_xlsx_package(wb: &XlsxWorkbook) -> ZipPackage {
     // 5. xl/worksheets/sheet{i}.xml
     for (s_idx, sheet) in wb.sheets.iter().enumerate() {
         let sheet_num = s_idx + 1;
-        let mut ws = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n  <sheetData>\n");
+        let mut ws = String::from(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n  <sheetData>\n",
+        );
 
         for (r_idx, row) in sheet.rows.iter().enumerate() {
             let row_num = r_idx + 1;
@@ -95,16 +101,26 @@ pub fn to_xlsx_package(wb: &XlsxWorkbook) -> ZipPackage {
                     }
                 }
                 let s_id = get_string_idx(val);
-                ws.push_str(&format!("      <c r=\"{}\" t=\"s\"><v>{}</v></c>\n", cell_ref, s_id));
+                ws.push_str(&format!(
+                    "      <c r=\"{}\" t=\"s\"><v>{}</v></c>\n",
+                    cell_ref, s_id
+                ));
             }
             ws.push_str("    </row>\n");
         }
         ws.push_str("  </sheetData>\n</worksheet>");
-        pkg.insert(format!("xl/worksheets/sheet{}.xml", sheet_num), ws.into_bytes());
+        pkg.insert(
+            format!("xl/worksheets/sheet{}.xml", sheet_num),
+            ws.into_bytes(),
+        );
     }
 
     // 6. xl/sharedStrings.xml
-    let mut sst = format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" count=\"{}\" uniqueCount=\"{}\">\n", shared_strings.len(), shared_strings.len());
+    let mut sst = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" count=\"{}\" uniqueCount=\"{}\">\n",
+        shared_strings.len(),
+        shared_strings.len()
+    );
     for s in &shared_strings {
         sst.push_str("  <si><t>");
         escape_xml(s, &mut sst);
@@ -114,10 +130,21 @@ pub fn to_xlsx_package(wb: &XlsxWorkbook) -> ZipPackage {
     pkg.insert("xl/sharedStrings.xml", sst.into_bytes());
 
     // 7. xl/workbook.xml
-    let mut wb_xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <sheets>\n");
+    let mut wb_xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <sheets>\n",
+    );
     for (i, sheet) in wb.sheets.iter().enumerate() {
-        let name = if sheet.name.is_empty() { format!("Sheet{}", i + 1) } else { sheet.name.clone() };
-        wb_xml.push_str(&format!("    <sheet name=\"{}\" sheetId=\"{}\" r:id=\"rId{}\"/>\n", name, i + 1, i + 1));
+        let name = if sheet.name.is_empty() {
+            format!("Sheet{}", i + 1)
+        } else {
+            sheet.name.clone()
+        };
+        wb_xml.push_str(&format!(
+            "    <sheet name=\"{}\" sheetId=\"{}\" r:id=\"rId{}\"/>\n",
+            name,
+            i + 1,
+            i + 1
+        ));
     }
     if wb.sheets.is_empty() {
         wb_xml.push_str("    <sheet name=\"Sheet1\" sheetId=\"1\" r:id=\"rId1\"/>\n");
@@ -153,7 +180,10 @@ pub fn parse_xlsx_package(pkg: &ZipPackage) -> Result<XlsxWorkbook, String> {
 
             if let Some(sheet_data) = ws_el.find_child("sheetData") {
                 for row_el in sheet_data.find_children("row") {
-                    let r_attr = row_el.attr("r").and_then(|v| v.parse::<usize>().ok()).unwrap_or(grid.len() + 1);
+                    let r_attr = row_el
+                        .attr("r")
+                        .and_then(|v| v.parse::<usize>().ok())
+                        .unwrap_or(grid.len() + 1);
                     while grid.len() < r_attr {
                         grid.push(Vec::new());
                     }

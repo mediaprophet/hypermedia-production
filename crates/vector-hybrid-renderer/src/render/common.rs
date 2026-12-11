@@ -405,7 +405,7 @@ pub struct Config {
     pub strip_offset_y: i32,
     /// Whether to flip the y-component of the NDC position.
     ///
-    /// When transpiling a shader with naga, it applies a y-flip transform when
+    /// When transpiling a shader with prism, it applies a y-flip transform when
     /// compiling to GLSL to account for the difference between the y-down
     /// coordinate of WebGPU and the y-up coordinate system of WebGL framebuffers.
     ///
@@ -415,7 +415,7 @@ pub struct Config {
     /// render into that and then pay the cost for flipping it.
     ///
     /// Therefore, we optionally negate the coordinates in NDC.
-    /// (Note that naga provides a flag for disabling this behavior. However, the problem
+    /// (Note that prism provides a flag for disabling this behavior. However, the problem
     /// is that many parts of Vello GPU's code (such as slot textures) also assume a
     /// y-down coordinate system. Therefore, just disabling this flag causes complications in
     /// other places. From my experiments, it's much easier to enable the flag by default

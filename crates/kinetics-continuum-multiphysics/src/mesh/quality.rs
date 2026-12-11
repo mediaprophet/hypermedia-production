@@ -36,8 +36,7 @@ pub fn hex_scaled_jacobian(nodes: &[Point3D; 8]) -> f64 {
         let l2 = vec_len(v2).max(1e-12);
         let l3 = vec_len(v3).max(1e-12);
 
-        let det = v1[0] * (v2[1] * v3[2] - v2[2] * v3[1])
-            - v1[1] * (v2[0] * v3[2] - v2[2] * v3[0])
+        let det = v1[0] * (v2[1] * v3[2] - v2[2] * v3[1]) - v1[1] * (v2[0] * v3[2] - v2[2] * v3[0])
             + v1[2] * (v2[0] * v3[1] - v2[1] * v3[0]);
 
         let sj = det / (l1 * l2 * l3);

@@ -3,14 +3,16 @@
 //! Rows and columns are 0-based (`A1` = row 0, col 0). The sheet dimensions support up to
 //! 1,048,576 rows by 16,384 columns (`XFD1048576`).
 
-use std::fmt;
 use serde::{Deserialize, Serialize};
+use std::fmt;
 
 pub const MAX_ROWS: u32 = 1_048_576;
 pub const MAX_COLS: u32 = 16_384;
 
 /// A cell position (0-based).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default,
+)]
 pub struct CellRef {
     pub row: u32,
     pub col: u32,
@@ -187,7 +189,10 @@ impl RangeRef {
     }
 
     pub fn contains(&self, c: CellRef) -> bool {
-        c.row >= self.start.row && c.row <= self.end.row && c.col >= self.start.col && c.col <= self.end.col
+        c.row >= self.start.row
+            && c.row <= self.end.row
+            && c.col >= self.start.col
+            && c.col <= self.end.col
     }
 
     pub fn contains_range(&self, o: &RangeRef) -> bool {
@@ -195,7 +200,10 @@ impl RangeRef {
     }
 
     pub fn intersects(&self, o: &RangeRef) -> bool {
-        self.start.row <= o.end.row && o.start.row <= self.end.row && self.start.col <= o.end.col && o.start.col <= self.end.col
+        self.start.row <= o.end.row
+            && o.start.row <= self.end.row
+            && self.start.col <= o.end.col
+            && o.start.col <= self.end.col
     }
 
     pub fn intersection(&self, o: &RangeRef) -> Option<RangeRef> {
@@ -203,14 +211,20 @@ impl RangeRef {
             return None;
         }
         Some(RangeRef {
-            start: CellRef::new(self.start.row.max(o.start.row), self.start.col.max(o.start.col)),
+            start: CellRef::new(
+                self.start.row.max(o.start.row),
+                self.start.col.max(o.start.col),
+            ),
             end: CellRef::new(self.end.row.min(o.end.row), self.end.col.min(o.end.col)),
         })
     }
 
     pub fn union(&self, o: &RangeRef) -> RangeRef {
         RangeRef {
-            start: CellRef::new(self.start.row.min(o.start.row), self.start.col.min(o.start.col)),
+            start: CellRef::new(
+                self.start.row.min(o.start.row),
+                self.start.col.min(o.start.col),
+            ),
             end: CellRef::new(self.end.row.max(o.end.row), self.end.col.max(o.end.col)),
         }
     }
@@ -227,7 +241,11 @@ impl RangeRef {
             return format!("{}:{}", self.start.row + 1, self.end.row + 1);
         }
         if self.is_full_cols() && !self.is_full_rows() {
-            return format!("{}:{}", col_to_letters(self.start.col), col_to_letters(self.end.col));
+            return format!(
+                "{}:{}",
+                col_to_letters(self.start.col),
+                col_to_letters(self.end.col)
+            );
         }
         if self.is_single() {
             self.start.a1()

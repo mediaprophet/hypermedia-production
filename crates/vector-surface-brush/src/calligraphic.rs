@@ -4,8 +4,8 @@ use kurbo::{BezPath, Point, Vec2};
 use serde::{Deserialize, Serialize};
 use vector_locus_geometry::SubPath;
 
-use crate::track::{Rng, Track, normal, seed_of, tracks};
 use crate::BrushInputSample;
+use crate::track::{Rng, Track, normal, seed_of, tracks};
 
 const MAX_STEPS: f64 = 1024.0;
 
@@ -52,14 +52,28 @@ impl CalligraphicBrush {
     pub const RANGES: [(f64, f64); 3] = [(-180.0, 180.0), (0.0, 100.0), (0.0, 1296.0)];
 
     pub fn modes(&self) -> [Variation; 3] {
-        self.modes.unwrap_or_else(|| self.variation.map(|v| if v != 0.0 { Variation::Random } else { Variation::Fixed }))
+        self.modes.unwrap_or_else(|| {
+            self.variation.map(|v| {
+                if v != 0.0 {
+                    Variation::Random
+                } else {
+                    Variation::Fixed
+                }
+            })
+        })
     }
 
     pub fn uses_pressure(&self) -> bool {
         self.modes().contains(&Variation::Pressure)
     }
 
-    pub fn expand(&self, bp: &BezPath, weight: f64, samples: Option<&[BrushInputSample]>, salt: &str) -> Vec<SubPath> {
+    pub fn expand(
+        &self,
+        bp: &BezPath,
+        weight: f64,
+        samples: Option<&[BrushInputSample]>,
+        salt: &str,
+    ) -> Vec<SubPath> {
         let mut rng = Rng::new(seed_of(bp, salt));
         let base = randomized(self, &mut rng);
         if self.uses_pressure() {
@@ -94,13 +108,19 @@ fn sample_pressure(samples: Option<&[BrushInputSample]>, f: f64) -> f64 {
     }
     let total_len = s.last().unwrap().distance.max(1e-6);
     let target_d = f * total_len;
-    let idx = s.partition_point(|p| p.distance < target_d).saturating_sub(1);
+    let idx = s
+        .partition_point(|p| p.distance < target_d)
+        .saturating_sub(1);
     let next_idx = (idx + 1).min(s.len() - 1);
     if idx == next_idx {
         return s[idx].pressure.clamp(0.0, 1.0);
     }
     let seg = s[next_idx].distance - s[idx].distance;
-    let t = if seg > 1e-9 { ((target_d - s[idx].distance) / seg).clamp(0.0, 1.0) } else { 0.0 };
+    let t = if seg > 1e-9 {
+        ((target_d - s[idx].distance) / seg).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     (s[idx].pressure + (s[next_idx].pressure - s[idx].pressure) * t).clamp(0.0, 1.0)
 }
 
@@ -108,10 +128,20 @@ fn randomized(c: &CalligraphicBrush, rng: &mut Rng) -> [f64; 3] {
     let values = [c.angle, c.roundness, c.size];
     let mut out = values;
     for (i, (v, mode)) in out.iter_mut().zip(c.modes()).enumerate() {
-        let (Some(&value), Some(&var), Some(&(lo, hi))) = (values.get(i), c.variation.get(i), CalligraphicBrush::RANGES.get(i)) else { continue };
+        let (Some(&value), Some(&var), Some(&(lo, hi))) = (
+            values.get(i),
+            c.variation.get(i),
+            CalligraphicBrush::RANGES.get(i),
+        ) else {
+            continue;
+        };
         if mode == Variation::Random && var > 0.0 {
             let x = value + rng.range(-var, var);
-            *v = if x.is_finite() { x.clamp(lo, hi) } else { value.clamp(lo, hi) };
+            *v = if x.is_finite() {
+                x.clamp(lo, hi)
+            } else {
+                value.clamp(lo, hi)
+            };
         }
     }
     let [angle, round, size] = out;
@@ -122,10 +152,20 @@ fn pressured(c: &CalligraphicBrush, base: [f64; 3], p: f64) -> [f64; 3] {
     let values = [c.angle, c.roundness, c.size];
     let mut out = base;
     for (i, (v, mode)) in out.iter_mut().zip(c.modes()).enumerate() {
-        let (Some(&value), Some(&var), Some(&(lo, hi))) = (values.get(i), c.variation.get(i), CalligraphicBrush::RANGES.get(i)) else { continue };
+        let (Some(&value), Some(&var), Some(&(lo, hi))) = (
+            values.get(i),
+            c.variation.get(i),
+            CalligraphicBrush::RANGES.get(i),
+        ) else {
+            continue;
+        };
         if mode == Variation::Pressure {
             let x = value + var * (2.0 * p.clamp(0.0, 1.0) - 1.0);
-            *v = if x.is_finite() { x.clamp(lo, hi) } else { value.clamp(lo, hi) };
+            *v = if x.is_finite() {
+                x.clamp(lo, hi)
+            } else {
+                value.clamp(lo, hi)
+            };
         }
     }
     let [angle, round, size] = out;
@@ -151,12 +191,19 @@ impl Nib {
         let u = Vec2::new(t.cos(), -t.sin());
         let v = Vec2::new(-u.y, u.x);
         let a = (size / 2.0).max(1e-4);
-        Nib { u, v, a, b: (a * roundness.clamp(0.01, 1.0)).max(1e-4) }
+        Nib {
+            u,
+            v,
+            a,
+            b: (a * roundness.clamp(0.01, 1.0)).max(1e-4),
+        }
     }
 
     pub fn support(&self, d: Vec2) -> Vec2 {
         let (du, dv) = (self.u.dot(d), self.v.dot(d));
-        let den = ((self.a * du).powi(2) + (self.b * dv).powi(2)).sqrt().max(1e-12);
+        let den = ((self.a * du).powi(2) + (self.b * dv).powi(2))
+            .sqrt()
+            .max(1e-12);
         (self.u * (self.a * self.a * du) + self.v * (self.b * self.b * dv)) / den
     }
 }
@@ -189,7 +236,11 @@ fn samples_along(t: &Track, step: Option<f64>) -> Vec<(Point, Vec2, f64)> {
             let pieces = (seg / step).ceil().clamp(1.0, MAX_STEPS) as usize;
             for k in 1..pieces {
                 let u = k as f64 / pieces as f64;
-                out.push((p.lerp(t.verts[i + 1], u), t.dirs[i], (t.cum[i] + seg * u) / len));
+                out.push((
+                    p.lerp(t.verts[i + 1], u),
+                    t.dirs[i],
+                    (t.cum[i] + seg * u) / len,
+                ));
             }
         }
     }
@@ -198,8 +249,14 @@ fn samples_along(t: &Track, step: Option<f64>) -> Vec<(Point, Vec2, f64)> {
 
 pub fn sweep(t: &Track, nib: &dyn Fn(f64) -> Nib, step: Option<f64>) -> Vec<SubPath> {
     let s = samples_along(t, step);
-    let left: Vec<Point> = s.iter().map(|(p, tg, f)| *p + nib(*f).support(normal(*tg))).collect();
-    let right: Vec<Point> = s.iter().map(|(p, tg, f)| *p + nib(*f).support(-normal(*tg))).collect();
+    let left: Vec<Point> = s
+        .iter()
+        .map(|(p, tg, f)| *p + nib(*f).support(normal(*tg)))
+        .collect();
+    let right: Vec<Point> = s
+        .iter()
+        .map(|(p, tg, f)| *p + nib(*f).support(-normal(*tg)))
+        .collect();
     if t.closed {
         let mut r = right;
         r.reverse();

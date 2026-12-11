@@ -1816,7 +1816,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl AssetHost<'_>::compile_vertebrate_anatomy_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/botanical_vertebrate_10d.rs:183` | computational geometry | Compiles a Scale-5 comparative vertebrate 3-layer `.10d` anatomy container (`Osteology`, |
 | `compile_vertebrate_anatomy_10d_is_stacked_ellipsoids_not_a_clinic_heart` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/species_spec_tests.rs:170` | computational geometry | `compile_vertebrate_anatomy_10d` is a stacked-ellipsoid / primitive scaffold |
 | `impl AssetHost<'_>::compile_weld_and_gdt_drawing` | 2 | `crates/asset-production-vibe/src/parametric_cad_and_multibody/multibody_and_interchange.rs:225` | - | #302: `hypermedia.discourse.compile_weld_and_gdt_drawing` |
-| `compile_wgsl_shader` | 5 | `crates/vector-hybrid-shaders/src/compile.rs:22` | 3d | Compiles the given wgsl source into GLSL using [naga]. |
+| `compile_wgsl_shader` | 5 | `crates/vector-hybrid-shaders/src/compile.rs:22` | 3d | Compiles the given wgsl source into GLSL using [prism]. |
 | `compiles_6col_nquins_and_roundtrips_cbld_with_unemployed_qar_rollup` | 0 | `crates/asset-production-vibe/src/my_agents_10d_provenance.rs:382` | - |  |
 | `impl Partition::complete` | 1 | `crates/chronicle-broadcast-containers/src/mxf/partition.rs:66` | - |  |
 | `impl WindowRenderer for PixelsWindowRenderer<Renderer>::complete_resume` | 1 | `crates/pixel-window-render-adapter/src/lib.rs:187` | - |  |
@@ -4155,7 +4155,7 @@ Every function/method found in the codebase, alphabetical.
 | `fixtures_dir` | 1 | `crates/media-test-support/src/fixtures.rs:26` | - | `<fixtures root>/<sub>` (created). `sub` may contain `/` (e.g. `"opus/oracle"`). |
 | `fixtures_root` | 0 | `crates/media-test-support/src/fixtures.rs:18` | - | Root of all generated fixtures: `$FILMCRAFT_FIXTURES_DIR` or `<workspace>/target/fixtures`. |
 | `flag` | 3 | `crates/vector-locus-pathops/src/effects/util.rs:24` | - |  |
-| `flanagan_belytschko_hex8` | 5 | `crates/kinetics-continuum-multiphysics/src/explicit/hourglass.rs:14` | - | Compute Flanagan-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs). |
+| `flaprismn_belytschko_hex8` | 5 | `crates/kinetics-continuum-multiphysics/src/explicit/hourglass.rs:14` | - | Compute Flaprismn-Belytschko hourglass resisting nodal forces (8 nodes x 3 DOFs). |
 | `impl ScalingMatrices::flat` | 0 | `crates/video-h264-codec/src/params.rs:22` | - |  |
 | `impl ZzLists::flat` | 0 | `crates/video-h264-codec/src/params.rs:61` | - |  |
 | `flat_colors` | 2 | `crates/vector-radiance-trace/src/quantize.rs:258` | - |  |
@@ -7256,7 +7256,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl RoundBindings::new` | 1 | `crates/vector-hybrid-renderer/src/target.rs:196` | - |  |
 | `impl DimensionConstraints::new` | 4 | `crates/vector-hybrid-renderer/src/util.rs:23` | - | Create new constraints with given min/max dimensions |
 | `impl RangedSlice<'a, T>::new` | 2 | `crates/vector-hybrid-renderer/src/util.rs:182` | - |  |
-| `impl ReflectionMap::new` | 3 | `crates/vector-hybrid-shaders/src/types.rs:27` | - | Create a new `ReflectionMap` given the [`naga`] compile info. |
+| `impl ReflectionMap::new` | 3 | `crates/vector-hybrid-shaders/src/types.rs:27` | - | Create a new `ReflectionMap` given the [`prism`] compile info. |
 | `impl ArcPath::new` | 1 | `crates/vector-locus-geometry/src/arc.rs:19` | - |  |
 | `impl SubPath::new` | 2 | `crates/vector-locus-geometry/src/path.rs:188` | - |  |
 | `impl PathData::new` | 1 | `crates/vector-locus-geometry/src/path.rs:354` | - |  |
@@ -9451,7 +9451,7 @@ Every function/method found in the codebase, alphabetical.
 | `remux_prores_pcm24_with_timecode` | 0 | `crates/media-isobmff/tests/oracle_mux.rs:181` | - |  |
 | `rename_function` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:149` | - | Renames a function declaration, its arguments, locals, and named expressions. |
 | `rename_module` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:97` | - | Assigns short names throughout a module and returns the global-name reverse map. |
-| `rename_optional` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:166` | - | Replaces an optional Naga IR declaration name with the next short name, leaving unnamed |
+| `rename_optional` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:166` | - | Replaces an optional Prism IR declaration name with the next short name, leaving unnamed |
 | `impl AssetHost<'_>::render` | 2 | `crates/asset-production-vibe/src/raster.rs:252` | - |  |
 | `render` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:19` | - |  |
 | `render` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:27` | - |  |
@@ -12917,7 +12917,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Rounds::validate` | 2 | `crates/vector-hybrid-renderer/src/schedule/round.rs:130` | - | Validate the texture-binding invariants assumed by the render backends. |
 | `impl Round::validate` | 3 | `crates/vector-hybrid-renderer/src/schedule/round.rs:270` | - | Validate the bindings required by this round's scheduled work. |
 | `validate` | 1 | `crates/vector-hybrid-shaders/src/compile.rs:109` | - |  |
-| `validate` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:175` | - | Validates the renamed module and produces the metadata required by Naga's writer. |
+| `validate` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:175` | - | Validates the renamed module and produces the metadata required by Prism's writer. |
 | `impl PerspectiveGrid::validate` | 1 | `crates/vector-locus-geometry/src/perspective.rs:165` | - |  |
 | `validate_acyclic` | 1 | `crates/asset-production-vibe/src/industrial_and_scene_interchange/bim.rs:293` | - |  |
 | `validate_and_project_pose_swing_twist_supports_laxity_and_injury` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/joint_rom.rs:1145` | - |  |
@@ -12947,7 +12947,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl SkeletalHierarchyValidator::validate_hierarchy` | 1 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:247` | - | Validates bone parent pointers, rejecting cycles, self-references, and out-of-range indices. |
 | `validate_imported_glb_extensions` | 2 | `crates/asset-production-vibe/src/manifold_ops/dxf_and_mesh_import.rs:293` | - |  |
 | `validate_imported_glb_features` | 1 | `crates/asset-production-vibe/src/manifold_ops/dxf_and_mesh_import.rs:239` | - |  |
-| `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:241` | 3d | Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Naga |
+| `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:241` | 3d | Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism |
 | `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:266` | - |  |
 | `validate_iri` | 1 | `crates/asset-production-vibe/src/p64_and_datacube_export/roundtrip_tensor_exports.rs:352` | semantics |  |
 | `validate_licence` | 1 | `crates/asset-production-vibe/src/native_licensed_10d.rs:323` | - |  |
@@ -13303,7 +13303,7 @@ Every function/method found in the codebase, alphabetical.
 | `impl Sinusoidal::wgs84` | 1 | `crates/geodesy-spatial-analysis/src/geodesy.rs:423` | - |  |
 | `wgs84_direct` | 4 | `crates/geodesy-spatial-analysis/src/geodesy.rs:275` | - | WGS84 geodesic direct problem: computes destination (lat, lon) and arrival azimuth from start, azimuth, and distance. |
 | `wgs84_inverse` | 4 | `crates/geodesy-spatial-analysis/src/geodesy.rs:176` | - | WGS84 geodesic inverse problem: computes distance in metres and initial/final azimuths in degrees. |
-| `wgsl_rayquery_impostor_baker_validates_with_naga` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4146` | - |  |
+| `wgsl_rayquery_impostor_baker_validates_with_prism` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4146` | - |  |
 | `impl GradeSpace::white_nits` | 1 | `crates/color-transforms/src/grade.rs:55` | - | HDR White in cd/m² (None for SDR). |
 | `impl GradeSpace::white_nits` | 1 | `crates/radiance-color-grading/src/grade.rs:47` | - |  |
 | `impl Gamut::white_point` | 1 | `crates/radiance-color-grading/src/spaces.rs:52` | - |  |

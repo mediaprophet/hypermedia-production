@@ -1,10 +1,12 @@
 //! SMPTE timecode (drop-frame and non-drop-frame) and 35mm Feet+Frames film timebases.
 
-use crate::rate::{SampleRate, Samples};
 use crate::TimeError;
+use crate::rate::{SampleRate, Samples};
 
 /// Standard SMPTE and high-frame-rate timecode rates.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize,
+)]
 pub enum TimecodeRate {
     Fps23_976,
     #[default]
@@ -73,7 +75,10 @@ impl TimecodeRate {
 
     /// Whether this is a drop-frame SMPTE timecode rate.
     pub fn is_drop(self) -> bool {
-        matches!(self, TimecodeRate::Fps29_97Drop | TimecodeRate::Fps59_94Drop)
+        matches!(
+            self,
+            TimecodeRate::Fps29_97Drop | TimecodeRate::Fps59_94Drop
+        )
     }
 
     /// Short human-readable display label.
@@ -114,7 +119,8 @@ impl TimecodeRate {
         if n == 0 {
             return 0;
         }
-        let v = (i128::from(f) * i128::from(sr.hz()) * i128::from(d) + i128::from(n) / 2) / i128::from(n);
+        let v = (i128::from(f) * i128::from(sr.hz()) * i128::from(d) + i128::from(n) / 2)
+            / i128::from(n);
         i64::try_from(v).unwrap_or(0)
     }
 
@@ -243,7 +249,9 @@ impl Timecode {
 }
 
 /// 35mm film position in Feet + Frames (16 frames per foot).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize,
+)]
 pub struct FeetFrames {
     pub feet: i64,
     pub frames: i64,
@@ -267,7 +275,9 @@ impl FeetFrames {
 
     /// Total frames represented by this FeetFrames value.
     pub fn to_total_frames(&self) -> i64 {
-        self.feet.saturating_mul(Self::FRAMES_PER_FOOT).saturating_add(self.frames)
+        self.feet
+            .saturating_mul(Self::FRAMES_PER_FOOT)
+            .saturating_add(self.frames)
     }
 
     /// Convert FeetFrames to audio samples.
@@ -283,9 +293,17 @@ impl FeetFrames {
     /// Parse `FEET+FRAMES` format string.
     pub fn parse(text: &str) -> Result<Self, TimeError> {
         let t = text.trim();
-        let (ft, fr) = t.split_once('+').ok_or_else(|| TimeError::Parse(t.to_string(), "feet_frames"))?;
-        let feet: i64 = ft.trim().parse().map_err(|_| TimeError::Parse(t.to_string(), "feet_frames"))?;
-        let frames: i64 = fr.trim().parse().map_err(|_| TimeError::Parse(t.to_string(), "feet_frames"))?;
+        let (ft, fr) = t
+            .split_once('+')
+            .ok_or_else(|| TimeError::Parse(t.to_string(), "feet_frames"))?;
+        let feet: i64 = ft
+            .trim()
+            .parse()
+            .map_err(|_| TimeError::Parse(t.to_string(), "feet_frames"))?;
+        let frames: i64 = fr
+            .trim()
+            .parse()
+            .map_err(|_| TimeError::Parse(t.to_string(), "feet_frames"))?;
         Ok(Self { feet, frames })
     }
 }

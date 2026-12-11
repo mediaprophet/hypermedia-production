@@ -1,12 +1,14 @@
 //! Unified transport position, timeline displays, and timebase conversions.
 
+use crate::TimeError;
 use crate::rate::{SampleRate, Samples, Seconds, Ticks};
 use crate::tempo::{BarBeat, TempoMap};
 use crate::timecode::{FeetFrames, Timecode, TimecodeRate, feet_frames};
-use crate::TimeError;
 
 /// Rulers and counter timebase display formats.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize,
+)]
 pub enum TimeFormat {
     BarsBeats,
     #[default]
@@ -200,9 +202,9 @@ pub fn parse_position(
             let v = sr.samples(m * 60.0 + s);
             Ok(if neg { -v } else { v })
         }
-        TimeFormat::Timecode => {
-            Ok(Timecode::parse(t)?.to_samples(rate, sr).saturating_sub(tc_start))
-        }
+        TimeFormat::Timecode => Ok(Timecode::parse(t)?
+            .to_samples(rate, sr)
+            .saturating_sub(tc_start)),
         TimeFormat::FeetFrames => {
             let ff = FeetFrames::parse(t)?;
             Ok(ff.to_samples(rate, sr))
@@ -229,7 +231,11 @@ mod tests {
     use super::*;
 
     fn ctx() -> (SampleRate, TempoMap, TimecodeRate) {
-        (SampleRate::HZ_48000, TempoMap::default(), TimecodeRate::Fps30)
+        (
+            SampleRate::HZ_48000,
+            TempoMap::default(),
+            TimecodeRate::Fps30,
+        )
     }
 
     #[test]
@@ -266,7 +272,15 @@ mod tests {
             48_000
         );
         assert_eq!(
-            parse_position("1+08", TimeFormat::FeetFrames, sr, &map, TimecodeRate::Fps24, 0).unwrap(),
+            parse_position(
+                "1+08",
+                TimeFormat::FeetFrames,
+                sr,
+                &map,
+                TimecodeRate::Fps24,
+                0
+            )
+            .unwrap(),
             48_000
         );
     }

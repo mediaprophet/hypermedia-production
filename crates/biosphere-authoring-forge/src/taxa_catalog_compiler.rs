@@ -4,7 +4,7 @@
 //! verification checklists (`taxa_catalog_compiler.rs`). Accepts caller-supplied slices or UTF-8
 //! JSON payloads without embedding static species tables or workspace paths.
 
-use crate::botanical_morph_hydraulics::{eval_prospect_leaf_emf_bands, LeafSpectralPigments};
+use crate::botanical_morph_hydraulics::{LeafSpectralPigments, eval_prospect_leaf_emf_bands};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -136,7 +136,9 @@ pub fn parse_flora_catalog_json(json_str: &str) -> Result<Vec<FloraTaxonManifest
     {
         arr.clone()
     } else {
-        return Err("Flora JSON must be an array or an object with `taxa`/`species`/`entries`".into());
+        return Err(
+            "Flora JSON must be an array or an object with `taxa`/`species`/`entries`".into(),
+        );
     };
     serde_json::from_value(target).map_err(|e| format!("Flora entry schema mismatch: {e}"))
 }
@@ -154,7 +156,9 @@ pub fn parse_fauna_catalog_json(json_str: &str) -> Result<Vec<FaunaTaxonManifest
     {
         arr.clone()
     } else {
-        return Err("Fauna JSON must be an array or an object with `taxa`/`species`/`entries`".into());
+        return Err(
+            "Fauna JSON must be an array or an object with `taxa`/`species`/`entries`".into(),
+        );
     };
     serde_json::from_value(target).map_err(|e| format!("Fauna entry schema mismatch: {e}"))
 }
@@ -167,7 +171,9 @@ fn validate_flora_entry(entry: &FloraTaxonManifestEntry) -> Result<(), String> {
         || entry.stratum.trim().is_empty()
         || entry.fire_strategy.trim().is_empty()
     {
-        return Err(format!("Flora taxon `{slug}` has empty required metadata field"));
+        return Err(format!(
+            "Flora taxon `{slug}` has empty required metadata field"
+        ));
     }
     if !entry.max_height_m.is_finite() || entry.max_height_m <= 0.0 || entry.max_height_m > 120.0 {
         return Err(format!(
@@ -184,8 +190,7 @@ fn validate_flora_entry(entry: &FloraTaxonManifestEntry) -> Result<(), String> {
             entry.canopy_width_m
         ));
     }
-    if !entry.wood_density_kg_m3.is_finite()
-        || !(40.0..=1500.0).contains(&entry.wood_density_kg_m3)
+    if !entry.wood_density_kg_m3.is_finite() || !(40.0..=1500.0).contains(&entry.wood_density_kg_m3)
     {
         return Err(format!(
             "Flora taxon `{slug}` wood_density_kg_m3 ({}) outside [40, 1500]",
@@ -240,7 +245,9 @@ fn validate_fauna_entry(entry: &FaunaTaxonManifestEntry) -> Result<(), String> {
         || entry.activity_cycle.trim().is_empty()
         || entry.habitat_stratum.trim().is_empty()
     {
-        return Err(format!("Fauna taxon `{slug}` has empty required metadata field"));
+        return Err(format!(
+            "Fauna taxon `{slug}` has empty required metadata field"
+        ));
     }
     if !entry.adult_mass_kg.is_finite()
         || entry.adult_mass_kg <= 0.0
@@ -578,9 +585,17 @@ mod tests {
         let catalog = compile_flora_catalog_manifest(&entries).unwrap();
         assert_eq!(catalog.entry_count, 1);
         let prof = &catalog.profiles[0];
-        assert_eq!(prof.subject_hash, fnv1a_64("urn:qualia:taxon:sample-white-gum"));
-        let refl = prof.q42_emf64_6band_refl.expect("Q42EMF64 6-band reflectance");
-        assert!(refl[4] > refl[3], "Healthy leaf NIR reflectance must exceed Red reflectance");
+        assert_eq!(
+            prof.subject_hash,
+            fnv1a_64("urn:qualia:taxon:sample-white-gum")
+        );
+        let refl = prof
+            .q42_emf64_6band_refl
+            .expect("Q42EMF64 6-band reflectance");
+        assert!(
+            refl[4] > refl[3],
+            "Healthy leaf NIR reflectance must exceed Red reflectance"
+        );
         assert!(prof.red_edge_inflection_nm.unwrap() > 710.0);
 
         let rev_sha = "a".repeat(64);

@@ -40,8 +40,8 @@ impl CamelotKey {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HarmonicRelation {
     Same,
-    Neighbor, // +/- 1 step
-    Relative, // Same number, opposite letter
+    Neighbor,    // +/- 1 step
+    Relative,    // Same number, opposite letter
     EnergyBoost, // +2 steps or +7 steps
     Different,
 }
@@ -70,11 +70,18 @@ impl HarmonicRelation {
 /// Krumhansl-Schmuckler key detection from a 12-element chroma profile.
 pub fn detect_camelot_key(chroma: &[f32; 12]) -> CamelotKey {
     // Krumhansl-Kessler key profiles
-    let major_profile = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
-    let minor_profile = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+    let major_profile = [
+        6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88,
+    ];
+    let minor_profile = [
+        6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17,
+    ];
 
     let mut best_score = -f32::INFINITY;
-    let mut best_key = CamelotKey { number: 8, mode: 'B' }; // C Major default
+    let mut best_key = CamelotKey {
+        number: 8,
+        mode: 'B',
+    }; // C Major default
 
     // Major keys: 0 = C, 1 = C#, ..., 11 = B
     // Camelot map for Major: C -> 8B, G -> 9B, D -> 10B, A -> 11B, E -> 12B, B -> 1B,
@@ -96,11 +103,17 @@ pub fn detect_camelot_key(chroma: &[f32; 12]) -> CamelotKey {
 
         if corr_major > best_score {
             best_score = corr_major;
-            best_key = CamelotKey { number: major_camelot[tonic], mode: 'B' };
+            best_key = CamelotKey {
+                number: major_camelot[tonic],
+                mode: 'B',
+            };
         }
         if corr_minor > best_score {
             best_score = corr_minor;
-            best_key = CamelotKey { number: minor_camelot[tonic], mode: 'A' };
+            best_key = CamelotKey {
+                number: minor_camelot[tonic],
+                mode: 'A',
+            };
         }
     }
 

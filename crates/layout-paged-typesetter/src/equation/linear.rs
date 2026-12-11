@@ -13,8 +13,11 @@ pub fn parse_linear(src: &str) -> Arg {
             let mut depth = 1usize;
             let mut j = i + 1;
             while j < chars.len() && depth > 0 {
-                if chars[j] == '(' { depth += 1; }
-                else if chars[j] == ')' { depth -= 1; }
+                if chars[j] == '(' {
+                    depth += 1;
+                } else if chars[j] == ')' {
+                    depth -= 1;
+                }
                 j += 1;
             }
             let inner_str: String = chars[i + 1..j - 1].iter().collect();
@@ -27,13 +30,20 @@ pub fn parse_linear(src: &str) -> Arg {
                     let mut d_depth = 1usize;
                     let mut k = j + 1;
                     while k < chars.len() && d_depth > 0 {
-                        if chars[k] == '(' { d_depth += 1; }
-                        else if chars[k] == ')' { d_depth -= 1; }
+                        if chars[k] == '(' {
+                            d_depth += 1;
+                        } else if chars[k] == ')' {
+                            d_depth -= 1;
+                        }
                         k += 1;
                     }
                     let den_str: String = chars[j + 1..k - 1].iter().collect();
                     let den = parse_linear(&den_str);
-                    nodes.push(MNode::Frac { kind: FracKind::Bar, num: inner, den });
+                    nodes.push(MNode::Frac {
+                        kind: FracKind::Bar,
+                        num: inner,
+                        den,
+                    });
                     i = k;
                     continue;
                 }
@@ -55,7 +65,9 @@ pub fn parse_linear(src: &str) -> Arg {
                     script_str.push(chars[i]);
                     i += 1;
                 }
-                if i < chars.len() { i += 1; }
+                if i < chars.len() {
+                    i += 1;
+                }
             } else if i < chars.len() {
                 script_str.push(chars[i]);
                 i += 1;
@@ -101,7 +113,12 @@ pub fn to_linear(nodes: &[MNode]) -> String {
                 out.push_str(&to_linear(den));
                 out.push(')');
             }
-            MNode::Script { kind, base, sub, sup } => {
+            MNode::Script {
+                kind,
+                base,
+                sub,
+                sup,
+            } => {
                 out.push_str(&to_linear(base));
                 match kind {
                     ScriptKind::Sup => {
@@ -130,14 +147,22 @@ pub fn to_linear(nodes: &[MNode]) -> String {
                 out.push(')');
             }
             MNode::Delim { beg, end, elems } => {
-                if let Some(b) = beg { out.push(*b); }
+                if let Some(b) = beg {
+                    out.push(*b);
+                }
                 for (idx, elem) in elems.iter().enumerate() {
-                    if idx > 0 { out.push(','); }
+                    if idx > 0 {
+                        out.push(',');
+                    }
                     out.push_str(&to_linear(elem));
                 }
-                if let Some(e) = end { out.push(*e); }
+                if let Some(e) = end {
+                    out.push(*e);
+                }
             }
-            MNode::Nary { chr, sub, sup, e, .. } => {
+            MNode::Nary {
+                chr, sub, sup, e, ..
+            } => {
                 out.push(*chr);
                 if !sub.is_empty() {
                     out.push('_');
@@ -153,9 +178,13 @@ pub fn to_linear(nodes: &[MNode]) -> String {
             MNode::Matrix { rows, .. } => {
                 out.push_str("\\matrix(");
                 for (ri, r) in rows.iter().enumerate() {
-                    if ri > 0 { out.push('@'); }
+                    if ri > 0 {
+                        out.push('@');
+                    }
                     for (ci, c) in r.iter().enumerate() {
-                        if ci > 0 { out.push('&'); }
+                        if ci > 0 {
+                            out.push('&');
+                        }
                         out.push_str(&to_linear(c));
                     }
                 }

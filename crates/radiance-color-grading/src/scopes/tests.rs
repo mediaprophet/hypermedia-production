@@ -57,7 +57,11 @@ fn ramp_fills_every_bin_and_waveform_row_equals_code_value() {
     let p = Params::default();
     let h = histogram(&s, &p);
     for k in 0..256 {
-        assert_eq!((h.r[k], h.g[k], h.b[k], h.y[k]), (10, 10, 10, 10), "bin {k}");
+        assert_eq!(
+            (h.r[k], h.g[k], h.b[k], h.y[k]),
+            (10, 10, 10, 10),
+            "bin {k}"
+        );
     }
     for kind in [WaveformType::Luma, WaveformType::YcNoChroma] {
         let w = waveform(&s, kind, &p);

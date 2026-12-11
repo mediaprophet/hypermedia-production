@@ -11,9 +11,11 @@ pub mod magic;
 pub mod stats;
 pub mod structure;
 
-pub use bib::{parse_bib, BibEntry, BibFile};
-pub use graph::{build, declares_document_class, extract_deps, resolve, Dep, DepKind, ProjectGraph};
-pub use lex::{lex, Pos, Tok, Token};
-pub use magic::{parse as parse_magic, Magic};
-pub use stats::{analyze, DocStats};
-pub use structure::{parse_structure, DocStructure, Env, Heading, Issue};
+pub use bib::{BibEntry, BibFile, parse_bib};
+pub use graph::{
+    Dep, DepKind, ProjectGraph, build, declares_document_class, extract_deps, resolve,
+};
+pub use lex::{Pos, Tok, Token, lex};
+pub use magic::{Magic, parse as parse_magic};
+pub use stats::{DocStats, analyze};
+pub use structure::{DocStructure, Env, Heading, Issue, parse_structure};

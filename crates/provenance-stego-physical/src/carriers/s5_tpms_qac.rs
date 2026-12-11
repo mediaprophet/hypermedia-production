@@ -10,10 +10,10 @@
 
 use super::math::{abs_f32, exp2_f32};
 use super::{
-    check_femc_stress, decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit,
-    validate_carrier_material, CarrierError, CarrierModality, MaterialOpticalProfile,
+    CarrierError, CarrierModality, MaterialOpticalProfile, check_femc_stress,
+    decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit, validate_carrier_material,
 };
-use crate::{CreationTreeAnchor, CODEWORD_BYTES};
+use crate::{CODEWORD_BYTES, CreationTreeAnchor};
 
 /// Numeric carrier identifier for `S5` TPMS vibro-acoustic eigenmodes.
 pub const S5_CARRIER_ID: u8 = CarrierModality::S5TpmsAcoustic.id();
@@ -325,8 +325,7 @@ pub fn decode_tpms_eigenmodes(
     for (dst, obs) in ratios.iter_mut().zip(observed_freqs_hz.iter()) {
         if let Some(freqs) = obs {
             let f1 = freqs[0];
-            if f1.is_finite() && f1 > 0.0 && freqs[1..].iter().all(|f| f.is_finite() && *f > 0.0)
-            {
+            if f1.is_finite() && f1 > 0.0 && freqs[1..].iter().all(|f| f.is_finite() && *f > 0.0) {
                 let mut r = [0.0f32; TPMS_RATIO_COUNT];
                 for m in 0..TPMS_RATIO_COUNT {
                     r[m] = freqs[m + 1] / f1;

@@ -1,9 +1,9 @@
 //! Routing blocks: Mux and Demux.
 
+use crate::SimError;
 use crate::block::{Block, Params};
 use crate::blocks::params;
-use crate::signal::{in_real, PortReq, SigMeta, SigVal};
-use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal, in_real};
 use std::any::Any;
 
 pub struct Mux {
@@ -31,7 +31,13 @@ impl Block for Mux {
         let w: usize = ins.iter().filter_map(|m| *m).map(|m| m.width).sum();
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let mut v = Vec::new();
         for i in 0..self.reqs.len() {
             v.extend_from_slice(in_real(u, i)?);
@@ -82,7 +88,13 @@ impl Block for Demux {
         }
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let v = in_real(u, 0)?;
         for i in 0..self.n {
             if let (Some(slot), Some(&x)) = (y.get_mut(i), v.get(i)) {

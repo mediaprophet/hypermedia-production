@@ -6,7 +6,7 @@
 //! - [`solve_arthropod_terrain_ik_batch_zero_heap`]: combines [`crate::arthropod::evaluate_arthropod_gait_zero_heap`]
 //!   directly with per-leg terrain elevation & slope normals in a single zero-heap pass for 6/8/10/16-leg organisms.
 
-use crate::arthropod::{evaluate_arthropod_gait_zero_heap, ArthropodBodyPlan, ArthropodGaitError};
+use crate::arthropod::{ArthropodBodyPlan, ArthropodGaitError, evaluate_arthropod_gait_zero_heap};
 use serde::{Deserialize, Serialize};
 
 /// Specification of a two-bone articulating limb chain (e.g. thigh+shank, femur+tibia).

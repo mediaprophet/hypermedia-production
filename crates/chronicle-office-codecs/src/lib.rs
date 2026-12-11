@@ -22,9 +22,9 @@ pub use flow::{
 };
 pub use presentation::{parse_pptx_package, to_pptx_package};
 pub use spreadsheet::{
-    parse_csv, parse_xlsx_package, sniff_delimiter, to_csv, to_xlsx_package, Delimiter,
-    XlsxSheet, XlsxWorkbook,
+    Delimiter, XlsxSheet, XlsxWorkbook, parse_csv, parse_xlsx_package, sniff_delimiter, to_csv,
+    to_xlsx_package,
 };
 pub use wordprocessing::{parse_docx_package, to_docx_package};
-pub use xml::{escape_xml, parse_xml, unescape_xml, XEl, XNode, XmlParseError};
-pub use zip::{crc32, ZipError, ZipPackage};
+pub use xml::{XEl, XNode, XmlParseError, escape_xml, parse_xml, unescape_xml};
+pub use zip::{ZipError, ZipPackage, crc32};

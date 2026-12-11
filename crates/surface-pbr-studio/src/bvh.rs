@@ -119,11 +119,7 @@ impl Bvh {
 #[inline(always)]
 fn safe_inverse(x: f32) -> f32 {
     if x.abs() < 1e-12 {
-        if x.is_sign_negative() {
-            -1e12
-        } else {
-            1e12
-        }
+        if x.is_sign_negative() { -1e12 } else { 1e12 }
     } else {
         1.0 / x
     }
@@ -240,8 +236,20 @@ fn build_range(
     order[start..start + count].select_nth_unstable_by(count / 2, |&a, &b| {
         let ca = triangle_bounds(mesh, a).center();
         let cb = triangle_bounds(mesh, b).center();
-        let va = if axis == 0 { ca.x } else if axis == 1 { ca.y } else { ca.z };
-        let vb = if axis == 0 { cb.x } else if axis == 1 { cb.y } else { cb.z };
+        let va = if axis == 0 {
+            ca.x
+        } else if axis == 1 {
+            ca.y
+        } else {
+            ca.z
+        };
+        let vb = if axis == 0 {
+            cb.x
+        } else if axis == 1 {
+            cb.y
+        } else {
+            cb.z
+        };
         va.partial_cmp(&vb).unwrap_or(std::cmp::Ordering::Equal)
     });
 

@@ -130,7 +130,11 @@ impl Mul<f64> for Vec2 {
 impl Div<f64> for Vec2 {
     type Output = Vec2;
     fn div(self, s: f64) -> Vec2 {
-        if s == 0.0 { Vec2::ZERO } else { Vec2::new(self.x / s, self.y / s) }
+        if s == 0.0 {
+            Vec2::ZERO
+        } else {
+            Vec2::new(self.x / s, self.y / s)
+        }
     }
 }
 impl Neg for Vec2 {
@@ -149,8 +153,16 @@ pub struct Vec3 {
 }
 
 impl Vec3 {
-    pub const ZERO: Vec3 = Vec3 { x: 0.0, y: 0.0, z: 0.0 };
-    pub const Z: Vec3 = Vec3 { x: 0.0, y: 0.0, z: 1.0 };
+    pub const ZERO: Vec3 = Vec3 {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
+    pub const Z: Vec3 = Vec3 {
+        x: 0.0,
+        y: 0.0,
+        z: 1.0,
+    };
     pub const fn new(x: f64, y: f64, z: f64) -> Self {
         Vec3 { x, y, z }
     }
@@ -161,7 +173,11 @@ impl Vec3 {
         self.x * o.x + self.y * o.y + self.z * o.z
     }
     pub fn cross(self, o: Vec3) -> Vec3 {
-        Vec3::new(self.y * o.z - self.z * o.y, self.z * o.x - self.x * o.z, self.x * o.y - self.y * o.x)
+        Vec3::new(
+            self.y * o.z - self.z * o.y,
+            self.z * o.x - self.x * o.z,
+            self.x * o.y - self.y * o.x,
+        )
     }
     pub fn len(self) -> f64 {
         // Avoid overflowing the squared components of large finite vectors.
@@ -169,7 +185,11 @@ impl Vec3 {
     }
     pub fn normalized(self) -> Vec3 {
         let l = self.len();
-        if l > crate::EPS { self * (1.0 / l) } else { Vec3::ZERO }
+        if l > crate::EPS {
+            self * (1.0 / l)
+        } else {
+            Vec3::ZERO
+        }
     }
     pub fn is_finite(self) -> bool {
         self.x.is_finite() && self.y.is_finite() && self.z.is_finite()
@@ -209,7 +229,10 @@ mod tests {
     fn near_uses_finite_nonnegative_tolerance_without_squaring() {
         let origin = Vec2::ZERO;
         let distant = Vec2::new(1e200, 0.0);
-        assert!(!distant.near(origin, 1e100), "overflowed squares must not compare equal");
+        assert!(
+            !distant.near(origin, 1e100),
+            "overflowed squares must not compare equal"
+        );
         assert!(distant.near(origin, 1.1e200));
         assert!(origin.near(origin, 0.0));
         assert!(!origin.near(origin, -1.0));

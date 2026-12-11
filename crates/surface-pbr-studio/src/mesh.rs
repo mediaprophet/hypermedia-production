@@ -49,7 +49,10 @@ impl Mesh {
         self.normals = vec![Vec3::ZERO; self.positions.len()];
         for tri in self.indices.chunks_exact(3) {
             let (i0, i1, i2) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
-            if i0 >= self.positions.len() || i1 >= self.positions.len() || i2 >= self.positions.len() {
+            if i0 >= self.positions.len()
+                || i1 >= self.positions.len()
+                || i2 >= self.positions.len()
+            {
                 continue;
             }
             let (v0, v1, v2) = (self.positions[i0], self.positions[i1], self.positions[i2]);
@@ -121,15 +124,18 @@ impl Mesh {
             let v3 = center - right * half + up * half;
 
             mesh.positions.extend_from_slice(&[v0, v1, v2, v3]);
-            mesh.normals.extend_from_slice(&[normal, normal, normal, normal]);
-            mesh.tangents.extend_from_slice(&[Vec4::new(right.x, right.y, right.z, 1.0); 4]);
+            mesh.normals
+                .extend_from_slice(&[normal, normal, normal, normal]);
+            mesh.tangents
+                .extend_from_slice(&[Vec4::new(right.x, right.y, right.z, 1.0); 4]);
             mesh.uvs.extend_from_slice(&[
                 Vec2::new(0.0, 0.0),
                 Vec2::new(1.0, 0.0),
                 Vec2::new(1.0, 1.0),
                 Vec2::new(0.0, 1.0),
             ]);
-            mesh.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+            mesh.indices
+                .extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
         }
 
         mesh.submeshes.push(Submesh {

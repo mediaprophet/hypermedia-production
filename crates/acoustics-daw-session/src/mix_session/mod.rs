@@ -43,7 +43,8 @@ impl AutomationCurve {
             let p0 = w[0];
             let p1 = w[1];
             if sample >= p0.time_sample && sample <= p1.time_sample {
-                let t = (sample - p0.time_sample) as f32 / (p1.time_sample - p0.time_sample).max(1) as f32;
+                let t = (sample - p0.time_sample) as f32
+                    / (p1.time_sample - p0.time_sample).max(1) as f32;
                 return Some(p0.value + t * (p1.value - p0.value));
             }
         }
@@ -131,12 +132,18 @@ impl PdcMixEngine {
     }
 
     /// Renders a block of audio (left, right) for the session at `start_sample` with exact latency alignment.
-    pub fn render_block(&mut self, session: &DawSession, start_sample: usize, block_len: usize) -> (Vec<f32>, Vec<f32>) {
+    pub fn render_block(
+        &mut self,
+        session: &DawSession,
+        start_sample: usize,
+        block_len: usize,
+    ) -> (Vec<f32>, Vec<f32>) {
         let mut master_l = vec![0.0f32; block_len];
         let mut master_r = vec![0.0f32; block_len];
 
         // Step 1: Calculate max plugin latency across tracks for PDC
-        let max_latency = session.tracks
+        let max_latency = session
+            .tracks
             .iter()
             .filter(|t| !t.mute)
             .map(|t| t.plugin_latency_samples)
@@ -152,7 +159,10 @@ impl PdcMixEngine {
 
             // Compensation delay needed for this track
             let comp_delay = max_latency.saturating_sub(track.plugin_latency_samples);
-            let delay_buf = self.delay_buffers.entry(track.id).or_insert_with(|| vec![0.0; comp_delay.max(1)]);
+            let delay_buf = self
+                .delay_buffers
+                .entry(track.id)
+                .or_insert_with(|| vec![0.0; comp_delay.max(1)]);
             if delay_buf.len() != comp_delay.max(1) {
                 *delay_buf = vec![0.0; comp_delay.max(1)];
             }
@@ -165,7 +175,8 @@ impl PdcMixEngine {
                     for i in 0..block_len {
                         let current_sample = start_sample + i;
                         if current_sample >= clip.start_sample && current_sample < clip_end {
-                            let src_idx = clip.source_offset_samples + (current_sample - clip.start_sample);
+                            let src_idx =
+                                clip.source_offset_samples + (current_sample - clip.start_sample);
                             if src_idx < clip.samples.len() {
                                 let clip_gain = 10.0f32.powf(clip.gain_db / 20.0);
                                 track_buf[i] += clip.samples[src_idx] * clip_gain;

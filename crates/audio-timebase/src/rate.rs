@@ -79,7 +79,9 @@ impl Default for SampleRate {
 }
 
 /// A half-open sample range `[start, end)`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize,
+)]
 pub struct SampleRange {
     pub start: Samples,
     pub end: Samples,
@@ -150,7 +152,10 @@ mod tests {
     fn range_ops() {
         let a = SampleRange::new(10, 0);
         assert_eq!(a, SampleRange { start: 0, end: 10 });
-        assert_eq!(a.intersect(&SampleRange::new(5, 20)), Some(SampleRange::new(5, 10)));
+        assert_eq!(
+            a.intersect(&SampleRange::new(5, 20)),
+            Some(SampleRange::new(5, 10))
+        );
         assert_eq!(a.intersect(&SampleRange::new(10, 20)), None);
         assert!(a.contains(9) && !a.contains(10));
     }

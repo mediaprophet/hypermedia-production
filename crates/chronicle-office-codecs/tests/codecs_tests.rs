@@ -11,7 +11,10 @@ fn test_zip_archive_roundtrip() {
 
     let parsed = ZipPackage::parse(&bytes).expect("zip should parse cleanly");
     assert_eq!(parsed.get("hello.txt"), Some(&b"Hello, World!"[..]));
-    assert_eq!(parsed.get_str("nested/doc.xml"), Some("<xml><val>42</val></xml>".into()));
+    assert_eq!(
+        parsed.get_str("nested/doc.xml"),
+        Some("<xml><val>42</val></xml>".into())
+    );
 }
 
 #[test]
@@ -79,7 +82,13 @@ fn test_rtf_codecs() {
     doc.push_para(p);
 
     let mut p2 = FlowPara::new(FlowKind::Normal);
-    p2.inlines.push(FlowInline::Text("Bold text".into(), FlowFmt { bold: true, ..Default::default() }));
+    p2.inlines.push(FlowInline::Text(
+        "Bold text".into(),
+        FlowFmt {
+            bold: true,
+            ..Default::default()
+        },
+    ));
     doc.push_para(p2);
 
     let rtf_str = to_rtf(&doc);
@@ -96,7 +105,10 @@ fn test_latex_codecs() {
     doc.title = Some("LaTeX Report".into());
     doc.push_para(FlowPara::with_text(FlowKind::Heading(1), "Introduction"));
     let mut p = FlowPara::new(FlowKind::Normal);
-    p.inlines.push(FlowInline::Math { expr: "x^2 + y^2 = z^2".into(), display: true });
+    p.inlines.push(FlowInline::Math {
+        expr: "x^2 + y^2 = z^2".into(),
+        display: true,
+    });
     doc.push_para(p);
 
     let tex = to_latex(&doc);
@@ -111,7 +123,8 @@ fn test_latex_codecs() {
 
 #[test]
 fn test_csv_tsv_codecs() {
-    let csv_data = "Name,Age,Notes\r\nAlice,30,\"Enjoys, hiking and music\"\r\nBob,25,\"Line 1\nLine 2\"\r\n";
+    let csv_data =
+        "Name,Age,Notes\r\nAlice,30,\"Enjoys, hiking and music\"\r\nBob,25,\"Line 1\nLine 2\"\r\n";
     assert_eq!(sniff_delimiter(csv_data), Delimiter::Comma);
 
     let parsed = parse_csv(csv_data, None);
@@ -128,7 +141,11 @@ fn test_csv_tsv_codecs() {
 #[test]
 fn test_openxml_xlsx_roundtrip() {
     let rows = vec![
-        vec!["Item".to_string(), "Quantity".to_string(), "Price".to_string()],
+        vec![
+            "Item".to_string(),
+            "Quantity".to_string(),
+            "Price".to_string(),
+        ],
         vec!["Widget".to_string(), "10".to_string(), "4.99".to_string()],
         vec!["Gadget".to_string(), "25".to_string(), "12.50".to_string()],
     ];
@@ -153,7 +170,13 @@ fn test_openxml_docx_roundtrip() {
     let mut doc = FlowDoc::new();
     doc.push_para(FlowPara::with_text(FlowKind::Heading(1), "Report Chapter"));
     let mut p = FlowPara::new(FlowKind::Normal);
-    p.inlines.push(FlowInline::Text("WordprocessingML test run".into(), FlowFmt { bold: true, ..Default::default() }));
+    p.inlines.push(FlowInline::Text(
+        "WordprocessingML test run".into(),
+        FlowFmt {
+            bold: true,
+            ..Default::default()
+        },
+    ));
     doc.push_para(p);
 
     let pkg = to_docx_package(&doc);
@@ -177,8 +200,12 @@ fn test_openxml_pptx_roundtrip() {
 
     let mut pres = Presentation::default();
     let mut slide = Slide::new(SlideId(1), LayoutId(1));
-    let shape = Shape::new(ShapeId(101), "SlideTitle", Xfrm::new(50.0, 50.0, 400.0, 80.0))
-        .with_text("PresentationML Heading");
+    let shape = Shape::new(
+        ShapeId(101),
+        "SlideTitle",
+        Xfrm::new(50.0, 50.0, 400.0, 80.0),
+    )
+    .with_text("PresentationML Heading");
     slide.shapes.push(shape);
     pres.slides.push(slide);
 

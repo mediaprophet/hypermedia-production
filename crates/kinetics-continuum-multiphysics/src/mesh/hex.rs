@@ -2,8 +2,8 @@
 //!
 //! Grounded in structured spatial discretization and topology determinism (UDHR Art. 19, 27).
 
-use serde::{Deserialize, Serialize};
 use crate::mesh::tet::Point3D;
+use serde::{Deserialize, Serialize};
 
 /// Hexahedral volume cell with 8 node indices.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,9 +44,7 @@ pub fn generate_box_hex_mesh(
         }
     }
 
-    let node_idx = |i: usize, j: usize, k: usize| -> usize {
-        (k * (ny + 1) + j) * (nx + 1) + i
-    };
+    let node_idx = |i: usize, j: usize, k: usize| -> usize { (k * (ny + 1) + j) * (nx + 1) + i };
 
     let mut elements = Vec::with_capacity(nx * ny * nz);
     for k in 0..nz {

@@ -76,7 +76,13 @@ pub fn to_latex(doc: &FlowDoc) -> String {
                 }
                 let cols = table.rows[0].cells.len();
                 let col_spec = "c".repeat(cols);
-                out.push_str(&format!("\\begin{{tabular}}{{|{}:|}}\n\\hline\n", col_spec.chars().map(|c| format!("{}|", c)).collect::<String>()));
+                out.push_str(&format!(
+                    "\\begin{{tabular}}{{|{}:|}}\n\\hline\n",
+                    col_spec
+                        .chars()
+                        .map(|c| format!("{}|", c))
+                        .collect::<String>()
+                ));
                 for row in &table.rows {
                     for (c_idx, cell) in row.cells.iter().enumerate() {
                         if c_idx > 0 {
@@ -178,7 +184,13 @@ pub fn parse_latex(input: &str) -> FlowDoc {
 
     while i < lines.len() {
         let line = lines[i].trim();
-        if line.is_empty() || line.starts_with('%') || line.starts_with("\\documentclass") || line.starts_with("\\usepackage") || line.starts_with("\\begin{document}") || line.starts_with("\\end{document}") {
+        if line.is_empty()
+            || line.starts_with('%')
+            || line.starts_with("\\documentclass")
+            || line.starts_with("\\usepackage")
+            || line.starts_with("\\begin{document}")
+            || line.starts_with("\\end{document}")
+        {
             i += 1;
             continue;
         }
@@ -190,13 +202,17 @@ pub fn parse_latex(input: &str) -> FlowDoc {
             continue;
         }
         if line.starts_with("\\subsection{") {
-            let title = line.trim_start_matches("\\subsection{").trim_end_matches('}');
+            let title = line
+                .trim_start_matches("\\subsection{")
+                .trim_end_matches('}');
             doc.push_para(FlowPara::with_text(FlowKind::Heading(2), title));
             i += 1;
             continue;
         }
         if line.starts_with("\\subsubsection{") {
-            let title = line.trim_start_matches("\\subsubsection{").trim_end_matches('}');
+            let title = line
+                .trim_start_matches("\\subsubsection{")
+                .trim_end_matches('}');
             doc.push_para(FlowPara::with_text(FlowKind::Heading(3), title));
             i += 1;
             continue;

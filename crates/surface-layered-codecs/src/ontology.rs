@@ -24,7 +24,13 @@ pub struct NQuin48 {
 }
 
 impl NQuin48 {
-    pub const fn new(subject: u64, predicate: u64, object: u64, context: u64, metadata: u64) -> Self {
+    pub const fn new(
+        subject: u64,
+        predicate: u64,
+        object: u64,
+        context: u64,
+        metadata: u64,
+    ) -> Self {
         let parity = subject ^ predicate ^ object ^ context ^ metadata;
         Self {
             subject,
@@ -67,8 +73,16 @@ impl OntologicalContract {
         let op = q_hash(operation_iri);
         let t1 = NQuin48::new(op, HAS_PRECONDITION, q_hash(pre), FIDUCIARY_CONTEXT, 0x01);
         let t2 = NQuin48::new(op, HAS_POSTCONDITION, q_hash(post), FIDUCIARY_CONTEXT, 0x02);
-        let t3 = NQuin48::new(op, PRESERVES_INVARIANT, q_hash(inv), FIDUCIARY_CONTEXT, 0x03);
-        Self { triples: [t1, t2, t3] }
+        let t3 = NQuin48::new(
+            op,
+            PRESERVES_INVARIANT,
+            q_hash(inv),
+            FIDUCIARY_CONTEXT,
+            0x03,
+        );
+        Self {
+            triples: [t1, t2, t3],
+        }
     }
 }
 

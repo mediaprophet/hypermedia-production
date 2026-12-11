@@ -16,7 +16,11 @@ pub fn parse_otio(json_str: &str) -> Result<TimelineSequence, String> {
         return Err("JSON does not have a top-level OTIO Timeline schema".into());
     }
 
-    let name = v.get("name").and_then(Value::as_str).unwrap_or("OTIO Timeline").to_string();
+    let name = v
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or("OTIO Timeline")
+        .to_string();
 
     let mut seq = TimelineSequence::default();
     seq.name = name;
@@ -33,21 +37,30 @@ pub fn parse_otio(json_str: &str) -> Result<TimelineSequence, String> {
     };
 
     for track_val in track_list {
-        let kind_str = track_val.get("kind").and_then(Value::as_str).unwrap_or("Video");
+        let kind_str = track_val
+            .get("kind")
+            .and_then(Value::as_str)
+            .unwrap_or("Video");
         let track_kind = if kind_str.eq_ignore_ascii_case("Audio") {
             TrackKind::Audio
         } else {
             TrackKind::Video
         };
 
-        let track_name = track_val.get("name").and_then(Value::as_str).unwrap_or("Track");
+        let track_name = track_val
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("Track");
         let mut track = TimelineTrack::new(track_name, track_kind);
 
         let mut cur_timeline = Tick::ZERO;
 
         if let Some(items) = track_val.get("children").and_then(Value::as_array) {
             for item in items {
-                let item_schema = item.get("OTIO_SCHEMA").and_then(Value::as_str).unwrap_or("");
+                let item_schema = item
+                    .get("OTIO_SCHEMA")
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
                 let src_range = item.get("source_range");
                 let dur = src_range
                     .and_then(|r| r.get("duration"))

@@ -20,13 +20,13 @@ pub mod fusion;
 pub mod metadata;
 pub mod ontology;
 
-pub use demosaic::{demosaic_raw, demosaic_xtrans, CfaPattern, DemosaicAlgo};
+pub use demosaic::{CfaPattern, DemosaicAlgo, demosaic_raw, demosaic_xtrans};
 pub use develop::{
-    develop_image, DetailSettings, DevelopSettings, HslBand, HslMixer, HslMixer as HslAdjustment,
-    LensCorrections, ParametricToneCurve, ParametricToneCurve as ToneCurve, SplitToning,
-    ToneSettings, WhiteBalance,
+    DetailSettings, DevelopSettings, HslBand, HslMixer, HslMixer as HslAdjustment, LensCorrections,
+    ParametricToneCurve, ParametricToneCurve as ToneCurve, SplitToning, ToneSettings, WhiteBalance,
+    develop_image,
 };
-pub use fusion::{merge_hdr, stitch_panorama, ExposureBracket, HdrOptions};
+pub use fusion::{ExposureBracket, HdrOptions, merge_hdr, stitch_panorama};
 pub use metadata::{
     CatalogJournal, ExifMetadata, GpsCoord, GpxTracklog, IptcMetadata, JournalAction, PhotoRecord,
     SmartRule, TrackPoint, XmpMetadata,
@@ -234,9 +234,18 @@ mod tests {
             assert!(d.id.starts_with("hypermedia."));
             assert!(d.descriptor.deterministic);
             assert!(d.descriptor.pure_compute);
-            assert_eq!(d.contract.precondition.subject, u64::from(d.descriptor.stable_id));
-            assert_eq!(d.contract.postcondition.subject, u64::from(d.descriptor.stable_id));
-            assert_eq!(d.contract.invariant.subject, u64::from(d.descriptor.stable_id));
+            assert_eq!(
+                d.contract.precondition.subject,
+                u64::from(d.descriptor.stable_id)
+            );
+            assert_eq!(
+                d.contract.postcondition.subject,
+                u64::from(d.descriptor.stable_id)
+            );
+            assert_eq!(
+                d.contract.invariant.subject,
+                u64::from(d.descriptor.stable_id)
+            );
         }
     }
 }

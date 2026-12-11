@@ -86,7 +86,11 @@ impl Default for GridDivision {
 impl GridDivision {
     pub fn label(&self) -> String {
         match self {
-            GridDivision::Note { value, dotted, triplet } => {
+            GridDivision::Note {
+                value,
+                dotted,
+                triplet,
+            } => {
                 let mut s = value.label().to_string();
                 if *dotted {
                     s.push_str(" dotted");
@@ -102,7 +106,13 @@ impl GridDivision {
         }
     }
 
-    fn note_ticks(value: NoteValue, dotted: bool, triplet: bool, map: &TempoMap, at_tick: i64) -> i64 {
+    fn note_ticks(
+        value: NoteValue,
+        dotted: bool,
+        triplet: bool,
+        map: &TempoMap,
+        at_tick: i64,
+    ) -> i64 {
         let base = if value == NoteValue::Bar {
             map.meter_at_tick(at_tick).ticks_per_bar()
         } else {
@@ -127,7 +137,11 @@ impl GridDivision {
         rate: TimecodeRate,
     ) -> Samples {
         match *self {
-            GridDivision::Note { value, dotted, triplet } => {
+            GridDivision::Note {
+                value,
+                dotted,
+                triplet,
+            } => {
                 let t0 = map.samples_to_ticks(at, sr);
                 let dt = Self::note_ticks(value, dotted, triplet, map, t0);
                 (map.tick_to_samples(t0 + dt, sr) - map.tick_to_samples(t0, sr)).max(1)
@@ -150,11 +164,7 @@ impl GridDivision {
     ) -> Samples {
         let lo = self.line_at_or_before(pos, sr, map, rate);
         let hi = self.next_line(lo, sr, map, rate);
-        if (pos - lo) <= (hi - pos) {
-            lo
-        } else {
-            hi
-        }
+        if (pos - lo) <= (hi - pos) { lo } else { hi }
     }
 
     /// The grid line at or immediately before `pos`.
@@ -166,7 +176,11 @@ impl GridDivision {
         rate: TimecodeRate,
     ) -> Samples {
         match *self {
-            GridDivision::Note { value, dotted, triplet } => {
+            GridDivision::Note {
+                value,
+                dotted,
+                triplet,
+            } => {
                 let t = map.samples_to_ticks_f(pos, sr).floor() as i64;
                 let bb = map.bar_beat_at_tick(t);
                 let bar_tick = map.bar_start_tick(bb.bar);
@@ -231,7 +245,11 @@ mod tests {
     #[test]
     fn sixteenth_grid_at_120() {
         let g = GridDivision::default();
-        let (sr, map, rate) = (SampleRate::HZ_48000, TempoMap::default(), TimecodeRate::Fps30);
+        let (sr, map, rate) = (
+            SampleRate::HZ_48000,
+            TempoMap::default(),
+            TimecodeRate::Fps30,
+        );
         assert_eq!(g.step_samples(0, sr, &map, rate), 6000);
         assert_eq!(g.snap(2900, sr, &map, rate), 0);
         assert_eq!(g.snap(3100, sr, &map, rate), 6000);
@@ -243,24 +261,44 @@ mod tests {
 
     #[test]
     fn absolute_grids() {
-        let (sr, map, rate) = (SampleRate::HZ_48000, TempoMap::default(), TimecodeRate::Fps25);
-        assert_eq!(GridDivision::Seconds(1.0).snap(70_000, sr, &map, rate), 48_000);
-        assert_eq!(GridDivision::Frames(1).step_samples(0, sr, &map, rate), 1920);
+        let (sr, map, rate) = (
+            SampleRate::HZ_48000,
+            TempoMap::default(),
+            TimecodeRate::Fps25,
+        );
+        assert_eq!(
+            GridDivision::Seconds(1.0).snap(70_000, sr, &map, rate),
+            48_000
+        );
+        assert_eq!(
+            GridDivision::Frames(1).step_samples(0, sr, &map, rate),
+            1920
+        );
         assert_eq!(GridDivision::Samples(0).step_samples(0, sr, &map, rate), 1);
     }
 
     #[test]
     fn lines_are_capped() {
-        let (sr, map, rate) = (SampleRate::HZ_48000, TempoMap::default(), TimecodeRate::Fps25);
+        let (sr, map, rate) = (
+            SampleRate::HZ_48000,
+            TempoMap::default(),
+            TimecodeRate::Fps25,
+        );
         assert_eq!(
-            GridDivision::Samples(1).lines(0, 1_000_000, sr, &map, rate, 50).len(),
+            GridDivision::Samples(1)
+                .lines(0, 1_000_000, sr, &map, rate, 50)
+                .len(),
             50
         );
     }
 
     #[test]
     fn triplets_and_dots() {
-        let (sr, map, rate) = (SampleRate::HZ_48000, TempoMap::default(), TimecodeRate::Fps25);
+        let (sr, map, rate) = (
+            SampleRate::HZ_48000,
+            TempoMap::default(),
+            TimecodeRate::Fps25,
+        );
         let t = GridDivision::Note {
             value: NoteValue::Quarter,
             dotted: false,

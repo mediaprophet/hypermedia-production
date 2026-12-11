@@ -4,7 +4,7 @@
 //! finite element shape functions, hyperelasticity and J2 plasticity constitutive laws,
 //! structural MITC4 shells and Timoshenko beams, thermal conduction, deterministic
 //! sparse Cholesky and LDL^T solvers, shift-and-invert Lanczos modal eigen-analysis,
-//! D3Q19 Lattice Boltzmann CFD, explicit dynamics with Flanagan-Belytschko hourglass
+//! D3Q19 Lattice Boltzmann CFD, explicit dynamics with Flaprismn-Belytschko hourglass
 //! control, 2D/3D Delaunay meshing, and open engineering deck interchange (Abaqus,
 //! Nastran, LS-DYNA, Gmsh, VTK).
 //!
@@ -21,26 +21,26 @@ pub mod mesh;
 pub mod solver;
 
 pub use explicit::{
-    flanagan_belytschko_hex8, ExplicitIntegrator, ExplicitState, JohnsonCookDamage, GAMMA_HOURGLASS,
+    ExplicitIntegrator, ExplicitState, GAMMA_HOURGLASS, JohnsonCookDamage, flaprismn_belytschko_hex8,
 };
 pub use fem::{
-    gauss_hex_2x2x2, gauss_quad_2x2, gauss_tet_1pt, mitc4_shear_strains, shape_deriv_hex8, shape_deriv_quad4,
-    shape_deriv_tet4, shape_deriv_tri3, shape_hex8, shape_quad4, shape_quad8, shape_tet4, shape_tri3, shape_tri6,
-    thermal_conduction_quad4, timoshenko_beam_3d, ElasticIsotropic, ElementType, GaussPoint, J2Plasticity,
-    NeoHookean, SaintVenantKirchhoff,
+    ElasticIsotropic, ElementType, GaussPoint, J2Plasticity, NeoHookean, SaintVenantKirchhoff,
+    gauss_hex_2x2x2, gauss_quad_2x2, gauss_tet_1pt, mitc4_shear_strains, shape_deriv_hex8,
+    shape_deriv_quad4, shape_deriv_tet4, shape_deriv_tri3, shape_hex8, shape_quad4, shape_quad8,
+    shape_tet4, shape_tri3, shape_tri6, thermal_conduction_quad4, timoshenko_beam_3d,
 };
 pub use interchange::{
-    export_abaqus_inp, export_gmsh_22, export_lsdyna_k, export_nastran_bdf, export_vtu_hex, VTK_HEXAHEDRON,
-    VTK_TETRA,
+    VTK_HEXAHEDRON, VTK_TETRA, export_abaqus_inp, export_gmsh_22, export_lsdyna_k,
+    export_nastran_bdf, export_vtu_hex,
 };
-pub use lbm::{equilibrium_d3q19, LbmGrid3D, C_DIRS, OPPOSITE, WEIGHTS};
+pub use lbm::{C_DIRS, LbmGrid3D, OPPOSITE, WEIGHTS, equilibrium_d3q19};
 pub use mesh::{
-    generate_box_hex_mesh, hex_scaled_jacobian, hex_to_tets, laplacian_smooth_step, orient2d, tet_volume,
-    triangulate_2d, HexMesh, Hexahedron, Point2D, Point3D, Tetrahedron, Triangle,
+    HexMesh, Hexahedron, Point2D, Point3D, Tetrahedron, Triangle, generate_box_hex_mesh,
+    hex_scaled_jacobian, hex_to_tets, laplacian_smooth_step, orient2d, tet_volume, triangulate_2d,
 };
 pub use solver::{
-    lanczos_eigensolver, newton_raphson_solve, CholeskyFactor, CsrMatrix, Eigenpair, EquilibriumStep, Inertia,
-    LdltFactor,
+    CholeskyFactor, CsrMatrix, Eigenpair, EquilibriumStep, Inertia, LdltFactor,
+    lanczos_eigensolver, newton_raphson_solve,
 };
 
 #[cfg(test)]
@@ -71,7 +71,13 @@ mod tests {
         assert!((mass_after - mass_before).abs() < 1e-6);
 
         // 4. Hex mesh generation & deck interchange
-        let mesh = generate_box_hex_mesh(1, 1, 1, Point3D::new(0.0, 0.0, 0.0), Point3D::new(1.0, 1.0, 1.0));
+        let mesh = generate_box_hex_mesh(
+            1,
+            1,
+            1,
+            Point3D::new(0.0, 0.0, 0.0),
+            Point3D::new(1.0, 1.0, 1.0),
+        );
         assert_eq!(mesh.elements.len(), 1);
         let hex_conn: Vec<[usize; 8]> = mesh.elements.iter().map(|e| e.nodes).collect();
         let abaqus = export_abaqus_inp(&mesh.nodes, &hex_conn, "STEEL", 210e9, 0.3);

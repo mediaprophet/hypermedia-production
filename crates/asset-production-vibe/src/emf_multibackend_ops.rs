@@ -9,7 +9,7 @@ use bytemuck::bytes_of;
 #[cfg(not(target_arch = "wasm32"))]
 use qualia_core_db::{
     container_10d::impostor_section::{compress_split_blocks_zstd, decompress_split_blocks_zstd},
-    etalon_render::naga_webgl2::{
+    etalon_render::prism_webgl2::{
         sanitize_with_profile, SanitizeProfile, MAX_WEBGL2_COMBINED_TEXTURE_UNITS,
     },
 };
@@ -36,7 +36,7 @@ use qualia_core_db::{
             bayer_prefix_rank_key, evaluate_horizon_tile_prefix_count,
             sort_tile_instances_bayer_prefix, HorizonTileRecord64, HORIZON_TILE_DEFAULT_SIZE_M,
         },
-        naga_webgl2::compile_all_entry_points,
+        prism_webgl2::compile_all_entry_points,
         spectral::{
             basis::{evaluate_cie1931_wyman_xyz, evaluate_spectral_reflectance, JakobHanikaCoeffs},
             lut::{invert_srgb_to_coeffs, project_coeffs_to_srgb},
@@ -1985,25 +1985,25 @@ impl AssetHost<'_> {
 
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let module = etalon::naga::front::wgsl::parse_str(&linked_wgsl).map_err(|err| {
-                let wrapped = etalon::naga::error::ShaderError {
+            let module = etalon::prism::front::wgsl::parse_str(&linked_wgsl).map_err(|err| {
+                let wrapped = etalon::prism::error::ShaderError {
                     source: linked_wgsl.clone(),
                     label: Some("verify_multi_backend_shader_bundle".to_owned()),
                     inner: Box::new(err),
                 };
                 format!("WGSL parse failed: {wrapped}")
             })?;
-            let mut validator = etalon::naga::valid::Validator::new(
-                etalon::naga::valid::ValidationFlags::all(),
-                etalon::naga::valid::Capabilities::all(),
+            let mut validator = etalon::prism::valid::Validator::new(
+                etalon::prism::valid::ValidationFlags::all(),
+                etalon::prism::valid::Capabilities::all(),
             );
             validator.validate(&module).map_err(|err| {
-                let wrapped = etalon::naga::error::ShaderError {
+                let wrapped = etalon::prism::error::ShaderError {
                     source: linked_wgsl.clone(),
                     label: Some("verify_multi_backend_shader_bundle".to_owned()),
                     inner: err,
                 };
-                format!("Naga validation failed: {wrapped}")
+                format!("Prism validation failed: {wrapped}")
             })?;
 
             let requested_ep = args.get("entry_point").map(text).transpose()?;
@@ -2017,9 +2017,9 @@ impl AssetHost<'_> {
                 .filter(|ep| requested_ep.is_none_or(|name| ep.name == name))
                 .filter(|ep| {
                     requested_stage.is_none_or(|st| match (st, ep.stage) {
-                        ("vertex", etalon::naga::ShaderStage::Vertex) => true,
-                        ("fragment", etalon::naga::ShaderStage::Fragment) => true,
-                        ("compute", etalon::naga::ShaderStage::Compute) => true,
+                        ("vertex", etalon::prism::ShaderStage::Vertex) => true,
+                        ("fragment", etalon::prism::ShaderStage::Fragment) => true,
+                        ("compute", etalon::prism::ShaderStage::Compute) => true,
                         _ => false,
                     })
                 })
@@ -2052,7 +2052,7 @@ impl AssetHost<'_> {
                 let wgsl_sha256 = hex_lower(&Sha256::digest(linked_wgsl.as_bytes()));
                 return Ok(Value::Record(BTreeMap::from([
                     ("valid".into(), Value::Bool(true)),
-                    ("naga_validated".into(), Value::Bool(true)),
+                    ("prism_validated".into(), Value::Bool(true)),
                     ("webgl2_sanitized".into(), Value::Bool(true)),
                     (
                         "max_webgl2_texture_units".into(),
@@ -2074,7 +2074,7 @@ impl AssetHost<'_> {
             let wgsl_sha256 = hex_lower(&Sha256::digest(linked_wgsl.as_bytes()));
             Ok(Value::Record(BTreeMap::from([
                 ("valid".into(), Value::Bool(true)),
-                ("naga_validated".into(), Value::Bool(true)),
+                ("prism_validated".into(), Value::Bool(true)),
                 ("webgl2_sanitized".into(), Value::Bool(false)),
                 ("entry_points".into(), Value::List(entry_reports)),
                 ("wgsl_sha256".into(), Value::String(wgsl_sha256)),
@@ -2087,7 +2087,7 @@ impl AssetHost<'_> {
                     .map_err(|e| format!("WebGL2 sanitization failed: {e}"))?;
                 return Ok(Value::Record(BTreeMap::from([
                     ("valid".into(), Value::Bool(true)),
-                    ("naga_validated".into(), Value::Bool(true)),
+                    ("prism_validated".into(), Value::Bool(true)),
                     ("webgl2_sanitized".into(), Value::Bool(true)),
                     ("glsl_entry_count".into(), Value::U64(glsl_outputs.len() as u64)),
                 ])));

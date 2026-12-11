@@ -6,8 +6,7 @@ use super::constraints::apply_constraints;
 use super::frame::{AutoLayoutFrame, LayoutNode};
 use super::solver::solve_autolayout;
 use super::types::{
-    CrossAlign, GridTrack, HConstraint, LayoutDirection, Padding,
-    SizingMode, VConstraint,
+    CrossAlign, GridTrack, HConstraint, LayoutDirection, Padding, SizingMode, VConstraint,
 };
 
 #[test]
@@ -100,8 +99,8 @@ fn test_multi_line_wrapping() {
 
 #[test]
 fn test_baseline_alignment() {
-    let mut frame = AutoLayoutFrame::new(LayoutDirection::Horizontal)
-        .with_padding(Padding::uniform(0.0));
+    let mut frame =
+        AutoLayoutFrame::new(LayoutDirection::Horizontal).with_padding(Padding::uniform(0.0));
     frame.cross_align = CrossAlign::Baseline;
 
     let mut node1 = LayoutNode::new(1, 50.0, 40.0);
@@ -179,8 +178,8 @@ fn test_constraints_propagation() {
     ];
     children[0].rect.x = 10.0;
     children[1].rect.x = 150.0; // right = 190 in 200
-    children[2].rect.x = 10.0;  // 10..50
-    children[3].rect.x = 80.0;  // center of 200
+    children[2].rect.x = 10.0; // 10..50
+    children[3].rect.x = 80.0; // center of 200
 
     // Resize parent from 200 to 300 (diff = +100)
     apply_constraints(&mut children, 200.0, 100.0, 300.0, 100.0);

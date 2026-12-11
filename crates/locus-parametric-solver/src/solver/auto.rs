@@ -73,14 +73,18 @@ fn collect(entities: &[(Handle, EntityKind)]) -> Geo {
                     if !p.closed {
                         if let (Some(&f), Some(&l)) = (p.vertices.first(), p.vertices.last()) {
                             g.points.push((GeomRef::new(h, Sub::Vertex(0)), f));
-                            g.points.push((GeomRef::new(h, Sub::Vertex((n - 1) as u32)), l));
+                            g.points
+                                .push((GeomRef::new(h, Sub::Vertex((n - 1) as u32)), l));
                         }
                     }
                     let segs = if p.closed { n } else { n - 1 };
                     for i in 0..segs {
-                        if let (Some(&a), Some(&b)) = (p.vertices.get(i), p.vertices.get((i + 1) % n)) {
+                        if let (Some(&a), Some(&b)) =
+                            (p.vertices.get(i), p.vertices.get((i + 1) % n))
+                        {
                             if a.x.is_finite() && b.x.is_finite() {
-                                g.lines.push((GeomRef::new(h, Sub::Segment(i as u32)), a, b));
+                                g.lines
+                                    .push((GeomRef::new(h, Sub::Segment(i as u32)), a, b));
                             }
                         }
                     }
@@ -106,7 +110,8 @@ fn ang_between(d1: Vec2, d2: Vec2) -> f64 {
 pub fn infer(entities: &[(Handle, EntityKind)], opt: &InferOptions) -> Vec<Constraint> {
     let g = collect(entities);
     let mut out = Vec::new();
-    let want = |name: &str| opt.types.is_empty() || opt.types.iter().any(|t| t.eq_ignore_ascii_case(name));
+    let want =
+        |name: &str| opt.types.is_empty() || opt.types.iter().any(|t| t.eq_ignore_ascii_case(name));
     let dtol = opt.distance_tolerance.max(1e-6);
     let atol = opt.angle_tolerance.to_radians().max(1e-6);
 

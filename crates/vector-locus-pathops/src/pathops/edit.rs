@@ -6,7 +6,9 @@
 use kurbo::{CubicBez, ParamCurveArclen, Point, Rect, Vec2};
 use vector_locus_geometry::{Anchor, PathData, SubPath};
 
-use crate::pathops::fit::{end_tangent, fit_cubics, fit_single, is_straight, sample, start_tangent};
+use crate::pathops::fit::{
+    end_tangent, fit_cubics, fit_single, is_straight, sample, start_tangent,
+};
 
 /// Options for `simplify_with`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -31,7 +33,13 @@ impl Default for SimplifyOptions {
 
 /// Simplify with default corner threshold (30°).
 pub fn simplify(path: &PathData, tolerance: f64) -> PathData {
-    simplify_with(path, &SimplifyOptions { tolerance, ..Default::default() })
+    simplify_with(
+        path,
+        &SimplifyOptions {
+            tolerance,
+            ..Default::default()
+        },
+    )
 }
 
 #[derive(Clone, Debug)]
@@ -50,7 +58,12 @@ impl Seg {
 }
 
 fn subpath_segs(sp: &SubPath) -> Vec<Seg> {
-    (0..sp.segment_count()).map(|i| Seg { c: sp.segment(i), line: sp.segment_is_line(i) }).collect()
+    (0..sp.segment_count())
+        .map(|i| Seg {
+            c: sp.segment(i),
+            line: sp.segment_is_line(i),
+        })
+        .collect()
 }
 
 fn segs_to_subpath(segs: &[Seg], closed: bool) -> Option<SubPath> {
@@ -131,11 +144,19 @@ pub fn simplify_with(path: &PathData, opts: &SimplifyOptions) -> PathData {
             let t1 = end_tangent(&run[run.len() - 1].c);
             for c in fit_cubics(&pts, t0, t1, tol) {
                 let line = is_straight(&c, tol * 0.02);
-                result.push(if line { Seg::line(c.p0, c.p3) } else { Seg { c, line } });
+                result.push(if line {
+                    Seg::line(c.p0, c.p3)
+                } else {
+                    Seg { c, line }
+                });
             }
         }
         if let Some(s) = segs_to_subpath(&result, sp.closed) {
-            out.push(if opts.straight_lines { s } else { no_worse(sp, s) });
+            out.push(if opts.straight_lines {
+                s
+            } else {
+                no_worse(sp, s)
+            });
         }
     }
     PathData::new(out)
@@ -155,7 +176,11 @@ fn rdp(pts: &[Point], tol: f64) -> Vec<Point> {
         let len = chord.hypot();
         let mut best = (0.0, a);
         for (i, &p) in pts.iter().enumerate().take(b).skip(a + 1) {
-            let d = if len < 1e-12 { p.distance(pa) } else { (p - pa).cross(chord).abs() / len };
+            let d = if len < 1e-12 {
+                p.distance(pa)
+            } else {
+                (p - pa).cross(chord).abs() / len
+            };
             if d > best.0 {
                 best = (d, i);
             }
@@ -166,7 +191,11 @@ fn rdp(pts: &[Point], tol: f64) -> Vec<Point> {
             stack.push((best.1, b));
         }
     }
-    pts.iter().zip(keep).filter(|(_, k)| *k).map(|(p, _)| *p).collect()
+    pts.iter()
+        .zip(keep)
+        .filter(|(_, k)| *k)
+        .map(|(p, _)| *p)
+        .collect()
 }
 
 /// Smooth handles towards Catmull-Rom tangents.
@@ -210,7 +239,11 @@ pub fn remove_redundant_points(path: &PathData, tolerance: f64) -> PathData {
             out.push(sp.clone());
             continue;
         }
-        segs.retain(|s| !(s.c.p0.distance(s.c.p3) < 1e-9 && s.c.p1.distance(s.c.p0) < 1e-9 && s.c.p2.distance(s.c.p0) < 1e-9));
+        segs.retain(|s| {
+            !(s.c.p0.distance(s.c.p3) < 1e-9
+                && s.c.p1.distance(s.c.p0) < 1e-9
+                && s.c.p2.distance(s.c.p0) < 1e-9)
+        });
         let min_segs = if sp.closed { 2 } else { 1 };
         let mut changed = true;
         while changed && segs.len() > min_segs {
@@ -218,7 +251,11 @@ pub fn remove_redundant_points(path: &PathData, tolerance: f64) -> PathData {
             let n = segs.len();
             let joints = if sp.closed { n } else { n - 1 };
             for j in 0..joints {
-                let (i0, i1) = if sp.closed { ((j + n - 1) % n, j) } else { (j, j + 1) };
+                let (i0, i1) = if sp.closed {
+                    ((j + n - 1) % n, j)
+                } else {
+                    (j, j + 1)
+                };
                 if let Some(m) = merge_pair(&segs[i0], &segs[i1], tol) {
                     segs[i0] = m;
                     segs.remove(i1);
@@ -248,7 +285,8 @@ fn merge_pair(a: &Seg, b: &Seg, tol: f64) -> Option<Seg> {
         }
         let mid = a.c.p3 - a.c.p0;
         let along = mid.dot(chord) / len;
-        return ((mid.cross(chord) / len).abs() <= tol && along >= 0.0 && along <= len).then(|| Seg::line(a.c.p0, b.c.p3));
+        return ((mid.cross(chord) / len).abs() <= tol && along >= 0.0 && along <= len)
+            .then(|| Seg::line(a.c.p0, b.c.p3));
     }
     if end_tangent(&a.c).dot(start_tangent(&b.c)) < 0.99 {
         return None;
@@ -284,7 +322,12 @@ pub fn average(path: &PathData, selection: &[(usize, usize)], axis: AverageAxis)
     let mut out = path.clone();
     let pts: Vec<Point> = selection
         .iter()
-        .filter_map(|&(s, a)| path.subpaths.get(s).and_then(|sp| sp.anchors.get(a)).map(|a| a.p))
+        .filter_map(|&(s, a)| {
+            path.subpaths
+                .get(s)
+                .and_then(|sp| sp.anchors.get(a))
+                .map(|a| a.p)
+        })
         .collect();
     if pts.is_empty() {
         return out;
@@ -321,7 +364,9 @@ pub fn join(paths: &[PathData], tolerance: f64) -> PathData {
     if open.len() == 1 {
         let mut sp = open.pop().unwrap();
         let ends_meet = sp.anchors.len() > 2
-            && end_point(&sp, false).zip(end_point(&sp, true)).is_some_and(|(a, b)| a.distance(b) <= tolerance);
+            && end_point(&sp, false)
+                .zip(end_point(&sp, true))
+                .is_some_and(|(a, b)| a.distance(b) <= tolerance);
         if ends_meet {
             let last = sp.anchors.pop().unwrap();
             let f = sp.anchors.first_mut().unwrap();
@@ -344,7 +389,9 @@ pub fn join(paths: &[PathData], tolerance: f64) -> PathData {
             for j in (i + 1)..open.len() {
                 for ei in [false, true] {
                     for ej in [false, true] {
-                        let (Some(pi), Some(pj)) = (end_point(&open[i], ei), end_point(&open[j], ej)) else {
+                        let (Some(pi), Some(pj)) =
+                            (end_point(&open[i], ei), end_point(&open[j], ej))
+                        else {
                             continue;
                         };
                         let d = pi.distance(pj);
@@ -399,7 +446,12 @@ pub fn split_into_grid(rect: Rect, rows: usize, cols: usize, gutter: f64) -> Vec
             let x = rect.x0 + c as f64 * (w + gutter);
             let y = rect.y0 + r as f64 * (h + gutter);
             out.push(PathData::single(SubPath::polyline(
-                &[Point::new(x, y), Point::new(x + w, y), Point::new(x + w, y + h), Point::new(x, y + h)],
+                &[
+                    Point::new(x, y),
+                    Point::new(x + w, y),
+                    Point::new(x + w, y + h),
+                    Point::new(x, y + h),
+                ],
                 true,
             )));
         }

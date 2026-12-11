@@ -10,9 +10,9 @@
 
 use std::fmt::{self, Write as _};
 
-use crate::model::{DepKind, ItemKind, Priority, Project, TaskStatus, MAX_TASKS};
+use crate::model::{DepKind, ItemKind, MAX_TASKS, Priority, Project, TaskStatus};
 use crate::schedule::schedule_project;
-use serde_json::{json, Value as Json};
+use serde_json::{Value as Json, json};
 
 /// Maximum input payload size (32 MiB) accepted from untrusted files.
 pub const MAX_INPUT_BYTES: usize = 32 * 1024 * 1024;
@@ -50,9 +50,12 @@ pub fn to_json(project: &Project) -> Result<String, FormatError> {
 
 pub fn from_json(src: &str) -> Result<Project, FormatError> {
     check_size(src)?;
-    let mut project: Project = serde_json::from_str(src).map_err(|e| FormatError::Parse(e.to_string()))?;
+    let mut project: Project =
+        serde_json::from_str(src).map_err(|e| FormatError::Parse(e.to_string()))?;
     if project.tasks.len() > MAX_TASKS {
-        return Err(FormatError::Validation("too many tasks in project file".to_string()));
+        return Err(FormatError::Validation(
+            "too many tasks in project file".to_string(),
+        ));
     }
     project.repair_counters();
     let _ = schedule_project(&mut project);
@@ -158,7 +161,11 @@ pub fn from_csv(src: &str, name: &str) -> Result<Project, FormatError> {
                 t.priority = Priority::parse(&pr);
             }
             if let Some(prog) = col(&row, "progress").and_then(|s| s.parse::<f64>().ok()) {
-                t.progress = if prog > 1.0 { (prog / 100.0).clamp(0.0, 1.0) } else { prog.clamp(0.0, 1.0) };
+                t.progress = if prog > 1.0 {
+                    (prog / 100.0).clamp(0.0, 1.0)
+                } else {
+                    prog.clamp(0.0, 1.0)
+                };
             }
             if let Some(fc) = col(&row, "fixed_cost").and_then(|s| s.parse::<f64>().ok()) {
                 t.fixed_cost = fc.max(0.0);
@@ -188,19 +195,30 @@ fn parse_pred_token(token: &str) -> Option<(u32, DepKind, f64)> {
     if token.is_empty() {
         return None;
     }
-    let digits_end = token.find(|c: char| !c.is_ascii_digit()).unwrap_or(token.len());
+    let digits_end = token
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(token.len());
     let pred_id = token.get(..digits_end)?.parse::<u32>().ok()?;
     let rest = token.get(digits_end..)?.trim();
     if rest.is_empty() {
         return Some((pred_id, DepKind::FinishToStart, 0.0));
     }
-    let (kind_str, lag_str) = if rest.len() >= 2 && rest.get(..2).map(|s| s.chars().all(|c| c.is_ascii_alphabetic())).unwrap_or(false) {
+    let (kind_str, lag_str) = if rest.len() >= 2
+        && rest
+            .get(..2)
+            .map(|s| s.chars().all(|c| c.is_ascii_alphabetic()))
+            .unwrap_or(false)
+    {
         (rest.get(..2).unwrap_or("FS"), rest.get(2..).unwrap_or(""))
     } else {
         ("FS", rest)
     };
     let kind = DepKind::parse(kind_str);
-    let lag = if lag_str.trim().is_empty() { 0.0 } else { lag_str.trim().parse::<f64>().unwrap_or(0.0) };
+    let lag = if lag_str.trim().is_empty() {
+        0.0
+    } else {
+        lag_str.trim().parse::<f64>().unwrap_or(0.0)
+    };
     Some((pred_id, kind, lag))
 }
 
@@ -292,7 +310,10 @@ pub fn to_jira_json(project: &Project) -> String {
 pub fn to_mspdi_xml(project: &Project) -> String {
     let mut xml = String::new();
     let _ = writeln!(xml, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-    let _ = writeln!(xml, "<Project xmlns=\"http://schemas.microsoft.com/project\">");
+    let _ = writeln!(
+        xml,
+        "<Project xmlns=\"http://schemas.microsoft.com/project\">"
+    );
     let _ = writeln!(xml, "  <Name>{}</Name>", xml_escape(&project.name));
     let _ = writeln!(xml, "  <Title>{}</Title>", xml_escape(&project.name));
     let _ = writeln!(xml, "  <MinutesPerDay>480</MinutesPerDay>");
@@ -311,7 +332,11 @@ pub fn to_mspdi_xml(project: &Project) -> String {
         let _ = writeln!(xml, "      <Milestone>{milestone}</Milestone>");
         let _ = writeln!(xml, "      <FixedCost>{:.2}</FixedCost>", t.fixed_cost);
         let _ = writeln!(xml, "      <ActualCost>{:.2}</ActualCost>", t.actual_cost);
-        for d in project.dependencies.iter().filter(|d| d.successor_id == t.id) {
+        for d in project
+            .dependencies
+            .iter()
+            .filter(|d| d.successor_id == t.id)
+        {
             let mspdi_type = match d.kind {
                 DepKind::FinishToFinish => 0,
                 DepKind::FinishToStart => 1,
@@ -320,7 +345,11 @@ pub fn to_mspdi_xml(project: &Project) -> String {
             };
             let link_lag = (d.lag_days * 4800.0).round() as i64;
             let _ = writeln!(xml, "      <PredecessorLink>");
-            let _ = writeln!(xml, "        <PredecessorUID>{}</PredecessorUID>", d.predecessor_id);
+            let _ = writeln!(
+                xml,
+                "        <PredecessorUID>{}</PredecessorUID>",
+                d.predecessor_id
+            );
             let _ = writeln!(xml, "        <Type>{mspdi_type}</Type>");
             let _ = writeln!(xml, "        <LinkLag>{link_lag}</LinkLag>");
             let _ = writeln!(xml, "      </PredecessorLink>");
@@ -335,7 +364,11 @@ pub fn to_mspdi_xml(project: &Project) -> String {
         let _ = writeln!(xml, "      <Name>{}</Name>", xml_escape(&r.name));
         let _ = writeln!(xml, "      <Group>{}</Group>", xml_escape(&r.role));
         let _ = writeln!(xml, "      <MaxUnits>{:.2}</MaxUnits>", r.max_units);
-        let _ = writeln!(xml, "      <StandardRate>{:.2}</StandardRate>", r.standard_rate_per_day / 8.0);
+        let _ = writeln!(
+            xml,
+            "      <StandardRate>{:.2}</StandardRate>",
+            r.standard_rate_per_day / 8.0
+        );
         let _ = writeln!(xml, "    </Resource>");
     }
     let _ = writeln!(xml, "  </Resources>");
@@ -355,7 +388,9 @@ pub fn to_mspdi_xml(project: &Project) -> String {
 
 pub fn from_mspdi_xml(src: &str) -> Result<Project, FormatError> {
     check_size(src)?;
-    let proj_name = extract_tag(src, "Title").or_else(|| extract_tag(src, "Name")).unwrap_or_else(|| "MSPDI Project".to_string());
+    let proj_name = extract_tag(src, "Title")
+        .or_else(|| extract_tag(src, "Name"))
+        .unwrap_or_else(|| "MSPDI Project".to_string());
     let mut project = Project::new(proj_name, "MSP");
 
     let mut pending_deps: Vec<(u32, u32, DepKind, f64)> = Vec::new();
@@ -368,11 +403,19 @@ pub fn from_mspdi_xml(src: &str) -> Result<Project, FormatError> {
         }
         let name = extract_tag(task_block, "Name").unwrap_or_else(|| format!("Task {uid}"));
         let wbs = extract_tag(task_block, "WBS").unwrap_or_else(|| uid.to_string());
-        let dur_days = extract_tag(task_block, "Duration").map(|d| parse_iso8601_duration_days(&d)).unwrap_or(1.0);
-        let pct = extract_tag(task_block, "PercentComplete").and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-        let is_milestone = extract_tag(task_block, "Milestone").map(|s| s == "1" || s.eq_ignore_ascii_case("true")).unwrap_or(dur_days == 0.0);
+        let dur_days = extract_tag(task_block, "Duration")
+            .map(|d| parse_iso8601_duration_days(&d))
+            .unwrap_or(1.0);
+        let pct = extract_tag(task_block, "PercentComplete")
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(0.0);
+        let is_milestone = extract_tag(task_block, "Milestone")
+            .map(|s| s == "1" || s.eq_ignore_ascii_case("true"))
+            .unwrap_or(dur_days == 0.0);
 
-        let id = project.add_task(name, if is_milestone { 0.0 } else { dur_days }, Some(wbs)).map_err(|e| FormatError::Validation(e.to_string()))?;
+        let id = project
+            .add_task(name, if is_milestone { 0.0 } else { dur_days }, Some(wbs))
+            .map_err(|e| FormatError::Validation(e.to_string()))?;
         if let Some(t) = project.task_mut(id) {
             t.id = uid;
             t.key = format!("MSP-{uid}");
@@ -384,33 +427,50 @@ pub fn from_mspdi_xml(src: &str) -> Result<Project, FormatError> {
             } else {
                 TaskStatus::Todo
             };
-            t.fixed_cost = extract_tag(task_block, "FixedCost").and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-            t.actual_cost = extract_tag(task_block, "ActualCost").and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+            t.fixed_cost = extract_tag(task_block, "FixedCost")
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(0.0);
+            t.actual_cost = extract_tag(task_block, "ActualCost")
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(0.0);
         }
 
         for pred_block in extract_blocks(task_block, "PredecessorLink") {
-            if let Some(pred_uid) = extract_tag(pred_block, "PredecessorUID").and_then(|s| s.parse::<u32>().ok()) {
-                let kind = match extract_tag(pred_block, "Type").and_then(|s| s.parse::<i32>().ok()).unwrap_or(1) {
+            if let Some(pred_uid) =
+                extract_tag(pred_block, "PredecessorUID").and_then(|s| s.parse::<u32>().ok())
+            {
+                let kind = match extract_tag(pred_block, "Type")
+                    .and_then(|s| s.parse::<i32>().ok())
+                    .unwrap_or(1)
+                {
                     0 => DepKind::FinishToFinish,
                     2 => DepKind::StartToFinish,
                     3 => DepKind::StartToStart,
                     _ => DepKind::FinishToStart,
                 };
-                let lag_tenths = extract_tag(pred_block, "LinkLag").and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+                let lag_tenths = extract_tag(pred_block, "LinkLag")
+                    .and_then(|s| s.parse::<f64>().ok())
+                    .unwrap_or(0.0);
                 pending_deps.push((pred_uid, uid, kind, lag_tenths / 4800.0));
             }
         }
     }
 
     for res_block in extract_blocks(src, "Resource") {
-        let Some(uid) = extract_tag(res_block, "UID").and_then(|s| s.parse::<u32>().ok()) else { continue };
+        let Some(uid) = extract_tag(res_block, "UID").and_then(|s| s.parse::<u32>().ok()) else {
+            continue;
+        };
         if uid == 0 {
             continue;
         }
         let name = extract_tag(res_block, "Name").unwrap_or_else(|| format!("Resource {uid}"));
         let role = extract_tag(res_block, "Group").unwrap_or_else(|| "Member".to_string());
-        let max_units = extract_tag(res_block, "MaxUnits").and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0);
-        let hourly = extract_tag(res_block, "StandardRate").and_then(|s| s.parse::<f64>().ok()).unwrap_or(50.0);
+        let max_units = extract_tag(res_block, "MaxUnits")
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(1.0);
+        let hourly = extract_tag(res_block, "StandardRate")
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(50.0);
         if let Ok(added_id) = project.add_resource(name, role, max_units, hourly * 8.0) {
             if let Some(r) = project.resources.iter_mut().find(|r| r.id == added_id) {
                 r.id = uid;
@@ -425,7 +485,9 @@ pub fn from_mspdi_xml(src: &str) -> Result<Project, FormatError> {
     for assign_block in extract_blocks(src, "Assignment") {
         let task_uid = extract_tag(assign_block, "TaskUID").and_then(|s| s.parse::<u32>().ok());
         let res_uid = extract_tag(assign_block, "ResourceUID").and_then(|s| s.parse::<u32>().ok());
-        let units = extract_tag(assign_block, "Units").and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0);
+        let units = extract_tag(assign_block, "Units")
+            .and_then(|s| s.parse::<f64>().ok())
+            .unwrap_or(1.0);
         if let (Some(t), Some(r)) = (task_uid, res_uid) {
             let _ = project.assign_resource(t, r, units);
         }
@@ -454,11 +516,19 @@ fn parse_iso8601_duration_days(s: &str) -> f64 {
 }
 
 fn xml_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
 }
 
 fn xml_unescape(s: &str) -> String {
-    s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+    s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&amp;", "&")
 }
 
 fn extract_tag(src: &str, tag: &str) -> Option<String> {
@@ -490,15 +560,30 @@ fn extract_blocks<'a>(src: &'a str, tag: &str) -> Vec<&'a str> {
 
 pub fn to_primavera_xer(project: &Project) -> String {
     let mut out = String::new();
-    let _ = writeln!(out, "ERMHDR\t20.12\t2026-10-15\tProject\tkinetics\tKinetics\tdbxDatabaseNoName\tProject Management\tUSD");
+    let _ = writeln!(
+        out,
+        "ERMHDR\t20.12\t2026-10-15\tProject\tkinetics\tKinetics\tdbxDatabaseNoName\tProject Management\tUSD"
+    );
     let _ = writeln!(out, "%T\tPROJECT");
     let _ = writeln!(out, "%F\tproj_id\tproj_short_name\tproj_name");
-    let _ = writeln!(out, "%R\t1\t{}\t{}", clean_tab(&project.code), clean_tab(&project.name));
+    let _ = writeln!(
+        out,
+        "%R\t1\t{}\t{}",
+        clean_tab(&project.code),
+        clean_tab(&project.name)
+    );
 
     let _ = writeln!(out, "%T\tTASK");
-    let _ = writeln!(out, "%F\ttask_id\tproj_id\ttask_code\ttask_name\ttask_type\tstatus_code\ttarget_drtn_hr_cnt\tphys_complete_pct\twbs_code");
+    let _ = writeln!(
+        out,
+        "%F\ttask_id\tproj_id\ttask_code\ttask_name\ttask_type\tstatus_code\ttarget_drtn_hr_cnt\tphys_complete_pct\twbs_code"
+    );
     for t in &project.tasks {
-        let task_type = if t.kind == ItemKind::Milestone || t.duration_days == 0.0 { "TT_Mile" } else { "TT_Task" };
+        let task_type = if t.kind == ItemKind::Milestone || t.duration_days == 0.0 {
+            "TT_Mile"
+        } else {
+            "TT_Task"
+        };
         let status_code = match t.status {
             TaskStatus::Done => "TK_Complete",
             TaskStatus::InProgress | TaskStatus::Review => "TK_Active",
@@ -519,7 +604,10 @@ pub fn to_primavera_xer(project: &Project) -> String {
     }
 
     let _ = writeln!(out, "%T\tTASKPRED");
-    let _ = writeln!(out, "%F\ttask_pred_id\ttask_id\tpred_task_id\tpred_type\tlag_hr_cnt");
+    let _ = writeln!(
+        out,
+        "%F\ttask_pred_id\ttask_id\tpred_task_id\tpred_type\tlag_hr_cnt"
+    );
     for (idx, d) in project.dependencies.iter().enumerate() {
         let pred_type = match d.kind {
             DepKind::FinishToStart => "PR_FS",
@@ -527,11 +615,22 @@ pub fn to_primavera_xer(project: &Project) -> String {
             DepKind::FinishToFinish => "PR_FF",
             DepKind::StartToFinish => "PR_SF",
         };
-        let _ = writeln!(out, "%R\t{}\t{}\t{}\t{}\t{:.2}", idx + 1, d.successor_id, d.predecessor_id, pred_type, d.lag_days * 8.0);
+        let _ = writeln!(
+            out,
+            "%R\t{}\t{}\t{}\t{}\t{:.2}",
+            idx + 1,
+            d.successor_id,
+            d.predecessor_id,
+            pred_type,
+            d.lag_days * 8.0
+        );
     }
 
     let _ = writeln!(out, "%T\tRSRC");
-    let _ = writeln!(out, "%F\trsrc_id\trsrc_name\trsrc_title_name\tmax_qty_per_hr\tcost_per_qty");
+    let _ = writeln!(
+        out,
+        "%F\trsrc_id\trsrc_name\trsrc_title_name\tmax_qty_per_hr\tcost_per_qty"
+    );
     for r in &project.resources {
         let _ = writeln!(
             out,
@@ -547,7 +646,14 @@ pub fn to_primavera_xer(project: &Project) -> String {
     let _ = writeln!(out, "%T\tTASKRSRC");
     let _ = writeln!(out, "%F\ttaskrsrc_id\ttask_id\trsrc_id\ttarget_qty_per_hr");
     for (idx, a) in project.assignments.iter().enumerate() {
-        let _ = writeln!(out, "%R\t{}\t{}\t{}\t{:.2}", idx + 1, a.task_id, a.resource_id, a.units);
+        let _ = writeln!(
+            out,
+            "%R\t{}\t{}\t{}\t{:.2}",
+            idx + 1,
+            a.task_id,
+            a.resource_id,
+            a.units
+        );
     }
     let _ = writeln!(out, "%E");
     out
@@ -556,7 +662,9 @@ pub fn to_primavera_xer(project: &Project) -> String {
 pub fn from_primavera_xer(src: &str) -> Result<Project, FormatError> {
     check_size(src)?;
     if !src.starts_with("ERMHDR") && !src.contains("%T\t") {
-        return Err(FormatError::Validation("not a valid Primavera P6 .xer file (missing ERMHDR / %T)".to_string()));
+        return Err(FormatError::Validation(
+            "not a valid Primavera P6 .xer file (missing ERMHDR / %T)".to_string(),
+        ));
     }
     let mut project = Project::new("Primavera XER Project", "XER");
     let mut current_table = String::new();
@@ -578,35 +686,58 @@ pub fn from_primavera_xer(src: &str) -> Result<Project, FormatError> {
                 fields.clear();
             }
             "%F" => {
-                fields = parts.iter().skip(1).map(|s| (*s).trim().to_string()).collect();
+                fields = parts
+                    .iter()
+                    .skip(1)
+                    .map(|s| (*s).trim().to_string())
+                    .collect();
             }
             "%R" => {
                 let row: Vec<&str> = parts.into_iter().skip(1).collect();
                 match current_table.as_str() {
                     "PROJECT" => {
-                        if let Some(code) = col(&row, &fields, "proj_short_name").filter(|s| !s.is_empty()) {
+                        if let Some(code) =
+                            col(&row, &fields, "proj_short_name").filter(|s| !s.is_empty())
+                        {
                             project.code = code;
                         }
-                        if let Some(name) = col(&row, &fields, "proj_name").filter(|s| !s.is_empty()) {
+                        if let Some(name) =
+                            col(&row, &fields, "proj_name").filter(|s| !s.is_empty())
+                        {
                             project.name = name;
                         }
                     }
                     "TASK" => {
-                        let Some(tid) = col(&row, &fields, "task_id").and_then(|s| s.parse::<u32>().ok()) else { continue };
-                        let title = col(&row, &fields, "task_name").unwrap_or_else(|| format!("Task {tid}"));
-                        let hrs = col(&row, &fields, "target_drtn_hr_cnt").and_then(|s| s.parse::<f64>().ok()).unwrap_or(8.0);
+                        let Some(tid) =
+                            col(&row, &fields, "task_id").and_then(|s| s.parse::<u32>().ok())
+                        else {
+                            continue;
+                        };
+                        let title = col(&row, &fields, "task_name")
+                            .unwrap_or_else(|| format!("Task {tid}"));
+                        let hrs = col(&row, &fields, "target_drtn_hr_cnt")
+                            .and_then(|s| s.parse::<f64>().ok())
+                            .unwrap_or(8.0);
                         let ttype = col(&row, &fields, "task_type").unwrap_or_default();
                         let is_mile = ttype.contains("Mile") || hrs == 0.0;
                         let wbs = col(&row, &fields, "wbs_code").unwrap_or_else(|| tid.to_string());
                         let id = project
-                            .add_task(title, if is_mile { 0.0 } else { (hrs / 8.0).max(0.0) }, Some(wbs))
+                            .add_task(
+                                title,
+                                if is_mile { 0.0 } else { (hrs / 8.0).max(0.0) },
+                                Some(wbs),
+                            )
                             .map_err(|e| FormatError::Validation(e.to_string()))?;
                         if let Some(t) = project.task_mut(id) {
                             t.id = tid;
-                            if let Some(code) = col(&row, &fields, "task_code").filter(|s| !s.is_empty()) {
+                            if let Some(code) =
+                                col(&row, &fields, "task_code").filter(|s| !s.is_empty())
+                            {
                                 t.key = code;
                             }
-                            if let Some(pct) = col(&row, &fields, "phys_complete_pct").and_then(|s| s.parse::<f64>().ok()) {
+                            if let Some(pct) = col(&row, &fields, "phys_complete_pct")
+                                .and_then(|s| s.parse::<f64>().ok())
+                            {
                                 t.progress = (pct / 100.0).clamp(0.0, 1.0);
                             }
                             if let Some(sc) = col(&row, &fields, "status_code") {
@@ -619,20 +750,36 @@ pub fn from_primavera_xer(src: &str) -> Result<Project, FormatError> {
                         }
                     }
                     "TASKPRED" => {
-                        let succ = col(&row, &fields, "task_id").and_then(|s| s.parse::<u32>().ok());
-                        let pred = col(&row, &fields, "pred_task_id").and_then(|s| s.parse::<u32>().ok());
-                        let ptype = col(&row, &fields, "pred_type").map(|s| DepKind::parse(&s)).unwrap_or(DepKind::FinishToStart);
-                        let lag_hrs = col(&row, &fields, "lag_hr_cnt").and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+                        let succ =
+                            col(&row, &fields, "task_id").and_then(|s| s.parse::<u32>().ok());
+                        let pred =
+                            col(&row, &fields, "pred_task_id").and_then(|s| s.parse::<u32>().ok());
+                        let ptype = col(&row, &fields, "pred_type")
+                            .map(|s| DepKind::parse(&s))
+                            .unwrap_or(DepKind::FinishToStart);
+                        let lag_hrs = col(&row, &fields, "lag_hr_cnt")
+                            .and_then(|s| s.parse::<f64>().ok())
+                            .unwrap_or(0.0);
                         if let (Some(p), Some(s)) = (pred, succ) {
                             pending_preds.push((p, s, ptype, lag_hrs / 8.0));
                         }
                     }
                     "RSRC" => {
-                        let Some(rid) = col(&row, &fields, "rsrc_id").and_then(|s| s.parse::<u32>().ok()) else { continue };
-                        let name = col(&row, &fields, "rsrc_name").unwrap_or_else(|| format!("Resource {rid}"));
-                        let role = col(&row, &fields, "rsrc_title_name").unwrap_or_else(|| "Role".to_string());
-                        let max_u = col(&row, &fields, "max_qty_per_hr").and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0);
-                        let hourly = col(&row, &fields, "cost_per_qty").and_then(|s| s.parse::<f64>().ok()).unwrap_or(60.0);
+                        let Some(rid) =
+                            col(&row, &fields, "rsrc_id").and_then(|s| s.parse::<u32>().ok())
+                        else {
+                            continue;
+                        };
+                        let name = col(&row, &fields, "rsrc_name")
+                            .unwrap_or_else(|| format!("Resource {rid}"));
+                        let role = col(&row, &fields, "rsrc_title_name")
+                            .unwrap_or_else(|| "Role".to_string());
+                        let max_u = col(&row, &fields, "max_qty_per_hr")
+                            .and_then(|s| s.parse::<f64>().ok())
+                            .unwrap_or(1.0);
+                        let hourly = col(&row, &fields, "cost_per_qty")
+                            .and_then(|s| s.parse::<f64>().ok())
+                            .unwrap_or(60.0);
                         if let Ok(added) = project.add_resource(name, role, max_u, hourly * 8.0) {
                             if let Some(r) = project.resources.iter_mut().find(|r| r.id == added) {
                                 r.id = rid;
@@ -642,7 +789,9 @@ pub fn from_primavera_xer(src: &str) -> Result<Project, FormatError> {
                     "TASKRSRC" => {
                         let tid = col(&row, &fields, "task_id").and_then(|s| s.parse::<u32>().ok());
                         let rid = col(&row, &fields, "rsrc_id").and_then(|s| s.parse::<u32>().ok());
-                        let u = col(&row, &fields, "target_qty_per_hr").and_then(|s| s.parse::<f64>().ok()).unwrap_or(1.0);
+                        let u = col(&row, &fields, "target_qty_per_hr")
+                            .and_then(|s| s.parse::<f64>().ok())
+                            .unwrap_or(1.0);
                         if let (Some(t), Some(r)) = (tid, rid) {
                             pending_assigns.push((t, r, u));
                         }
@@ -674,7 +823,12 @@ pub fn render_gantt_svg(project: &Project) -> String {
     let header_h = 56.0_f64;
     let left_w = 340.0_f64;
     let day_w = 32.0_f64;
-    let max_day = project.tasks.iter().map(|t| t.early_finish.ceil()).fold(10.0_f64, f64::max) + 2.0;
+    let max_day = project
+        .tasks
+        .iter()
+        .map(|t| t.early_finish.ceil())
+        .fold(10.0_f64, f64::max)
+        + 2.0;
     let width = left_w + max_day * day_w + 32.0;
     let height = header_h + (project.tasks.len().max(1) as f64) * row_h + 44.0;
 
@@ -683,8 +837,14 @@ pub fn render_gantt_svg(project: &Project) -> String {
         svg,
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width:.0}\" height=\"{height:.0}\" viewBox=\"0 0 {width:.0} {height:.0}\" font-family=\"Inter, Segoe UI, system-ui, sans-serif\">"
     );
-    let _ = writeln!(svg, "  <rect width=\"100%\" height=\"100%\" fill=\"#0f141c\"/>");
-    let _ = writeln!(svg, "  <rect x=\"0\" y=\"0\" width=\"{width:.0}\" height=\"{header_h:.0}\" fill=\"#161d27\"/>");
+    let _ = writeln!(
+        svg,
+        "  <rect width=\"100%\" height=\"100%\" fill=\"#0f141c\"/>"
+    );
+    let _ = writeln!(
+        svg,
+        "  <rect x=\"0\" y=\"0\" width=\"{width:.0}\" height=\"{header_h:.0}\" fill=\"#161d27\"/>"
+    );
     let _ = writeln!(
         svg,
         "  <text x=\"16\" y=\"24\" fill=\"#e6edf3\" font-size=\"15\" font-weight=\"700\">{} ({}) — Gantt Schedule</text>",
@@ -708,20 +868,36 @@ pub fn render_gantt_svg(project: &Project) -> String {
                 height - header_h
             );
         }
-        let _ = writeln!(svg, "  <line x1=\"{x:.1}\" y1=\"32\" x2=\"{x:.1}\" y2=\"{height:.1}\" stroke=\"#212936\" stroke-width=\"1\"/>");
+        let _ = writeln!(
+            svg,
+            "  <line x1=\"{x:.1}\" y1=\"32\" x2=\"{x:.1}\" y2=\"{height:.1}\" stroke=\"#212936\" stroke-width=\"1\"/>"
+        );
         if d % 2 == 0 {
-            let _ = writeln!(svg, "  <text x=\"{:.1}\" y=\"48\" fill=\"#8b949e\" font-size=\"10\">D{d}</text>", x + 4.0);
+            let _ = writeln!(
+                svg,
+                "  <text x=\"{:.1}\" y=\"48\" fill=\"#8b949e\" font-size=\"10\">D{d}</text>",
+                x + 4.0
+            );
         }
     }
 
     for (idx, t) in project.tasks.iter().enumerate() {
         let y = header_h + (idx as f64) * row_h;
         if idx % 2 == 1 {
-            let _ = writeln!(svg, "  <rect x=\"0\" y=\"{y:.1}\" width=\"{width:.1}\" height=\"{row_h:.1}\" fill=\"#121820\" fill-opacity=\"0.55\"/>");
+            let _ = writeln!(
+                svg,
+                "  <rect x=\"0\" y=\"{y:.1}\" width=\"{width:.1}\" height=\"{row_h:.1}\" fill=\"#121820\" fill-opacity=\"0.55\"/>"
+            );
         }
         let indent = (t.wbs_depth() as f64) * 10.0;
         let label = format!("{}  {}  {}", t.wbs, t.key, t.title);
-        let _ = writeln!(svg, "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#d0d7de\" font-size=\"12\">{}</text>", 14.0 + indent, y + 20.0, xml_escape(&label));
+        let _ = writeln!(
+            svg,
+            "  <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#d0d7de\" font-size=\"12\">{}</text>",
+            14.0 + indent,
+            y + 20.0,
+            xml_escape(&label)
+        );
 
         let x0 = left_w + t.early_start * day_w;
         if t.kind == ItemKind::Milestone || t.duration_days <= 0.0 {
@@ -730,7 +906,14 @@ pub fn render_gantt_svg(project: &Project) -> String {
             let _ = writeln!(
                 svg,
                 "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{color}\" stroke=\"#ffffff\" stroke-width=\"1\"/>",
-                x0, cy - 7.0, x0 + 7.0, cy, x0, cy + 7.0, x0 - 7.0, cy
+                x0,
+                cy - 7.0,
+                x0 + 7.0,
+                cy,
+                x0,
+                cy + 7.0,
+                x0 - 7.0,
+                cy
             );
         } else {
             let bw = (t.duration_days * day_w).max(6.0);

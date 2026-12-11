@@ -13,7 +13,15 @@ pub const KAPPA: f64 = 0.552_284_749_830_793_6;
 /// Rectangle with 4 corner anchors, clockwise from the top-left.
 pub fn rectangle(r: Rect) -> PathData {
     let r = r.abs();
-    PathData::single(SubPath::polyline(&[Point::new(r.x0, r.y0), Point::new(r.x1, r.y0), Point::new(r.x1, r.y1), Point::new(r.x0, r.y1)], true))
+    PathData::single(SubPath::polyline(
+        &[
+            Point::new(r.x0, r.y0),
+            Point::new(r.x1, r.y0),
+            Point::new(r.x1, r.y1),
+            Point::new(r.x0, r.y1),
+        ],
+        true,
+    ))
 }
 
 /// Rounded rectangle (8 anchors). The radius is clamped to half the shorter side.
@@ -35,7 +43,11 @@ pub enum CornerKind {
 }
 
 impl CornerKind {
-    pub const ALL: [CornerKind; 3] = [CornerKind::Round, CornerKind::InvertedRound, CornerKind::Chamfer];
+    pub const ALL: [CornerKind; 3] = [
+        CornerKind::Round,
+        CornerKind::InvertedRound,
+        CornerKind::Chamfer,
+    ];
 
     /// The kind after this one (cycling through them).
     pub fn next(self) -> Self {
@@ -71,7 +83,12 @@ pub fn ellipse(r: Rect) -> PathData {
     let ry = r.height() / 2.0;
     let kx = rx * KAPPA;
     let ky = ry * KAPPA;
-    let s = |p: Point, hin: Vec2| Anchor { p, h_in: p + hin, h_out: p - hin, kind: AnchorKind::Smooth };
+    let s = |p: Point, hin: Vec2| Anchor {
+        p,
+        h_in: p + hin,
+        h_out: p - hin,
+        kind: AnchorKind::Smooth,
+    };
     let anchors = vec![
         s(Point::new(c.x - rx, c.y), Vec2::new(0.0, ky)),
         s(Point::new(c.x, c.y - ry), Vec2::new(-kx, 0.0)),
@@ -116,8 +133,17 @@ pub fn ellipse_pie(r: Rect, start: f64, end: f64) -> PathData {
         let (p, d) = (at(a), tangent(a) * k);
         let h_in = if i == 0 { p } else { p - d };
         let h_out = if i == pieces { p } else { p + d };
-        let kind = if i == 0 || i == pieces { AnchorKind::Corner } else { AnchorKind::Smooth };
-        anchors.push(Anchor { p, h_in, h_out, kind });
+        let kind = if i == 0 || i == pieces {
+            AnchorKind::Corner
+        } else {
+            AnchorKind::Smooth
+        };
+        anchors.push(Anchor {
+            p,
+            h_in,
+            h_out,
+            kind,
+        });
     }
     PathData::single(SubPath::new(anchors, true))
 }
@@ -166,8 +192,20 @@ pub fn arc(a: Point, b: Point, slope: f64, closed: bool) -> PathData {
     let corner = Point::new(b.x, a.y);
     let h1 = a + (corner - a) * k;
     let h2 = b + (corner - b) * k;
-    let mut anchors =
-        vec![Anchor { p: a, h_in: a, h_out: h1, kind: AnchorKind::Corner }, Anchor { p: b, h_in: h2, h_out: b, kind: AnchorKind::Corner }];
+    let mut anchors = vec![
+        Anchor {
+            p: a,
+            h_in: a,
+            h_out: h1,
+            kind: AnchorKind::Corner,
+        },
+        Anchor {
+            p: b,
+            h_in: h2,
+            h_out: b,
+            kind: AnchorKind::Corner,
+        },
+    ];
     if closed {
         let o = Point::new(a.x, b.y);
         anchors.push(Anchor::corner(o));
@@ -176,7 +214,13 @@ pub fn arc(a: Point, b: Point, slope: f64, closed: bool) -> PathData {
 }
 
 /// Archimedean-style spiral (decay-based, `segments` quarter turns).
-pub fn spiral(center: Point, radius: f64, decay_percent: f64, segments: u32, clockwise: bool) -> PathData {
+pub fn spiral(
+    center: Point,
+    radius: f64,
+    decay_percent: f64,
+    segments: u32,
+    clockwise: bool,
+) -> PathData {
     let decay = (decay_percent / 100.0).clamp(0.05, 0.9999);
     let dir = if clockwise { 1.0 } else { -1.0 };
     let mut anchors = Vec::new();
@@ -189,7 +233,12 @@ pub fn spiral(center: Point, radius: f64, decay_percent: f64, segments: u32, clo
         let r_next = r * decay;
         let h_in = p - t * (KAPPA * (r + r_prev) / 2.0);
         let h_out = p + t * (KAPPA * (r + r_next) / 2.0);
-        anchors.push(Anchor { p, h_in: if i == 0 { p } else { h_in }, h_out: if i == segments { p } else { h_out }, kind: AnchorKind::Smooth });
+        anchors.push(Anchor {
+            p,
+            h_in: if i == 0 { p } else { h_in },
+            h_out: if i == segments { p } else { h_out },
+            kind: AnchorKind::Smooth,
+        });
         r *= decay;
     }
     let mut sp = SubPath::new(anchors, false);
@@ -222,11 +271,20 @@ pub fn polar_grid(r: Rect, concentric: u32, radial: u32) -> Vec<PathData> {
     let mut out = Vec::new();
     for i in 1..=concentric + 1 {
         let f = i as f64 / (concentric + 1) as f64;
-        out.push(ellipse(Rect::from_center_size(c, (r.width() * f, r.height() * f))));
+        out.push(ellipse(Rect::from_center_size(
+            c,
+            (r.width() * f, r.height() * f),
+        )));
     }
     for i in 0..radial {
         let a = -PI / 2.0 + TAU * i as f64 / radial as f64;
-        out.push(line(c, Point::new(c.x + r.width() / 2.0 * a.cos(), c.y + r.height() / 2.0 * a.sin())));
+        out.push(line(
+            c,
+            Point::new(
+                c.x + r.width() / 2.0 * a.cos(),
+                c.y + r.height() / 2.0 * a.sin(),
+            ),
+        ));
     }
     out
 }
@@ -236,7 +294,9 @@ mod tests {
     use super::*;
 
     fn corner_sources(r: Rect, radii: [f64; 4]) -> Vec<usize> {
-        crate::corners::cut_corners(&rectangle(r), &radii, &[]).1.concat()
+        crate::corners::cut_corners(&rectangle(r), &radii, &[])
+            .1
+            .concat()
     }
 
     #[test]
@@ -247,12 +307,23 @@ mod tests {
         let q = ellipse_pie(r, 0.0, 90.0);
         let a: Vec<Point> = q.subpaths[0].anchors.iter().map(|a| a.p).collect();
         assert_eq!(a.len(), 3);
-        assert!(a[0].distance(Point::new(100.0, 50.0)) < 1e-9 && a[1].distance(Point::new(200.0, 50.0)) < 1e-9);
+        assert!(
+            a[0].distance(Point::new(100.0, 50.0)) < 1e-9
+                && a[1].distance(Point::new(200.0, 50.0)) < 1e-9
+        );
         assert!(a[2].distance(Point::new(100.0, 0.0)) < 1e-9);
-        assert_eq!(q.bounds().map(|b| (b.x0.round(), b.y0.round(), b.x1.round(), b.y1.round())), Some((100.0, 0.0, 200.0, 50.0)));
+        assert_eq!(
+            q.bounds()
+                .map(|b| (b.x0.round(), b.y0.round(), b.x1.round(), b.y1.round())),
+            Some((100.0, 0.0, 200.0, 50.0))
+        );
         let big = ellipse_pie(r, 90.0, 0.0);
         assert!(big.subpaths[0].anchors.len() <= 6 && big.subpaths[0].closed);
-        assert_eq!(big.bounds().map(|b| (b.x0.round(), b.y0.round(), b.x1.round(), b.y1.round())), Some((0.0, 0.0, 200.0, 100.0)));
+        assert_eq!(
+            big.bounds()
+                .map(|b| (b.x0.round(), b.y0.round(), b.x1.round(), b.y1.round())),
+            Some((0.0, 0.0, 200.0, 100.0))
+        );
     }
 
     #[test]
@@ -283,7 +354,10 @@ mod tests {
         let p = rounded_rectangle(Rect::new(0.0, 0.0, 20.0, 10.0), 100.0);
         assert_eq!(p.anchor_count(), 8);
         assert_eq!(p.bounds(), Some(Rect::new(0.0, 0.0, 20.0, 10.0)));
-        assert_eq!(rounded_rectangle(Rect::new(0.0, 0.0, 20.0, 10.0), 0.0).anchor_count(), 4);
+        assert_eq!(
+            rounded_rectangle(Rect::new(0.0, 0.0, 20.0, 10.0), 0.0).anchor_count(),
+            4
+        );
     }
 
     #[test]
@@ -292,7 +366,16 @@ mod tests {
         let radii = [0.0, 10.0, 0.0, 0.0];
         let p = rectangle_with_corners(r, radii, [CornerKind::Round; 4]);
         let pts: Vec<Point> = p.subpaths[0].anchors.iter().map(|a| a.p).collect();
-        assert_eq!(pts, [Point::new(0.0, 0.0), Point::new(90.0, 0.0), Point::new(100.0, 10.0), Point::new(100.0, 60.0), Point::new(0.0, 60.0)]);
+        assert_eq!(
+            pts,
+            [
+                Point::new(0.0, 0.0),
+                Point::new(90.0, 0.0),
+                Point::new(100.0, 10.0),
+                Point::new(100.0, 60.0),
+                Point::new(0.0, 60.0)
+            ]
+        );
         assert_eq!(corner_sources(r, radii), [0, 1, 1, 2, 3]);
         let quarter = PI * 25.0;
         assert!((p.subpaths[0].area() - (6000.0 - 100.0 + quarter)).abs() < 0.1);
@@ -300,7 +383,12 @@ mod tests {
         assert!((inverted.subpaths[0].area() - (6000.0 - quarter)).abs() < 0.1);
         let chamfer = rectangle_with_corners(r, radii, [CornerKind::Chamfer; 4]);
         assert!((chamfer.subpaths[0].area() - (6000.0 - 50.0)).abs() < 1e-9);
-        assert!(chamfer.subpaths[0].anchors.iter().all(|a| !a.has_in() && !a.has_out()));
+        assert!(
+            chamfer.subpaths[0]
+                .anchors
+                .iter()
+                .all(|a| !a.has_in() && !a.has_out())
+        );
     }
 
     #[test]
@@ -315,7 +403,11 @@ mod tests {
     fn star_alternates_radii() {
         let p = star(Point::ZERO, 10.0, 5.0, 5, 0.0);
         assert_eq!(p.anchor_count(), 10);
-        let d: Vec<f64> = p.subpaths[0].anchors.iter().map(|a| a.p.to_vec2().hypot()).collect();
+        let d: Vec<f64> = p.subpaths[0]
+            .anchors
+            .iter()
+            .map(|a| a.p.to_vec2().hypot())
+            .collect();
         assert!((d[0] - 10.0).abs() < 1e-9 && (d[1] - 5.0).abs() < 1e-9);
     }
 
@@ -334,13 +426,19 @@ mod tests {
 
     #[test]
     fn grids() {
-        assert_eq!(rectangular_grid(Rect::new(0.0, 0.0, 10.0, 10.0), 5, 5, true).len(), 11);
+        assert_eq!(
+            rectangular_grid(Rect::new(0.0, 0.0, 10.0, 10.0), 5, 5, true).len(),
+            11
+        );
         assert_eq!(polar_grid(Rect::new(0.0, 0.0, 10.0, 10.0), 5, 5).len(), 11);
     }
 
     #[test]
     fn arc_open_and_closed() {
-        assert_eq!(arc(Point::ZERO, Point::new(10.0, 10.0), 0.0, false).anchor_count(), 2);
+        assert_eq!(
+            arc(Point::ZERO, Point::new(10.0, 10.0), 0.0, false).anchor_count(),
+            2
+        );
         assert!(arc(Point::ZERO, Point::new(10.0, 10.0), 0.0, true).subpaths[0].closed);
     }
 }

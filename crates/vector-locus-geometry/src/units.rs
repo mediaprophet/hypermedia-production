@@ -78,9 +78,14 @@ impl Unit {
     /// The rulers' label step at `zoom` (screen pixels per point), in this unit.
     pub fn ruler_step(self, zoom: f64) -> f64 {
         const STEPS: [f64; 19] = [
-            0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0,
+            0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 200.0, 500.0,
+            1000.0, 2000.0, 5000.0, 10000.0,
         ];
-        STEPS.iter().copied().find(|s| s * self.points() * zoom >= 50.0).unwrap_or(10000.0)
+        STEPS
+            .iter()
+            .copied()
+            .find(|s| s * self.points() * zoom >= 50.0)
+            .unwrap_or(10000.0)
     }
 
     /// Snap `v` (points) to the nearest ruler tick at `zoom`.
@@ -107,7 +112,11 @@ impl Unit {
 
     /// Format without suffix.
     pub fn number(self, pt: f64) -> String {
-        let decimals = if matches!(self, Unit::Points | Unit::Pixels | Unit::Picas) { 3 } else { 4 };
+        let decimals = if matches!(self, Unit::Points | Unit::Pixels | Unit::Picas) {
+            3
+        } else {
+            4
+        };
         let s = format!("{:.*}", decimals, self.from_pt(pt));
         let s = s.trim_end_matches('0').trim_end_matches('.');
         if s == "-0" { "0".into() } else { s.into() }
@@ -136,9 +145,21 @@ impl Unit {
 
     /// Find a unit by label, suffix, or key.
     pub fn named(name: &str) -> Option<Unit> {
-        let letters = |s: &'static str| s.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase());
-        let given = || name.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase());
-        Unit::ALL.into_iter().find(|u| letters(u.label()).eq(given()) || u.suffix().chars().eq(given()) || letters(u.key()).eq(given()))
+        let letters = |s: &'static str| {
+            s.chars()
+                .filter(char::is_ascii_alphanumeric)
+                .map(|c| c.to_ascii_lowercase())
+        };
+        let given = || {
+            name.chars()
+                .filter(char::is_ascii_alphanumeric)
+                .map(|c| c.to_ascii_lowercase())
+        };
+        Unit::ALL.into_iter().find(|u| {
+            letters(u.label()).eq(given())
+                || u.suffix().chars().eq(given())
+                || letters(u.key()).eq(given())
+        })
     }
 
     pub fn readout(self, pt: f64) -> String {
@@ -164,7 +185,13 @@ fn parse_measure(s: &str, default: Unit) -> Option<f64> {
                 '+' => lv + rv,
                 '-' => lv - rv,
                 '*' => lv * (rv / default.points()),
-                '/' => if rv.abs() > 1e-12 { lv / (rv / default.points()) } else { return None },
+                '/' => {
+                    if rv.abs() > 1e-12 {
+                        lv / (rv / default.points())
+                    } else {
+                        return None;
+                    }
+                }
                 _ => return None,
             };
             return Some(res);
@@ -172,7 +199,9 @@ fn parse_measure(s: &str, default: Unit) -> Option<f64> {
     }
 
     // Check for unit suffix in the token
-    let num_end = s.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-' || c == '+')).unwrap_or(s.len());
+    let num_end = s
+        .find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-' || c == '+'))
+        .unwrap_or(s.len());
     let (num_str, suffix_str) = (&s[..num_end], s[num_end..].trim());
     let val: f64 = num_str.parse().ok()?;
 

@@ -155,7 +155,11 @@ impl ModelInfo {
         }
     }
 
-    pub fn resolve(current: Option<&str>, options: &[String], default: Option<&String>) -> Option<String> {
+    pub fn resolve(
+        current: Option<&str>,
+        options: &[String],
+        default: Option<&String>,
+    ) -> Option<String> {
         match current {
             Some(c) if options.iter().any(|o| o == c) => Some(c.to_owned()),
             _ => default
@@ -342,7 +346,9 @@ pub fn default_prompt_max(id: &str) -> Option<usize> {
 pub fn description(id: &str) -> &'static str {
     match id {
         "grok_image" | "grok_imagine_image" => "Fast generation",
-        "midjourney" | "midjourney_7" | "midjourney_7_niji" | "midjourney_8" => "Stunning style and quality",
+        "midjourney" | "midjourney_7" | "midjourney_7_niji" | "midjourney_8" => {
+            "Stunning style and quality"
+        }
         "flux_pro_1p1_ultra" => "Higher quality model",
         "flux_pro_1p1" => "High quality model",
         "flux_1_dev" => "Fast, but lower quality",
@@ -369,12 +375,18 @@ pub fn description(id: &str) -> &'static str {
 
 pub fn expected_secs(id: &str, kind: MediaKind) -> f32 {
     match id {
-        "grok_image" | "grok_imagine_image" | "flux_pro_1p1" | "flux_1_dev" | "flux_1_schnell" => 10.0,
+        "grok_image" | "grok_imagine_image" | "flux_pro_1p1" | "flux_1_dev" | "flux_1_schnell" => {
+            10.0
+        }
         "grok_video" | "grok_imagine_video" => 50.0,
         "nano_banana" | "nano_banana_2" | "nano_banana_pro" => 25.0,
         "flux_pro_1p1_ultra" => 35.0,
         "midjourney" | "midjourney_7" | "midjourney_7_niji" | "midjourney_8" => 45.0,
-        "gpt_image_1" | "gpt_image_1p5" | "gpt_image_2p5_flare" | "seedream_4" | "seedream_4p5"
+        "gpt_image_1"
+        | "gpt_image_1p5"
+        | "gpt_image_2p5_flare"
+        | "seedream_4"
+        | "seedream_4p5"
         | "seedream_5_lite" => 60.0,
         "gpt_image_2" | "gpt_image_2p5_sunburst" => 120.0,
         _ if kind == MediaKind::Video => 900.0,

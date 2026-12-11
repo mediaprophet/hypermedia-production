@@ -208,11 +208,7 @@ pub struct VlcSet {
     pub dc_code: Vec<(u16, u8)>,
 }
 
-fn build_set(
-    amp: &[(u16, u8, u8, u8, u8)],
-    run: &[(u16, u8, u8); 62],
-    dc: &[(u16, u8)],
-) -> VlcSet {
+fn build_set(amp: &[(u16, u8, u8, u8, u8)], run: &[(u16, u8, u8); 62], dc: &[(u16, u8)]) -> VlcSet {
     let ac: Vec<(u32, u32, u32)> = amp
         .iter()
         .map(|&(c, l, a, fr, fi)| {

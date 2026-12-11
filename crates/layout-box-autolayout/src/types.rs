@@ -33,7 +33,10 @@ pub enum MainAlign {
 
 impl MainAlign {
     pub fn is_auto_gap(self) -> bool {
-        matches!(self, MainAlign::SpaceBetween | MainAlign::SpaceAround | MainAlign::SpaceEvenly)
+        matches!(
+            self,
+            MainAlign::SpaceBetween | MainAlign::SpaceAround | MainAlign::SpaceEvenly
+        )
     }
 }
 
@@ -108,7 +111,12 @@ pub struct Rect {
 
 impl Rect {
     pub const fn new(x: f64, y: f64, width: f64, height: f64) -> Self {
-        Rect { x, y, width, height }
+        Rect {
+            x,
+            y,
+            width,
+            height,
+        }
     }
     pub fn right(self) -> f64 {
         self.x + self.width
@@ -128,13 +136,28 @@ pub struct Padding {
 
 impl Padding {
     pub const fn new(top: f64, right: f64, bottom: f64, left: f64) -> Self {
-        Padding { top, right, bottom, left }
+        Padding {
+            top,
+            right,
+            bottom,
+            left,
+        }
     }
     pub const fn uniform(p: f64) -> Self {
-        Padding { top: p, right: p, bottom: p, left: p }
+        Padding {
+            top: p,
+            right: p,
+            bottom: p,
+            left: p,
+        }
     }
     pub const fn symmetric(v: f64, h: f64) -> Self {
-        Padding { top: v, right: h, bottom: v, left: h }
+        Padding {
+            top: v,
+            right: h,
+            bottom: v,
+            left: h,
+        }
     }
     pub fn horizontal(self) -> f64 {
         self.left + self.right

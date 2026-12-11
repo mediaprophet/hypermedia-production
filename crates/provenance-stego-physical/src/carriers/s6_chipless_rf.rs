@@ -10,10 +10,10 @@
 
 use super::math::{abs_f32, powf_f32, sqrt_f32};
 use super::{
-    check_femc_stress, decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit,
-    validate_carrier_material, CarrierError, CarrierModality, MaterialOpticalProfile,
+    CarrierError, CarrierModality, MaterialOpticalProfile, check_femc_stress,
+    decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit, validate_carrier_material,
 };
-use crate::{CreationTreeAnchor, CODEWORD_BYTES};
+use crate::{CODEWORD_BYTES, CreationTreeAnchor};
 
 /// Numeric carrier identifier for `S6` chipless RF dielectric cavity notches.
 pub const S6_CARRIER_ID: u8 = CarrierModality::S6ChiplessRf.id();
@@ -405,14 +405,16 @@ mod tests {
 
         let mut high_stress = stresses;
         high_stress[255] = 250;
-        assert!(encode_chipless_rf(
-            SAMPLE_ANCHOR,
-            &MaterialOpticalProfile::CARBON_BLACK_RF_FFF,
-            &cfg,
-            &high_stress,
-            &protected,
-        )
-        .is_err());
+        assert!(
+            encode_chipless_rf(
+                SAMPLE_ANCHOR,
+                &MaterialOpticalProfile::CARBON_BLACK_RF_FFF,
+                &cfg,
+                &high_stress,
+                &protected,
+            )
+            .is_err()
+        );
 
         let mut prot = protected;
         prot[3] = true;

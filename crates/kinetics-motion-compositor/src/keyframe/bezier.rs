@@ -56,7 +56,13 @@ pub fn solve_u(x0: f64, x1: f64, x2: f64, x3: f64, x: f64) -> f64 {
 }
 
 /// Compute temporal progress in [0, 1] for a segment given normalized speeds and influences.
-pub fn ease_progress(out_speed_n: f64, out_inf: f64, in_speed_n: f64, in_inf: f64, progress: f64) -> f64 {
+pub fn ease_progress(
+    out_speed_n: f64,
+    out_inf: f64,
+    in_speed_n: f64,
+    in_inf: f64,
+    progress: f64,
+) -> f64 {
     if progress <= 0.0 {
         return 0.0;
     }

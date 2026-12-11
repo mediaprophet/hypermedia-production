@@ -38,9 +38,13 @@ pub fn demux_matroska(data: &[u8]) -> Result<MatroskaDemuxer, String> {
 
     let mut pos = 0;
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
 
         let data_len = match size {
@@ -68,13 +72,19 @@ pub fn demux_matroska(data: &[u8]) -> Result<MatroskaDemuxer, String> {
 fn parse_ebml_header(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String> {
     let mut pos = 0;
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
         let Size::Known(len) = size else { break };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         if id == DOC_TYPE {
@@ -88,13 +98,19 @@ fn parse_ebml_header(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), Str
 fn parse_segment(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String> {
     let mut pos = 0;
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
         let Size::Known(len) = size else { break };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         match id {
@@ -111,18 +127,26 @@ fn parse_segment(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String>
 fn parse_info(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String> {
     let mut pos = 0;
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
         let Size::Known(len) = size else { break };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         if id == TIMESTAMP_SCALE {
             let mut v = 0u64;
-            for &b in body { v = (v << 8) | b as u64; }
+            for &b in body {
+                v = (v << 8) | b as u64;
+            }
             demux.timestamp_scale = v;
         }
         pos += len;
@@ -133,13 +157,19 @@ fn parse_info(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String> {
 fn parse_tracks(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String> {
     let mut pos = 0;
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
         let Size::Known(len) = size else { break };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         if id == TRACK_ENTRY {
@@ -170,23 +200,31 @@ fn parse_track_entry(data: &[u8]) -> Option<MatroskaTrack> {
         pos += size_len;
         let Size::Known(len) = size else { return None };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         match id {
             TRACK_NUMBER => {
                 let mut v = 0u64;
-                for &b in body { v = (v << 8) | b as u64; }
+                for &b in body {
+                    v = (v << 8) | b as u64;
+                }
                 number = v;
             }
             TRACK_UID => {
                 let mut v = 0u64;
-                for &b in body { v = (v << 8) | b as u64; }
+                for &b in body {
+                    v = (v << 8) | b as u64;
+                }
                 uid = v;
             }
             TRACK_TYPE => {
                 let mut v = 0u64;
-                for &b in body { v = (v << 8) | b as u64; }
+                for &b in body {
+                    v = (v << 8) | b as u64;
+                }
                 track_type = v;
             }
             CODEC_ID => {
@@ -202,16 +240,22 @@ fn parse_track_entry(data: &[u8]) -> Option<MatroskaTrack> {
                     vpos += vsz_len;
                     let Size::Known(v_len) = vsz else { break };
                     let v_len = v_len as usize;
-                    if vpos + v_len > body.len() { break; }
+                    if vpos + v_len > body.len() {
+                        break;
+                    }
                     let v_data = &body[vpos..vpos + v_len];
 
                     if vid == PIXEL_WIDTH {
                         let mut w = 0u32;
-                        for &b in v_data { w = (w << 8) | b as u32; }
+                        for &b in v_data {
+                            w = (w << 8) | b as u32;
+                        }
                         width = Some(w);
                     } else if vid == PIXEL_HEIGHT {
                         let mut h = 0u32;
-                        for &b in v_data { h = (h << 8) | b as u32; }
+                        for &b in v_data {
+                            h = (h << 8) | b as u32;
+                        }
                         height = Some(h);
                     }
                     vpos += v_len;
@@ -226,15 +270,20 @@ fn parse_track_entry(data: &[u8]) -> Option<MatroskaTrack> {
                     apos += asz_len;
                     let Size::Known(a_len) = asz else { break };
                     let a_len = a_len as usize;
-                    if apos + a_len > body.len() { break; }
+                    if apos + a_len > body.len() {
+                        break;
+                    }
                     let a_data = &body[apos..apos + a_len];
 
                     if aid == CHANNELS {
                         let mut c = 0u32;
-                        for &b in a_data { c = (c << 8) | b as u32; }
+                        for &b in a_data {
+                            c = (c << 8) | b as u32;
+                        }
                         channels = Some(c);
                     } else if aid == SAMPLING_FREQUENCY && a_data.len() >= 4 {
-                        let rate = f32::from_be_bytes([a_data[0], a_data[1], a_data[2], a_data[3]]) as f64;
+                        let rate =
+                            f32::from_be_bytes([a_data[0], a_data[1], a_data[2], a_data[3]]) as f64;
                         sample_rate = Some(rate);
                     }
                     apos += a_len;
@@ -262,18 +311,26 @@ fn parse_cluster(data: &[u8], demux: &mut MatroskaDemuxer) -> Result<(), String>
     let mut pos = 0;
 
     while pos < data.len() {
-        let Some((id, id_len)) = read_id(&data[pos..]) else { break };
+        let Some((id, id_len)) = read_id(&data[pos..]) else {
+            break;
+        };
         pos += id_len;
-        let Some((size, size_len)) = read_size(&data[pos..]) else { break };
+        let Some((size, size_len)) = read_size(&data[pos..]) else {
+            break;
+        };
         pos += size_len;
         let Size::Known(len) = size else { break };
         let len = len as usize;
-        if pos + len > data.len() { break; }
+        if pos + len > data.len() {
+            break;
+        }
         let body = &data[pos..pos + len];
 
         if id == TIMESTAMP {
             let mut t = 0u64;
-            for &b in body { t = (t << 8) | b as u64; }
+            for &b in body {
+                t = (t << 8) | b as u64;
+            }
             cluster_time = t as i64;
         } else if id == SIMPLE_BLOCK && body.len() >= 4 {
             let (track_num, v_len, _) = read_vint(body).ok_or("Invalid block track number")?;

@@ -59,7 +59,11 @@ impl Raster {
             width as usize * height as usize * 4,
             "rgba length must be width * height * 4"
         );
-        Self { width, height, rgba }
+        Self {
+            width,
+            height,
+            rgba,
+        }
     }
 
     pub fn from_fn(width: u32, height: u32, f: impl Fn(u32, u32) -> [u8; 4]) -> Self {
@@ -69,7 +73,11 @@ impl Raster {
                 rgba.extend_from_slice(&f(x, y));
             }
         }
-        Self { width, height, rgba }
+        Self {
+            width,
+            height,
+            rgba,
+        }
     }
 
     pub fn pixel(&self, x: u32, y: u32) -> [u8; 4] {

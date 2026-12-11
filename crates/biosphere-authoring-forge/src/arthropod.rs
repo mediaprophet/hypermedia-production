@@ -149,11 +149,19 @@ pub fn evaluate_arthropod_gait_zero_heap(
 
         let offset = match body_plan {
             ArthropodBodyPlan::Hexapod6Leg => {
-                let group = if is_left { segment_idx % 2 } else { (segment_idx + 1) % 2 };
+                let group = if is_left {
+                    segment_idx % 2
+                } else {
+                    (segment_idx + 1) % 2
+                };
                 group as f32 * phase_step
             }
             ArthropodBodyPlan::Arachnid8Leg => {
-                let tetrapod = if is_left { segment_idx % 2 } else { (segment_idx + 1) % 2 };
+                let tetrapod = if is_left {
+                    segment_idx % 2
+                } else {
+                    (segment_idx + 1) % 2
+                };
                 tetrapod as f32 * 0.5 + (segment_idx as f32 * 0.125)
             }
             ArthropodBodyPlan::MyriapodSegmented => (segment_idx as f32 * phase_step) % 1.0,
@@ -299,9 +307,10 @@ impl CuticleOpticalProfile {
         let n_len = (normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2])
             .sqrt()
             .max(1e-6);
-        let v_len = (view_dir[0] * view_dir[0] + view_dir[1] * view_dir[1] + view_dir[2] * view_dir[2])
-            .sqrt()
-            .max(1e-6);
+        let v_len =
+            (view_dir[0] * view_dir[0] + view_dir[1] * view_dir[1] + view_dir[2] * view_dir[2])
+                .sqrt()
+                .max(1e-6);
         let nx = normal[0] / n_len;
         let ny = normal[1] / n_len;
         let nz = normal[2] / n_len;

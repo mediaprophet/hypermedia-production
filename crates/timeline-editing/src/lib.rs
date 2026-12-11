@@ -9,7 +9,7 @@
 mod timebase;
 mod transition;
 
-pub use timebase::{FrameRate, Tick, TimeRange, TICKS_PER_SECOND};
+pub use timebase::{FrameRate, TICKS_PER_SECOND, Tick, TimeRange};
 pub use transition::{
     ClipSpan, TimelineBounds, TransitionAlignment, TransitionContext, TransitionEdge,
     TransitionEditError, TransitionSpan, ValidatedTransitionSpan, drag_transition_span,

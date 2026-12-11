@@ -1,9 +1,9 @@
 //! Sink blocks: Scope, ToWorkspace, and Trace logging.
 
+use crate::SimError;
 use crate::block::{Block, Params};
 use crate::blocks::params;
-use crate::signal::{in_real, PortReq, SigMeta, SigVal};
-use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal, in_real};
 use std::any::Any;
 
 #[derive(Debug, Clone, Default)]
@@ -48,7 +48,13 @@ impl Block for Scope {
     fn resolve_out(&mut self, _p: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Err(SimError::Msg("scope has no output ports".into()))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], _y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        _y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         Ok(())
     }
     fn log(&mut self, t: f64, u: &[&SigVal]) -> Result<(), SimError> {
@@ -95,7 +101,13 @@ impl Block for ToWorkspace {
     fn resolve_out(&mut self, _p: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Err(SimError::Msg("to_workspace has no output ports".into()))
     }
-    fn outputs(&mut self, _t: f64, _x: &[f64], _u: &[&SigVal], _y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        _u: &[&SigVal],
+        _y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         Ok(())
     }
     fn log(&mut self, t: f64, u: &[&SigVal]) -> Result<(), SimError> {

@@ -5,7 +5,7 @@
 use kurbo::Point;
 use vector_locus_geometry::PathData;
 
-use crate::pathops::boolean::{boolean, BoolOp};
+use crate::pathops::boolean::{BoolOp, boolean};
 use crate::pathops::pathfinder::Region;
 
 /// Find an interior point inside a closed simple polygon.
@@ -44,11 +44,17 @@ pub fn shape_builder(paths: &[PathData]) -> Vec<Region> {
                     let mut sources = vec![i, j];
                     sources.sort_unstable();
                     sources.dedup();
-                    out.push(Region { path: inter, sources });
+                    out.push(Region {
+                        path: inter,
+                        sources,
+                    });
                 }
             }
         }
-        out.push(Region { path: curr, sources: vec![i] });
+        out.push(Region {
+            path: curr,
+            sources: vec![i],
+        });
     }
     out
 }

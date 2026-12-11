@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use naga::{
+use prism::{
     Function, Module, TypeInner,
     back::wgsl,
     front::wgsl as wgsl_front,
@@ -159,7 +159,7 @@ fn rename_function(function: &mut Function, names: &mut NameAllocator) {
     }
 }
 
-/// Replaces an optional Naga IR declaration name with the next short name, leaving unnamed
+/// Replaces an optional Prism IR declaration name with the next short name, leaving unnamed
 /// declarations (`None`) unchanged.
 ///
 /// For example, `Some("width")` may become `Some("A")`.
@@ -169,13 +169,13 @@ fn rename_optional(name: &mut Option<String>, names: &mut NameAllocator) {
     }
 }
 
-/// Validates the renamed module and produces the metadata required by Naga's writer.
+/// Validates the renamed module and produces the metadata required by Prism's writer.
 ///
 /// This does not change the module; invalid bindings, types, or entry points fail the build.
-fn validate(module: &Module) -> naga::valid::ModuleInfo {
+fn validate(module: &Module) -> prism::valid::ModuleInfo {
     Validator::new(ValidationFlags::all(), Capabilities::default())
-        .subgroup_stages(naga::valid::ShaderStages::all())
-        .subgroup_operations(naga::valid::SubgroupOperationSet::all())
+        .subgroup_stages(prism::valid::ShaderStages::all())
+        .subgroup_operations(prism::valid::SubgroupOperationSet::all())
         .validate(module)
         .expect("renamed WGSL should validate")
 }

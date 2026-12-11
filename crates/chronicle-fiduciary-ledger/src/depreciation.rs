@@ -4,7 +4,7 @@
 //! Supports Straight Line, 100%, 150%, and 200% (Double) Declining Balance methods,
 //! with residual salvage value protection.
 
-use crate::money::{div_round, Cents};
+use crate::money::{Cents, div_round};
 use serde::{Deserialize, Serialize};
 
 /// Fixed asset depreciation calculation method.
@@ -66,20 +66,16 @@ pub fn month_depreciation(
         return 0;
     }
     let amt = match method {
-        DepreciationMethod::StraightLine => {
-            div_round(
-                (cost - residual) as i128 * rate_bp as i128 * fraction_bp as i128,
-                10_000 * 12 * 10_000,
-            ) as Cents
-        }
+        DepreciationMethod::StraightLine => div_round(
+            (cost - residual) as i128 * rate_bp as i128 * fraction_bp as i128,
+            10_000 * 12 * 10_000,
+        ) as Cents,
         DepreciationMethod::Diminishing100
         | DepreciationMethod::Diminishing150
-        | DepreciationMethod::Diminishing200 => {
-            div_round(
-                (cost - accumulated) as i128 * rate_bp as i128 * fraction_bp as i128,
-                10_000 * 12 * 10_000,
-            ) as Cents
-        }
+        | DepreciationMethod::Diminishing200 => div_round(
+            (cost - accumulated) as i128 * rate_bp as i128 * fraction_bp as i128,
+            10_000 * 12 * 10_000,
+        ) as Cents,
         DepreciationMethod::Full => depreciable,
         DepreciationMethod::None => 0,
     };

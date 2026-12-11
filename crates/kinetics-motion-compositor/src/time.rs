@@ -4,7 +4,9 @@ use serde::{Deserialize, Serialize};
 
 pub const TICKS_PER_SECOND: i64 = 254_016_000_000;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub struct Tick(pub i64);
 
 impl Tick {

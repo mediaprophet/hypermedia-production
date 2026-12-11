@@ -90,11 +90,21 @@ pub fn warp_point(style: WarpStyle, b: f64, dh: f64, dv: f64, x: f64, y: f64) ->
         Rise => (x, y - b * ((x + 1.0) / 2.0).powi(2) * 2.0 + b),
         Fisheye => {
             let r2 = x * x + y * y;
-            let s = if r2 < 1.0 { 1.0 + 0.5 * b * (1.0 - r2) } else { 1.0 };
+            let s = if r2 < 1.0 {
+                1.0 + 0.5 * b * (1.0 - r2)
+            } else {
+                1.0
+            };
             (x * s, y * s)
         }
-        Inflate => (x * (1.0 + 0.5 * b * (1.0 - y * y)), y * (1.0 + 0.5 * b * par)),
-        Squeeze => (x * (1.0 - 0.5 * b * (1.0 - y * y)), y * (1.0 + 0.3 * b * par)),
+        Inflate => (
+            x * (1.0 + 0.5 * b * (1.0 - y * y)),
+            y * (1.0 + 0.5 * b * par),
+        ),
+        Squeeze => (
+            x * (1.0 - 0.5 * b * (1.0 - y * y)),
+            y * (1.0 + 0.3 * b * par),
+        ),
         Twist => {
             let r = (x * x + y * y).sqrt();
             let a = -b * PI * 0.5 * (1.0 - r / std::f64::consts::SQRT_2).max(0.0);

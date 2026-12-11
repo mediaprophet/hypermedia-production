@@ -14,24 +14,40 @@ const MAX_HEADER_BOX: u64 = 1 << 30;
 /// Per-call admission bounds. The default preserves the existing demuxer's
 /// profile; callers handling untrusted small assets should provide tighter
 /// limits before any header or sample-table allocation.
-#[derive(Clone,Copy,Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct DemuxLimits {
-    pub max_input_bytes:u64,
-    pub max_header_bytes:u64,
-    pub max_tracks:usize,
-    pub max_fragments:usize,
-    pub max_table_entries:usize,
-    pub max_samples_per_track:usize,
+    pub max_input_bytes: u64,
+    pub max_header_bytes: u64,
+    pub max_tracks: usize,
+    pub max_fragments: usize,
+    pub max_table_entries: usize,
+    pub max_samples_per_track: usize,
     /// Refuse audio composition tables when decode-order presentation is required.
-    pub reject_audio_composition_offsets:bool,
+    pub reject_audio_composition_offsets: bool,
     /// Admit only sample descriptions referencing one local, self-contained data entry.
-    pub require_self_contained_data:bool,
+    pub require_self_contained_data: bool,
 }
 impl Default for DemuxLimits {
-    fn default()->Self {Self {max_input_bytes:u64::MAX,max_header_bytes:MAX_HEADER_BOX,
-        max_tracks:usize::MAX,max_fragments:usize::MAX,max_table_entries:usize::MAX,max_samples_per_track:MAX_SAMPLES,reject_audio_composition_offsets:false,require_self_contained_data:false}}
+    fn default() -> Self {
+        Self {
+            max_input_bytes: u64::MAX,
+            max_header_bytes: MAX_HEADER_BOX,
+            max_tracks: usize::MAX,
+            max_fragments: usize::MAX,
+            max_table_entries: usize::MAX,
+            max_samples_per_track: MAX_SAMPLES,
+            reject_audio_composition_offsets: false,
+            require_self_contained_data: false,
+        }
+    }
 }
-fn bounded_count(n:usize,max:usize)->Result<usize>{if n>max {Err(Error::TooLarge("demux table entry count"))}else{Ok(n)}}
+fn bounded_count(n: usize, max: usize) -> Result<usize> {
+    if n > max {
+        Err(Error::TooLarge("demux table entry count"))
+    } else {
+        Ok(n)
+    }
+}
 
 /// One sample (access unit) of a track, in the track's media timescale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -152,7 +168,9 @@ impl Track {
     }
     /// Presentation (edit-adjusted) pts of sample `i`.
     pub fn presentation_pts(&self, i: usize) -> Option<i64> {
-        self.samples.get(i).map(|s| s.pts.saturating_add(self.edit_offset))
+        self.samples
+            .get(i)
+            .map(|s| s.pts.saturating_add(self.edit_offset))
     }
     /// Index of the sample being presented at raw media time `pts` (the last sample, in
     /// presentation order, whose pts is ≤ `pts`; the first sample if `pts` precedes all).
@@ -160,7 +178,9 @@ impl Track {
         if self.pts_order.is_empty() {
             return None;
         }
-        let k = self.pts_order.partition_point(|&i| self.samples[i as usize].pts <= pts);
+        let k = self
+            .pts_order
+            .partition_point(|&i| self.samples[i as usize].pts <= pts);
         Some(self.pts_order[k.saturating_sub(1)] as usize)
     }
     /// Like [`sample_at_pts`](Self::sample_at_pts) but for edit-adjusted presentation time.
@@ -170,7 +190,11 @@ impl Track {
     /// The closest sync sample at or before `index` (decode order); 0 if there is none.
     pub fn sync_sample_before(&self, index: usize) -> usize {
         let k = self.sync_index.partition_point(|&i| i as usize <= index);
-        if k == 0 { 0 } else { self.sync_index[k - 1] as usize }
+        if k == 0 {
+            0
+        } else {
+            self.sync_index[k - 1] as usize
+        }
     }
     /// Indices of all sync samples.
     pub fn sync_samples(&self) -> &[u32] {
@@ -178,7 +202,13 @@ impl Track {
     }
 
     fn finish_indexes(&mut self) {
-        self.sync_index = self.samples.iter().enumerate().filter(|(_, s)| s.is_sync).map(|(i, _)| i as u32).collect();
+        self.sync_index = self
+            .samples
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.is_sync)
+            .map(|(i, _)| i as u32)
+            .collect();
         let mut order: Vec<u32> = (0..self.samples.len() as u32).collect();
         order.sort_by_key(|&i| (self.samples[i as usize].pts, i));
         self.pts_order = order;
@@ -193,11 +223,16 @@ pub struct Metadata {
 
 impl Metadata {
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.entries.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+        self.entries
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.as_str())
     }
     /// Title from `©nam` or the `com.apple.quicktime.title` key.
     pub fn title(&self) -> Option<&str> {
-        self.get("©nam").or_else(|| self.get("com.apple.quicktime.title")).or_else(|| self.get("title"))
+        self.get("©nam")
+            .or_else(|| self.get("com.apple.quicktime.title"))
+            .or_else(|| self.get("title"))
     }
 }
 
@@ -225,7 +260,12 @@ pub struct Mp4File {
 
 impl Mp4File {
     /// Read the bytes of sample `index` of track `track` (index into [`tracks`](Self::tracks)).
-    pub fn read_sample<S: ByteSource + ?Sized>(&self, src: &S, track: usize, index: usize) -> Result<Vec<u8>> {
+    pub fn read_sample<S: ByteSource + ?Sized>(
+        &self,
+        src: &S,
+        track: usize,
+        index: usize,
+    ) -> Result<Vec<u8>> {
         let t = self.tracks.get(track).ok_or(Error::NoSuchTrack(track))?;
         let s = t.samples.get(index).ok_or(Error::NoSuchSample(index))?;
         read_range(src, s.offset, s.size as u64)
@@ -254,12 +294,14 @@ fn read_range<S: ByteSource + ?Sized>(src: &S, offset: u64, size: u64) -> Result
 
 /// Parse an MP4/MOV file. Only box headers, `ftyp`, `moov` and `moof` boxes are read.
 pub fn open<S: ByteSource>(src: S) -> Result<Mp4File> {
-    open_with_limits(src,DemuxLimits::default())
+    open_with_limits(src, DemuxLimits::default())
 }
 
-pub fn open_with_limits<S: ByteSource>(src:S,limits:DemuxLimits)->Result<Mp4File>{
+pub fn open_with_limits<S: ByteSource>(src: S, limits: DemuxLimits) -> Result<Mp4File> {
     let len = src.len();
-    if len>limits.max_input_bytes {return Err(Error::TooLarge("input"));}
+    if len > limits.max_input_bytes {
+        return Err(Error::TooLarge("input"));
+    }
     let mut offset = 0u64;
     let mut ftyp: Option<Vec<u8>> = None;
     let mut moov: Option<(u64, Vec<u8>)> = None;
@@ -279,9 +321,24 @@ pub fn open_with_limits<S: ByteSource>(src:S,limits:DemuxLimits)->Result<Mp4File
             read_range(&src, offset + h.header_len, body_len)
         };
         match &h.kind.0 {
-            b"ftyp" if ftyp.is_none() => ftyp = Some(read_body((1 << 16).min(limits.max_header_bytes))?),
-            b"moov" if moov.is_none() => moov = Some((offset, read_body(MAX_HEADER_BOX.min(limits.max_header_bytes))?)),
-            b"moof" => {if moofs.len()>=limits.max_fragments{return Err(Error::TooLarge("fragment count"));}moofs.push((offset, read_body(MAX_HEADER_BOX.min(limits.max_header_bytes))?));},
+            b"ftyp" if ftyp.is_none() => {
+                ftyp = Some(read_body((1 << 16).min(limits.max_header_bytes))?)
+            }
+            b"moov" if moov.is_none() => {
+                moov = Some((
+                    offset,
+                    read_body(MAX_HEADER_BOX.min(limits.max_header_bytes))?,
+                ))
+            }
+            b"moof" => {
+                if moofs.len() >= limits.max_fragments {
+                    return Err(Error::TooLarge("fragment count"));
+                }
+                moofs.push((
+                    offset,
+                    read_body(MAX_HEADER_BOX.min(limits.max_header_bytes))?,
+                ));
+            }
             _ => {}
         }
         if h.size.is_none() {
@@ -307,7 +364,7 @@ pub fn open_with_limits<S: ByteSource>(src:S,limits:DemuxLimits)->Result<Mp4File
         let mut c = Cur::new(f, "ftyp");
         file.major_brand = c.fourcc()?;
         file.minor_version = c.u32().unwrap_or(0);
-        bounded_count(c.remaining()/4,limits.max_table_entries)?;
+        bounded_count(c.remaining() / 4, limits.max_table_entries)?;
         while c.remaining() >= 4 {
             file.compatible_brands.push(c.fourcc()?);
         }
@@ -332,16 +389,31 @@ pub fn open_with_limits<S: ByteSource>(src:S,limits:DemuxLimits)->Result<Mp4File
                     file.duration = c.u32()? as u64;
                 }
             }
-            b"trak" => {if trak_payloads.len()>=limits.max_tracks{return Err(Error::TooLarge("track count"));}trak_payloads.push(b.payload);},
+            b"trak" => {
+                if trak_payloads.len() >= limits.max_tracks {
+                    return Err(Error::TooLarge("track count"));
+                }
+                trak_payloads.push(b.payload);
+            }
             b"mvex" => {
-                if limits.max_fragments==0 {return Err(Error::TooLarge("fragmented media not admitted"));}
+                if limits.max_fragments == 0 {
+                    return Err(Error::TooLarge("fragmented media not admitted"));
+                }
                 file.fragmented = true;
                 for m in boxes(b.payload).map_while(|b| b.ok()) {
                     if m.kind == b"trex" {
                         let mut c = Cur::new(m.payload, "trex");
                         c.full_header()?;
                         let id = c.u32()?;
-                        trex.insert(id, Trex { description_index: c.u32()?, duration: c.u32()?, size: c.u32()?, flags: c.u32()? });
+                        trex.insert(
+                            id,
+                            Trex {
+                                description_index: c.u32()?,
+                                duration: c.u32()?,
+                                size: c.u32()?,
+                                flags: c.u32()?,
+                            },
+                        );
                     }
                 }
             }
@@ -355,9 +427,26 @@ pub fn open_with_limits<S: ByteSource>(src:S,limits:DemuxLimits)->Result<Mp4File
         file.tracks.push(t);
     }
     // Movie fragments.
-    let mut next_dts: Vec<i64> = file.tracks.iter().map(|t| t.samples.last().map(|s| s.dts + s.duration as i64).unwrap_or(0)).collect();
+    let mut next_dts: Vec<i64> = file
+        .tracks
+        .iter()
+        .map(|t| {
+            t.samples
+                .last()
+                .map(|s| s.dts + s.duration as i64)
+                .unwrap_or(0)
+        })
+        .collect();
     for (moof_off, moof) in &moofs {
-        parse_moof(*moof_off, moof, &mut file.tracks, &trex, &mut next_dts, len, &limits)?;
+        parse_moof(
+            *moof_off,
+            moof,
+            &mut file.tracks,
+            &trex,
+            &mut next_dts,
+            len,
+            &limits,
+        )?;
     }
     for t in &mut file.tracks {
         if file.fragmented && !moofs.is_empty() {
@@ -394,11 +483,19 @@ struct Trex {
 fn parse_language(code: u16) -> String {
     if code < 0x400 {
         // QuickTime Macintosh language code.
-        return if code == 0 { "eng".into() } else { "und".into() };
+        return if code == 0 {
+            "eng".into()
+        } else {
+            "und".into()
+        };
     }
     let c = |s: u16| (((code >> s) & 0x1F) as u8 + 0x60) as char;
     let s: String = [c(10), c(5), c(0)].into_iter().collect();
-    if s.chars().all(|ch| ch.is_ascii_lowercase()) { s } else { "und".into() }
+    if s.chars().all(|ch| ch.is_ascii_lowercase()) {
+        s
+    } else {
+        "und".into()
+    }
 }
 
 fn rescale(v: i128, from: u32, to: u32) -> i64 {
@@ -408,7 +505,7 @@ fn rescale(v: i128, from: u32, to: u32) -> i64 {
     (v * to as i128 / from as i128).clamp(i64::MIN as i128, i64::MAX as i128) as i64
 }
 
-fn parse_trak(p: &[u8], file: &Mp4File, file_len: u64,limits:&DemuxLimits) -> Result<Track> {
+fn parse_trak(p: &[u8], file: &Mp4File, file_len: u64, limits: &DemuxLimits) -> Result<Track> {
     let mut t = Track {
         id: 0,
         kind: TrackKind::Other,
@@ -469,17 +566,34 @@ fn parse_trak(p: &[u8], file: &Mp4File, file_len: u64,limits:&DemuxLimits) -> Re
                 if let Some(e) = find(b.payload, b"elst") {
                     let mut c = Cur::new(e, "elst");
                     let (v, _) = c.full_header()?;
-                    let n = bounded_count(c.count(if v == 1 { 20 } else { 12 })?,limits.max_table_entries)?;
+                    let n = bounded_count(
+                        c.count(if v == 1 { 20 } else { 12 })?,
+                        limits.max_table_entries,
+                    )?;
                     for _ in 0..n {
-                        let (segment_duration, media_time) = if v == 1 { (c.u64()?, c.i64()?) } else { (c.u32()? as u64, c.i32()? as i64) };
-                        t.edits.push(Edit { segment_duration, media_time, media_rate: c.i32()? });
+                        let (segment_duration, media_time) = if v == 1 {
+                            (c.u64()?, c.i64()?)
+                        } else {
+                            (c.u32()? as u64, c.i32()? as i64)
+                        };
+                        t.edits.push(Edit {
+                            segment_duration,
+                            media_time,
+                            media_rate: c.i32()?,
+                        });
                     }
                 }
             }
             b"tref" => {
                 for r in boxes(b.payload).map_while(|b| b.ok()) {
-                    bounded_count(r.payload.len()/4,limits.max_table_entries)?;
-                    let ids = r.payload.as_chunks::<4>().0.iter().map(|c| u32::from_be_bytes([c[0], c[1], c[2], c[3]])).collect();
+                    bounded_count(r.payload.len() / 4, limits.max_table_entries)?;
+                    let ids = r
+                        .payload
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|c| u32::from_be_bytes([c[0], c[1], c[2], c[3]]))
+                        .collect();
                     t.references.push((r.kind, ids));
                 }
             }
@@ -514,7 +628,8 @@ fn parse_trak(p: &[u8], file: &Mp4File, file_len: u64,limits:&DemuxLimits) -> Re
                 c.skip(12)?;
                 let name = c.rest();
                 // ISO: null-terminated UTF-8; QuickTime: Pascal string.
-                let s = if !name.is_empty() && name[0] as usize == name.len() - 1 && name.len() > 1 {
+                let s = if !name.is_empty() && name[0] as usize == name.len() - 1 && name.len() > 1
+                {
                     &name[1..]
                 } else {
                     name.split(|&b| b == 0).next().unwrap_or(&[])
@@ -538,41 +653,68 @@ fn parse_trak(p: &[u8], file: &Mp4File, file_len: u64,limits:&DemuxLimits) -> Re
         if e.media_time == -1 {
             empty += e.segment_duration as i128;
         } else {
-            t.edit_offset = rescale(empty, file.timescale, t.timescale).saturating_sub(e.media_time);
+            t.edit_offset =
+                rescale(empty, file.timescale, t.timescale).saturating_sub(e.media_time);
             break;
         }
     }
     if limits.require_self_contained_data {
-        validate_self_contained_data(minf.ok_or_else(|| Error::Invalid("missing media information".into()))?)?;
+        validate_self_contained_data(
+            minf.ok_or_else(|| Error::Invalid("missing media information".into()))?,
+        )?;
     }
     if let Some(stbl) = minf.and_then(|m| find(m, b"stbl")) {
-        parse_stbl(stbl, &mut t, file.is_quicktime, file_len,limits)?;
+        parse_stbl(stbl, &mut t, file.is_quicktime, file_len, limits)?;
     }
-    if limits.require_self_contained_data && (t.entries.is_empty() || t.entries.iter().any(|entry| entry.data_reference_index != 1)) {
+    if limits.require_self_contained_data
+        && (t.entries.is_empty()
+            || t.entries
+                .iter()
+                .any(|entry| entry.data_reference_index != 1))
+    {
         return invalid("sample entry must reference self-contained data entry 1");
     }
     Ok(t)
 }
 
 /// Narrow local-file profile; no external URLs, aliases, extra entries or duplicate tables.
-fn validate_self_contained_data(minf:&[u8])->Result<()> {
-    let mut dinf=None;
-    for item in boxes(minf) { let item=item?; if &item.kind.0==b"dinf" {
-        if dinf.replace(item.payload).is_some(){return invalid("duplicate data information");}
-    }}
-    let mut dref=None;
-    for item in boxes(dinf.ok_or_else(||Error::Invalid("missing data information".into()))?) {
-        let item=item?; if &item.kind.0==b"dref" {
-            if dref.replace(item.payload).is_some(){return invalid("duplicate data reference table");}
+fn validate_self_contained_data(minf: &[u8]) -> Result<()> {
+    let mut dinf = None;
+    for item in boxes(minf) {
+        let item = item?;
+        if &item.kind.0 == b"dinf" {
+            if dinf.replace(item.payload).is_some() {
+                return invalid("duplicate data information");
+            }
         }
     }
-    let mut c=Cur::new(dref.ok_or_else(||Error::Invalid("missing data reference table".into()))?,"dref");
-    if c.full_header()? != (0,0) || c.count(8)? != 1 {return invalid("unsupported data reference table");}
-    let mut entries=boxes(c.rest());
-    let entry=entries.next().ok_or_else(||Error::Invalid("missing data reference entry".into()))??;
-    if &entry.kind.0!=b"url " || entries.next().is_some() {return invalid("external or extra data reference");}
-    let mut url=Cur::new(entry.payload,"data reference URL");
-    if url.full_header()? != (0,1) || !url.rest().is_empty() {return invalid("data reference is not self-contained");}
+    let mut dref = None;
+    for item in boxes(dinf.ok_or_else(|| Error::Invalid("missing data information".into()))?) {
+        let item = item?;
+        if &item.kind.0 == b"dref" {
+            if dref.replace(item.payload).is_some() {
+                return invalid("duplicate data reference table");
+            }
+        }
+    }
+    let mut c = Cur::new(
+        dref.ok_or_else(|| Error::Invalid("missing data reference table".into()))?,
+        "dref",
+    );
+    if c.full_header()? != (0, 0) || c.count(8)? != 1 {
+        return invalid("unsupported data reference table");
+    }
+    let mut entries = boxes(c.rest());
+    let entry = entries
+        .next()
+        .ok_or_else(|| Error::Invalid("missing data reference entry".into()))??;
+    if &entry.kind.0 != b"url " || entries.next().is_some() {
+        return invalid("external or extra data reference");
+    }
+    let mut url = Cur::new(entry.payload, "data reference URL");
+    if url.full_header()? != (0, 1) || !url.rest().is_empty() {
+        return invalid("data reference is not self-contained");
+    }
     Ok(())
 }
 
@@ -604,13 +746,21 @@ impl SttsCursor<'_> {
         while self.run < self.runs.len() && self.runs[self.run].0 == 0 {
             self.run += 1;
         }
-        let Some(&(_, d)) = self.runs.get(self.run) else { return 0 };
+        let Some(&(_, d)) = self.runs.get(self.run) else {
+            return 0;
+        };
         self.take(1);
         d
     }
 }
 
-fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&DemuxLimits) -> Result<()> {
+fn parse_stbl(
+    stbl: &[u8],
+    t: &mut Track,
+    is_qt: bool,
+    file_len: u64,
+    limits: &DemuxLimits,
+) -> Result<()> {
     let mut stts: Vec<(u32, u32)> = Vec::new();
     let mut ctts: Vec<(u32, u32)> = Vec::new();
     let mut stss: Option<Vec<u32>> = None;
@@ -627,48 +777,59 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
         match &b.kind.0 {
             b"stsd" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(8)?,limits.max_table_entries)?;
+                let n = bounded_count(c.count(8)?, limits.max_table_entries)?;
                 let mut parsed = 0;
                 let mut entries = boxes(c.rest());
                 for e in entries.by_ref().take(n) {
                     let e = e?;
-                    t.entries.push(parse_sample_entry(e.kind, e.payload, t.handler, is_qt)?);
+                    t.entries
+                        .push(parse_sample_entry(e.kind, e.payload, t.handler, is_qt)?);
                     parsed += 1;
                 }
-                if parsed != n { return invalid("stsd entry count mismatch"); }
-                if entries.next().is_some() { return invalid("stsd extra entries or malformed trailing bytes"); }
+                if parsed != n {
+                    return invalid("stsd entry count mismatch");
+                }
+                if entries.next().is_some() {
+                    return invalid("stsd extra entries or malformed trailing bytes");
+                }
             }
             b"stts" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(8)?,limits.max_table_entries)?;
-                stts = (0..n).map(|_| Ok((c.u32()?, c.u32()?))).collect::<Result<_>>()?;
+                let n = bounded_count(c.count(8)?, limits.max_table_entries)?;
+                stts = (0..n)
+                    .map(|_| Ok((c.u32()?, c.u32()?)))
+                    .collect::<Result<_>>()?;
             }
             b"ctts" => {
                 if limits.reject_audio_composition_offsets && t.handler.0 == *b"soun" {
                     return invalid("audio composition offsets not admitted");
                 }
                 c.full_header()?;
-                let n = bounded_count(c.count(8)?,limits.max_table_entries)?;
-                ctts = (0..n).map(|_| Ok((c.u32()?, c.u32()?))).collect::<Result<_>>()?;
+                let n = bounded_count(c.count(8)?, limits.max_table_entries)?;
+                ctts = (0..n)
+                    .map(|_| Ok((c.u32()?, c.u32()?)))
+                    .collect::<Result<_>>()?;
             }
             b"stss" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(4)?,limits.max_table_entries)?;
+                let n = bounded_count(c.count(4)?, limits.max_table_entries)?;
                 let mut v: Vec<u32> = (0..n).map(|_| c.u32()).collect::<Result<_>>()?;
                 v.sort_unstable();
                 stss = Some(v);
             }
             b"stsc" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(12)?,limits.max_table_entries)?;
-                stsc = (0..n).map(|_| Ok((c.u32()?, c.u32()?, c.u32()?))).collect::<Result<_>>()?;
+                let n = bounded_count(c.count(12)?, limits.max_table_entries)?;
+                stsc = (0..n)
+                    .map(|_| Ok((c.u32()?, c.u32()?, c.u32()?)))
+                    .collect::<Result<_>>()?;
             }
             b"stsz" => {
                 c.full_header()?;
                 const_size = c.u32()?;
                 let n = c.u32()? as usize;
-                if const_size == 0 || limits.max_samples_per_track<MAX_SAMPLES {
-                    bounded_count(n,limits.max_samples_per_track.min(MAX_SAMPLES))?;
+                if const_size == 0 || limits.max_samples_per_track < MAX_SAMPLES {
+                    bounded_count(n, limits.max_samples_per_track.min(MAX_SAMPLES))?;
                 }
                 if const_size == 0 {
                     c.check_count(n, 4)?;
@@ -682,12 +843,17 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
             b"stz2" => {
                 c.full_header()?;
                 let field = c.u32()? & 0xFF;
-                let n = bounded_count(c.u32()? as usize,limits.max_samples_per_track.min(MAX_SAMPLES))?;
+                let n = bounded_count(
+                    c.u32()? as usize,
+                    limits.max_samples_per_track.min(MAX_SAMPLES),
+                )?;
                 let bits = match field {
                     4 | 8 | 16 => field as usize,
                     _ => return invalid(format!("stz2 field size {field}")),
                 };
-                if n.checked_mul(bits).is_none_or(|b| b.div_ceil(8) > c.remaining()) {
+                if n.checked_mul(bits)
+                    .is_none_or(|b| b.div_ceil(8) > c.remaining())
+                {
                     return Err(Error::Truncated("stz2"));
                 }
                 let d = c.rest();
@@ -702,12 +868,14 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
             }
             b"stco" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(4)?,limits.max_table_entries)?;
-                chunks = (0..n).map(|_| c.u32().map(|v| v as u64)).collect::<Result<_>>()?;
+                let n = bounded_count(c.count(4)?, limits.max_table_entries)?;
+                chunks = (0..n)
+                    .map(|_| c.u32().map(|v| v as u64))
+                    .collect::<Result<_>>()?;
             }
             b"co64" => {
                 c.full_header()?;
-                let n = bounded_count(c.count(8)?,limits.max_table_entries)?;
+                let n = bounded_count(c.count(8)?, limits.max_table_entries)?;
                 chunks = (0..n).map(|_| c.u64()).collect::<Result<_>>()?;
             }
             b"sdtp" => {
@@ -720,8 +888,10 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
                 if v == 1 {
                     c.u32()?;
                 }
-                let n = bounded_count(c.count(8)?,limits.max_table_entries)?;
-                let runs = (0..n).map(|_| Ok((c.u32()?, c.u32()?))).collect::<Result<_>>()?;
+                let n = bounded_count(c.count(8)?, limits.max_table_entries)?;
+                let runs = (0..n)
+                    .map(|_| Ok((c.u32()?, c.u32()?)))
+                    .collect::<Result<_>>()?;
                 sbgp.push((gt, runs));
             }
             b"sgpd" => {
@@ -731,10 +901,14 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
                 if v >= 2 {
                     c.u32()?;
                 }
-                let n = bounded_count(c.count(0)?,limits.max_table_entries)?;
+                let n = bounded_count(c.count(0)?, limits.max_table_entries)?;
                 let mut descs = Vec::new();
                 for _ in 0..n {
-                    let l = if v >= 1 && default_len == 0 { c.u32()? } else { default_len };
+                    let l = if v >= 1 && default_len == 0 {
+                        c.u32()?
+                    } else {
+                        default_len
+                    };
                     if l == 0 {
                         // Version 0 without known length: keep the remainder as a single entry.
                         descs.push(c.rest().to_vec());
@@ -747,7 +921,14 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
             _ => {}
         }
     }
-    t.sample_groups = sbgp.into_iter().map(|(gt, runs)| SampleGroup { grouping_type: gt, runs, descriptions: sgpd.remove(&gt).unwrap_or_default() }).collect();
+    t.sample_groups = sbgp
+        .into_iter()
+        .map(|(gt, runs)| SampleGroup {
+            grouping_type: gt,
+            runs,
+            descriptions: sgpd.remove(&gt).unwrap_or_default(),
+        })
+        .collect();
     if sample_count == 0 || chunks.is_empty() || stsc.is_empty() {
         return Ok(());
     }
@@ -758,8 +939,16 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
         Some(CodecConfig::Pcm(p)) if const_size != 0 => Some(*p),
         _ => None,
     };
-    let mut stts_c = SttsCursor { runs: &stts, run: 0, used: 0 };
-    let mut ctts_c = SttsCursor { runs: &ctts, run: 0, used: 0 };
+    let mut stts_c = SttsCursor {
+        runs: &stts,
+        run: 0,
+        used: 0,
+    };
+    let mut ctts_c = SttsCursor {
+        runs: &ctts,
+        run: 0,
+        used: 0,
+    };
     let mut samples = Vec::new();
     let mut sidx = 0usize;
     let mut dts = 0i64;
@@ -821,7 +1010,11 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
                 if sidx >= sample_count {
                     break 'chunks;
                 }
-                let size = if const_size != 0 { const_size } else { sizes[sidx] };
+                let size = if const_size != 0 {
+                    const_size
+                } else {
+                    sizes[sidx]
+                };
                 let duration = stts_c.next_value();
                 let cts = ctts_c.next_value() as i32 as i64;
                 let is_sync = match &stss {
@@ -833,7 +1026,15 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
                         stss_i < v.len() && v[stss_i] as usize == sidx + 1
                     }
                 };
-                samples.push(Sample { offset: pos, size, dts, pts: dts.saturating_add(cts), duration, is_sync, description_index: sdi });
+                samples.push(Sample {
+                    offset: pos,
+                    size,
+                    dts,
+                    pts: dts.saturating_add(cts),
+                    duration,
+                    is_sync,
+                    description_index: sdi,
+                });
                 pos = pos.saturating_add(size as u64);
                 dts = dts.saturating_add(duration as i64);
                 sidx += 1;
@@ -844,7 +1045,15 @@ fn parse_stbl(stbl: &[u8], t: &mut Track, is_qt: bool, file_len: u64,limits:&Dem
     Ok(())
 }
 
-fn parse_moof(moof_off: u64, moof: &[u8], tracks: &mut [Track], trex: &HashMap<u32, Trex>, next_dts: &mut [i64], file_len: u64,limits:&DemuxLimits) -> Result<()> {
+fn parse_moof(
+    moof_off: u64,
+    moof: &[u8],
+    tracks: &mut [Track],
+    trex: &HashMap<u32, Trex>,
+    next_dts: &mut [i64],
+    file_len: u64,
+    limits: &DemuxLimits,
+) -> Result<()> {
     // End of data of the previous traf, for the base-offset default of subsequent trafs.
     let mut prev_end: Option<u64> = None;
     for b in boxes(moof) {
@@ -868,7 +1077,9 @@ fn parse_moof(moof_off: u64, moof: &[u8], tracks: &mut [Track], trex: &HashMap<u
         let mut c = Cur::new(tfhd, "tfhd");
         let (_, fl) = c.full_header()?;
         let id = c.u32()?;
-        let Some(ti) = tracks.iter().position(|t| t.id == id) else { continue };
+        let Some(ti) = tracks.iter().position(|t| t.id == id) else {
+            continue;
+        };
         let d = trex.get(&id).copied().unwrap_or_default();
         let base = if fl & 1 != 0 {
             c.u64()?
@@ -877,7 +1088,11 @@ fn parse_moof(moof_off: u64, moof: &[u8], tracks: &mut [Track], trex: &HashMap<u
         } else {
             prev_end.unwrap_or(moof_off)
         };
-        let sdi = if fl & 2 != 0 { c.u32()? } else { d.description_index };
+        let sdi = if fl & 2 != 0 {
+            c.u32()?
+        } else {
+            d.description_index
+        };
         let def_dur = if fl & 8 != 0 { c.u32()? } else { d.duration };
         let def_size = if fl & 0x10 != 0 { c.u32()? } else { d.size };
         let def_flags = if fl & 0x20 != 0 { c.u32()? } else { d.flags };
@@ -891,14 +1106,23 @@ fn parse_moof(moof_off: u64, moof: &[u8], tracks: &mut [Track], trex: &HashMap<u
         for tr in truns {
             let mut c = Cur::new(tr, "trun");
             let (v, tf) = c.full_header()?;
-            let per = [0x100u32, 0x200, 0x400, 0x800].iter().filter(|&&f| tf & f != 0).count() * 4;
+            let per = [0x100u32, 0x200, 0x400, 0x800]
+                .iter()
+                .filter(|&&f| tf & f != 0)
+                .count()
+                * 4;
             let n = c.u32()? as usize;
             if per > 0 {
                 c.check_count(n, per)?;
             } else if (n as u64).saturating_mul(def_size.max(1) as u64) > file_len {
                 return Err(Error::TooLarge("trun sample count"));
             }
-            if tracks[ti].samples.len().checked_add(n).is_none_or(|total|total>MAX_SAMPLES.min(limits.max_samples_per_track)) {
+            if tracks[ti]
+                .samples
+                .len()
+                .checked_add(n)
+                .is_none_or(|total| total > MAX_SAMPLES.min(limits.max_samples_per_track))
+            {
                 return Err(Error::TooLarge("sample count"));
             }
             if tf & 1 != 0 {
@@ -912,10 +1136,18 @@ fn parse_moof(moof_off: u64, moof: &[u8], tracks: &mut [Track], trex: &HashMap<u
                 let size = if tf & 0x200 != 0 { c.u32()? } else { def_size };
                 let flags = if tf & 0x400 != 0 { c.u32()? } else { def_flags };
                 // first_sample_flags overrides the flags of the first sample only.
-                let flags = if i == 0 { first_flags.unwrap_or(flags) } else { flags };
+                let flags = if i == 0 {
+                    first_flags.unwrap_or(flags)
+                } else {
+                    flags
+                };
                 let cto = if tf & 0x800 != 0 {
                     let raw = c.u32()?;
-                    if v == 0 { raw as i64 } else { raw as i32 as i64 }
+                    if v == 0 {
+                        raw as i64
+                    } else {
+                        raw as i32 as i64
+                    }
                 } else {
                     0
                 };
@@ -945,7 +1177,10 @@ fn parse_udta(p: &[u8], md: &mut Metadata) {
         } else if b.kind.0[0] == 0xA9 && b.payload.len() >= 4 {
             let n = u16::from_be_bytes([b.payload[0], b.payload[1]]) as usize;
             if let Some(s) = b.payload.get(4..4 + n) {
-                md.entries.push((b.kind.to_string_lossy(), String::from_utf8_lossy(s).into_owned()));
+                md.entries.push((
+                    b.kind.to_string_lossy(),
+                    String::from_utf8_lossy(s).into_owned(),
+                ));
             }
         }
     }
@@ -953,7 +1188,11 @@ fn parse_udta(p: &[u8], md: &mut Metadata) {
 
 fn parse_meta(p: &[u8], md: &mut Metadata) {
     // QuickTime `meta` is a plain box; ISO `meta` is a full box.
-    let body = if p.len() >= 8 && &p[4..8] == b"hdlr" { p } else { p.get(4..).unwrap_or(&[]) };
+    let body = if p.len() >= 8 && &p[4..8] == b"hdlr" {
+        p
+    } else {
+        p.get(4..).unwrap_or(&[])
+    };
     let mut keys: Vec<String> = Vec::new();
     if let Some(k) = find(body, b"keys") {
         let mut c = Cur::new(k, "keys");
@@ -963,21 +1202,30 @@ fn parse_meta(p: &[u8], md: &mut Metadata) {
             for _ in 0..n {
                 let Ok(sz) = c.u32() else { break };
                 let Ok(_ns) = c.u32() else { break };
-                let Ok(name) = c.bytes((sz as usize).saturating_sub(8)) else { break };
+                let Ok(name) = c.bytes((sz as usize).saturating_sub(8)) else {
+                    break;
+                };
                 keys.push(String::from_utf8_lossy(name).into_owned());
             }
         }
     }
-    let Some(ilst) = find(body, b"ilst") else { return };
+    let Some(ilst) = find(body, b"ilst") else {
+        return;
+    };
     for item in boxes(ilst).map_while(|b| b.ok()) {
         let idx = item.kind.as_u32() as usize;
-        let key = if !keys.is_empty() && idx >= 1 && idx <= keys.len() { keys[idx - 1].clone() } else { item.kind.to_string_lossy() };
+        let key = if !keys.is_empty() && idx >= 1 && idx <= keys.len() {
+            keys[idx - 1].clone()
+        } else {
+            item.kind.to_string_lossy()
+        };
         if let Some(d) = find(item.payload, b"data")
             && d.len() >= 8
         {
             let ty = u32::from_be_bytes([d[0], d[1], d[2], d[3]]) & 0xFF_FFFF;
             if ty == 1 || ty == 0 {
-                md.entries.push((key, String::from_utf8_lossy(&d[8..]).into_owned()));
+                md.entries
+                    .push((key, String::from_utf8_lossy(&d[8..]).into_owned()));
             }
         }
     }
@@ -998,7 +1246,11 @@ mod tests {
     #[test]
     fn stts_cursor() {
         let runs = [(2, 10), (0, 99), (3, 5)];
-        let mut c = SttsCursor { runs: &runs, run: 0, used: 0 };
+        let mut c = SttsCursor {
+            runs: &runs,
+            run: 0,
+            used: 0,
+        };
         assert_eq!(c.next_value(), 10);
         assert_eq!(c.take(3), 10 + 5 + 5);
         assert_eq!(c.next_value(), 5);
@@ -1120,7 +1372,9 @@ mod tests {
         let stbl = b.start(b"stbl");
         full(&mut b, b"stsd", 0, |b| {
             b.u32(1);
-            crate::codec::SampleEntry::jpeg(320, 240).write(b, false).unwrap();
+            crate::codec::SampleEntry::jpeg(320, 240)
+                .write(b, false)
+                .unwrap();
         });
         full(&mut b, b"stts", 0, |b| {
             b.u32(1);
@@ -1196,18 +1450,28 @@ mod tests {
         let f = open(d.as_slice()).unwrap();
         assert_eq!(f.major_brand, *b"isom");
         let t = &f.tracks[0];
-        assert_eq!((t.id, t.kind, t.timescale, t.language.as_str()), (7, TrackKind::Video, 100, "eng"));
+        assert_eq!(
+            (t.id, t.kind, t.timescale, t.language.as_str()),
+            (7, TrackKind::Video, 100, "eng")
+        );
         assert_eq!((t.width, t.height), (320, 240));
         assert_eq!(t.handler_name, "Video");
         let sizes: Vec<u32> = t.samples.iter().map(|s| s.size).collect();
         assert_eq!(sizes, [3, 1, 2, 4]);
-        let offs: Vec<u64> = t.samples.iter().map(|s| s.offset - t.samples[0].offset).collect();
+        let offs: Vec<u64> = t
+            .samples
+            .iter()
+            .map(|s| s.offset - t.samples[0].offset)
+            .collect();
         assert_eq!(offs, [0, 3, 4, 6]);
         let pts: Vec<i64> = t.samples.iter().map(|s| s.pts).collect();
         assert_eq!(pts, [-5, 5, 25, 35]);
         let sync: Vec<bool> = t.samples.iter().map(|s| s.is_sync).collect();
         assert_eq!(sync, [true, false, true, false]);
-        for (i, want) in [vec![1u8, 1, 1], vec![2], vec![3, 3], vec![4; 4]].iter().enumerate() {
+        for (i, want) in [vec![1u8, 1, 1], vec![2], vec![3, 3], vec![4; 4]]
+            .iter()
+            .enumerate()
+        {
             assert_eq!(&f.read_sample(d.as_slice(), 0, i).unwrap(), want);
         }
         // Empty edit of 100 movie ticks = 10 media ticks, then media starts at 20.
@@ -1241,32 +1505,99 @@ mod tests {
 
     #[test]
     fn caller_limits_refuse_input_track_and_table_counts_before_expansion() {
-        let data=handmade(None);
-        let base=DemuxLimits{max_input_bytes:data.len() as u64,max_header_bytes:data.len() as u64,
-            max_tracks:1,max_fragments:0,max_table_entries:8,max_samples_per_track:8,reject_audio_composition_offsets:false,require_self_contained_data:false};
-        assert_eq!(open_with_limits(data.as_slice(),base).unwrap().tracks[0].samples.len(),4);
-        assert!(open_with_limits(data.as_slice(),DemuxLimits{max_input_bytes:(data.len()-1) as u64,..base}).is_err());
-        assert!(open_with_limits(data.as_slice(),DemuxLimits{max_tracks:0,..base}).is_err());
-        assert!(open_with_limits(data.as_slice(),DemuxLimits{max_table_entries:1,..base}).is_err());
-        assert!(open_with_limits(data.as_slice(),DemuxLimits{max_samples_per_track:3,..base}).is_err());
-        let exaggerated=handmade(Some((1,u32::MAX)));
-        assert!(open_with_limits(exaggerated.as_slice(),DemuxLimits{max_input_bytes:exaggerated.len() as u64,..base}).is_err());
+        let data = handmade(None);
+        let base = DemuxLimits {
+            max_input_bytes: data.len() as u64,
+            max_header_bytes: data.len() as u64,
+            max_tracks: 1,
+            max_fragments: 0,
+            max_table_entries: 8,
+            max_samples_per_track: 8,
+            reject_audio_composition_offsets: false,
+            require_self_contained_data: false,
+        };
+        assert_eq!(
+            open_with_limits(data.as_slice(), base).unwrap().tracks[0]
+                .samples
+                .len(),
+            4
+        );
+        assert!(
+            open_with_limits(
+                data.as_slice(),
+                DemuxLimits {
+                    max_input_bytes: (data.len() - 1) as u64,
+                    ..base
+                }
+            )
+            .is_err()
+        );
+        assert!(
+            open_with_limits(
+                data.as_slice(),
+                DemuxLimits {
+                    max_tracks: 0,
+                    ..base
+                }
+            )
+            .is_err()
+        );
+        assert!(
+            open_with_limits(
+                data.as_slice(),
+                DemuxLimits {
+                    max_table_entries: 1,
+                    ..base
+                }
+            )
+            .is_err()
+        );
+        assert!(
+            open_with_limits(
+                data.as_slice(),
+                DemuxLimits {
+                    max_samples_per_track: 3,
+                    ..base
+                }
+            )
+            .is_err()
+        );
+        let exaggerated = handmade(Some((1, u32::MAX)));
+        assert!(
+            open_with_limits(
+                exaggerated.as_slice(),
+                DemuxLimits {
+                    max_input_bytes: exaggerated.len() as u64,
+                    ..base
+                }
+            )
+            .is_err()
+        );
         assert!(open(exaggerated.as_slice()).is_ok());
-        let mut bad_stsd=handmade(None);
-        let p=bad_stsd.windows(4).position(|w|w==b"stsd").unwrap();
-        bad_stsd[p+8..p+12].copy_from_slice(&2u32.to_be_bytes());
-        assert!(open_with_limits(bad_stsd.as_slice(),base).is_err());
-        let mut extra_stsd=handmade(None);
-        let p=extra_stsd.windows(4).position(|w|w==b"stsd").unwrap();
-        extra_stsd[p+8..p+12].copy_from_slice(&0u32.to_be_bytes());
+        let mut bad_stsd = handmade(None);
+        let p = bad_stsd.windows(4).position(|w| w == b"stsd").unwrap();
+        bad_stsd[p + 8..p + 12].copy_from_slice(&2u32.to_be_bytes());
+        assert!(open_with_limits(bad_stsd.as_slice(), base).is_err());
+        let mut extra_stsd = handmade(None);
+        let p = extra_stsd.windows(4).position(|w| w == b"stsd").unwrap();
+        extra_stsd[p + 8..p + 12].copy_from_slice(&0u32.to_be_bytes());
         assert!(matches!(open_with_limits(extra_stsd.as_slice(),base),
             Err(Error::Invalid(message)) if message == "stsd extra entries or malformed trailing bytes"));
-        let mut audio_track=open(data.as_slice()).unwrap().tracks.remove(0);
-        audio_track.handler=FourCc(*b"soun");
-        let mut ctts=BoxBuf::new();
-        full(&mut ctts,b"ctts",1,|b| { b.u32(1); b.u32(1); b.i32(0); });
-        let strict=DemuxLimits{reject_audio_composition_offsets:true,..base};
-        assert!(matches!(parse_stbl(&ctts.buf,&mut audio_track,false,data.len() as u64,&strict),
-            Err(Error::Invalid(message)) if message == "audio composition offsets not admitted"));
+        let mut audio_track = open(data.as_slice()).unwrap().tracks.remove(0);
+        audio_track.handler = FourCc(*b"soun");
+        let mut ctts = BoxBuf::new();
+        full(&mut ctts, b"ctts", 1, |b| {
+            b.u32(1);
+            b.u32(1);
+            b.i32(0);
+        });
+        let strict = DemuxLimits {
+            reject_audio_composition_offsets: true,
+            ..base
+        };
+        assert!(
+            matches!(parse_stbl(&ctts.buf,&mut audio_track,false,data.len() as u64,&strict),
+            Err(Error::Invalid(message)) if message == "audio composition offsets not admitted")
+        );
     }
 }

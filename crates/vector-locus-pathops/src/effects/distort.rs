@@ -5,7 +5,9 @@
 use serde_json::Value;
 use vector_locus_geometry::{Anchor, CubicBez, ParamCurve, PathData, Point, Rect, SubPath, Vec2};
 
-use crate::effects::util::{catmull_rom, flag, map_nonlinear, mean_size, noise, num, seed, seg_cubic, smooth_points};
+use crate::effects::util::{
+    catmull_rom, flag, map_nonlinear, mean_size, noise, num, seed, seg_cubic, smooth_points,
+};
 
 fn diag(b: Rect) -> f64 {
     b.width().hypot(b.height()).max(1e-6)
@@ -38,7 +40,10 @@ pub fn free_distort(path: &PathData, b: Rect, p: &Value) -> PathData {
     if let Some(arr) = p.get("corners").and_then(Value::as_array) {
         for (i, v) in arr.iter().take(4).enumerate() {
             if let Some(a) = v.as_array() {
-                if let (Some(x), Some(y)) = (a.first().and_then(Value::as_f64), a.get(1).and_then(Value::as_f64)) {
+                if let (Some(x), Some(y)) = (
+                    a.first().and_then(Value::as_f64),
+                    a.get(1).and_then(Value::as_f64),
+                ) {
                     if x.is_finite() && y.is_finite() {
                         c[i] = Point::new(x, y);
                     }
@@ -79,7 +84,11 @@ pub fn pucker_bloat(path: &PathData, b: Rect, amount: f64) -> PathData {
         }
         for an in &mut sp.anchors {
             let p = an.p;
-            *an = Anchor::with_handles(p.lerp(c, a * 0.5), an.h_in.lerp(c, -a * 0.5), an.h_out.lerp(c, -a * 0.5));
+            *an = Anchor::with_handles(
+                p.lerp(c, a * 0.5),
+                an.h_in.lerp(c, -a * 0.5),
+                an.h_out.lerp(c, -a * 0.5),
+            );
         }
     }
     res
@@ -94,7 +103,11 @@ pub fn roughen(path: &PathData, b: Rect, p: &Value) -> PathData {
         size
     };
     let detail = num(p, "detail", 10.0).clamp(0.0, 100.0);
-    let spacing = if detail > 0.0 { 72.0 / detail } else { f64::INFINITY };
+    let spacing = if detail > 0.0 {
+        72.0 / detail
+    } else {
+        f64::INFINITY
+    };
     let smooth = smooth_points(p);
     let seed_val = seed(p);
     let mut subs = Vec::new();
@@ -143,13 +156,22 @@ pub fn tweak(path: &PathData, b: Rect, p: &Value) -> PathData {
     } else {
         (h, v)
     };
-    let (anchors, ins, outs) = (flag(p, "anchors", true), flag(p, "in", true), flag(p, "out", true));
+    let (anchors, ins, outs) = (
+        flag(p, "anchors", true),
+        flag(p, "in", true),
+        flag(p, "out", true),
+    );
     let seed_val = seed(p);
     let mut out = path.clone();
     for (si, sp) in out.subpaths.iter_mut().enumerate() {
         for (ai, an) in sp.anchors.iter_mut().enumerate() {
             let key = ((si as u64) << 32) | ai as u64;
-            let d = |c: u64| Vec2::new(ah * noise(seed_val, key, c, 1), av * noise(seed_val, key, c, 2));
+            let d = |c: u64| {
+                Vec2::new(
+                    ah * noise(seed_val, key, c, 1),
+                    av * noise(seed_val, key, c, 2),
+                )
+            };
             let (mut pp, mut hi, mut ho) = (an.p, an.h_in, an.h_out);
             if anchors {
                 let dp = d(0);
@@ -219,11 +241,7 @@ pub fn zig_zag(path: &PathData, b: Rect, p: &Value) -> PathData {
                     match prev {
                         Some(pc) => {
                             let s = n1 + normal_at(&pc, 1.0);
-                            if s.hypot() > 1e-9 {
-                                s / s.hypot()
-                            } else {
-                                n1
-                            }
+                            if s.hypot() > 1e-9 { s / s.hypot() } else { n1 }
                         }
                         None => n1,
                     }

@@ -50,10 +50,7 @@ fn border_matches_measured_oracle() {
         0, 0, 0, 0, 63, 127, 191, 255, 255, 191, 127, 63, 0, 0, 0, 0, 0,
     ];
     assert!(near(&row, &want_row), "{row:?}");
-    assert!(
-        near(&diag, &[255, 191, 127, 63, 0, 0, 0, 0, 0]),
-        "{diag:?}"
-    );
+    assert!(near(&diag, &[255, 191, 127, 63, 0, 0, 0, 0, 0]), "{diag:?}");
 }
 
 #[test]
@@ -69,12 +66,20 @@ fn fractional_radii_follow_coverage_rules() {
         })
         .collect();
     let grown = expand(&mask, w, h, 1.25);
-    assert!(grown.iter().any(|coverage| *coverage > 0.0 && *coverage < 1.0));
+    assert!(
+        grown
+            .iter()
+            .any(|coverage| *coverage > 0.0 && *coverage < 1.0)
+    );
     assert_eq!(grown[0], mask[0]);
     assert_eq!(grown[2 * w + 3], 1.0);
     assert!((grown[w + 2] - (2.25 - 2.0f32.sqrt())).abs() < 1e-6);
     let shrunk = contract(&mask, w, h, 1.25);
-    assert!(shrunk.iter().any(|coverage| *coverage > 0.0 && *coverage < 1.0));
+    assert!(
+        shrunk
+            .iter()
+            .any(|coverage| *coverage > 0.0 && *coverage < 1.0)
+    );
 }
 
 #[test]
@@ -186,14 +191,7 @@ fn preflight_rejects_shape_nonfinite_coverage_and_limits() {
         Err(PreflightError::DimensionOverflow)
     );
     assert_eq!(
-        preflight(
-            Operation::Expand,
-            &[],
-            usize::MAX / 32 + 1,
-            1,
-            1.0,
-            limits
-        ),
+        preflight(Operation::Expand, &[], usize::MAX / 32 + 1, 1, 1.0, limits),
         Err(PreflightError::DimensionOverflow)
     );
 }

@@ -3,7 +3,7 @@
 use crate::flow::model::{
     FlowBlock, FlowCell, FlowDoc, FlowFmt, FlowInline, FlowKind, FlowPara, FlowRow, FlowTable,
 };
-use crate::xml::dom::{escape_xml, parse_xml, XEl, XNode};
+use crate::xml::dom::{XEl, XNode, escape_xml, parse_xml};
 
 /// Serialize a `FlowDoc` to clean, semantic HTML5.
 pub fn to_html(doc: &FlowDoc) -> String {
@@ -228,7 +228,9 @@ fn extract_flow_blocks(parent: &XEl, doc: &mut FlowDoc) {
                         let mut cells = Vec::new();
                         for child in &tr.children {
                             if let XNode::Element(td) = child {
-                                if td.local().eq_ignore_ascii_case("td") || td.local().eq_ignore_ascii_case("th") {
+                                if td.local().eq_ignore_ascii_case("td")
+                                    || td.local().eq_ignore_ascii_case("th")
+                                {
                                     cells.push(FlowCell::with_text(td.text_content()));
                                 }
                             }

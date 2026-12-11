@@ -68,7 +68,10 @@ pub struct SplatCostBreakdown {
 }
 
 /// Calculate the cost of a 3D Gaussian Splat / radiance field generation.
-pub fn calculate_splat_cost(model: RadianceModel, input_type: RadianceInputType) -> SplatCostBreakdown {
+pub fn calculate_splat_cost(
+    model: RadianceModel,
+    input_type: RadianceInputType,
+) -> SplatCostBreakdown {
     let credits = credits_for(model, input_type);
     let us_dollar_cents = credits_to_usd_cents(credits);
     SplatCostBreakdown {
@@ -81,18 +84,47 @@ pub fn calculate_splat_cost(model: RadianceModel, input_type: RadianceInputType)
 pub fn credits_for(model: RadianceModel, input_type: RadianceInputType) -> u32 {
     match (model, input_type) {
         // Marble 0.1-mini & 1.0-draft
-        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::ImagePanorama) => 150,
-        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::Text) => 230,
-        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::ImageNonPanorama) => 230,
-        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::MultiImage) => 250,
-        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::Video) => 250,
+        (
+            RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft,
+            RadianceInputType::ImagePanorama,
+        ) => 150,
+        (RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft, RadianceInputType::Text) => {
+            230
+        }
+        (
+            RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft,
+            RadianceInputType::ImageNonPanorama,
+        ) => 230,
+        (
+            RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft,
+            RadianceInputType::MultiImage,
+        ) => 250,
+        (
+            RadianceModel::Marble0p1Mini | RadianceModel::Marble1p0Draft,
+            RadianceInputType::Video,
+        ) => 250,
 
         // Marble 0.1-plus, 1.0, and 1.1 standard
-        (RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1, RadianceInputType::ImagePanorama) => 1500,
-        (RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1, RadianceInputType::Text) => 1580,
-        (RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1, RadianceInputType::ImageNonPanorama) => 1580,
-        (RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1, RadianceInputType::MultiImage) => 1600,
-        (RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1, RadianceInputType::Video) => 1600,
+        (
+            RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1,
+            RadianceInputType::ImagePanorama,
+        ) => 1500,
+        (
+            RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1,
+            RadianceInputType::Text,
+        ) => 1580,
+        (
+            RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1,
+            RadianceInputType::ImageNonPanorama,
+        ) => 1580,
+        (
+            RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1,
+            RadianceInputType::MultiImage,
+        ) => 1600,
+        (
+            RadianceModel::Marble0p1Plus | RadianceModel::Marble1p0 | RadianceModel::Marble1p1,
+            RadianceInputType::Video,
+        ) => 1600,
 
         // Marble 1.1-plus (range pricing ceiling)
         (RadianceModel::Marble1p1Plus, RadianceInputType::ImagePanorama) => 3000,
@@ -115,23 +147,46 @@ mod tests {
 
     #[test]
     fn mini_and_draft_costs() {
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble0p1Mini, RadianceInputType::Text).credits, 230);
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble0p1Mini, RadianceInputType::ImagePanorama).credits, 150);
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble1p0Draft, RadianceInputType::Video).credits, 250);
+        assert_eq!(
+            calculate_splat_cost(RadianceModel::Marble0p1Mini, RadianceInputType::Text).credits,
+            230
+        );
+        assert_eq!(
+            calculate_splat_cost(
+                RadianceModel::Marble0p1Mini,
+                RadianceInputType::ImagePanorama
+            )
+            .credits,
+            150
+        );
+        assert_eq!(
+            calculate_splat_cost(RadianceModel::Marble1p0Draft, RadianceInputType::Video).credits,
+            250
+        );
     }
 
     #[test]
     fn plus_and_1p1_costs() {
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble0p1Plus, RadianceInputType::Text).credits, 1580);
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble1p1, RadianceInputType::ImagePanorama).credits, 1500);
-        assert_eq!(calculate_splat_cost(RadianceModel::Marble1p1Plus, RadianceInputType::Video).credits, 3100);
+        assert_eq!(
+            calculate_splat_cost(RadianceModel::Marble0p1Plus, RadianceInputType::Text).credits,
+            1580
+        );
+        assert_eq!(
+            calculate_splat_cost(RadianceModel::Marble1p1, RadianceInputType::ImagePanorama)
+                .credits,
+            1500
+        );
+        assert_eq!(
+            calculate_splat_cost(RadianceModel::Marble1p1Plus, RadianceInputType::Video).credits,
+            3100
+        );
     }
 
     #[test]
     fn dollar_conversions() {
         assert_eq!(credits_to_usd_cents(1250), 100); // $1.00
-        assert_eq!(credits_to_usd_cents(150), 12);   // 12 cents
-        assert_eq!(credits_to_usd_cents(230), 18);   // 18 cents
+        assert_eq!(credits_to_usd_cents(150), 12); // 12 cents
+        assert_eq!(credits_to_usd_cents(230), 18); // 18 cents
         assert_eq!(credits_to_usd_cents(1580), 126); // 126 cents
         assert_eq!(credits_to_usd_cents(3100), 248); // 248 cents
     }

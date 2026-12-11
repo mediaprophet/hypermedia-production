@@ -5,8 +5,8 @@
 use std::collections::{HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 
-use crate::texparse::lex::{lex, Tok, Token};
-use crate::texparse::structure::{group_text, opt_arg, skip_ws, Issue};
+use crate::texparse::lex::{Tok, Token, lex};
+use crate::texparse::structure::{Issue, group_text, opt_arg, skip_ws};
 
 const MAX_GRAPH_DEPTH: usize = 8;
 const MAX_GRAPH_FILES: usize = 256;
@@ -68,7 +68,11 @@ pub fn extract_deps(src: &str) -> Vec<Dep> {
         let line = tok.pos.line;
         match name {
             "input" | "include" => {
-                let kind = if name == "input" { DepKind::Input } else { DepKind::Include };
+                let kind = if name == "input" {
+                    DepKind::Input
+                } else {
+                    DepKind::Include
+                };
                 if let Some((target, ni)) = file_arg(&toks, i, name, &mut issues) {
                     i = ni;
                     push_dep(&mut deps, kind, &target, line);
@@ -77,7 +81,11 @@ pub fn extract_deps(src: &str) -> Vec<Dep> {
             "includegraphics" | "documentclass" => {
                 let (_opts, ni) = opt_arg(&toks, i);
                 i = ni;
-                let kind = if name == "includegraphics" { DepKind::IncludeGraphics } else { DepKind::DocumentClass };
+                let kind = if name == "includegraphics" {
+                    DepKind::IncludeGraphics
+                } else {
+                    DepKind::DocumentClass
+                };
                 if let Some((target, ni)) = file_arg(&toks, i, name, &mut issues) {
                     i = ni;
                     push_dep(&mut deps, kind, &target, line);
@@ -144,7 +152,16 @@ pub fn build(entry: &Path) -> ProjectGraph {
     let mut queue: VecDeque<(PathBuf, usize, PathBuf, Dep)> = VecDeque::new();
 
     visited.insert(canon(entry));
-    queue.push_back((entry.to_path_buf(), 0, entry.to_path_buf(), Dep { kind: DepKind::Input, target: file_name_lossy(entry), line: 0 }));
+    queue.push_back((
+        entry.to_path_buf(),
+        0,
+        entry.to_path_buf(),
+        Dep {
+            kind: DepKind::Input,
+            target: file_name_lossy(entry),
+            line: 0,
+        },
+    ));
 
     while let Some((path, depth, referrer, via)) = queue.pop_front() {
         let src = match std::fs::read_to_string(&path) {
@@ -168,7 +185,10 @@ pub fn build(entry: &Path) -> ProjectGraph {
             match dep.kind {
                 DepKind::Input | DepKind::Include => {
                     let key = canon(&resolved);
-                    if depth < MAX_GRAPH_DEPTH && visited.len() < MAX_GRAPH_FILES && visited.insert(key) {
+                    if depth < MAX_GRAPH_DEPTH
+                        && visited.len() < MAX_GRAPH_FILES
+                        && visited.insert(key)
+                    {
                         queue.push_back((resolved, depth + 1, path.clone(), dep));
                     }
                 }
@@ -180,10 +200,17 @@ pub fn build(entry: &Path) -> ProjectGraph {
 }
 
 pub fn declares_document_class(src: &str) -> bool {
-    lex(src).iter().any(|t| matches!(&t.kind, Tok::Cmd(c) if c == "documentclass"))
+    lex(src)
+        .iter()
+        .any(|t| matches!(&t.kind, Tok::Cmd(c) if c == "documentclass"))
 }
 
-fn file_arg(toks: &[Token], i: usize, cmd: &str, issues: &mut Vec<Issue>) -> Option<(String, usize)> {
+fn file_arg(
+    toks: &[Token],
+    i: usize,
+    cmd: &str,
+    issues: &mut Vec<Issue>,
+) -> Option<(String, usize)> {
     let j = skip_ws(toks, i);
     match toks.get(j).map(|t| &t.kind) {
         Some(Tok::LBrace) => group_text(toks, i, cmd, issues),
@@ -202,7 +229,11 @@ fn file_arg(toks: &[Token], i: usize, cmd: &str, issues: &mut Vec<Issue>) -> Opt
 fn push_dep(deps: &mut Vec<Dep>, kind: DepKind, target: &str, line: usize) {
     let target = target.trim();
     if !target.is_empty() {
-        deps.push(Dep { kind, target: target.to_string(), line });
+        deps.push(Dep {
+            kind,
+            target: target.to_string(),
+            line,
+        });
     }
 }
 
@@ -211,7 +242,9 @@ fn canon(p: &Path) -> PathBuf {
 }
 
 fn file_name_lossy(p: &Path) -> String {
-    p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned())
+    p.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| p.to_string_lossy().into_owned())
 }
 
 #[cfg(test)]
@@ -219,7 +252,11 @@ mod tests {
     use super::*;
 
     fn dep(kind: DepKind, target: &str, line: usize) -> Dep {
-        Dep { kind, target: target.to_string(), line }
+        Dep {
+            kind,
+            target: target.to_string(),
+            line,
+        }
     }
 
     #[test]

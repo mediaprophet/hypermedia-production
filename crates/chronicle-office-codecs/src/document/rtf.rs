@@ -6,7 +6,9 @@ use crate::flow::model::{FlowBlock, FlowDoc, FlowFmt, FlowInline, FlowKind, Flow
 pub fn to_rtf(doc: &FlowDoc) -> String {
     let mut out = String::new();
     out.push_str("{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033\n");
-    out.push_str("{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}{\\f1\\fnil\\fcharset0 Courier New;}}\n");
+    out.push_str(
+        "{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}{\\f1\\fnil\\fcharset0 Courier New;}}\n",
+    );
     out.push_str("{\\colortbl ;\\red0\\green0\\blue0;\\red0\\green0\\blue255;}\n");
     out.push_str("\\viewkind4\\uc1\\pard\\sa200\\sl276\\slmult1\\f0\\fs22\\lang9\n");
 

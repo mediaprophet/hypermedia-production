@@ -6,9 +6,21 @@ use serde::{Deserialize, Serialize};
 /// A civil horizontal alignment element.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum AlignmentElement {
-    Line { start: Point2D, end: Point2D },
-    Curve { start: Point2D, center: Point2D, end: Point2D, radius: f64 },
-    Spiral { start: Point2D, end: Point2D, length: f64 },
+    Line {
+        start: Point2D,
+        end: Point2D,
+    },
+    Curve {
+        start: Point2D,
+        center: Point2D,
+        end: Point2D,
+        radius: f64,
+    },
+    Spiral {
+        start: Point2D,
+        end: Point2D,
+        length: f64,
+    },
 }
 
 /// A horizontal road/rail civil alignment.
@@ -105,13 +117,20 @@ fn parse_alignment_block(block: &str) -> Option<CivilAlignment> {
             None => break,
         };
         let line_content = &block[l_pos..end_tag];
-        if let (Some(start), Some(end)) = (extract_point_tag(line_content, "Start"), extract_point_tag(line_content, "End")) {
+        if let (Some(start), Some(end)) = (
+            extract_point_tag(line_content, "Start"),
+            extract_point_tag(line_content, "End"),
+        ) {
             elements.push(AlignmentElement::Line { start, end });
         }
         pos = end_tag;
     }
 
-    Some(CivilAlignment { name, length, elements })
+    Some(CivilAlignment {
+        name,
+        length,
+        elements,
+    })
 }
 
 fn parse_surface_block(block: &str) -> Option<TinSurface> {
@@ -128,7 +147,10 @@ fn parse_surface_block(block: &str) -> Option<TinSurface> {
             if let Some(content_start) = line.find('>') {
                 if let Some(content_end) = line.find("</P>") {
                     let text = line[content_start + 1..content_end].trim();
-                    let nums: Vec<f64> = text.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                    let nums: Vec<f64> = text
+                        .split_whitespace()
+                        .filter_map(|s| s.parse().ok())
+                        .collect();
                     if nums.len() >= 3 {
                         vertices.push(Point3D::new(nums[0], nums[1], nums[2]));
                     }
@@ -143,15 +165,26 @@ fn parse_surface_block(block: &str) -> Option<TinSurface> {
         for line in faces_block.split("<F>") {
             if let Some(end) = line.find("</F>") {
                 let text = line[..end].trim();
-                let nums: Vec<usize> = text.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                let nums: Vec<usize> = text
+                    .split_whitespace()
+                    .filter_map(|s| s.parse().ok())
+                    .collect();
                 if nums.len() >= 3 {
-                    faces.push([nums[0].saturating_sub(1), nums[1].saturating_sub(1), nums[2].saturating_sub(1)]);
+                    faces.push([
+                        nums[0].saturating_sub(1),
+                        nums[1].saturating_sub(1),
+                        nums[2].saturating_sub(1),
+                    ]);
                 }
             }
         }
     }
 
-    Some(TinSurface { name, vertices, faces })
+    Some(TinSurface {
+        name,
+        vertices,
+        faces,
+    })
 }
 
 fn extract_point_tag(block: &str, tag_name: &str) -> Option<Point2D> {
@@ -160,7 +193,10 @@ fn extract_point_tag(block: &str, tag_name: &str) -> Option<Point2D> {
     let start = block.find(&open)? + open.len();
     let end = block.find(&close)?;
     let text = block[start..end].trim();
-    let nums: Vec<f64> = text.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+    let nums: Vec<f64> = text
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
     if nums.len() >= 2 {
         Some(Point2D::new(nums[0], nums[1]))
     } else {

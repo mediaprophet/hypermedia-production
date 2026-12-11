@@ -47,7 +47,10 @@ pub fn haversine_km(start: (f64, f64), end: (f64, f64)) -> f64 {
     let lat1 = start.0.to_radians();
     let lat2 = end.0.to_radians();
     let a = (dlat * 0.5).sin().powi(2) + lat1.cos() * lat2.cos() * (dlon * 0.5).sin().powi(2);
-    let c = 2.0 * a.clamp(0.0, 1.0).sqrt().atan2((1.0 - a).clamp(0.0, 1.0).sqrt());
+    let c = 2.0
+        * a.clamp(0.0, 1.0)
+            .sqrt()
+            .atan2((1.0 - a).clamp(0.0, 1.0).sqrt());
     EARTH_RADIUS_KM * c
 }
 
@@ -104,10 +107,9 @@ pub fn vincenty_wgs84_km(start: (f64, f64), end: (f64, f64)) -> f64 {
                             + c * cos_sigma * (-1.0 + 2.0 * cos2_sigma_m * cos2_sigma_m)));
         if (lambda - lambda_prev).abs() < 1e-12 {
             let u_sq = cos2_alpha * (a * a - b * b) / (b * b);
-            let big_a = 1.0
-                + u_sq / 16384.0 * (4096.0 + u_sq * (-768.0 + u_sq * (320.0 - 175.0 * u_sq)));
-            let big_b =
-                u_sq / 1024.0 * (256.0 + u_sq * (-128.0 + u_sq * (74.0 - 47.0 * u_sq)));
+            let big_a =
+                1.0 + u_sq / 16384.0 * (4096.0 + u_sq * (-768.0 + u_sq * (320.0 - 175.0 * u_sq)));
+            let big_b = u_sq / 1024.0 * (256.0 + u_sq * (-128.0 + u_sq * (74.0 - 47.0 * u_sq)));
             let delta_sigma = big_b
                 * sin_sigma
                 * (cos2_sigma_m

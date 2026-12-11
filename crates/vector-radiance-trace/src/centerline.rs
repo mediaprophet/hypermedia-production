@@ -263,7 +263,10 @@ struct Run {
 
 impl Run {
     fn length(&self) -> f64 {
-        self.pts.windows(2).map(|p| p[0].distance(p[1])).sum::<f64>()
+        self.pts
+            .windows(2)
+            .map(|p| p[0].distance(p[1]))
+            .sum::<f64>()
             + if self.closed {
                 self.pts
                     .first()

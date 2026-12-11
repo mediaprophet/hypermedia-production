@@ -84,7 +84,9 @@ pub fn triangulate_2d(points: &[Point2D]) -> Vec<Triangle> {
     pts.push(p_super1);
     pts.push(p_super2);
 
-    let mut triangles = vec![Triangle { nodes: [s0, s1, s2] }];
+    let mut triangles = vec![Triangle {
+        nodes: [s0, s1, s2],
+    }];
 
     for (p_idx, &p) in points.iter().enumerate() {
         let mut bad_triangles = Vec::new();
@@ -111,7 +113,9 @@ pub fn triangulate_2d(points: &[Point2D]) -> Vec<Triangle> {
             for i in 0..3 {
                 let e0 = t.nodes[i];
                 let e1 = t.nodes[(i + 1) % 3];
-                let is_shared = edges.iter().position(|&(a, b)| (a == e0 && b == e1) || (a == e1 && b == e0));
+                let is_shared = edges
+                    .iter()
+                    .position(|&(a, b)| (a == e0 && b == e1) || (a == e1 && b == e0));
                 if let Some(pos) = is_shared {
                     edges.swap_remove(pos);
                 } else {

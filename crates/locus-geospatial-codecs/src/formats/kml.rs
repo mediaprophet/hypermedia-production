@@ -111,17 +111,25 @@ pub fn serialize_kml(name: &str, placemarks: &[KmlPlacemark]) -> String {
             out.push_str(&format!("      <name>{}</name>\n", pm.name));
         }
         if !pm.description.is_empty() {
-            out.push_str(&format!("      <description>{}</description>\n", pm.description));
+            out.push_str(&format!(
+                "      <description>{}</description>\n",
+                pm.description
+            ));
         }
         if let Some(geom) = &pm.geometry {
             match geom {
                 Geometry::Point(p) => {
-                    out.push_str(&format!("      <Point><coordinates>{},{}</coordinates></Point>\n", p.x, p.y));
+                    out.push_str(&format!(
+                        "      <Point><coordinates>{},{}</coordinates></Point>\n",
+                        p.x, p.y
+                    ));
                 }
                 Geometry::LineString(pts) => {
                     out.push_str("      <LineString><coordinates>");
                     for (i, p) in pts.iter().enumerate() {
-                        if i > 0 { out.push(' '); }
+                        if i > 0 {
+                            out.push(' ');
+                        }
                         out.push_str(&format!("{},{}", p.x, p.y));
                     }
                     out.push_str("</coordinates></LineString>\n");
@@ -129,7 +137,9 @@ pub fn serialize_kml(name: &str, placemarks: &[KmlPlacemark]) -> String {
                 Geometry::Polygon(poly) => {
                     out.push_str("      <Polygon><outerBoundaryIs><LinearRing><coordinates>");
                     for (i, p) in poly.exterior.iter().enumerate() {
-                        if i > 0 { out.push(' '); }
+                        if i > 0 {
+                            out.push(' ');
+                        }
                         out.push_str(&format!("{},{}", p.x, p.y));
                     }
                     out.push_str("</coordinates></LinearRing></outerBoundaryIs></Polygon>\n");

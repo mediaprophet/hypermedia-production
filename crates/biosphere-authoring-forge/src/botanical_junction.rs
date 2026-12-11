@@ -380,10 +380,7 @@ pub fn evaluate_botanical_growth(
         .collect();
 
     let proposed_positions_m = nodes[n..].to_vec();
-    let proposed_parents = parents[n..]
-        .iter()
-        .map(|p| p.unwrap_or(0) as u32)
-        .collect();
+    let proposed_parents = parents[n..].iter().map(|p| p.unwrap_or(0) as u32).collect();
 
     Ok(BotanicalGrowthResult {
         adopted,
@@ -523,7 +520,11 @@ impl std::error::Error for MultiJunctionError {}
 fn child_dir(azimuth_deg: f32, insertion_deg: f32) -> [f32; 3] {
     let phi = azimuth_deg.to_radians();
     let theta = insertion_deg.to_radians();
-    [theta.sin() * phi.cos(), theta.sin() * phi.sin(), theta.cos()]
+    [
+        theta.sin() * phi.cos(),
+        theta.sin() * phi.sin(),
+        theta.cos(),
+    ]
 }
 
 /// Welds `1..=12` child branches onto a parent trunk/branch collar with SDF fillet blending,
@@ -747,7 +748,12 @@ pub fn weld_multi_junction(
                     (t_ortho[0] * t_ortho[0] + t_ortho[1] * t_ortho[1] + t_ortho[2] * t_ortho[2])
                         .sqrt()
                         .max(1e-6);
-                tangents.push([t_ortho[0] / len_t, t_ortho[1] / len_t, t_ortho[2] / len_t, 1.0]);
+                tangents.push([
+                    t_ortho[0] / len_t,
+                    t_ortho[1] / len_t,
+                    t_ortho[2] / len_t,
+                    1.0,
+                ]);
 
                 uv0.push([u, v]);
                 vertex_organ_ids.push(child.organ_id);

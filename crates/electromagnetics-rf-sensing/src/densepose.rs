@@ -101,7 +101,10 @@ impl RfSkeletalPose {
         }
 
         let keypoints: [RfKeypoint; 17] = kps.try_into().unwrap_or_else(|_| panic!());
-        Self { timestamp_ns, keypoints }
+        Self {
+            timestamp_ns,
+            keypoints,
+        }
     }
 }
 
@@ -136,7 +139,10 @@ impl PrivacyWitnessReceipt {
 
         let mut signature = [0u8; 64];
         // Hash content to form deterministic signature
-        let payload = format!("{witness_id}:{timestamp_ns}:{occupancy_count}:{vitals_healthy}:{}", Self::GUARANTEE);
+        let payload = format!(
+            "{witness_id}:{timestamp_ns}:{occupancy_count}:{vitals_healthy}:{}",
+            Self::GUARANTEE
+        );
         let hash = simple_fnv1a(payload.as_bytes());
         for i in 0..8usize {
             let bytes = (hash.rotate_left((i * 7) as u32)).to_le_bytes();
@@ -160,7 +166,14 @@ impl PrivacyWitnessReceipt {
             return false;
         }
 
-        let payload = format!("{}:{}:{}:{}:{}", self.witness_id, self.timestamp_ns, self.occupancy_count, self.vitals_healthy, self.human_rights_guarantee);
+        let payload = format!(
+            "{}:{}:{}:{}:{}",
+            self.witness_id,
+            self.timestamp_ns,
+            self.occupancy_count,
+            self.vitals_healthy,
+            self.human_rights_guarantee
+        );
         let expected_hash = simple_fnv1a(payload.as_bytes());
         let mut expected_sig = [0u8; 64];
         for i in 0..8usize {

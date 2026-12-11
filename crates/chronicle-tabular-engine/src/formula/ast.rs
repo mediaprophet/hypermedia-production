@@ -1,7 +1,7 @@
 //! Formula syntax tree for spreadsheet expressions.
 
-use std::sync::Arc;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 use crate::core::addr::{CellRef, RangeRef};
 use crate::core::value::CellError;
@@ -189,14 +189,21 @@ impl Expr {
 
     pub fn map(self, f: &mut dyn FnMut(Expr) -> Expr) -> Expr {
         let e = match self {
-            Expr::Array(rows) => {
-                Expr::Array(rows.into_iter().map(|r| r.into_iter().map(|e| e.map(f)).collect()).collect())
-            }
+            Expr::Array(rows) => Expr::Array(
+                rows.into_iter()
+                    .map(|r| r.into_iter().map(|e| e.map(f)).collect())
+                    .collect(),
+            ),
             Expr::Unary(op, e) => Expr::Unary(op, Box::new(e.map(f))),
             Expr::Paren(e) => Expr::Paren(Box::new(e.map(f))),
             Expr::Binary(op, a, b) => Expr::Binary(op, Box::new(a.map(f)), Box::new(b.map(f))),
-            Expr::Call(name, args) => Expr::Call(name, args.into_iter().map(|e| e.map(f)).collect()),
-            Expr::Invoke(c, args) => Expr::Invoke(Box::new(c.map(f)), args.into_iter().map(|e| e.map(f)).collect()),
+            Expr::Call(name, args) => {
+                Expr::Call(name, args.into_iter().map(|e| e.map(f)).collect())
+            }
+            Expr::Invoke(c, args) => Expr::Invoke(
+                Box::new(c.map(f)),
+                args.into_iter().map(|e| e.map(f)).collect(),
+            ),
             other => other,
         };
         f(e)

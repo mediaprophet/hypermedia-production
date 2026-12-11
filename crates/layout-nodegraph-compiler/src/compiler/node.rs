@@ -2,10 +2,12 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub struct NodeId(pub u64);
 
 impl NodeId {
@@ -75,6 +77,9 @@ impl NodeNetwork {
     }
 
     pub fn output_node_id(&self) -> Option<NodeId> {
-        self.exports.first().copied().or_else(|| self.nodes.keys().last().copied())
+        self.exports
+            .first()
+            .copied()
+            .or_else(|| self.nodes.keys().last().copied())
     }
 }

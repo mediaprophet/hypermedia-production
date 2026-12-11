@@ -87,7 +87,10 @@ pub fn write_gpl(palette: &GplPalette) -> Result<Vec<u8>, PaletteError> {
     out.push_str("#\n");
     for color in &palette.colors {
         if color.name.is_empty() {
-            out.push_str(&format!("{:>3} {:>3} {:>3}\n", color.rgb[0], color.rgb[1], color.rgb[2]));
+            out.push_str(&format!(
+                "{:>3} {:>3} {:>3}\n",
+                color.rgb[0], color.rgb[1], color.rgb[2]
+            ));
         } else {
             out.push_str(&format!(
                 "{:>3} {:>3} {:>3}\t{}\n",

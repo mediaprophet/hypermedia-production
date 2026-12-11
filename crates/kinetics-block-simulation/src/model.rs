@@ -1,8 +1,8 @@
 //! Model graph representation, signal type propagation, and topological compiler.
 
+use crate::SimError;
 use crate::block::Block;
 use crate::signal::{SigMeta, SigVal};
-use crate::SimError;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -108,7 +108,10 @@ impl Model {
         let mut drivers: HashMap<(usize, usize), (usize, usize)> = HashMap::new();
         for wire in &self.wires {
             let key = (wire.dst_block, wire.dst_port);
-            if drivers.insert(key, (wire.src_block, wire.src_port)).is_some() {
+            if drivers
+                .insert(key, (wire.src_block, wire.src_port))
+                .is_some()
+            {
                 return Err(SimError::MultipleDrivers {
                     block: self.names[wire.dst_block].clone(),
                     port: wire.dst_port,

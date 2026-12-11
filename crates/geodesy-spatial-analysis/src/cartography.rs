@@ -78,7 +78,11 @@ pub enum ClassificationMethod {
 }
 
 /// Computes class break boundaries for graduated symbology.
-pub fn compute_class_breaks(values: &[f64], num_classes: usize, method: ClassificationMethod) -> Vec<f64> {
+pub fn compute_class_breaks(
+    values: &[f64],
+    num_classes: usize,
+    method: ClassificationMethod,
+) -> Vec<f64> {
     if values.is_empty() || num_classes == 0 {
         return Vec::new();
     }
@@ -108,7 +112,8 @@ pub fn compute_class_breaks(values: &[f64], num_classes: usize, method: Classifi
             let mut breaks = Vec::with_capacity(num_classes + 1);
             breaks.push(min_val);
             for i in 1..num_classes {
-                let idx = ((i as f64) * (sorted.len() as f64) / (num_classes as f64)).floor() as usize;
+                let idx =
+                    ((i as f64) * (sorted.len() as f64) / (num_classes as f64)).floor() as usize;
                 breaks.push(sorted[idx.min(sorted.len() - 1)]);
             }
             breaks.push(max_val);
@@ -217,7 +222,9 @@ pub fn layout_curved_line_label(
     let start_offset = (total_len - text_len) / 2.0;
 
     let sample_at = |d: f64| -> Option<(Coord, f32)> {
-        let idx = cum_dist.partition_point(|&dist| dist < d).clamp(1, polyline.len() - 1);
+        let idx = cum_dist
+            .partition_point(|&dist| dist < d)
+            .clamp(1, polyline.len() - 1);
         let d0 = cum_dist[idx - 1];
         let d1 = cum_dist[idx];
         let p0 = polyline[idx - 1];
@@ -253,7 +260,11 @@ pub fn layout_curved_line_label(
             }
         }
         prev_angle = angle;
-        placed.push(PlacedChar { ch, position: pos, angle_rad: angle });
+        placed.push(PlacedChar {
+            ch,
+            position: pos,
+            angle_rad: angle,
+        });
     }
 
     Some(placed)
@@ -278,7 +289,10 @@ impl PageSize {
             Self::Letter => (215.9, 279.4),
             Self::Legal => (215.9, 355.6),
             Self::Tabloid => (279.4, 431.8),
-            Self::Custom { width_mm, height_mm } => (*width_mm, *height_mm),
+            Self::Custom {
+                width_mm,
+                height_mm,
+            } => (*width_mm, *height_mm),
         }
     }
 }
@@ -311,7 +325,13 @@ pub fn nice_scale_distance(nominal_m: f64) -> f64 {
     }
     let p = 10f64.powf(nominal_m.log10().floor());
     let f = nominal_m / p;
-    let n = if f >= 5.0 { 5.0 } else if f >= 2.0 { 2.0 } else { 1.0 };
+    let n = if f >= 5.0 {
+        5.0
+    } else if f >= 2.0 {
+        2.0
+    } else {
+        1.0
+    };
     n * p
 }
 

@@ -31,8 +31,8 @@ pub struct Citation {
 pub enum CitationStyle {
     #[default]
     AuthorDate, // APA style: (Smith, 2026, p. 42)
-    Numeric,    // IEEE style: [1]
-    Note,       // Chicago style: footnote with full reference
+    Numeric, // IEEE style: [1]
+    Note,    // Chicago style: footnote with full reference
 }
 
 impl Citation {
@@ -50,7 +50,10 @@ impl Citation {
                         [a, b] => format!("{} & {}", a.family, b.family),
                         [a, ..] => format!("{} et al.", a.family),
                     };
-                    let year_str = item.year.map(|y| y.to_string()).unwrap_or_else(|| "n.d.".into());
+                    let year_str = item
+                        .year
+                        .map(|y| y.to_string())
+                        .unwrap_or_else(|| "n.d.".into());
                     let mut s = format!("{author_str}, {year_str}");
                     if let Some(loc) = &item.locator {
                         s.push_str(&format!(", p. {loc}"));
@@ -80,7 +83,10 @@ pub fn format_full_entry(item: &CitationItem) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    let year_str = item.year.map(|y| format!("({y})")).unwrap_or_else(|| "(n.d.)".into());
+    let year_str = item
+        .year
+        .map(|y| format!("({y})"))
+        .unwrap_or_else(|| "(n.d.)".into());
     let mut out = format!("{authors_str} {year_str}. {}.", item.title);
     if let Some(j) = &item.journal {
         out.push_str(&format!(" {j}"));

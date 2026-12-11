@@ -21,7 +21,9 @@ pub fn flatten_cubic_bezier(p: [DVec2; 4], tolerance: f64) -> Vec<DVec2> {
         let d = chord.length();
         let err = if d > 1e-12 {
             let n = DVec2::new(-chord.y, chord.x) / d;
-            ((p[1] - p[0]).dot(n)).abs().max(((p[2] - p[0]).dot(n)).abs())
+            ((p[1] - p[0]).dot(n))
+                .abs()
+                .max(((p[2] - p[0]).dot(n)).abs())
         } else {
             (p[1] - p[0]).length().max((p[2] - p[0]).length())
         };

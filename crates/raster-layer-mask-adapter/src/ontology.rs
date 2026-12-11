@@ -12,8 +12,20 @@ pub struct NQuin48 {
 }
 
 impl NQuin48 {
-    pub const fn new(subject: u64, predicate: u64, object: u64, context: u64, metadata: u64) -> Self {
-        Self { subject, predicate, object, context, metadata }
+    pub const fn new(
+        subject: u64,
+        predicate: u64,
+        object: u64,
+        context: u64,
+        metadata: u64,
+    ) -> Self {
+        Self {
+            subject,
+            predicate,
+            object,
+            context,
+            metadata,
+        }
     }
 
     pub const fn precondition(morphism_hash: u64, condition_hash: u64, seq: u64) -> Self {

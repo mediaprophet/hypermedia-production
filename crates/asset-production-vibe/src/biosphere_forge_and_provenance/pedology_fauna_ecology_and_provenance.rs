@@ -25,7 +25,7 @@ use biosphere_authoring_forge::{
     step_wet_sand_dilatancy, step_xylem_cavitation_and_wilt, verify_species_authored_review,
     AcousticGuildBand, AcousticRayProfile, AcousticStemEmitter, BioAcousticEmitter,
     BioAdhesivePadContact, BiosphereHolosonicSoundscape, BioturbationAgent, BrewsterNocturnalSky,
-    BvocBlueHazeCell, DesiccationCrackNode, FaunaGaitArchetype, FaunaRespirationState,
+    BvocBlueHazeCell, DesiccationCrackNode, FauprismitArchetype, FaunaRespirationState,
     HygromorphBilayerOrgan, LeafSpectralPigments, PelageDebrisAttachment, PhyllotaxisPrimordium,
     PlantWoundKinoGall, QuantumSensoryReceptor, SoundscapeEnvironmentState, ThixotropicSoilCell,
     TramplingPersistenceCell, UnderwaterBioOpticsCell, VascularThermoZone, WetSandDilatancyCell,
@@ -171,12 +171,12 @@ impl AssetHost<'_> {
             ],
         )?;
         let gait = match opt_str(args, "gait", "macropod_hop")? {
-            "tetrapod_walk" => FaunaGaitArchetype::TetrapodWalk,
-            "tetrapod_trot" => FaunaGaitArchetype::TetrapodTrot,
-            "tetrapod_gallop" => FaunaGaitArchetype::TetrapodGallop,
-            "macropod_hop" => FaunaGaitArchetype::MacropodSaltatorialHop,
-            "serpentine" => FaunaGaitArchetype::SerpentineUndulation,
-            "avian_wingbeat" => FaunaGaitArchetype::AvianWingbeat,
+            "tetrapod_walk" => FauprismitArchetype::TetrapodWalk,
+            "tetrapod_trot" => FauprismitArchetype::TetrapodTrot,
+            "tetrapod_gallop" => FauprismitArchetype::TetrapodGallop,
+            "macropod_hop" => FauprismitArchetype::MacropodSaltatorialHop,
+            "serpentine" => FauprismitArchetype::SerpentineUndulation,
+            "avian_wingbeat" => FauprismitArchetype::AvianWingbeat,
             other => return Err(format!("Unsupported fauna gait '{other}'")),
         };
         let phase_01 = opt_f32(args, "phase_01", 0.35, 0.0, 1.0)?;

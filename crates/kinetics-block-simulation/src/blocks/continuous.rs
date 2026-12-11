@@ -1,9 +1,9 @@
 //! Continuous-time blocks: Integrator, Derivative, PidController, TransferFcn, TransportDelay.
 
+use crate::SimError;
 use crate::block::{Block, Params};
 use crate::blocks::params;
-use crate::signal::{in_real, PortReq, SigMeta, SigVal};
-use crate::SimError;
+use crate::signal::{PortReq, SigMeta, SigVal, in_real};
 use std::any::Any;
 
 pub struct Integrator {
@@ -30,19 +30,36 @@ impl Block for Integrator {
         1
     }
     fn resolve_out(&mut self, _p: usize, ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
-        let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(self.x0.len());
+        let w = ins
+            .first()
+            .copied()
+            .flatten()
+            .map(|m| m.width)
+            .unwrap_or(self.x0.len());
         if self.x0.len() == 1 && w > 1 {
             self.x0 = vec![self.x0[0]; w];
         }
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, _t: f64, x: &[f64], _u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        x: &[f64],
+        _u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             out.copy_from_slice(x);
         }
         Ok(())
     }
-    fn derivatives(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], dx: &mut [f64]) -> Result<(), SimError> {
+    fn derivatives(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        dx: &mut [f64],
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         for (d, &v) in dx.iter_mut().zip(uu.iter()) {
             *d = v;
@@ -99,7 +116,13 @@ impl Block for Derivative {
         let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         if let Some(SigVal::Real(out)) = y.get_mut(0) {
             let dt = t - self.last_t;
@@ -162,10 +185,20 @@ impl Block for PidController {
     fn resolve_out(&mut self, _p: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, t: f64, x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let e = in_real(u, 0)?.first().copied().unwrap_or(0.0);
         let dt = t - self.last_t;
-        let de = if dt > 1e-12 { (e - self.last_e) / dt } else { 0.0 };
+        let de = if dt > 1e-12 {
+            (e - self.last_e) / dt
+        } else {
+            0.0
+        };
         self.last_t = t;
         self.last_e = e;
 
@@ -177,7 +210,13 @@ impl Block for PidController {
         }
         Ok(())
     }
-    fn derivatives(&mut self, _t: f64, _x: &[f64], u: &[&SigVal], dx: &mut [f64]) -> Result<(), SimError> {
+    fn derivatives(
+        &mut self,
+        _t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        dx: &mut [f64],
+    ) -> Result<(), SimError> {
         let e = in_real(u, 0)?.first().copied().unwrap_or(0.0);
         if let Some(d) = dx.get_mut(0) {
             *d = e;
@@ -238,7 +277,13 @@ impl Block for TransferFcn {
     fn resolve_out(&mut self, _p: usize, _ins: &[Option<SigMeta>]) -> Result<SigMeta, SimError> {
         Ok(SigMeta::real(1))
     }
-    fn outputs(&mut self, _t: f64, x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        _t: f64,
+        x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let u_val = in_real(u, 0)?.first().copied().unwrap_or(0.0);
         let n = self.x0.len();
         let a0 = self.den.first().copied().unwrap_or(1.0);
@@ -259,7 +304,13 @@ impl Block for TransferFcn {
         }
         Ok(())
     }
-    fn derivatives(&mut self, _t: f64, x: &[f64], u: &[&SigVal], dx: &mut [f64]) -> Result<(), SimError> {
+    fn derivatives(
+        &mut self,
+        _t: f64,
+        x: &[f64],
+        u: &[&SigVal],
+        dx: &mut [f64],
+    ) -> Result<(), SimError> {
         let u_val = in_real(u, 0)?.first().copied().unwrap_or(0.0);
         let n = self.x0.len();
         if n == 0 {
@@ -330,7 +381,13 @@ impl Block for TransportDelay {
         let w = ins.first().copied().flatten().map(|m| m.width).unwrap_or(1);
         Ok(SigMeta::real(w))
     }
-    fn outputs(&mut self, t: f64, _x: &[f64], u: &[&SigVal], y: &mut Vec<SigVal>) -> Result<(), SimError> {
+    fn outputs(
+        &mut self,
+        t: f64,
+        _x: &[f64],
+        u: &[&SigVal],
+        y: &mut Vec<SigVal>,
+    ) -> Result<(), SimError> {
         let uu = in_real(u, 0)?;
         self.history.push((t, uu.to_vec()));
 

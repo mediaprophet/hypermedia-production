@@ -57,7 +57,10 @@ impl SyncRole {
     }
 
     pub fn can_comment(self) -> bool {
-        matches!(self, SyncRole::Commenter | SyncRole::Editor | SyncRole::Owner)
+        matches!(
+            self,
+            SyncRole::Commenter | SyncRole::Editor | SyncRole::Owner
+        )
     }
 
     pub fn can_write_tasks(self) -> bool {
@@ -106,7 +109,10 @@ impl fmt::Display for SyncError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SyncError::PermissionDenied { role, action } => {
-                write!(f, "permission denied: role `{role}` cannot perform `{action}`")
+                write!(
+                    f,
+                    "permission denied: role `{role}` cannot perform `{action}`"
+                )
             }
             SyncError::InvalidEnvelope(m) => write!(f, "invalid sync envelope: {m}"),
         }
@@ -204,7 +210,14 @@ impl ChangeDag {
             });
         }
         let seq = (self.envelopes.len() as u64).saturating_add(1);
-        let env = ChangeEnvelope::new(seq, self.head_change_id.clone(), author, role, command, params);
+        let env = ChangeEnvelope::new(
+            seq,
+            self.head_change_id.clone(),
+            author,
+            role,
+            command,
+            params,
+        );
         self.head_change_id = Some(env.change_id.clone());
         if self.envelopes.len() >= MAX_LOG_ENVELOPES {
             self.envelopes.remove(0);
@@ -268,7 +281,10 @@ impl ChangeDag {
 
     pub fn inspect_post_merge_conflicts(&mut self, project: &mut Project) -> Vec<SemanticConflict> {
         let _ = schedule_project(project);
-        let head = self.head_change_id.clone().unwrap_or_else(|| "initial".to_string());
+        let head = self
+            .head_change_id
+            .clone()
+            .unwrap_or_else(|| "initial".to_string());
         let mut found = Vec::new();
 
         let wl = compute_workload(project);
@@ -333,10 +349,20 @@ mod tests {
     #[test]
     fn change_dag_records_and_enforces_roles() {
         let mut dag = ChangeDag::new();
-        let res = dag.record_command("Alice", SyncRole::Owner, "task.create", serde_json::json!({"title": "Test"}));
+        let res = dag.record_command(
+            "Alice",
+            SyncRole::Owner,
+            "task.create",
+            serde_json::json!({"title": "Test"}),
+        );
         assert!(res.is_ok());
 
-        let denied = dag.record_command("Bob", SyncRole::Viewer, "task.create", serde_json::json!({"title": "Test"}));
+        let denied = dag.record_command(
+            "Bob",
+            SyncRole::Viewer,
+            "task.create",
+            serde_json::json!({"title": "Test"}),
+        );
         assert!(denied.is_err());
     }
 
@@ -344,7 +370,12 @@ mod tests {
     fn comments_and_mentions() {
         let mut dag = ChangeDag::new();
         let comment = dag
-            .add_comment("Alice", SyncRole::Editor, 1, "Reviewing with @omar and @lina")
+            .add_comment(
+                "Alice",
+                SyncRole::Editor,
+                1,
+                "Reviewing with @omar and @lina",
+            )
             .unwrap();
         assert_eq!(comment.mentions, vec!["omar", "lina"]);
     }
@@ -352,7 +383,12 @@ mod tests {
     #[test]
     fn merge_remote_idempotent() {
         let mut dag_a = ChangeDag::new();
-        let _ = dag_a.record_command("Alice", SyncRole::Owner, "task.create", serde_json::json!({"id": 1}));
+        let _ = dag_a.record_command(
+            "Alice",
+            SyncRole::Owner,
+            "task.create",
+            serde_json::json!({"id": 1}),
+        );
 
         let mut dag_b = ChangeDag::new();
         let added = dag_b.merge_remote(&dag_a);

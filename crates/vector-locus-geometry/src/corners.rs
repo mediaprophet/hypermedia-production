@@ -33,9 +33,22 @@ impl Corner {
     /// no length, or when the sides run straight on.
     fn of(sp: &SubPath, i: usize, index: usize) -> Option<Self> {
         let n = sp.anchors.len();
-        let (prev, next) = if sp.closed { ((i + n).checked_sub(1)? % n, (i + 1) % n) } else { (i.checked_sub(1)?, i + 1) };
-        let (a, prev, next) = (sp.anchors.get(i)?, sp.anchors.get(prev)?, sp.anchors.get(next)?);
-        if a.kind == AnchorKind::Smooth || a.has_in() || a.has_out() || prev.has_out() || next.has_in() {
+        let (prev, next) = if sp.closed {
+            ((i + n).checked_sub(1)? % n, (i + 1) % n)
+        } else {
+            (i.checked_sub(1)?, i + 1)
+        };
+        let (a, prev, next) = (
+            sp.anchors.get(i)?,
+            sp.anchors.get(prev)?,
+            sp.anchors.get(next)?,
+        );
+        if a.kind == AnchorKind::Smooth
+            || a.has_in()
+            || a.has_out()
+            || prev.has_out()
+            || next.has_in()
+        {
             return None;
         }
         let (du, dv) = (prev.p - a.p, next.p - a.p);
@@ -43,7 +56,14 @@ impl Corner {
         if !(lu > EPS && lv > EPS && lu.is_finite() && lv.is_finite()) {
             return None;
         }
-        let c = Self { index, at: a.p, u: du / lu, v: dv / lv, lu, lv };
+        let c = Self {
+            index,
+            at: a.p,
+            u: du / lu,
+            v: dv / lv,
+            lu,
+            lv,
+        };
         (c.sin() > MIN_SINE).then_some(c)
     }
 
@@ -106,11 +126,27 @@ impl Corner {
             // An arc centred on the corner through both ends, spanning the angle.
             CornerKind::InvertedRound => {
                 let h = t * arc_handle(self.cos());
-                (start + square_to(self.u, self.v) * h, end + square_to(self.v, self.u) * h)
+                (
+                    start + square_to(self.u, self.v) * h,
+                    end + square_to(self.v, self.u) * h,
+                )
             }
             CornerKind::Chamfer => (start, end),
         };
-        [Anchor { p: start, h_in: start, h_out, kind: AnchorKind::Corner }, Anchor { p: end, h_in, h_out: end, kind: AnchorKind::Corner }]
+        [
+            Anchor {
+                p: start,
+                h_in: start,
+                h_out,
+                kind: AnchorKind::Corner,
+            },
+            Anchor {
+                p: end,
+                h_in,
+                h_out: end,
+                kind: AnchorKind::Corner,
+            },
+        ]
     }
 }
 
@@ -118,7 +154,11 @@ impl Corner {
 fn square_to(a: Vec2, b: Vec2) -> Vec2 {
     let w = b - a * a.dot(b);
     let h = w.hypot();
-    if h > 1e-12 { w / h } else { Vec2::new(1.0, 0.0) }
+    if h > 1e-12 {
+        w / h
+    } else {
+        Vec2::new(1.0, 0.0)
+    }
 }
 
 /// The handle length, per unit of radius, of a cubic drawing a circular arc that spans an angle
@@ -127,7 +167,10 @@ fn arc_handle(cos: f64) -> f64 {
     if cos.abs() < 1e-12 {
         return KAPPA;
     }
-    let (sin_half, cos_half) = (((1.0 - cos) / 2.0).max(0.0).sqrt(), ((1.0 + cos) / 2.0).max(0.0).sqrt());
+    let (sin_half, cos_half) = (
+        ((1.0 - cos) / 2.0).max(0.0).sqrt(),
+        ((1.0 + cos) / 2.0).max(0.0).sqrt(),
+    );
     4.0 / 3.0 * sin_half / (1.0 + cos_half)
 }
 
@@ -147,13 +190,23 @@ pub fn path_corners(path: &PathData) -> Vec<Corner> {
 /// ([`Corner::fitted`]). A cut corner becomes two anchors; a closed subpath whose first corner
 /// is cut starts where that cut ends, so the cut closes it. Also returns, per subpath, the
 /// anchor index in `path` each anchor comes from.
-pub fn cut_corners(path: &PathData, radii: &[f64], kinds: &[CornerKind]) -> (PathData, Vec<Vec<usize>>) {
+pub fn cut_corners(
+    path: &PathData,
+    radii: &[f64],
+    kinds: &[CornerKind],
+) -> (PathData, Vec<Vec<usize>>) {
     let corners = path_corners(path);
     let mut corners = corners.iter().peekable();
-    let (mut subpaths, mut sources) = (Vec::with_capacity(path.subpaths.len()), Vec::with_capacity(path.subpaths.len()));
+    let (mut subpaths, mut sources) = (
+        Vec::with_capacity(path.subpaths.len()),
+        Vec::with_capacity(path.subpaths.len()),
+    );
     let mut first = 0;
     for sp in &path.subpaths {
-        let (mut anchors, mut from) = (Vec::with_capacity(sp.anchors.len()), Vec::with_capacity(sp.anchors.len()));
+        let (mut anchors, mut from) = (
+            Vec::with_capacity(sp.anchors.len()),
+            Vec::with_capacity(sp.anchors.len()),
+        );
         let mut closing = None;
         for (i, a) in sp.anchors.iter().enumerate() {
             let index = first + i;
@@ -203,24 +256,45 @@ mod tests {
         let corners = path_corners(&star);
         assert_eq!(corners.len(), 10);
         let angles: Vec<_> = corners.iter().map(|c| c.angle_deg()).collect();
-        assert!(angles.iter().step_by(2).all(|a| *a < 90.0), "tips are acute: {angles:?}");
-        assert!(angles.iter().skip(1).step_by(2).all(|a| *a > 90.0), "inner corners are obtuse: {angles:?}");
+        assert!(
+            angles.iter().step_by(2).all(|a| *a < 90.0),
+            "tips are acute: {angles:?}"
+        );
+        assert!(
+            angles.iter().skip(1).step_by(2).all(|a| *a > 90.0),
+            "inner corners are obtuse: {angles:?}"
+        );
         let (cut, from) = cut_corners(&star, &[4.0; 10], &[]);
         assert_eq!(cut.anchor_count(), 20);
-        assert_eq!(from, [vec![0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 0]]);
+        assert_eq!(
+            from,
+            [vec![
+                0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 0
+            ]]
+        );
         for c in &corners {
             let t = c.setback(4.0);
             let o = c.on_bisector(4.0 / c.sin());
             for p in [c.at + c.u * t, c.at + c.v * t] {
                 assert!((p.distance(o) - 4.0).abs() < 1e-9);
-                assert!(cut.anchors().any(|(_, _, a)| near(a.p, p)), "{p:?} is an anchor");
+                assert!(
+                    cut.anchors().any(|(_, _, a)| near(a.p, p)),
+                    "{p:?} is an anchor"
+                );
             }
         }
     }
 
     #[test]
     fn radii_stop_at_half_the_shorter_side_per_corner() {
-        let tri = PathData::single(SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(100.0, 0.0), Point::new(0.0, 40.0)], true));
+        let tri = PathData::single(SubPath::polyline(
+            &[
+                Point::new(0.0, 0.0),
+                Point::new(100.0, 0.0),
+                Point::new(0.0, 40.0),
+            ],
+            true,
+        ));
         let corners = path_corners(&tri);
         assert_eq!(corners.len(), 3);
         for c in &corners {
@@ -236,18 +310,55 @@ mod tests {
     #[test]
     fn ends_curves_smooth_and_straight_anchors_are_no_corners() {
         let open = PathData::single(SubPath::polyline(
-            &[Point::new(0.0, 0.0), Point::new(50.0, 0.0), Point::new(100.0, 0.0), Point::new(100.0, 50.0), Point::new(150.0, 80.0)],
+            &[
+                Point::new(0.0, 0.0),
+                Point::new(50.0, 0.0),
+                Point::new(100.0, 0.0),
+                Point::new(100.0, 50.0),
+                Point::new(150.0, 80.0),
+            ],
             false,
         ));
-        assert_eq!(path_corners(&open).iter().map(|c| c.index).collect::<Vec<_>>(), [2, 3]);
-        let mut sp = SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(100.0, 0.0), Point::new(100.0, 100.0), Point::new(0.0, 100.0)], true);
+        assert_eq!(
+            path_corners(&open)
+                .iter()
+                .map(|c| c.index)
+                .collect::<Vec<_>>(),
+            [2, 3]
+        );
+        let mut sp = SubPath::polyline(
+            &[
+                Point::new(0.0, 0.0),
+                Point::new(100.0, 0.0),
+                Point::new(100.0, 100.0),
+                Point::new(0.0, 100.0),
+            ],
+            true,
+        );
         sp.anchors[1].h_out = Point::new(110.0, 10.0);
         let p = PathData::single(sp);
-        assert_eq!(path_corners(&p).iter().map(|c| c.index).collect::<Vec<_>>(), [0, 3]);
+        assert_eq!(
+            path_corners(&p).iter().map(|c| c.index).collect::<Vec<_>>(),
+            [0, 3]
+        );
         assert!(path_corners(&shapes::ellipse(kurbo::Rect::new(0.0, 0.0, 10.0, 10.0))).is_empty());
         let two = PathData::new(vec![
-            SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(10.0, 0.0), Point::new(0.0, 10.0)], true),
-            SubPath::polyline(&[Point::new(50.0, 0.0), Point::new(60.0, 0.0), Point::new(50.0, 10.0)], true),
+            SubPath::polyline(
+                &[
+                    Point::new(0.0, 0.0),
+                    Point::new(10.0, 0.0),
+                    Point::new(0.0, 10.0),
+                ],
+                true,
+            ),
+            SubPath::polyline(
+                &[
+                    Point::new(50.0, 0.0),
+                    Point::new(60.0, 0.0),
+                    Point::new(50.0, 10.0),
+                ],
+                true,
+            ),
         ]);
         let (cut, from) = cut_corners(&two, &[0.0, 0.0, 0.0, 1.0], &[]);
         assert_eq!(from, [vec![0, 1, 2], vec![3, 4, 5, 3]]);
@@ -257,7 +368,13 @@ mod tests {
     #[test]
     fn kinds_share_their_ends() {
         let star = shapes::star(Point::new(0.0, 0.0), 50.0, 25.0, 5, 0.0);
-        let ends = |k: CornerKind| -> Vec<Point> { cut_corners(&star, &[3.0; 10], &[k; 10]).0.anchors().map(|(_, _, a)| a.p).collect() };
+        let ends = |k: CornerKind| -> Vec<Point> {
+            cut_corners(&star, &[3.0; 10], &[k; 10])
+                .0
+                .anchors()
+                .map(|(_, _, a)| a.p)
+                .collect()
+        };
         let round = ends(CornerKind::Round);
         assert_eq!(ends(CornerKind::InvertedRound), round);
         assert_eq!(ends(CornerKind::Chamfer), round);

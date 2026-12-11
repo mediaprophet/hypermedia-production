@@ -2,15 +2,20 @@
 
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
 use super::model::AcroForm;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum FormatRule {
     #[default]
     None,
-    Number { decimals: u8, currency_prefix: String },
-    Percent { decimals: u8 },
+    Number {
+        decimals: u8,
+        currency_prefix: String,
+    },
+    Percent {
+        decimals: u8,
+    },
     SpecialZip,
     SpecialPhone,
     SpecialSsn,
@@ -20,7 +25,10 @@ pub enum FormatRule {
 pub enum ValidateRule {
     #[default]
     None,
-    Range { min: Option<f64>, max: Option<f64> },
+    Range {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,13 +44,19 @@ pub enum CalcOp {
 pub enum CalculateRule {
     #[default]
     None,
-    Simple { op: CalcOp, field_names: Vec<String> },
+    Simple {
+        op: CalcOp,
+        field_names: Vec<String>,
+    },
 }
 
 pub fn format_field(value: &str, rule: &FormatRule) -> String {
     match rule {
         FormatRule::None => value.to_string(),
-        FormatRule::Number { decimals, currency_prefix } => {
+        FormatRule::Number {
+            decimals,
+            currency_prefix,
+        } => {
             if let Ok(v) = value.trim().parse::<f64>() {
                 format!("{}{:.prec$}", currency_prefix, v, prec = *decimals as usize)
             } else {
@@ -87,7 +101,10 @@ pub fn validate_field(value: &str, rule: &ValidateRule) -> Result<(), String> {
     match rule {
         ValidateRule::None => Ok(()),
         ValidateRule::Range { min, max } => {
-            let v: f64 = value.trim().parse().map_err(|_| format!("`{value}` is not a valid number"))?;
+            let v: f64 = value
+                .trim()
+                .parse()
+                .map_err(|_| format!("`{value}` is not a valid number"))?;
             if let Some(min_v) = min {
                 if v < *min_v {
                     return Err(format!("Value {v} is less than minimum {min_v}"));

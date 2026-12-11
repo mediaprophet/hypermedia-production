@@ -19,7 +19,15 @@ pub struct DemGrid {
 }
 
 impl DemGrid {
-    pub fn new(width: usize, height: usize, cell_size_x: f64, cell_size_y: f64, extent: Extent, nodata: f64, elevations: Vec<f64>) -> Self {
+    pub fn new(
+        width: usize,
+        height: usize,
+        cell_size_x: f64,
+        cell_size_y: f64,
+        extent: Extent,
+        nodata: f64,
+        elevations: Vec<f64>,
+    ) -> Self {
         Self {
             width,
             height,
@@ -63,7 +71,13 @@ pub enum GradientAlgorithm {
 }
 
 /// Computes the surface gradient $(dz/dx, dz/dy)$ at a cell in metres per metre.
-pub fn surface_gradient(dem: &DemGrid, col: usize, row: usize, algo: GradientAlgorithm, z_factor: f64) -> Option<(f64, f64)> {
+pub fn surface_gradient(
+    dem: &DemGrid,
+    col: usize,
+    row: usize,
+    algo: GradientAlgorithm,
+    z_factor: f64,
+) -> Option<(f64, f64)> {
     let c = col as isize;
     let r = row as isize;
 
@@ -147,7 +161,9 @@ pub fn compute_hillshade(
 
     for r in 0..dem.height {
         for c in 0..dem.width {
-            if let Some((dzdx, dzdy)) = surface_gradient(dem, c, r, GradientAlgorithm::Horn, z_factor) {
+            if let Some((dzdx, dzdy)) =
+                surface_gradient(dem, c, r, GradientAlgorithm::Horn, z_factor)
+            {
                 let slope_rad = dzdx.hypot(dzdy).atan();
                 let aspect_rad = dzdx.atan2(dzdy);
 
@@ -173,7 +189,12 @@ pub struct CurvatureResult {
 }
 
 /// Computes profile and plan curvature at (col, row) using Zevenbergen-Thorne polynomial coefficients.
-pub fn compute_curvature_at(dem: &DemGrid, col: usize, row: usize, z_factor: f64) -> Option<CurvatureResult> {
+pub fn compute_curvature_at(
+    dem: &DemGrid,
+    col: usize,
+    row: usize,
+    z_factor: f64,
+) -> Option<CurvatureResult> {
     let c = col as isize;
     let r = row as isize;
     let z = |dc: isize, dr: isize| dem.get_or_edge(c + dc, r + dr).map(|v| v * z_factor);
@@ -223,7 +244,11 @@ pub struct ContourLine {
 }
 
 /// Extracts contour polylines from a DEM grid at a specified interval using the Marching Squares algorithm.
-pub fn marching_squares_contours(dem: &DemGrid, interval: f64, base_level: f64) -> Vec<ContourLine> {
+pub fn marching_squares_contours(
+    dem: &DemGrid,
+    interval: f64,
+    base_level: f64,
+) -> Vec<ContourLine> {
     if interval <= 0.0 {
         return Vec::new();
     }
@@ -233,8 +258,12 @@ pub fn marching_squares_contours(dem: &DemGrid, interval: f64, base_level: f64) 
     let mut max_z = f64::NEG_INFINITY;
     for &val in &dem.elevations {
         if val != dem.nodata && val.is_finite() {
-            if val < min_z { min_z = val; }
-            if val > max_z { max_z = val; }
+            if val < min_z {
+                min_z = val;
+            }
+            if val > max_z {
+                max_z = val;
+            }
         }
     }
 
@@ -280,10 +309,22 @@ fn extract_segments_at_level(dem: &DemGrid, level: f64) -> Vec<Segment> {
 
     for r in 0..(dem.height - 1) {
         for c in 0..(dem.width - 1) {
-            let z_tl = match dem.get(c, r) { Some(v) => v, None => continue };
-            let z_tr = match dem.get(c + 1, r) { Some(v) => v, None => continue };
-            let z_br = match dem.get(c + 1, r + 1) { Some(v) => v, None => continue };
-            let z_bl = match dem.get(c, r + 1) { Some(v) => v, None => continue };
+            let z_tl = match dem.get(c, r) {
+                Some(v) => v,
+                None => continue,
+            };
+            let z_tr = match dem.get(c + 1, r) {
+                Some(v) => v,
+                None => continue,
+            };
+            let z_br = match dem.get(c + 1, r + 1) {
+                Some(v) => v,
+                None => continue,
+            };
+            let z_bl = match dem.get(c, r + 1) {
+                Some(v) => v,
+                None => continue,
+            };
 
             let x0 = dem.extent.min_x + (c as f64) * dx;
             let x1 = x0 + dx;
@@ -292,10 +333,18 @@ fn extract_segments_at_level(dem: &DemGrid, level: f64) -> Vec<Segment> {
 
             // 4-bit configuration (tl, tr, br, bl)
             let mut case_idx = 0;
-            if z_tl >= level { case_idx |= 8; }
-            if z_tr >= level { case_idx |= 4; }
-            if z_br >= level { case_idx |= 2; }
-            if z_bl >= level { case_idx |= 1; }
+            if z_tl >= level {
+                case_idx |= 8;
+            }
+            if z_tr >= level {
+                case_idx |= 4;
+            }
+            if z_br >= level {
+                case_idx |= 2;
+            }
+            if z_bl >= level {
+                case_idx |= 1;
+            }
 
             if case_idx == 0 || case_idx == 15 {
                 continue;
@@ -355,7 +404,8 @@ fn stitch_segments_into_lines(mut segments: Vec<Segment>) -> Vec<Vec<Coord>> {
             extended = false;
             let end_pt = line.last().copied().unwrap_or(Coord::default());
             if let Some(pos) = segments.iter().position(|s| {
-                (s.0.x - end_pt.x).hypot(s.0.y - end_pt.y) < tol || (s.1.x - end_pt.x).hypot(s.1.y - end_pt.y) < tol
+                (s.0.x - end_pt.x).hypot(s.0.y - end_pt.y) < tol
+                    || (s.1.x - end_pt.x).hypot(s.1.y - end_pt.y) < tol
             }) {
                 let seg = segments.swap_remove(pos);
                 if (seg.0.x - end_pt.x).hypot(seg.0.y - end_pt.y) < tol {
@@ -373,7 +423,8 @@ fn stitch_segments_into_lines(mut segments: Vec<Segment>) -> Vec<Vec<Coord>> {
             extended = false;
             let start_pt = line.first().copied().unwrap_or(Coord::default());
             if let Some(pos) = segments.iter().position(|s| {
-                (s.0.x - start_pt.x).hypot(s.0.y - start_pt.y) < tol || (s.1.x - start_pt.x).hypot(s.1.y - start_pt.y) < tol
+                (s.0.x - start_pt.x).hypot(s.0.y - start_pt.y) < tol
+                    || (s.1.x - start_pt.x).hypot(s.1.y - start_pt.y) < tol
             }) {
                 let seg = segments.swap_remove(pos);
                 if (seg.1.x - start_pt.x).hypot(seg.1.y - start_pt.y) < tol {
@@ -419,8 +470,12 @@ pub fn compute_zonal_stats(dem: &DemGrid, zones: &[i32], target_zone: i32) -> Op
             if z != dem.nodata && z.is_finite() {
                 count += 1;
                 sum += z;
-                if z < min { min = z; }
-                if z > max { max = z; }
+                if z < min {
+                    min = z;
+                }
+                if z > max {
+                    max = z;
+                }
             }
         }
     }

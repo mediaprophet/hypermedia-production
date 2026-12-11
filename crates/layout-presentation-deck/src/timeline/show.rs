@@ -15,7 +15,9 @@ pub enum ShowAction {
 
 pub fn safe_url(url: &str) -> bool {
     let u = url.trim();
-    let Some((scheme, rest)) = u.split_once(':') else { return false };
+    let Some((scheme, rest)) = u.split_once(':') else {
+        return false;
+    };
     match scheme.to_ascii_lowercase().as_str() {
         "http" | "https" => rest.starts_with("//") && rest.len() > 2,
         "mailto" => !rest.is_empty(),
@@ -63,7 +65,9 @@ pub fn show_order(pres: &Presentation) -> Vec<usize> {
         },
     };
 
-    base.into_iter().filter(|&i| !pres.slides[i].hidden).collect()
+    base.into_iter()
+        .filter(|&i| !pres.slides[i].hidden)
+        .collect()
 }
 
 impl ShowState {

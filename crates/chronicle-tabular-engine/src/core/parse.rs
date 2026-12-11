@@ -198,7 +198,11 @@ fn parse_time_only(t: &str) -> Option<f64> {
     let parts: Vec<&str> = time_str.split(':').collect();
     let mut h: f64 = parts.first()?.parse().ok()?;
     let m: f64 = parts.get(1)?.parse().ok()?;
-    let s: f64 = parts.get(2).map(|x| x.parse().ok()).flatten().unwrap_or(0.0);
+    let s: f64 = parts
+        .get(2)
+        .map(|x| x.parse().ok())
+        .flatten()
+        .unwrap_or(0.0);
     if let Some(is_pm) = pm {
         if is_pm && h < 12.0 {
             h += 12.0;

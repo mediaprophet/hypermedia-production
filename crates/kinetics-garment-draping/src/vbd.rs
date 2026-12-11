@@ -37,7 +37,12 @@ pub struct ClothMesh {
 }
 
 impl ClothMesh {
-    pub fn new(positions: Vec<DVec3>, triangles: Vec<Triangle>, hinges: Vec<Hinge>, material: FabricMaterial) -> Self {
+    pub fn new(
+        positions: Vec<DVec3>,
+        triangles: Vec<Triangle>,
+        hinges: Vec<Hinge>,
+        material: FabricMaterial,
+    ) -> Self {
         let n = positions.len();
         let velocities = vec![DVec3::ZERO; n];
         let masses = vec![1.0; n];
@@ -105,7 +110,11 @@ pub fn vbd_step(mesh: &mut ClothMesh, settings: &VbdSettings) {
 
             let m = mesh.masses[i].max(1e-4);
             // Inertial term: m / dt^2 * (x - x_pred)
-            let mut g = (mesh.positions[i] - x_prev[i] - mesh.velocities[i] * (dt * damp) - settings.gravity * dt2) * (m / dt2);
+            let mut g = (mesh.positions[i]
+                - x_prev[i]
+                - mesh.velocities[i] * (dt * damp)
+                - settings.gravity * dt2)
+                * (m / dt2);
             let mut h_diag = DVec3::new(m / dt2, m / dt2, m / dt2);
 
             // Accumulate internal forces and diagonal Hessians from adjacent triangles

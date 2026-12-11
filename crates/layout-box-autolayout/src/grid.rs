@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 use super::frame::AutoLayoutFrame;
-use super::types::{CellAlign, GridTrack, MainAlign, CrossAlign, SizingMode, clamp_size};
+use super::types::{CellAlign, CrossAlign, GridTrack, MainAlign, SizingMode, clamp_size};
 
 pub const MAX_GRID_CELLS: usize = 1_000_000;
 pub const MAX_TRACKS: usize = 1000;
@@ -23,7 +23,10 @@ pub fn grid_place(frame: &AutoLayoutFrame, n_cols: usize) -> (Vec<GridCell>, usi
     let mut occ: Vec<Vec<bool>> = Vec::new();
 
     let free = |occ: &Vec<Vec<bool>>, c: usize, r: usize, cs: usize, rs: usize| {
-        (r..r + rs).all(|ri| occ.get(ri).is_none_or(|row| (c..c + cs).all(|ci| !row.get(ci).copied().unwrap_or(false))))
+        (r..r + rs).all(|ri| {
+            occ.get(ri)
+                .is_none_or(|row| (c..c + cs).all(|ci| !row.get(ci).copied().unwrap_or(false)))
+        })
     };
 
     let mark = |occ: &mut Vec<Vec<bool>>, c: usize, r: usize, cs: usize, rs: usize| {
@@ -80,12 +83,16 @@ pub fn grid_place(frame: &AutoLayoutFrame, n_cols: usize) -> (Vec<GridCell>, usi
         let (c, r) = match (child.grid_col, child.grid_row) {
             (Some(c), None) => {
                 let c_clamped = c.min(cols - cs);
-                let found_r = (0..=last_row).find(|&r| free(&occ, c_clamped, r, cs, rs)).unwrap_or(last_row);
+                let found_r = (0..=last_row)
+                    .find(|&r| free(&occ, c_clamped, r, cs, rs))
+                    .unwrap_or(last_row);
                 (c_clamped, found_r)
             }
             (None, Some(r)) => {
                 let r_clamped = r.min(last_row);
-                let found_c = (0..=cols - cs).find(|&c| free(&occ, c, r_clamped, cs, rs)).unwrap_or(0);
+                let found_c = (0..=cols - cs)
+                    .find(|&c| free(&occ, c, r_clamped, cs, rs))
+                    .unwrap_or(0);
                 (found_c, r_clamped)
             }
             _ => {
@@ -127,10 +134,12 @@ pub fn grid_place(frame: &AutoLayoutFrame, n_cols: usize) -> (Vec<GridCell>, usi
 pub fn resolve_tracks(specs: &[GridTrack], content: &[f64], avail: Option<f64>) -> Vec<f64> {
     let n = content.len();
     let mut out: Vec<f64> = (0..n)
-        .map(|i| match specs.get(i).copied().unwrap_or(GridTrack::Fr(1.0)) {
-            GridTrack::Fixed(v) => v.max(0.0),
-            _ => content.get(i).copied().unwrap_or(0.0),
-        })
+        .map(
+            |i| match specs.get(i).copied().unwrap_or(GridTrack::Fr(1.0)) {
+                GridTrack::Fixed(v) => v.max(0.0),
+                _ => content.get(i).copied().unwrap_or(0.0),
+            },
+        )
         .collect();
 
     let Some(a) = avail else { return out };
@@ -141,15 +150,23 @@ pub fn resolve_tracks(specs: &[GridTrack], content: &[f64], avail: Option<f64>) 
     };
 
     let (mut flex, fixed): (Vec<usize>, Vec<usize>) = (0..n).partition(|&i| {
-        matches!(specs.get(i).copied().unwrap_or(GridTrack::Fr(1.0)), GridTrack::Fr(_))
+        matches!(
+            specs.get(i).copied().unwrap_or(GridTrack::Fr(1.0)),
+            GridTrack::Fr(_)
+        )
     });
 
     let mut used: f64 = fixed.iter().map(|&i| out[i]).sum();
 
     while !flex.is_empty() {
         let total_fr: f64 = flex.iter().map(|&i| fr(i)).sum();
-        let unit = if total_fr > 1e-12 { (a - used).max(0.0) / total_fr } else { 0.0 };
-        let (open, frozen): (Vec<usize>, Vec<usize>) = flex.iter().partition(|&&i| unit * fr(i) >= out[i]);
+        let unit = if total_fr > 1e-12 {
+            (a - used).max(0.0) / total_fr
+        } else {
+            0.0
+        };
+        let (open, frozen): (Vec<usize>, Vec<usize>) =
+            flex.iter().partition(|&&i| unit * fr(i) >= out[i]);
         if frozen.is_empty() {
             for &i in &open {
                 out[i] = unit * fr(i);
@@ -198,8 +215,16 @@ pub fn solve_grid(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
         }
     }
 
-    let opt_avail_w = if frame.sizing_h == SizingMode::Hug { None } else { Some(avail_inner_w) };
-    let opt_avail_h = if frame.sizing_v == SizingMode::Hug { None } else { Some(avail_inner_h) };
+    let opt_avail_w = if frame.sizing_h == SizingMode::Hug {
+        None
+    } else {
+        Some(avail_inner_w)
+    };
+    let opt_avail_h = if frame.sizing_v == SizingMode::Hug {
+        None
+    } else {
+        Some(avail_inner_h)
+    };
 
     let col_widths = resolve_tracks(&frame.grid_columns, &col_content, opt_avail_w);
     let row_heights = resolve_tracks(&frame.grid_rows, &row_content, opt_avail_h);
@@ -263,8 +288,14 @@ pub fn solve_grid(frame: &mut AutoLayoutFrame, available_w: f64, available_h: f6
             child.rect.height = clamp_size(cell_h, child.min_h, child.max_h);
         }
 
-        let ox = offset(child.align_self_h.unwrap_or(frame_align_h), cell_w - child.rect.width);
-        let oy = offset(child.align_self_v.unwrap_or(frame_align_v), cell_h - child.rect.height);
+        let ox = offset(
+            child.align_self_h.unwrap_or(frame_align_h),
+            cell_w - child.rect.width,
+        );
+        let oy = offset(
+            child.align_self_v.unwrap_or(frame_align_v),
+            cell_h - child.rect.height,
+        );
 
         child.rect.x = x0 + ox;
         child.rect.y = y0 + oy;

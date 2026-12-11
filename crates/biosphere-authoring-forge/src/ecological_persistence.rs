@@ -142,7 +142,8 @@ pub fn step_vegetation_trampling(
 
         let n50 = cell.resistance_n50.max(25.0);
         let damage_inc = (ln2 / n50) * passes * (1.0 - cell.plastic_damage);
-        let recovery = cell.resilience_rate.max(0.0) * cell.plastic_damage * (1.0 - cell.plastic_damage) * dt;
+        let recovery =
+            cell.resilience_rate.max(0.0) * cell.plastic_damage * (1.0 - cell.plastic_damage) * dt;
         cell.plastic_damage = (cell.plastic_damage + damage_inc - recovery).clamp(0.0, 1.0);
         cell.bare_soil_frac = (cell.plastic_damage * 0.85).clamp(0.0, 0.95);
 
@@ -218,16 +219,21 @@ pub fn step_plant_wound_kino_and_galls(lesions: &mut [PlantWoundKinoGall], dt_s:
     for les in lesions.iter_mut() {
         if les.lesion_kind == 0 && les.kino_cure_frac < 0.99 {
             // Oxidative curing of polyphenol kino resin
-            les.kino_viscosity_pa_s = (les.kino_viscosity_pa_s.max(0.5) * (0.008 * dt).exp()).min(1.0e5);
+            les.kino_viscosity_pa_s =
+                (les.kino_viscosity_pa_s.max(0.5) * (0.008 * dt).exp()).min(1.0e5);
             les.kino_cure_frac = (les.kino_viscosity_pa_s.ln() / (1.0e5f32).ln()).clamp(0.0, 1.0);
-            let v_kino = ((1150.0 * 9.81 * 0.002 * 0.002) / (3.0 * les.kino_viscosity_pa_s) - 1.0e-6).max(0.0);
+            let v_kino = ((1150.0 * 9.81 * 0.002 * 0.002) / (3.0 * les.kino_viscosity_pa_s)
+                - 1.0e-6)
+                .max(0.0);
             les.kino_drip_len_m = (les.kino_drip_len_m + v_kino * dt).min(0.65);
             active += 1;
         } else if (les.lesion_kind == 1 || les.lesion_kind == 2) && les.active_larva_flag != 0 {
             let morphogen = (les.auxin_iaa_conc + les.cytokinin_ck_conc).max(0.0);
             let r_max = 0.018f32;
-            les.gall_radius_m += (r_max - les.gall_radius_m) * (1.0 - (-0.002 * morphogen * dt).exp());
-            les.green_island_chl = (45.0 * (les.cytokinin_ck_conc / (les.cytokinin_ck_conc + 0.5))).clamp(0.0, 65.0);
+            les.gall_radius_m +=
+                (r_max - les.gall_radius_m) * (1.0 - (-0.002 * morphogen * dt).exp());
+            les.green_island_chl =
+                (45.0 * (les.cytokinin_ck_conc / (les.cytokinin_ck_conc + 0.5))).clamp(0.0, 65.0);
             active += 1;
         }
     }
@@ -255,8 +261,14 @@ mod tests {
         }];
         let mut m64_delta = [0i32; 1];
         step_vegetation_trampling(&mut trail, &[220.0], &[[1.0, 0.0]], 1.0, &mut m64_delta);
-        assert!(trail[0].plastic_damage > 0.45, "220 passes on N50=210 fern must cause ~50% cover loss");
-        assert!(m64_delta[0] <= -15, "compacted game trail must depress M64 terrain in millimetres");
+        assert!(
+            trail[0].plastic_damage > 0.45,
+            "220 passes on N50=210 fern must cause ~50% cover loss"
+        );
+        assert!(
+            m64_delta[0] <= -15,
+            "compacted game trail must depress M64 terrain in millimetres"
+        );
 
         let mut lesions = [PlantWoundKinoGall {
             local_pos_m: [0.0, 1.5, 0.0],

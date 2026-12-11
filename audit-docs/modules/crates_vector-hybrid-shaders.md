@@ -20,7 +20,7 @@ _WESL shader sources linked to WGSL and optionally compiled to GLSL for `vello_g
 | `compile_shader` | 2 | `crates/vector-hybrid-shaders/build.rs:98` | 3d |  |
 | `generate_compiled_shaders_module` | 1 | `crates/vector-hybrid-shaders/build.rs:127` | 3d |  |
 | `generate_wgsl_shader_module` | 2 | `crates/vector-hybrid-shaders/build.rs:180` | 3d |  |
-| `compile_wgsl_shader` | 5 | `crates/vector-hybrid-shaders/src/compile.rs:22` | 3d | Compiles the given wgsl source into GLSL using [naga]. |
+| `compile_wgsl_shader` | 5 | `crates/vector-hybrid-shaders/src/compile.rs:22` | 3d | Compiles the given wgsl source into GLSL using [prism]. |
 | `compile_stage` | 5 | `crates/vector-hybrid-shaders/src/compile.rs:61` | 3d |  |
 | `validate` | 1 | `crates/vector-hybrid-shaders/src/compile.rs:109` | - |  |
 | `every_shipped_shader_passes_the_lint` | 0 | `crates/vector-hybrid-shaders/src/lib.rs:24` | 3d |  |
@@ -50,8 +50,8 @@ _WESL shader sources linked to WGSL and optionally compiled to GLSL for `vello_g
 | `append_minified_code` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:80` | - | Appends minified code without merging tokens across the append boundary. |
 | `rename_module` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:97` | - | Assigns short names throughout a module and returns the global-name reverse map. |
 | `rename_function` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:149` | - | Renames a function declaration, its arguments, locals, and named expressions. |
-| `rename_optional` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:166` | - | Replaces an optional Naga IR declaration name with the next short name, leaving unnamed |
-| `validate` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:175` | - | Validates the renamed module and produces the metadata required by Naga's writer. |
+| `rename_optional` | 2 | `crates/vector-hybrid-shaders/src/minify.rs:166` | - | Replaces an optional Prism IR declaration name with the next short name, leaving unnamed |
+| `validate` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:175` | - | Validates the renamed module and produces the metadata required by Prism's writer. |
 | `impl NameAllocator::next` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:191` | - | Returns the next spreadsheet-style name: `A` through `Z`, then `AA`, `AB`, and so on. |
 | `minify_code` | 1 | `crates/vector-hybrid-shaders/src/minify.rs:212` | 3d | Removes comments and optional whitespace while preserving shader token boundaries. |
 | `copy_quoted` | 3 | `crates/vector-hybrid-shaders/src/minify.rs:264` | - | Copies one quoted value verbatim, including escaped characters. |
@@ -61,7 +61,7 @@ _WESL shader sources linked to WGSL and optionally compiled to GLSL for `vello_g
 | `allocates_short_deterministic_names` | 0 | `crates/vector-hybrid-shaders/src/minify.rs:330` | - |  |
 | `minifies_root_and_imported_declarations` | 0 | `crates/vector-hybrid-shaders/src/minify.rs:341` | - |  |
 | `keeps_required_token_separators` | 0 | `crates/vector-hybrid-shaders/src/minify.rs:380` | - |  |
-| `impl ReflectionMap::new` | 3 | `crates/vector-hybrid-shaders/src/types.rs:27` | - | Create a new `ReflectionMap` given the [`naga`] compile info. |
+| `impl ReflectionMap::new` | 3 | `crates/vector-hybrid-shaders/src/types.rs:27` | - | Create a new `ReflectionMap` given the [`prism`] compile info. |
 | `impl CompiledGlsl::to_generated_code` | 2 | `crates/vector-hybrid-shaders/src/types.rs:95` | 3d | Generate Rust modules that contain vertex and fragment source code. Uniforms and texture |
 | `construct_reflection_map_from_vertex` | 0 | `crates/vector-hybrid-shaders/src/types.rs:212` | 3d |  |
 | `construct_reflection_map_from_fragment` | 0 | `crates/vector-hybrid-shaders/src/types.rs:262` | - |  |

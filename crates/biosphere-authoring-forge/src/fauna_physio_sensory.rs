@@ -212,7 +212,8 @@ pub fn step_fauna_respiration(
         match st.taxa_class {
             0 => {
                 // Terrestrial mammal allometric scaling: f_r = 0.58 * M^-0.25 (BMR) to 5.08 * M^-0.14 (MMR)
-                st.resp_freq_hz = (1.0 - xi) * (0.58 * mb.powf(-0.25)) + xi * (5.08 * mb.powf(-0.14));
+                st.resp_freq_hz =
+                    (1.0 - xi) * (0.58 * mb.powf(-0.25)) + xi * (5.08 * mb.powf(-0.14));
                 st.tidal_vol_ml = 7.14 * mb * (1.0 + 1.8 * xi);
             }
             1 => {
@@ -227,7 +228,8 @@ pub fn step_fauna_respiration(
             }
             _ => {
                 // Insect Discontinuous Gas Exchange (DGC: Closed -> Flutter -> Open)
-                st.co2_tracheal_frac = (st.co2_tracheal_frac + 0.002 * (1.0 + 5.0 * xi) * dt).clamp(0.0, 0.08);
+                st.co2_tracheal_frac =
+                    (st.co2_tracheal_frac + 0.002 * (1.0 + 5.0 * xi) * dt).clamp(0.0, 0.08);
                 st.dgc_phase_timer_s += dt;
                 if xi > 0.35 || st.co2_tracheal_frac > 0.02 {
                     st.dgc_state = 3; // Continuous abdominal pumping (~0.6 Hz)
@@ -241,8 +243,8 @@ pub fn step_fauna_respiration(
             }
         }
 
-        st.cycle_phase_rad =
-            (st.cycle_phase_rad + core::f32::consts::TAU * st.resp_freq_hz * dt).rem_euclid(core::f32::consts::TAU);
+        st.cycle_phase_rad = (st.cycle_phase_rad + core::f32::consts::TAU * st.resp_freq_hz * dt)
+            .rem_euclid(core::f32::consts::TAU);
         let sin_p = st.cycle_phase_rad.sin();
         st.thorax_expand_frac = 0.5 + 0.5 * sin_p;
 
@@ -285,15 +287,19 @@ pub fn step_vascular_thermoregulation_lwir(
         let v_dil = z.vasodilation.clamp(0.0, 1.0);
         let eps_cc = z.counter_curr_eff.clamp(0.0, 0.98);
         // Arterial blood temperature reaching skin after counter-current exchange
-        let t_art = z.core_temp_c - eps_cc * (1.0 - v_dil) * (z.core_temp_c - ambient_temp_c).max(0.0);
+        let t_art =
+            z.core_temp_c - eps_cc * (1.0 - v_dil) * (z.core_temp_c - ambient_temp_c).max(0.0);
         z.blood_perf_ml_100g_m = 1.5 + 148.5 * v_dil;
 
         let q_blood = z.blood_perf_ml_100g_m * 0.85 * (t_art - z.skin_temp_c);
-        let q_conv = h_conv * (z.skin_temp_c - ambient_temp_c) / (1.0 + z.pelage_insul_k_m2_w.max(0.0) * h_conv);
-        z.evap_heat_loss_w_m2 = z.saliva_wetness.clamp(0.0, 1.0) * (45.0 + 25.0 * wind_speed_m_s.max(0.0));
+        let q_conv = h_conv * (z.skin_temp_c - ambient_temp_c)
+            / (1.0 + z.pelage_insul_k_m2_w.max(0.0) * h_conv);
+        z.evap_heat_loss_w_m2 =
+            z.saliva_wetness.clamp(0.0, 1.0) * (45.0 + 25.0 * wind_speed_m_s.max(0.0));
 
         let net_flux = q_blood - q_conv - z.evap_heat_loss_w_m2;
-        z.skin_temp_c = (z.skin_temp_c + (net_flux / 1800.0) * dt).clamp(ambient_temp_c - 3.0, z.core_temp_c + 1.0);
+        z.skin_temp_c = (z.skin_temp_c + (net_flux / 1800.0) * dt)
+            .clamp(ambient_temp_c - 3.0, z.core_temp_c + 1.0);
 
         let t_skin_k = (z.skin_temp_c + 273.15).max(200.0);
         let eps = z.emissivity.clamp(0.90, 0.99);
@@ -338,8 +344,8 @@ pub fn eval_bio_adhesive_pad_capacity(
         let gamma = 0.072f32;
         let eta_muc = 0.015f32;
         let f_cap = (2.0 * core::f32::consts::PI * r_pad * r_pad * gamma) / h_muc;
-        let f_stef =
-            (1.5 * core::f32::consts::PI * eta_muc * r_pad.powi(4) * sep_vel_m_s.max(0.0)) / h_muc.powi(3);
+        let f_stef = (1.5 * core::f32::consts::PI * eta_muc * r_pad.powi(4) * sep_vel_m_s.max(0.0))
+            / h_muc.powi(3);
         pad.max_normal_adh_n = (f_cap + f_stef).min(25.0);
         *out_max_shear_n = pad.max_normal_adh_n * 0.65;
         pad.max_normal_adh_n
@@ -359,7 +365,10 @@ pub fn eval_quantum_and_emf_receptors(
     let mut valid_count = 0usize;
 
     for (idx, rec) in receptors.iter_mut().enumerate() {
-        let b = emf_b_tesla.get(idx).copied().unwrap_or([0.0, -3.5e-5, 3.5e-5]);
+        let b = emf_b_tesla
+            .get(idx)
+            .copied()
+            .unwrap_or([0.0, -3.5e-5, 3.5e-5]);
         let e = emf_e_v_m.get(idx).copied().unwrap_or([0.0; 3]);
         let blue = emf_blue_flux.get(idx).copied().unwrap_or(10.0).max(0.0);
         let lwir = emf_lwir_flux.get(idx).copied().unwrap_or(400.0).max(0.0);
@@ -471,7 +480,7 @@ mod tests {
                 pit_ap_sin2: 0.1,
                 trpa1_firing_rate: 0.0,
                 sensitivity_thresh: 0.002, // 20 uV/cm = 2 mV/m platypus threshold
-                modality_kind: 1, // Platypus electro-receptor
+                modality_kind: 1,          // Platypus electro-receptor
                 host_entity_id: 2,
                 signal_valid: 0,
             },

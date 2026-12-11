@@ -28,7 +28,11 @@ const KNOWN_DIRS: &[&str] = &[
 ];
 
 fn exe_names(name: &str) -> Vec<String> {
-    if cfg!(windows) { vec![format!("{name}.exe"), name.to_string()] } else { vec![name.to_string(), format!("{name}.exe")] }
+    if cfg!(windows) {
+        vec![format!("{name}.exe"), name.to_string()]
+    } else {
+        vec![name.to_string(), format!("{name}.exe")]
+    }
 }
 
 fn is_file(p: &Path) -> bool {
@@ -37,10 +41,23 @@ fn is_file(p: &Path) -> bool {
 
 /// Find `name` given an explicit override, a `PATH`-style list and extra directories.
 /// (Pure function of its inputs; [`find_tool`] supplies the process environment.)
-pub fn find_tool_in(name: &str, explicit: Option<&std::ffi::OsStr>, path: Option<&std::ffi::OsStr>, extra: &[&str]) -> Result<Option<PathBuf>, String> {
+pub fn find_tool_in(
+    name: &str,
+    explicit: Option<&std::ffi::OsStr>,
+    path: Option<&std::ffi::OsStr>,
+    extra: &[&str],
+) -> Result<Option<PathBuf>, String> {
     if let Some(e) = explicit.filter(|e| !e.is_empty()) {
         let p = PathBuf::from(e);
-        return if is_file(&p) { Ok(Some(p)) } else { Err(format!("{} is set but `{}` is not a file", env_var(name), p.display())) };
+        return if is_file(&p) {
+            Ok(Some(p))
+        } else {
+            Err(format!(
+                "{} is set but `{}` is not a file",
+                env_var(name),
+                p.display()
+            ))
+        };
     }
     let names = exe_names(name);
     if let Some(path) = path {
@@ -92,7 +109,12 @@ pub fn ffprobe() -> Option<PathBuf> {
 
 /// Whether `FILMCRAFT_REQUIRE_ORACLES` is set to a true value.
 pub fn oracles_required() -> bool {
-    std::env::var(REQUIRE_ENV).is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+    std::env::var(REQUIRE_ENV).is_ok_and(|v| {
+        matches!(
+            v.trim().to_ascii_lowercase().as_str(),
+            "1" | "true" | "yes" | "on"
+        )
+    })
 }
 
 /// Report a skipped test: prints `SKIPPED (<context>): <reason>`. With
@@ -106,7 +128,13 @@ pub fn skip(context: &str, reason: &str) {
 
 fn tool_or_skip(name: &str, found: Option<PathBuf>, context: &str) -> Option<PathBuf> {
     if found.is_none() {
-        skip(context, &format!("{name} not found (set {} or put {name} on PATH)", env_var(name)));
+        skip(
+            context,
+            &format!(
+                "{name} not found (set {} or put {name} on PATH)",
+                env_var(name)
+            ),
+        );
     }
     found
 }
@@ -127,7 +155,8 @@ mod tests {
     use std::ffi::OsString;
 
     fn tmpdir(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("filmcraft-testkit-{tag}-{}", std::process::id()));
+        let d =
+            std::env::temp_dir().join(format!("filmcraft-testkit-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }
@@ -142,7 +171,10 @@ mod tests {
         let missing = d.join("nope");
         assert!(find_tool_in("ffmpeg", Some(missing.as_os_str()), None, &[]).is_err());
         // empty value = unset
-        assert_eq!(find_tool_in("ffmpeg", Some(OsString::new().as_os_str()), None, &[]).unwrap(), None);
+        assert_eq!(
+            find_tool_in("ffmpeg", Some(OsString::new().as_os_str()), None, &[]).unwrap(),
+            None
+        );
     }
 
     #[test]
@@ -155,7 +187,10 @@ mod tests {
         assert_eq!(got, Some(b.join("ffprobe.exe")));
         std::fs::write(a.join("ffprobe"), b"").unwrap();
         let got = find_tool_in("ffprobe", None, Some(&path), &[]).unwrap();
-        assert!(got.is_some_and(|p| p.starts_with(&a)), "earlier PATH entry wins");
+        assert!(
+            got.is_some_and(|p| p.starts_with(&a)),
+            "earlier PATH entry wins"
+        );
     }
 
     #[test]
@@ -163,8 +198,17 @@ mod tests {
         let d = tmpdir("known");
         std::fs::write(d.join("ffmpeg"), b"").unwrap();
         let ds = d.to_string_lossy().to_string();
-        let got = find_tool_in("ffmpeg", None, Some(OsString::new().as_os_str()), &[ds.as_str()]).unwrap();
+        let got = find_tool_in(
+            "ffmpeg",
+            None,
+            Some(OsString::new().as_os_str()),
+            &[ds.as_str()],
+        )
+        .unwrap();
         assert_eq!(got, Some(d.join("ffmpeg")));
-        assert_eq!(find_tool_in("ffmpeg-does-not-exist", None, None, &[ds.as_str()]).unwrap(), None);
+        assert_eq!(
+            find_tool_in("ffmpeg-does-not-exist", None, None, &[ds.as_str()]).unwrap(),
+            None
+        );
     }
 }

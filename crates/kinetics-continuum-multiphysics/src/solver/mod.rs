@@ -7,7 +7,7 @@ pub mod nonlinear;
 pub mod sparse;
 
 pub use cholesky::CholeskyFactor;
-pub use lanczos::{lanczos_eigensolver, Eigenpair};
+pub use lanczos::{Eigenpair, lanczos_eigensolver};
 pub use ldlt::{Inertia, LdltFactor};
-pub use nonlinear::{newton_raphson_solve, EquilibriumStep};
+pub use nonlinear::{EquilibriumStep, newton_raphson_solve};
 pub use sparse::CsrMatrix;

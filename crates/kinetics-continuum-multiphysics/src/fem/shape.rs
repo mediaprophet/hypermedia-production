@@ -111,7 +111,12 @@ pub fn shape_tet4(xi: f64, eta: f64, zeta: f64) -> [f64; 4] {
 
 /// Tet4 derivatives: [[d/dxi, d/deta, d/dzeta]; 4].
 pub fn shape_deriv_tet4() -> [[f64; 3]; 4] {
-    [[-1.0, -1.0, -1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    [
+        [-1.0, -1.0, -1.0],
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+    ]
 }
 
 /// Trilinear 8-node hexahedron (Hex8) shape functions in [-1, 1]^3.
@@ -185,10 +190,22 @@ pub struct GaussPoint<const D: usize> {
 pub fn gauss_quad_2x2() -> [GaussPoint<2>; 4] {
     let p = 1.0 / 3.0f64.sqrt();
     [
-        GaussPoint { coords: [-p, -p], weight: 1.0 },
-        GaussPoint { coords: [p, -p], weight: 1.0 },
-        GaussPoint { coords: [p, p], weight: 1.0 },
-        GaussPoint { coords: [-p, p], weight: 1.0 },
+        GaussPoint {
+            coords: [-p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [-p, p],
+            weight: 1.0,
+        },
     ]
 }
 
@@ -196,14 +213,38 @@ pub fn gauss_quad_2x2() -> [GaussPoint<2>; 4] {
 pub fn gauss_hex_2x2x2() -> [GaussPoint<3>; 8] {
     let p = 1.0 / 3.0f64.sqrt();
     [
-        GaussPoint { coords: [-p, -p, -p], weight: 1.0 },
-        GaussPoint { coords: [p, -p, -p], weight: 1.0 },
-        GaussPoint { coords: [p, p, -p], weight: 1.0 },
-        GaussPoint { coords: [-p, p, -p], weight: 1.0 },
-        GaussPoint { coords: [-p, -p, p], weight: 1.0 },
-        GaussPoint { coords: [p, -p, p], weight: 1.0 },
-        GaussPoint { coords: [p, p, p], weight: 1.0 },
-        GaussPoint { coords: [-p, p, p], weight: 1.0 },
+        GaussPoint {
+            coords: [-p, -p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, -p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [-p, p, -p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [-p, -p, p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, -p, p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [p, p, p],
+            weight: 1.0,
+        },
+        GaussPoint {
+            coords: [-p, p, p],
+            weight: 1.0,
+        },
     ]
 }
 

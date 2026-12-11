@@ -23,7 +23,10 @@ impl std::error::Error for ParseError {}
 
 pub fn parse(src: &str) -> Result<Expr, ParseError> {
     let body = src.strip_prefix('=').unwrap_or(src);
-    let toks = tokenize(body).map_err(|e| ParseError { msg: e.msg, pos: e.pos })?;
+    let toks = tokenize(body).map_err(|e| ParseError {
+        msg: e.msg,
+        pos: e.pos,
+    })?;
     let toks = filter_spaces(toks);
     let mut p = Parser { toks, i: 0 };
     let e = p.expr(0)?;
@@ -221,14 +224,12 @@ impl Parser {
                     Ok(Expr::Name(w))
                 }
             }
-            Tok::Struct(body) => {
-                Ok(Expr::Struct(StructRef {
-                    table: String::new(),
-                    specifiers: vec![],
-                    col_start: Some(body),
-                    col_end: None,
-                }))
-            }
+            Tok::Struct(body) => Ok(Expr::Struct(StructRef {
+                table: String::new(),
+                specifiers: vec![],
+                col_start: Some(body),
+                col_end: None,
+            })),
             _ => Err(self.err("unexpected token")),
         }
     }
@@ -249,7 +250,12 @@ fn parse_cell_reference(w: &str) -> Option<Anchor> {
     if !rest.is_empty() {
         return None;
     }
-    Some(Anchor { row, col, row_abs, col_abs })
+    Some(Anchor {
+        row,
+        col,
+        row_abs,
+        col_abs,
+    })
 }
 
 fn parse_col_reference(w: &str) -> Option<(u32, bool)> {

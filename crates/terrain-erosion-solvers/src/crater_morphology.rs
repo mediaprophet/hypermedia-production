@@ -102,7 +102,8 @@ pub fn apply_crater(
                 };
 
                 let idx = y * width + x;
-                heights[idx] = (1.0 - blend) * target_elevation + blend * (base_elev - crater.depth * 0.75);
+                heights[idx] =
+                    (1.0 - blend) * target_elevation + blend * (base_elev - crater.depth * 0.75);
             }
         }
     }
@@ -138,7 +139,11 @@ pub fn generate_craterfield(
     }
 
     // Sort from largest to smallest so smaller craters superimpose over older large ones
-    craters.sort_by(|a, b| b.radius.partial_cmp(&a.radius).unwrap_or(std::cmp::Ordering::Equal));
+    craters.sort_by(|a, b| {
+        b.radius
+            .partial_cmp(&a.radius)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
     for c in &craters {
         apply_crater(

@@ -68,8 +68,7 @@ pub fn probe_prores_mov(mov_bytes: &[u8]) -> Result<ProResMovInfo> {
         .iter()
         .enumerate()
         .find(|(_, t)| {
-            t.kind == TrackKind::Video
-                && matches!(t.codec(), Some(CodecConfig::ProRes { .. }))
+            t.kind == TrackKind::Video && matches!(t.codec(), Some(CodecConfig::ProRes { .. }))
         })
         .ok_or_else(|| Error::Invalid("no ProRes video track found in MOV"))?;
 
@@ -80,10 +79,9 @@ pub fn probe_prores_mov(mov_bytes: &[u8]) -> Result<ProResMovInfo> {
 
     let profile = Profile::from_fourcc(&fourcc_bytes);
     let vp = track.video();
-    let (width, height) = vp.map_or(
-        (track.width >> 16, track.height >> 16),
-        |v| (u32::from(v.width), u32::from(v.height)),
-    );
+    let (width, height) = vp.map_or((track.width >> 16, track.height >> 16), |v| {
+        (u32::from(v.width), u32::from(v.height))
+    });
     let frame_count = track.samples.len();
     let ts = f64::from(track.timescale.max(1));
     let total_duration_ticks: u64 = track.samples.iter().map(|s| s.duration as u64).sum();
@@ -114,8 +112,7 @@ pub fn decode_prores_mov(mov_bytes: &[u8]) -> Result<Vec<Frame>> {
         .iter()
         .enumerate()
         .find(|(_, t)| {
-            t.kind == TrackKind::Video
-                && matches!(t.codec(), Some(CodecConfig::ProRes { .. }))
+            t.kind == TrackKind::Video && matches!(t.codec(), Some(CodecConfig::ProRes { .. }))
         })
         .ok_or_else(|| Error::Invalid("no ProRes video track found in MOV"))?;
 

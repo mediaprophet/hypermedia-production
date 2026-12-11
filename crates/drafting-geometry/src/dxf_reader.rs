@@ -191,11 +191,9 @@ fn bulged_points(vs: &[(P3, f64)], closed: bool) -> Vec<P3> {
         };
         let bulge = a.1;
         if bulge.abs() > 1e-9 {
-            if let Some((arc, ccw)) = bulge_to_arc(
-                Vec2::new(a.0[0], a.0[1]),
-                Vec2::new(b.0[0], b.0[1]),
-                bulge,
-            ) {
+            if let Some((arc, ccw)) =
+                bulge_to_arc(Vec2::new(a.0[0], a.0[1]), Vec2::new(b.0[0], b.0[1]), bulge)
+            {
                 let mut tess = Vec::new();
                 arc.tessellate(1e-3, &mut tess);
                 if !ccw {

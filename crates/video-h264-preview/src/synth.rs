@@ -130,16 +130,21 @@ pub fn h264_mp4_with(
     let (mb_w, mb_h) = (mb_w.clamp(1, 120), mb_h.clamp(1, 68));
     let fps = fps.clamp(1, 240);
     let avcc = AvcConfig::new(vec![sps(mb_w, mb_h)], vec![pps()], 4);
-    let mut mw = Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mp4)).map_err(err)?;
+    let mut mw =
+        Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mp4)).map_err(err)?;
     let entry = SampleEntry::avc(avcc, (mb_w * 16) as u16, (mb_h * 16) as u16);
-    let t = mw.add_track(TrackConfig::new(entry, fps * 100)).map_err(err)?;
+    let t = mw
+        .add_track(TrackConfig::new(entry, fps * 100))
+        .map_err(err)?;
     let mut frame_num = 0;
     for i in 0..n.min(100_000) {
         let idr = i % gop.max(1) == 0;
         if idr {
             frame_num = 0;
         }
-        let au = length_prefixed(&pcm_picture(idr, frame_num, mb_w, mb_h, &|x, y| color(i, x, y)));
+        let au = length_prefixed(&pcm_picture(idr, frame_num, mb_w, mb_h, &|x, y| {
+            color(i, x, y)
+        }));
         frame_num += 1;
         mw.write_sample(
             t,
@@ -172,22 +177,32 @@ pub fn test_pattern_mp4(secs: u32) -> Result<Vec<u8>, MovieError> {
         [35, 212, 114],  // Blue
     ];
     let (w, h) = (20usize, 12usize);
-    h264_mp4_with(secs.clamp(1, 600) as usize * 24, 24, w, h, 24, &|i, x, y| {
-        if y == 9 && x == i % w {
-            [235, 128, 128]
-        } else if y >= 8 {
-            [16 + (x * 219 / w) as u8, 128, 128]
-        } else {
-            BARS.get(x * BARS.len() / w).copied().unwrap_or([16, 128, 128])
-        }
-    })
+    h264_mp4_with(
+        secs.clamp(1, 600) as usize * 24,
+        24,
+        w,
+        h,
+        24,
+        &|i, x, y| {
+            if y == 9 && x == i % w {
+                [235, 128, 128]
+            } else if y >= 8 {
+                [16 + (x * 219 / w) as u8, 128, 128]
+            } else {
+                BARS.get(x * BARS.len() / w)
+                    .copied()
+                    .unwrap_or([16, 128, 128])
+            }
+        },
+    )
 }
 
 /// QuickTime MOV containing `n` frames of ProRes 422 HQ (64x48) at 25 fps.
 pub fn prores_mov(n: usize) -> Result<Vec<u8>, MovieError> {
     let (w, h) = (64u32, 48u32);
     let mut enc = video_prores_codec::Encoder::new(video_prores_codec::Profile::Hq, w, h);
-    let mut mw = Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mov)).map_err(err)?;
+    let mut mw =
+        Mp4Writer::new(Cursor::new(Vec::new()), WriterOptions::new(Brand::Mov)).map_err(err)?;
     let t = mw
         .add_track(TrackConfig::new(
             SampleEntry::prores(FourCc(*b"apch"), w as u16, h as u16),

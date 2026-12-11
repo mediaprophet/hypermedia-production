@@ -26,7 +26,7 @@ pub mod transport;
 pub use grid::{GridDivision, GridValue, NoteValue};
 pub use rate::{PPQ, SampleRange, SampleRate, Samples, Seconds, Ticks, to_samples};
 pub use tempo::{
-    BarBeat, MeterEvent, MeterPoint, TICKS_PER_QUARTER, TempoEvent, TempoPoint, TempoMap, TimeSig,
+    BarBeat, MeterEvent, MeterPoint, TICKS_PER_QUARTER, TempoEvent, TempoMap, TempoPoint, TimeSig,
 };
 pub use timecode::{FeetFrames, FrameRate, Timecode, TimecodeRate, feet_frames};
 pub use transport::{

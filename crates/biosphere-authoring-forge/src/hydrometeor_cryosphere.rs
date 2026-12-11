@@ -283,7 +283,8 @@ pub fn evaluate_hydrometeor_cryosphere_effects_zero_heap(
     } else {
         [0.0, 0.0, 0.0]
     };
-    let windward_alignment = (-(n[0] * wind_dir[0] + n[1] * wind_dir[1] + n[2] * wind_dir[2])).max(0.0);
+    let windward_alignment =
+        (-(n[0] * wind_dir[0] + n[1] * wind_dir[1] + n[2] * wind_dir[2])).max(0.0);
     let rime_ice_m = if t_air < -0.5 && t_air > -18.0 && lwc > 0.01 && wind_speed > 1.0 {
         (0.0014 * lwc * wind_speed * windward_alignment * dt_hr).min(0.15)
     } else {
@@ -297,7 +298,8 @@ pub fn evaluate_hydrometeor_cryosphere_effects_zero_heap(
         let glaze_m = ((r_rate * 1.0e-3 * dt_hr) * freeze_frac * 0.55).min(0.06);
         let runback_flux = r_rate * (1.0 - freeze_frac);
         let overhang_gate = (-n[1]).clamp(0.0, 1.0); // downward-facing undersides drip icicles
-        let icicle_m = (0.018 * (runback_flux * dt_hr).sqrt() * (0.25 + 0.75 * overhang_gate)).min(0.85);
+        let icicle_m =
+            (0.018 * (runback_flux * dt_hr).sqrt() * (0.25 + 0.75 * overhang_gate)).min(0.85);
         (glaze_m, icicle_m)
     } else {
         (0.0, 0.0)
@@ -386,7 +388,10 @@ mod tests {
             6.0,
         );
         assert_eq!(eff_calm.crystal_habit, NakayaCrystalHabit::StellarDendrites);
-        assert!(eff_calm.hoar_frost_needle_m > 0.001, "calm radiative night must grow hoar frost needles");
+        assert!(
+            eff_calm.hoar_frost_needle_m > 0.001,
+            "calm radiative night must grow hoar frost needles"
+        );
         assert_eq!(eff_calm.rime_ice_feather_m, 0.0);
         assert!(eff_calm.accumulated_snow_thickness_m > 0.05);
         assert!(eff_calm.water_body_ice_thickness_m > 0.10);
@@ -413,7 +418,10 @@ mod tests {
             4.0,
             5.0,
         );
-        assert!(eff_rime.rime_ice_feather_m > 0.02, "windward face in supercooled fog must accrete rime feathers");
+        assert!(
+            eff_rime.rime_ice_feather_m > 0.02,
+            "windward face in supercooled fog must accrete rime feathers"
+        );
         assert!(eff_rime.visibility_distance_m < 600.0);
         assert!(eff_rime.occult_fog_drip_mm_hr > 0.5);
     }

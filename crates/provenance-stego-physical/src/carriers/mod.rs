@@ -13,7 +13,7 @@ pub mod s4_sundial_brdf;
 pub mod s5_tpms_qac;
 pub mod s6_chipless_rf;
 
-use crate::{decode_anchor, encode_anchor, AnchorError, CreationTreeAnchor, CODEWORD_BYTES};
+use crate::{AnchorError, CODEWORD_BYTES, CreationTreeAnchor, decode_anchor, encode_anchor};
 
 /// Maximum permitted von Mises stress (`25%` of material yield strength, in permille)
 /// for any physical anchor slot (`sigma_vM < 0.25 * sigma_yield`).
@@ -166,7 +166,10 @@ impl CarrierModality {
             4 => Ok(Self::S4SundialBrdf),
             5 => Ok(Self::S5TpmsAcoustic),
             6 => Ok(Self::S6ChiplessRf),
-            _ => Err(CarrierError::InvalidCarrierId { expected: 1, actual: id }),
+            _ => Err(CarrierError::InvalidCarrierId {
+                expected: 1,
+                actual: id,
+            }),
         }
     }
 }
@@ -344,7 +347,11 @@ pub(crate) fn encode_anchor_for_carrier(
 }
 
 #[inline]
-pub(crate) const fn packet_bit(packet: &[u8; CODEWORD_BYTES], byte_idx: usize, bit_idx: usize) -> bool {
+pub(crate) const fn packet_bit(
+    packet: &[u8; CODEWORD_BYTES],
+    byte_idx: usize,
+    bit_idx: usize,
+) -> bool {
     ((packet[byte_idx] >> (7 - bit_idx)) & 1) != 0
 }
 
@@ -442,8 +449,7 @@ pub(crate) mod math {
             + u * (1.0
                 + u * (0.5
                     + u * (1.0 / 6.0
-                        + u * (1.0 / 24.0
-                            + u * (1.0 / 120.0 + u * (1.0 / 720.0 + u / 5040.0))))));
+                        + u * (1.0 / 24.0 + u * (1.0 / 120.0 + u * (1.0 / 720.0 + u / 5040.0))))));
         let pow2_n = f64::from_bits(((1023i64 + n as i64) as u64) << 52);
         (poly * pow2_n) as f32
     }

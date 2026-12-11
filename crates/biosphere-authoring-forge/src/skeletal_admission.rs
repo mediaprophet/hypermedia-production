@@ -102,8 +102,13 @@ impl JointLimitSpec {
             joint_index,
             mode,
         )?;
-        let y =
-            Self::enforce_single_axis(angles_rad[1], self.abduction, "abduction", joint_index, mode)?;
+        let y = Self::enforce_single_axis(
+            angles_rad[1],
+            self.abduction,
+            "abduction",
+            joint_index,
+            mode,
+        )?;
         let r = Self::enforce_single_axis(angles_rad[2], self.twist, "twist", joint_index, mode)?;
         Ok([p, y, r])
     }
@@ -168,7 +173,11 @@ pub struct BarycentricUvEnthesis {
 }
 
 impl BarycentricUvEnthesis {
-    pub fn validate(&self, joint_count: usize, triangle_count: usize) -> Result<(), SkeletalAdmissionError> {
+    pub fn validate(
+        &self,
+        joint_count: usize,
+        triangle_count: usize,
+    ) -> Result<(), SkeletalAdmissionError> {
         if (self.bone_joint_index as usize) >= joint_count {
             return Err(SkeletalAdmissionError::OutOfRangeBoneIndex {
                 joint_index: self.bone_joint_index,
@@ -219,10 +228,21 @@ pub struct RetinacularPulleySpec {
 /// Fail-closed error taxonomy for SKL1/SKL2 rig admission and validation.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SkeletalAdmissionError {
-    CyclicBoneHierarchy { joint_index: u16 },
-    OutOfRangeBoneIndex { joint_index: u16, joint_count: usize },
-    UnnormalizedSkinWeights { vertex_index: usize, sum: f32 },
-    InvalidWeightComponent { vertex_index: usize, component: usize },
+    CyclicBoneHierarchy {
+        joint_index: u16,
+    },
+    OutOfRangeBoneIndex {
+        joint_index: u16,
+        joint_count: usize,
+    },
+    UnnormalizedSkinWeights {
+        vertex_index: usize,
+        sum: f32,
+    },
+    InvalidWeightComponent {
+        vertex_index: usize,
+        component: usize,
+    },
     ZeroWeightError,
     JointLimitExceeded {
         joint_index: usize,
@@ -232,11 +252,27 @@ pub enum SkeletalAdmissionError {
         max: f32,
     },
     EmptyHierarchy,
-    TooManyJoints { count: usize, max: usize },
-    InvalidMorphDelta { target_name_hash: u64, vertex_index: u32 },
-    InvalidPgaMotor { joint_index: usize, norm_sq: f32 },
-    InvalidEnthesisAttachment { enthesis_id: u64, reason: &'static str },
-    InvalidVertexLineage { derived_vertex: usize, source_vertex: u32, source_count: usize },
+    TooManyJoints {
+        count: usize,
+        max: usize,
+    },
+    InvalidMorphDelta {
+        target_name_hash: u64,
+        vertex_index: u32,
+    },
+    InvalidPgaMotor {
+        joint_index: usize,
+        norm_sq: f32,
+    },
+    InvalidEnthesisAttachment {
+        enthesis_id: u64,
+        reason: &'static str,
+    },
+    InvalidVertexLineage {
+        derived_vertex: usize,
+        source_vertex: u32,
+        source_count: usize,
+    },
 }
 
 /// Validator for SKL1/SKL2 bone hierarchies.

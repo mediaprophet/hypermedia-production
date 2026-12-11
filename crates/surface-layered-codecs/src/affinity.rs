@@ -124,12 +124,9 @@ pub fn parse_affinity_archive(bytes: &[u8]) -> Result<AffinityArchive, String> {
     if fat_off > 0 && fat_off < bytes.len() {
         let mut cur = fat_off;
         if cur + 4 <= bytes.len() {
-            let entry_count = u32::from_le_bytes([
-                bytes[cur],
-                bytes[cur + 1],
-                bytes[cur + 2],
-                bytes[cur + 3],
-            ]) as usize;
+            let entry_count =
+                u32::from_le_bytes([bytes[cur], bytes[cur + 1], bytes[cur + 2], bytes[cur + 3]])
+                    as usize;
             cur += 4;
 
             let max_entries = entry_count.min(4096);
@@ -225,7 +222,10 @@ pub fn parse_affinity_archive(bytes: &[u8]) -> Result<AffinityArchive, String> {
 }
 
 /// Inspects the embedded preview thumbnail record without full image decode.
-pub fn extract_affinity_preview(bytes: &[u8], thumbnail_offset: u64) -> Result<AffinityPreview, String> {
+pub fn extract_affinity_preview(
+    bytes: &[u8],
+    thumbnail_offset: u64,
+) -> Result<AffinityPreview, String> {
     if thumbnail_offset == 0 {
         return Err("No embedded preview offset specified".to_string());
     }
@@ -237,7 +237,9 @@ pub fn extract_affinity_preview(bytes: &[u8], thumbnail_offset: u64) -> Result<A
 
     // Must start with `\xff\xff\xff\xffThmb`
     if &bytes[offset..offset + 8] != b"\xff\xff\xff\xffThmb" {
-        return Err("Missing thumbnail record signature (expected \\xff\\xff\\xff\\xffThmb)".to_string());
+        return Err(
+            "Missing thumbnail record signature (expected \\xff\\xff\\xff\\xffThmb)".to_string(),
+        );
     }
 
     let rec_size = u32::from_le_bytes([

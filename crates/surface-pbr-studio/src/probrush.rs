@@ -90,7 +90,10 @@ pub enum BrushProp {
 }
 
 /// Parses clean-room brush settings from key-value pairs.
-pub fn parse_brush_properties(dict: &BTreeMap<String, BrushProp>, fallback_name: &str) -> BrushDynamics {
+pub fn parse_brush_properties(
+    dict: &BTreeMap<String, BrushProp>,
+    fallback_name: &str,
+) -> BrushDynamics {
     let mut brush = BrushDynamics::default();
 
     if let Some(BrushProp::Text(name)) = dict.get("name") {

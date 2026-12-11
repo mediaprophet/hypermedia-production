@@ -69,7 +69,10 @@ pub fn write_profile(p: &Profile) -> Vec<u8> {
 
     tags.push((*b"desc", mluc(&p.description)));
     tags.push((*b"wtpt", xyz_type(p.white_point)));
-    tags.push((*b"cprt", mluc("No copyright: CC0-1.0 public domain dedication.")));
+    tags.push((
+        *b"cprt",
+        mluc("No copyright: CC0-1.0 public domain dedication."),
+    ));
 
     if let Some(m) = &p.matrix {
         tags.push((*b"rXYZ", xyz_type([m[0][0], m[1][0], m[2][0]])));

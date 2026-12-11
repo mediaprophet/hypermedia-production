@@ -222,7 +222,11 @@ impl BlendIf {
             self.ranges.resize(i + 1, [BlendRange::FULL; 2]);
         }
         self.ranges[i] = pair;
-        while self.ranges.last().is_some_and(|p| p.iter().all(BlendRange::is_full)) {
+        while self
+            .ranges
+            .last()
+            .is_some_and(|p| p.iter().all(BlendRange::is_full))
+        {
             self.ranges.pop();
         }
     }

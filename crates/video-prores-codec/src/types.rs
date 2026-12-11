@@ -68,7 +68,11 @@ pub struct ColorInfo {
 impl Default for ColorInfo {
     /// BT.709 primaries, transfer and matrix.
     fn default() -> Self {
-        ColorInfo { primaries: 1, transfer: 1, matrix: 1 }
+        ColorInfo {
+            primaries: 1,
+            transfer: 1,
+            matrix: 1,
+        }
     }
 }
 
@@ -168,7 +172,13 @@ pub struct Frame {
 
 impl Frame {
     /// A black (video-range) frame with the given geometry.
-    pub fn new(width: u32, height: u32, chroma: ChromaFormat, bit_depth: u8, with_alpha: bool) -> Frame {
+    pub fn new(
+        width: u32,
+        height: u32,
+        chroma: ChromaFormat,
+        bit_depth: u8,
+        with_alpha: bool,
+    ) -> Frame {
         let n = width as usize * height as usize;
         let cn = chroma.chroma_width(width) as usize * height as usize;
         let s = bit_depth.saturating_sub(8) as u32;

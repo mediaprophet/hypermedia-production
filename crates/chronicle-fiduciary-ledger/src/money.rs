@@ -103,11 +103,7 @@ pub fn fmt_fixed(v: i64, dp: u32) -> String {
     } else {
         format!("{}.{:0width$}", a / p, a % p, width = dp as usize)
     };
-    if neg {
-        format!("-{s}")
-    } else {
-        s
-    }
+    if neg { format!("-{s}") } else { s }
 }
 
 pub fn fmt_money(v: Cents) -> String {

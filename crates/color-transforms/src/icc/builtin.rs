@@ -111,7 +111,8 @@ fn d65() -> [f64; 3] {
 fn colorants(r: [f64; 2], g: [f64; 2], b: [f64; 2], white: [f64; 3]) -> Mat3 {
     let m = math::rgb_to_xyz_matrix(r, g, b, white).unwrap_or(math::IDENTITY);
     let d50 = math::d50_quantized();
-    let adapt = if (white[0] - math::D50[0]).abs() < 1e-3 && (white[2] - math::D50[2]).abs() < 1e-3 {
+    let adapt = if (white[0] - math::D50[0]).abs() < 1e-3 && (white[2] - math::D50[2]).abs() < 1e-3
+    {
         None
     } else {
         Some(math::bradford(white, math::D50))
@@ -132,7 +133,9 @@ fn colorants(r: [f64; 2], g: [f64; 2], b: [f64; 2], white: [f64; 3]) -> Mat3 {
     let mut q = m50.map(|row| row.map(math::s15f16_round));
     for (i, row) in q.iter_mut().enumerate() {
         let err = d50[i] - row.iter().sum::<f64>();
-        let k = (0..3).max_by(|a, b| row[*a].abs().total_cmp(&row[*b].abs())).unwrap_or(0);
+        let k = (0..3)
+            .max_by(|a, b| row[*a].abs().total_cmp(&row[*b].abs()))
+            .unwrap_or(0);
         row[k] = math::s15f16_round(row[k] + err);
     }
     q
@@ -214,7 +217,15 @@ fn build(b: Builtin) -> Profile {
             let a = 1.099;
             let trc = Curve::Parametric {
                 kind: 3,
-                p: [1.0 / 0.45, 1.0 / a, (a - 1.0) / a, 1.0 / 4.5, 0.081, 0.0, 0.0],
+                p: [
+                    1.0 / 0.45,
+                    1.0 / a,
+                    (a - 1.0) / a,
+                    1.0 / 4.5,
+                    0.081,
+                    0.0,
+                    0.0,
+                ],
             };
             rgb(b.description(), bt2020, d65(), trc)
         }

@@ -225,7 +225,11 @@ pub fn hydraulic_erosion(
 
             let next_x = x + dir_x;
             let next_y = y + dir_y;
-            if next_x < 0.5 || next_y < 0.5 || next_x >= width as f32 - 0.5 || next_y >= height as f32 - 0.5 {
+            if next_x < 0.5
+                || next_y < 0.5
+                || next_x >= width as f32 - 0.5
+                || next_y >= height as f32 - 0.5
+            {
                 break;
             }
 

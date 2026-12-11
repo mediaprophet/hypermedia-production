@@ -89,7 +89,8 @@ fn exception_for(word: &str) -> Option<Exception> {
 }
 
 fn is_vowel(c: char) -> bool {
-    matches!(c.to_ascii_lowercase(), 'a' | 'e' | 'i' | 'o' | 'u' | 'y') || (c.is_alphabetic() && !c.is_ascii())
+    matches!(c.to_ascii_lowercase(), 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+        || (c.is_alphabetic() && !c.is_ascii())
 }
 
 fn onset_pair(a: char, b: char) -> bool {
@@ -113,7 +114,11 @@ pub fn hyphen_points(word: &str) -> Vec<usize> {
     }
     let c: Vec<char> = word.chars().collect();
     let n = c.len();
-    if n < MIN_WORD || !c.iter().all(|c| c.is_alphabetic() || matches!(c, '\'' | '’')) {
+    if n < MIN_WORD
+        || !c
+            .iter()
+            .all(|c| c.is_alphabetic() || matches!(c, '\'' | '’'))
+    {
         return vec![];
     }
     if c.iter().all(|c| c.is_uppercase()) {

@@ -8,11 +8,7 @@ pub struct Homography(pub [[f64; 3]; 3]);
 
 impl Default for Homography {
     fn default() -> Self {
-        Self([
-            [1.0, 0.0, 0.0],
-            [0.0, 1.0, 0.0],
-            [0.0, 0.0, 1.0],
-        ])
+        Self([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
     }
 }
 

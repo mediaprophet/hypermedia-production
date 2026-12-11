@@ -1,9 +1,9 @@
 //! Simulation drivers: Euler, RK4, and adaptive Dormand-Prince RK45 integrator.
 
+use crate::SimError;
 use crate::block::SampleTime;
 use crate::model::CompiledModel;
 use crate::signal::SigVal;
-use crate::SimError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Solver {
@@ -140,7 +140,8 @@ impl Sim {
 
     pub fn log_sinks(&mut self, t: f64) -> Result<(), SimError> {
         for bi in 0..self.model.blocks.len() {
-            if self.model.blocks[bi].n_outputs() == 0 && !self.model.blocks[bi].inputs().is_empty() {
+            if self.model.blocks[bi].n_outputs() == 0 && !self.model.blocks[bi].inputs().is_empty()
+            {
                 let n_in = self.model.blocks[bi].inputs().len();
                 let mut u_ptrs: Vec<&SigVal> = Vec::with_capacity(n_in);
                 for p in 0..n_in {
@@ -183,7 +184,9 @@ impl Sim {
     ) -> Result<SimOut, SimError> {
         let tstop = self.config.tstop;
         if !self.config.dt.is_finite() || self.config.dt <= 0.0 || !tstop.is_finite() {
-            return Err(SimError::Msg("Simulation step and horizon must be finite, with a positive step".into()));
+            return Err(SimError::Msg(
+                "Simulation step and horizon must be finite, with a positive step".into(),
+            ));
         }
         let mut steps = 0u64;
         let rejected = 0u64;
@@ -200,7 +203,9 @@ impl Sim {
             let next_t = (self.t + self.config.dt).min(tstop);
             let h = next_t - self.t;
             if h <= 0.0 {
-                return Err(SimError::Msg("Simulation step cannot advance the time coordinate".into()));
+                return Err(SimError::Msg(
+                    "Simulation step cannot advance the time coordinate".into(),
+                ));
             }
             t_history.push(self.t);
             observe(self.t, &self.x)?;

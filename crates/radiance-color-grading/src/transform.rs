@@ -6,12 +6,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::matrix::{
-    REFERENCE_WHITE_NITS, hlg_inverse_oetf, hlg_oetf, linear_to_srgb, pq_eotf,
-    pq_inverse_eotf, srgb_to_linear,
+    REFERENCE_WHITE_NITS, hlg_inverse_oetf, hlg_oetf, linear_to_srgb, pq_eotf, pq_inverse_eotf,
+    srgb_to_linear,
 };
-use crate::spaces::{
-    ColorSpace, Curve, WorkingSpace, apply3, gamut_matrix, to_f32,
-};
+use crate::spaces::{ColorSpace, Curve, WorkingSpace, apply3, gamut_matrix, to_f32};
 
 /// Tone mapping method for mapping HDR luminance into SDR/display ranges.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -119,7 +117,12 @@ pub struct OutputTransform {
 }
 
 impl OutputTransform {
-    pub fn new(working: WorkingSpace, target: ColorSpace, tonemap: ToneMap, peak_nits: f32) -> Self {
+    pub fn new(
+        working: WorkingSpace,
+        target: ColorSpace,
+        tonemap: ToneMap,
+        peak_nits: f32,
+    ) -> Self {
         let m = gamut_matrix(working.gamut(), target.gamut());
         Self {
             working_space: working,
@@ -141,8 +144,12 @@ impl OutputTransform {
             Curve::Pq => linear_dst.map(pq_inverse_eotf),
             Curve::Hlg => linear_dst.map(hlg_oetf),
             Curve::Log(log) => linear_dst.map(|v| log.encode(v as f64) as f32),
-            Curve::AcesCc => linear_dst.map(|v| crate::log::LogCurve::AcesCc.encode(v as f64) as f32),
-            Curve::AcesCct => linear_dst.map(|v| crate::log::LogCurve::AcesCct.encode(v as f64) as f32),
+            Curve::AcesCc => {
+                linear_dst.map(|v| crate::log::LogCurve::AcesCc.encode(v as f64) as f32)
+            }
+            Curve::AcesCct => {
+                linear_dst.map(|v| crate::log::LogCurve::AcesCct.encode(v as f64) as f32)
+            }
         }
     }
 }

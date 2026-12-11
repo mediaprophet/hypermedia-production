@@ -201,7 +201,11 @@ impl<W: Write + Seek> MkvWriter<W> {
                 TrackKind::Other(n) => n as u64,
             };
             el_uint(&mut e, TRACK_TYPE, ty);
-            el_uint(&mut e, FLAG_LACING, (t.kind == TrackKind::Audio && opts.lacing != LacingMode::None) as u64);
+            el_uint(
+                &mut e,
+                FLAG_LACING,
+                (t.kind == TrackKind::Audio && opts.lacing != LacingMode::None) as u64,
+            );
             if let Some(l) = &t.language {
                 el_str(&mut e, LANGUAGE, l);
             }
@@ -273,7 +277,10 @@ impl<W: Write + Seek> MkvWriter<W> {
         data: &[u8],
         duration_ns: Option<u64>,
     ) -> Result<(), String> {
-        let spec = self.tracks.get(track).ok_or_else(|| format!("No such track {track}"))?;
+        let spec = self
+            .tracks
+            .get(track)
+            .ok_or_else(|| format!("No such track {track}"))?;
         let data = if spec.codec_id == "V_PRORES" && data.get(4..8) == Some(b"icpf") {
             &data[8..]
         } else {
@@ -294,8 +301,11 @@ impl<W: Write + Seek> MkvWriter<W> {
         let start_new = match self.cluster_ts {
             None => true,
             Some(cts) => {
-                let long = stored_ns - self.cluster_start_ns >= self.opts.cluster_duration_ns as i64;
-                (long && (!self.has_video || (is_video && keyframe))) || ts - cts > 30_000 || ts < cts
+                let long =
+                    stored_ns - self.cluster_start_ns >= self.opts.cluster_duration_ns as i64;
+                (long && (!self.has_video || (is_video && keyframe)))
+                    || ts - cts > 30_000
+                    || ts < cts
             }
         };
         if start_new {
@@ -308,8 +318,13 @@ impl<W: Write + Seek> MkvWriter<W> {
 
         if (is_video && keyframe) || (!self.has_video && !self.cued_tracks_in_cluster[track]) {
             self.cued_tracks_in_cluster[track] = true;
-            let pos = self.w.stream_position().map_err(|e| e.to_string())? - self.segment_data_start;
-            if self.cues.last().is_none_or(|c| c.2 != pos || c.1 != track as u64 + 1) {
+            let pos =
+                self.w.stream_position().map_err(|e| e.to_string())? - self.segment_data_start;
+            if self
+                .cues
+                .last()
+                .is_none_or(|c| c.2 != pos || c.1 != track as u64 + 1)
+            {
                 self.cues.push((ts as u64, track as u64 + 1, pos));
             }
         }
@@ -361,7 +376,11 @@ impl<W: Write + Seek> MkvWriter<W> {
         write_size(&mut block, p.track as u64 + 1, 1);
         block.extend_from_slice(&(p.ts as i16).to_be_bytes());
         let n = p.frames.len();
-        let mode = if n == 1 { LacingMode::None } else { self.opts.lacing };
+        let mode = if n == 1 {
+            LacingMode::None
+        } else {
+            self.opts.lacing
+        };
         let fixed = p.frames.iter().all(|f| f.len() == p.frames[0].len());
         match mode {
             LacingMode::None => block.push(0x80),
@@ -411,7 +430,9 @@ impl<W: Write + Seek> MkvWriter<W> {
         }
         self.cluster.clear();
         self.cluster_ts = None;
-        self.cued_tracks_in_cluster.iter_mut().for_each(|c| *c = false);
+        self.cued_tracks_in_cluster
+            .iter_mut()
+            .for_each(|c| *c = false);
         Ok(())
     }
 
@@ -458,20 +479,30 @@ impl<W: Write + Seek> MkvWriter<W> {
         }
         let rest = SEEK_HEAD_SPACE - out.len();
         void(&mut out, rest);
-        self.w.seek(SeekFrom::Start(self.seek_head_pos)).map_err(|e| e.to_string())?;
+        self.w
+            .seek(SeekFrom::Start(self.seek_head_pos))
+            .map_err(|e| e.to_string())?;
         self.w.write_all(&out).map_err(|e| e.to_string())?;
 
         // Duration
         let dur = self.end_ns as f64 / self.opts.timestamp_scale as f64;
-        self.w.seek(SeekFrom::Start(self.duration_pos)).map_err(|e| e.to_string())?;
-        self.w.write_all(&dur.to_be_bytes()).map_err(|e| e.to_string())?;
+        self.w
+            .seek(SeekFrom::Start(self.duration_pos))
+            .map_err(|e| e.to_string())?;
+        self.w
+            .write_all(&dur.to_be_bytes())
+            .map_err(|e| e.to_string())?;
 
         // Segment size
         let mut sz = Vec::new();
         write_size(&mut sz, end - self.segment_data_start, 8);
-        self.w.seek(SeekFrom::Start(self.segment_size_pos)).map_err(|e| e.to_string())?;
+        self.w
+            .seek(SeekFrom::Start(self.segment_size_pos))
+            .map_err(|e| e.to_string())?;
         self.w.write_all(&sz).map_err(|e| e.to_string())?;
-        self.w.seek(SeekFrom::Start(end)).map_err(|e| e.to_string())?;
+        self.w
+            .seek(SeekFrom::Start(end))
+            .map_err(|e| e.to_string())?;
         self.w.flush().map_err(|e| e.to_string())?;
         Ok(self.w)
     }

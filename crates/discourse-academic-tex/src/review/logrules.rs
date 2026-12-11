@@ -152,7 +152,10 @@ const RULES: &[Rule] = &[
 pub fn enrich_diagnostics(errors: &mut [TeXDiagnostic], warnings: &mut [TeXDiagnostic]) {
     let mut any_prior = false;
     for diag in errors.iter_mut().chain(warnings.iter_mut()) {
-        if let Some(rule) = RULES.iter().find(|r| r.has.iter().all(|s| diag.message.contains(s))) {
+        if let Some(rule) = RULES
+            .iter()
+            .find(|r| r.has.iter().all(|s| diag.message.contains(s)))
+        {
             diag.rule = Some(rule.id);
             diag.hint = Some(fill(rule.hint, &diag.message));
             diag.package = suggested_package(rule.id, &diag.message);
@@ -173,13 +176,19 @@ fn extract_quoted(msg: &str) -> Option<String> {
     let start = msg.find('`')? + 1;
     let rest = msg.get(start..)?;
     let end = rest.find('\'')?;
-    rest.get(..end).map(str::to_string).filter(|s| !s.is_empty())
+    rest.get(..end)
+        .map(str::to_string)
+        .filter(|s| !s.is_empty())
 }
 
 fn extract_command(msg: &str) -> Option<String> {
     msg.rsplit('\\')
         .next()
-        .map(|t| t.chars().take_while(|c| c.is_ascii_alphabetic()).collect::<String>())
+        .map(|t| {
+            t.chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect::<String>()
+        })
         .filter(|s| !s.is_empty())
         .map(|s| format!("\\{s}"))
         .filter(|s| msg.contains(s.as_str()))
@@ -190,7 +199,9 @@ fn suggested_package(rule: &str, msg: &str) -> Option<String> {
         return None;
     }
     let file = extract_quoted(msg)?;
-    [".sty", ".cls"].iter().find_map(|ext| file.strip_suffix(ext).map(str::to_string))
+    [".sty", ".cls"]
+        .iter()
+        .find_map(|ext| file.strip_suffix(ext).map(str::to_string))
 }
 
 #[cfg(test)]
@@ -199,7 +210,9 @@ mod tests {
 
     #[test]
     fn undefined_command_gets_hint() {
-        let mut errs = vec![TeXDiagnostic::new("! Undefined control sequence.\nl.7 \\badcmd")];
+        let mut errs = vec![TeXDiagnostic::new(
+            "! Undefined control sequence.\nl.7 \\badcmd",
+        )];
         let mut warns = Vec::new();
         enrich_diagnostics(&mut errs, &mut warns);
         assert_eq!(errs[0].rule, Some("undefined-command"));
@@ -209,7 +222,10 @@ mod tests {
 
     #[test]
     fn emergency_stop_is_cascade() {
-        let mut errs = vec![TeXDiagnostic::new("! Undefined control sequence.\nl.7 \\badcmd"), TeXDiagnostic::new("! Emergency stop.")];
+        let mut errs = vec![
+            TeXDiagnostic::new("! Undefined control sequence.\nl.7 \\badcmd"),
+            TeXDiagnostic::new("! Emergency stop."),
+        ];
         let mut warns = Vec::new();
         enrich_diagnostics(&mut errs, &mut warns);
         assert!(errs[1].cascade);

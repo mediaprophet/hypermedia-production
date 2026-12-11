@@ -13,14 +13,14 @@ use core::f32::consts::TAU;
 
 use super::math::abs_f32;
 use super::{
-    check_femc_stress, decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit,
-    validate_carrier_material, CarrierError, CarrierModality, MaterialOpticalProfile,
+    CarrierError, CarrierModality, MaterialOpticalProfile, check_femc_stress,
+    decode_bytes_with_erasures, encode_anchor_for_carrier, packet_bit, validate_carrier_material,
 };
 use crate::dihedral_sync::{
-    deorient_ring16, detect_ring16, orient_ring16, pilot_ring16_bits, D4Detection, D4Orientation,
-    Mirror,
+    D4Detection, D4Orientation, Mirror, deorient_ring16, detect_ring16, orient_ring16,
+    pilot_ring16_bits,
 };
-use crate::{CreationTreeAnchor, CODEWORD_BYTES};
+use crate::{CODEWORD_BYTES, CreationTreeAnchor};
 
 /// Numeric carrier identifier for `S4` Maker's Sundial Crest / BRDF.
 pub const S4_CARRIER_ID: u8 = CarrierModality::S4SundialBrdf.id();
@@ -264,19 +264,11 @@ impl SundialCrest {
             Some(tilt) => 1.0 + 0.25 * (tilt / BRDF_MAX_TILT_DEG),
             None => 1.0,
         };
-        let sync_pairs = self.sync_ring.map(|s| {
-            Some((
-                s.first_bin_mm * brdf_gain,
-                s.second_bin_mm * brdf_gain,
-            ))
-        });
+        let sync_pairs = self
+            .sync_ring
+            .map(|s| Some((s.first_bin_mm * brdf_gain, s.second_bin_mm * brdf_gain)));
         let data_pairs = self.data_tracks.map(|track| {
-            track.map(|s| {
-                Some((
-                    s.first_bin_mm * brdf_gain,
-                    s.second_bin_mm * brdf_gain,
-                ))
-            })
+            track.map(|s| Some((s.first_bin_mm * brdf_gain, s.second_bin_mm * brdf_gain)))
         });
         SundialCrestReadout {
             sync_pairs,
@@ -352,7 +344,8 @@ pub fn encode_sundial_crest(
         microfacet_tilt_deg: 0.0,
     }; SUNDIAL_SYNC_NOTCHES];
     for (dst, &b) in sync_ring.iter_mut().zip(pilot_bits.iter()) {
-        *dst = SundialPairSample::from_bit(b != 0, config.relief_amplitude_mm, config.brdf_tilt_deg);
+        *dst =
+            SundialPairSample::from_bit(b != 0, config.relief_amplitude_mm, config.brdf_tilt_deg);
     }
 
     let mut data_tracks = [[SundialPairSample {
@@ -568,14 +561,16 @@ mod tests {
 
         let mut bad_stress = stresses;
         bad_stress[42] = 250;
-        assert!(encode_sundial_crest(
-            SAMPLE_ANCHOR,
-            &MaterialOpticalProfile::CARBON_BLACK_FFF,
-            SundialCrestConfig::default(),
-            &bad_stress,
-            &protected,
-        )
-        .is_err());
+        assert!(
+            encode_sundial_crest(
+                SAMPLE_ANCHOR,
+                &MaterialOpticalProfile::CARBON_BLACK_FFF,
+                SundialCrestConfig::default(),
+                &bad_stress,
+                &protected,
+            )
+            .is_err()
+        );
 
         let mut has_protected = protected;
         has_protected[10] = true;

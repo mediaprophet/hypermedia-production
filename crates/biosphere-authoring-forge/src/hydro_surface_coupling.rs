@@ -106,7 +106,8 @@ pub fn evaluate_shallow_water_obstacle_interaction_zero_heap(
     let sx = bed_slope_vector[0];
     let sz = bed_slope_vector[1];
     let s_mag = (sx * sx + sz * sz).sqrt();
-    let n_manning = (manning_roughness_n.max(0.015)) * (1.0 + 0.45 * riparian_root_density.clamp(0.0, 1.0));
+    let n_manning =
+        (manning_roughness_n.max(0.015)) * (1.0 + 0.45 * riparian_root_density.clamp(0.0, 1.0));
 
     // Manning velocity u = (1 / n) * h^(2/3) * S^(1/2)
     let speed = if s_mag > 1e-6 {
@@ -133,7 +134,8 @@ pub fn evaluate_shallow_water_obstacle_interaction_zero_heap(
     let buoyancy_n = rho_w * g * submerged_vol;
 
     // Whitewater foam from Froude supercriticality + obstacle bow turbulence
-    let foam = ((froude - 0.65).max(0.0) * 0.55 + (bow_runup_m / h.max(0.05)).clamp(0.0, 0.6)).clamp(0.0, 1.0);
+    let foam = ((froude - 0.65).max(0.0) * 0.55 + (bow_runup_m / h.max(0.05)).clamp(0.0, 0.6))
+        .clamp(0.0, 1.0);
     let root_shield = 1.0 - 0.65 * riparian_root_density.clamp(0.0, 1.0);
     let bed_shear_pa = rho_w * g * h * s_mag * root_shield;
 
@@ -199,10 +201,13 @@ pub fn evaluate_washburn_porous_wetting_and_optics(
     let rain_input = (rainfall_throughfall_mm_hr.max(0.0) / 8.0).clamp(0.0, 2.5);
     let washburn_boost = 1.0 / (s0 + 0.15); // Dry pores pull water in faster via capillary suction
     let absorption = k_abs * rain_input * washburn_boost * dt;
-    let evap_drive = (vapor_pressure_deficit_kpa.max(0.05)) * (1.0 + 0.25 * wind_speed_m_s.max(0.0));
+    let evap_drive =
+        (vapor_pressure_deficit_kpa.max(0.05)) * (1.0 + 0.25 * wind_speed_m_s.max(0.0));
     let drying = k_dry * evap_drive * s0 * dt;
 
-    let s_new = (s0 + absorption - drying).max(wick_saturation).clamp(0.0, 1.0);
+    let s_new = (s0 + absorption - drying)
+        .max(wick_saturation)
+        .clamp(0.0, 1.0);
 
     // 3. Lekner & Dorf (1988) internal reflection darkening: pore water (n=1.33) reduces total internal reflection
     let albedo_mult = (1.0 - max_darken * s_new.powf(0.75)).clamp(0.38, 1.0);

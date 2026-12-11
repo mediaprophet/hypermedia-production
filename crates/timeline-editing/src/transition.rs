@@ -126,8 +126,8 @@ pub fn transition_alignment(
     if span.checked_end() == Some(cut) {
         return TransitionAlignment::End;
     }
-    let centre_delta = i128::from(span.start.0) * 2 + i128::from(span.duration.0)
-        - i128::from(cut.0) * 2;
+    let centre_delta =
+        i128::from(span.start.0) * 2 + i128::from(span.duration.0) - i128::from(cut.0) * 2;
     if centre_delta.abs() <= i128::from(frame.0.max(0)) {
         TransitionAlignment::Center
     } else {
@@ -150,9 +150,7 @@ pub fn set_transition_span(
     if span.duration < minimum.max(Tick(1)) {
         return Err(TransitionEditError::TooShort);
     }
-    let end = span
-        .checked_end()
-        .ok_or(TransitionEditError::OutOfRange)?;
+    let end = span.checked_end().ok_or(TransitionEditError::OutOfRange)?;
     if span.start < bounds.earliest_start || end > bounds.latest_end {
         return Err(TransitionEditError::OutsideClips);
     }
@@ -225,10 +223,13 @@ pub fn drag_transition_span(
     match edge {
         None if one_sided => unchanged,
         None => {
-            let minimum_start = bounds.earliest_start.max(Tick(
-                bounds.cut.0.saturating_sub(current.duration.0),
-            ));
-            let maximum_start = bounds.latest_end.checked_sub(current.duration)?.min(bounds.cut);
+            let minimum_start = bounds
+                .earliest_start
+                .max(Tick(bounds.cut.0.saturating_sub(current.duration.0)));
+            let maximum_start = bounds
+                .latest_end
+                .checked_sub(current.duration)?
+                .min(bounds.cut);
             if minimum_start > maximum_start {
                 unchanged
             } else {
@@ -292,7 +293,10 @@ mod tests {
         let classify = |start, duration| {
             transition_alignment(
                 context,
-                TransitionSpan { start: frame(start), duration: frame(duration) },
+                TransitionSpan {
+                    start: frame(start),
+                    duration: frame(duration),
+                },
                 cut,
                 frame(1),
             )
@@ -308,10 +312,14 @@ mod tests {
     fn valid_edit_returns_frame_exact_span_and_alignment() {
         let updated = set_transition_span(
             two_clip_context(false),
-            TransitionSpan { start: frame(40), duration: frame(20) },
+            TransitionSpan {
+                start: frame(40),
+                duration: frame(20),
+            },
             frame(1),
             frame(1),
-        ).expect("in-bounds transition spanning the cut");
+        )
+        .expect("in-bounds transition spanning the cut");
         assert_eq!(updated.span.start, frame(40));
         assert_eq!(updated.span.duration, frame(20));
         assert_eq!(updated.alignment, TransitionAlignment::Custom);
@@ -320,24 +328,27 @@ mod tests {
     #[test]
     fn refused_edits_cover_locks_short_spans_overhangs_cut_and_overflow() {
         let context = two_clip_context(false);
-        for (start, duration) in [
-            (-1, 24),
-            (40, 60),
-            (10, 20),
-            (50, 10),
-            (40, 0),
-        ] {
-            assert!(set_transition_span(
-                context,
-                TransitionSpan { start: frame(start), duration: frame(duration) },
-                frame(1),
-                frame(1),
-            ).is_err());
+        for (start, duration) in [(-1, 24), (40, 60), (10, 20), (50, 10), (40, 0)] {
+            assert!(
+                set_transition_span(
+                    context,
+                    TransitionSpan {
+                        start: frame(start),
+                        duration: frame(duration)
+                    },
+                    frame(1),
+                    frame(1),
+                )
+                .is_err()
+            );
         }
         assert_eq!(
             set_transition_span(
                 two_clip_context(true),
-                TransitionSpan { start: frame(36), duration: frame(24) },
+                TransitionSpan {
+                    start: frame(36),
+                    duration: frame(24)
+                },
                 frame(1),
                 frame(1),
             ),
@@ -346,7 +357,10 @@ mod tests {
         assert_eq!(
             set_transition_span(
                 context,
-                TransitionSpan { start: Tick(i64::MAX - 1), duration: Tick(i64::MAX) },
+                TransitionSpan {
+                    start: Tick(i64::MAX - 1),
+                    duration: Tick(i64::MAX)
+                },
                 frame(1),
                 frame(1),
             ),
@@ -367,21 +381,53 @@ mod tests {
             track_locked: false,
         };
         assert_eq!(
-            set_transition_span(fade_in, TransitionSpan { start: frame(0), duration: frame(12) }, frame(1), frame(1))
-                .map(|v| v.alignment),
+            set_transition_span(
+                fade_in,
+                TransitionSpan {
+                    start: frame(0),
+                    duration: frame(12)
+                },
+                frame(1),
+                frame(1)
+            )
+            .map(|v| v.alignment),
             Ok(TransitionAlignment::Start),
         );
         assert_eq!(
-            set_transition_span(fade_in, TransitionSpan { start: frame(1), duration: frame(12) }, frame(1), frame(1)),
+            set_transition_span(
+                fade_in,
+                TransitionSpan {
+                    start: frame(1),
+                    duration: frame(12)
+                },
+                frame(1),
+                frame(1)
+            ),
             Err(TransitionEditError::DoesNotCoverCut),
         );
         assert_eq!(
-            set_transition_span(fade_out, TransitionSpan { start: frame(132), duration: frame(12) }, frame(1), frame(1))
-                .map(|v| v.alignment),
+            set_transition_span(
+                fade_out,
+                TransitionSpan {
+                    start: frame(132),
+                    duration: frame(12)
+                },
+                frame(1),
+                frame(1)
+            )
+            .map(|v| v.alignment),
             Ok(TransitionAlignment::End),
         );
         assert_eq!(
-            set_transition_span(fade_out, TransitionSpan { start: frame(131), duration: frame(12) }, frame(1), frame(1)),
+            set_transition_span(
+                fade_out,
+                TransitionSpan {
+                    start: frame(131),
+                    duration: frame(12)
+                },
+                frame(1),
+                frame(1)
+            ),
             Err(TransitionEditError::DoesNotCoverCut),
         );
     }
@@ -389,32 +435,74 @@ mod tests {
     #[test]
     fn duration_change_and_drag_preview_respect_cut_and_clip_bounds() {
         let context = two_clip_context(false);
-        let current = TransitionSpan { start: frame(36), duration: frame(24) };
+        let current = TransitionSpan {
+            start: frame(36),
+            duration: frame(24),
+        };
         let snap = |time| FrameRate::FPS_24.snap(time);
         assert_eq!(
-            start_for_alignment(context, current, frame(36), TransitionAlignment::Center, frame(1), snap),
+            start_for_alignment(
+                context,
+                current,
+                frame(36),
+                TransitionAlignment::Center,
+                frame(1),
+                snap
+            ),
             Some(frame(30)),
         );
         assert_eq!(
-            start_for_alignment(context, current, frame(36), TransitionAlignment::Start, frame(1), snap),
+            start_for_alignment(
+                context,
+                current,
+                frame(36),
+                TransitionAlignment::Start,
+                frame(1),
+                snap
+            ),
             Some(frame(48)),
         );
         assert_eq!(
-            start_for_alignment(context, current, frame(36), TransitionAlignment::End, frame(1), snap),
+            start_for_alignment(
+                context,
+                current,
+                frame(36),
+                TransitionAlignment::End,
+                frame(1),
+                snap
+            ),
             Some(frame(12)),
         );
         assert_eq!(
-            drag_transition_span(context, current, Some(TransitionEdge::Out), frame(-100), frame(1)),
-            Some(TransitionSpan { start: frame(36), duration: frame(12) }),
+            drag_transition_span(
+                context,
+                current,
+                Some(TransitionEdge::Out),
+                frame(-100),
+                frame(1)
+            ),
+            Some(TransitionSpan {
+                start: frame(36),
+                duration: frame(12)
+            }),
         );
         assert_eq!(
             drag_transition_span(context, current, None, frame(100), frame(1)),
-            Some(TransitionSpan { start: frame(48), duration: frame(24) }),
+            Some(TransitionSpan {
+                start: frame(48),
+                duration: frame(24)
+            }),
         );
-        let locked = TransitionContext { track_locked: true, ..context };
+        let locked = TransitionContext {
+            track_locked: true,
+            ..context
+        };
         assert_eq!(
             drag_transition_span(locked, current, None, frame(1), frame(1)),
-            Some(TransitionSpan { start: frame(37), duration: frame(24) }),
+            Some(TransitionSpan {
+                start: frame(37),
+                duration: frame(24)
+            }),
         );
         assert_eq!(
             set_transition_span(locked, current, frame(1), frame(1)),

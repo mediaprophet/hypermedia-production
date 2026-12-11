@@ -158,7 +158,8 @@ mod tests {
         // Command 2, count 1: (1 << 3) | 2 = 10
         // Zigzag for +1: 2, +1: 2
         let cmds = vec![9, 2, 2, 10, 2, 2];
-        let geom = decode_mvt_geometry(MvtGeomType::LineString, &cmds).expect("MVT line decode failed");
+        let geom =
+            decode_mvt_geometry(MvtGeomType::LineString, &cmds).expect("MVT line decode failed");
         if let Geometry::LineString(line) = geom {
             assert_eq!(line.len(), 2);
             assert_eq!(line[0], Point2D::new(1.0, 1.0));
@@ -171,7 +172,10 @@ mod tests {
     #[test]
     fn test_query_filter_evaluator() {
         let mut record = HashMap::new();
-        record.insert("callsign".to_string(), AttributeValue::Text("QFA123".to_string()));
+        record.insert(
+            "callsign".to_string(),
+            AttributeValue::Text("QFA123".to_string()),
+        );
         record.insert("altitude".to_string(), AttributeValue::Number(35000.0));
 
         let expr = FilterExpr::And(vec![

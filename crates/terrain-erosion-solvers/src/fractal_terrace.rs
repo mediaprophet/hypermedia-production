@@ -48,11 +48,7 @@ fn build_perm_table(seed: i32) -> [u8; 512] {
 }
 
 /// Compute single-elevation terraced profile and strata color index.
-pub fn evaluate_stratum(
-    height: f32,
-    config: &TerraceConfig,
-    table: &[u8; 512],
-) -> (f32, f32) {
+pub fn evaluate_stratum(height: f32, config: &TerraceConfig, table: &[u8; 512]) -> (f32, f32) {
     if config.spacing <= 1e-6 {
         return (height, 0.0);
     }
@@ -75,8 +71,8 @@ pub fn evaluate_stratum(
         let smooth = t * t * (3.0 - 2.0 * t);
         let bent = smooth.powf(hardness);
 
-        stepped = (1.0 - config.intensity * oct_scale) * stepped
-            + (config.intensity * oct_scale) * bent;
+        stepped =
+            (1.0 - config.intensity * oct_scale) * stepped + (config.intensity * oct_scale) * bent;
     }
 
     let terraced_height = (stratum as f32 + stepped) * config.spacing;
@@ -84,12 +80,7 @@ pub fn evaluate_stratum(
 }
 
 /// Apply stratigraphic terracing to an entire 2D heightfield in-place.
-pub fn apply_terraces(
-    heights: &mut [f32],
-    width: usize,
-    height: usize,
-    config: &TerraceConfig,
-) {
+pub fn apply_terraces(heights: &mut [f32], width: usize, height: usize, config: &TerraceConfig) {
     assert_eq!(heights.len(), width * height);
     let table = build_perm_table(config.seed);
 

@@ -41,9 +41,12 @@ pub fn demux_mxf(data: &[u8]) -> Result<MxfDemuxer, String> {
 
         match classify(&key) {
             KeyClass::Partition { kind, status } => {
-                if let Some(p) = Partition::parse(pos as u64 - 16 - len_bytes as u64, kind, status, val) {
+                if let Some(p) =
+                    Partition::parse(pos as u64 - 16 - len_bytes as u64, kind, status, val)
+                {
                     if demux.partitions.is_empty() {
-                        demux.operational_pattern = OperationalPattern::from_ul(&p.operational_pattern);
+                        demux.operational_pattern =
+                            OperationalPattern::from_ul(&p.operational_pattern);
                     }
                     demux.partitions.push(p);
                 }

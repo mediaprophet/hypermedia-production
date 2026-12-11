@@ -18,10 +18,18 @@ pub struct GamutCheck {
 impl GamutCheck {
     pub fn new(src: &Profile, proof: &Profile, threshold: f32) -> Result<GamutCheck, CmsError> {
         let lab = crate::icc::builtin::Builtin::LabD50.profile();
-        let direct = Pipeline::new(src.channels(), link_stages(src, lab, Intent::RelativeColorimetric, false)?);
+        let direct = Pipeline::new(
+            src.channels(),
+            link_stages(src, lab, Intent::RelativeColorimetric, false)?,
+        );
         let mut via = link_stages(src, proof, Intent::RelativeColorimetric, false)?;
         via.push(Stage::Clamp01);
-        via.extend(link_stages(proof, lab, Intent::RelativeColorimetric, false)?);
+        via.extend(link_stages(
+            proof,
+            lab,
+            Intent::RelativeColorimetric,
+            false,
+        )?);
         let via = Pipeline::new(src.channels(), via);
 
         let de = |p: &[f32], o: &mut [f32]| {

@@ -99,12 +99,7 @@ pub fn mikkt_tangents_for_mesh(mesh: &Mesh) -> Vec<Vec4> {
             .iter()
             .enumerate()
             .map(|(i, &t)| {
-                let n = mesh
-                    .normals
-                    .get(i)
-                    .copied()
-                    .unwrap_or(Vec3::Y)
-                    .normalize();
+                let n = mesh.normals.get(i).copied().unwrap_or(Vec3::Y).normalize();
                 let tv = Vec3::new(t.x, t.y, t.z);
                 let ortho = (tv - n * n.dot(tv)).normalize();
                 let final_t = if ortho.length_squared() > 1e-8 {
@@ -167,13 +162,12 @@ pub fn mikkt_tangents_for_mesh(mesh: &Mesh) -> Vec<Vec4> {
 
     (0..nv)
         .map(|i| {
-            let n = mesh
-                .normals
-                .get(i)
-                .copied()
-                .unwrap_or(Vec3::Y)
-                .normalize();
-            let n = if n.length_squared() > 1e-8 { n } else { Vec3::Y };
+            let n = mesh.normals.get(i).copied().unwrap_or(Vec3::Y).normalize();
+            let n = if n.length_squared() > 1e-8 {
+                n
+            } else {
+                Vec3::Y
+            };
             let t_raw = tan1[i];
             let ortho = t_raw - n * n.dot(t_raw);
             let t = if ortho.length_squared() > 1e-10 {
@@ -329,7 +323,9 @@ impl SurfaceAttributes {
             let submesh_id = mesh
                 .submeshes
                 .iter()
-                .find(|sm| first_elem >= sm.first_index && first_elem < sm.first_index + sm.index_count)
+                .find(|sm| {
+                    first_elem >= sm.first_index && first_elem < sm.first_index + sm.index_count
+                })
                 .map_or(0, |sm| sm.material_id);
 
             surface.rasterize_triangle(
@@ -653,12 +649,7 @@ pub fn guard_pbr_semantic_drift(
 
 /// Bake a single-mesh PBR map using BVH raycasting, MikkTSpace tangent normal projection,
 /// and 8-pixel Jump-Flood Voronoi UV gutter dilation.
-pub fn bake_map(
-    mesh: &Mesh,
-    bvh: &Bvh,
-    kind: BakeMapKind,
-    settings: &BakeSettings,
-) -> RasterImage {
+pub fn bake_map(mesh: &Mesh, bvh: &Bvh, kind: BakeMapKind, settings: &BakeSettings) -> RasterImage {
     let config = HighToLowBakeConfig::default();
     bake_map_high_to_low(mesh, mesh, bvh, kind, settings, &config)
 }
@@ -715,7 +706,12 @@ pub fn bake_map_high_to_low(
                         normal
                     };
                     let n = target_n * 0.5 + Vec3::new(0.5, 0.5, 0.5);
-                    [n.x.clamp(0.0, 1.0), n.y.clamp(0.0, 1.0), n.z.clamp(0.0, 1.0), 1.0]
+                    [
+                        n.x.clamp(0.0, 1.0),
+                        n.y.clamp(0.0, 1.0),
+                        n.z.clamp(0.0, 1.0),
+                        1.0,
+                    ]
                 }
                 BakeMapKind::TangentNormal => {
                     if same_mesh {
@@ -900,7 +896,10 @@ mod tests {
             &cfg,
         );
         let p = proj_map.pixel(16, 16);
-        assert!(p[0] > 0.68 && p[1] > 0.58, "expected projected tangent normal, got {p:?}");
+        assert!(
+            p[0] > 0.68 && p[1] > 0.58,
+            "expected projected tangent normal, got {p:?}"
+        );
 
         // Beveled single-mesh bake_map produces non-stub curved tangent normals inside beveled triangles.
         let mut beveled = Mesh::create_quad(2.0);
@@ -950,8 +949,14 @@ mod tests {
         ];
         let rep = guard_pbr_semantic_drift(&mut albedo, Some(&mut orm), &classes);
         assert!(rep.clamped_metallic_pixels >= 2);
-        assert!(orm.pixel(0, 0)[2] <= 0.06, "dielectric metal bleed must clamp");
-        assert!(orm.pixel(1, 0)[2] >= 0.88, "metal must resist mid-tone collapse");
+        assert!(
+            orm.pixel(0, 0)[2] <= 0.06,
+            "dielectric metal bleed must clamp"
+        );
+        assert!(
+            orm.pixel(1, 0)[2] >= 0.88,
+            "metal must resist mid-tone collapse"
+        );
         assert!(albedo.pixel(1, 0)[0] >= 0.35);
     }
 }

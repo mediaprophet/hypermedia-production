@@ -61,7 +61,10 @@ pub struct PreflightReport {
     pub issues: Vec<PreflightIssue>,
 }
 
-pub fn evaluate_preflight(snapshot: &PreflightSnapshot, profile: StandardProfile) -> PreflightReport {
+pub fn evaluate_preflight(
+    snapshot: &PreflightSnapshot,
+    profile: StandardProfile,
+) -> PreflightReport {
     let mut issues = Vec::new();
 
     match profile {
@@ -81,7 +84,11 @@ pub fn evaluate_preflight(snapshot: &PreflightSnapshot, profile: StandardProfile
     }
 }
 
-fn evaluate_pdfa(snapshot: &PreflightSnapshot, profile: StandardProfile, issues: &mut Vec<PreflightIssue>) {
+fn evaluate_pdfa(
+    snapshot: &PreflightSnapshot,
+    profile: StandardProfile,
+    issues: &mut Vec<PreflightIssue>,
+) {
     let target_part = match profile {
         StandardProfile::PdfA1b => 1,
         StandardProfile::PdfA2b => 2,
@@ -127,7 +134,10 @@ fn evaluate_pdfa(snapshot: &PreflightSnapshot, profile: StandardProfile, issues:
         issues.push(PreflightIssue {
             standard: profile,
             clause: "6.2.11",
-            message: format!("{} fonts are not embedded in the PDF document", snapshot.unembedded_font_count),
+            message: format!(
+                "{} fonts are not embedded in the PDF document",
+                snapshot.unembedded_font_count
+            ),
             page: None,
             fixable: false,
         });
@@ -160,14 +170,19 @@ fn evaluate_pdfa(snapshot: &PreflightSnapshot, profile: StandardProfile, issues:
         issues.push(PreflightIssue {
             standard: profile,
             clause: "6.8.1",
-            message: "Embedded files in PDF/A-2 must themselves conform to PDF/A-1 or PDF/A-2".into(),
+            message: "Embedded files in PDF/A-2 must themselves conform to PDF/A-1 or PDF/A-2"
+                .into(),
             page: None,
             fixable: false,
         });
     }
 }
 
-fn evaluate_pdfx(snapshot: &PreflightSnapshot, profile: StandardProfile, issues: &mut Vec<PreflightIssue>) {
+fn evaluate_pdfx(
+    snapshot: &PreflightSnapshot,
+    profile: StandardProfile,
+    issues: &mut Vec<PreflightIssue>,
+) {
     // 1. Encryption forbidden
     if snapshot.is_encrypted {
         issues.push(PreflightIssue {
@@ -184,7 +199,10 @@ fn evaluate_pdfx(snapshot: &PreflightSnapshot, profile: StandardProfile, issues:
         issues.push(PreflightIssue {
             standard: profile,
             clause: "ISO 15930 §4.3",
-            message: format!("{} fonts are not fully embedded in PDF/X", snapshot.unembedded_font_count),
+            message: format!(
+                "{} fonts are not fully embedded in PDF/X",
+                snapshot.unembedded_font_count
+            ),
             page: None,
             fixable: false,
         });
@@ -217,7 +235,8 @@ fn evaluate_pdfx(snapshot: &PreflightSnapshot, profile: StandardProfile, issues:
         issues.push(PreflightIssue {
             standard: profile,
             clause: "ISO 15930 §6.1",
-            message: "PDF/X requires a valid prepress Output Intent (e.g. FOGRA39, CGATS SWOP)".into(),
+            message: "PDF/X requires a valid prepress Output Intent (e.g. FOGRA39, CGATS SWOP)"
+                .into(),
             page: None,
             fixable: true,
         });

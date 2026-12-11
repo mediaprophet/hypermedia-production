@@ -443,7 +443,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
 
 [[package]]
-name = "naga"
+name = "prism"
 version = "30.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23bf0a141a9ab6f07dbb492db53245e464bc9db42f407772d9ae03d83a2c1033"
@@ -459,7 +459,7 @@ dependencies = [
  "indexmap",
  "libm",
  "log",
- "naga-types",
+ "prism-types",
  "num-traits",
  "once_cell",
  "rustc-hash",
@@ -468,7 +468,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga-types"
+name = "prism-types"
 version = "30.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "658200ddc25c6c7b860747516d132d1b284c0fafb7a380233acee9a72fb30e11"
@@ -755,7 +755,7 @@ checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
 name = "vello_gpu_shaders"
 version = "0.3.0"
 dependencies = [
- "naga",
+ "prism",
  "wesl",
  "wesl-macros",
  "wgsl-parse",

@@ -62,7 +62,10 @@ pub fn flatten_network(network: &NodeNetwork) -> NodeNetwork {
                     if let Some(&mapped_out) = id_map.get(&out_id) {
                         for existing_node in flat.nodes.values_mut() {
                             for input in &mut existing_node.inputs {
-                                if let NodeInput::Node { node_id: target, .. } = input {
+                                if let NodeInput::Node {
+                                    node_id: target, ..
+                                } = input
+                                {
                                     if *target == node_id {
                                         *target = mapped_out;
                                     }

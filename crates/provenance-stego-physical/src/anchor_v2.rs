@@ -121,8 +121,8 @@ pub const fn bytes_to_bits(bytes: &[u8; ANCHOR_V2_BYTES]) -> [u8; ANCHOR_V2_BITS
 /// Verify only the trailing 16-bit CRC-16-CCITT over the first 12 bytes.
 pub const fn verify_crc16_bytes(bytes: &[u8; ANCHOR_V2_BYTES]) -> bool {
     let expected = crc16_ccitt(&[
-        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5],
-        bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], bytes[11],
+        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8],
+        bytes[9], bytes[10], bytes[11],
     ]);
     let actual = ((bytes[12] as u16) << 8) | (bytes[13] as u16);
     expected == actual
@@ -185,8 +185,8 @@ impl Anchor92 {
             i += 1;
         }
         let crc = crc16_ccitt(&[
-            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5],
-            bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
         ]);
         bytes[12] = (crc >> 8) as u8;
         bytes[13] = (crc & 0xFF) as u8;
@@ -202,8 +202,8 @@ impl Anchor92 {
     /// Decode and fail-closed verify a 14-byte Profile B frame.
     pub const fn from_bytes(bytes: [u8; ANCHOR_V2_BYTES]) -> Result<Self, AnchorV2Error> {
         let expected = crc16_ccitt(&[
-            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5],
-            bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
         ]);
         let actual = ((bytes[12] as u16) << 8) | (bytes[13] as u16);
         if expected != actual {
@@ -215,8 +215,8 @@ impl Anchor92 {
         };
         let shard_id = (((bytes[0] & 0x0F) as u16) << 8) | (bytes[1] as u16);
         let digest_80 = [
-            bytes[2], bytes[3], bytes[4], bytes[5], bytes[6],
-            bytes[7], bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8], bytes[9],
+            bytes[10], bytes[11],
         ];
         Ok(Self {
             mode,

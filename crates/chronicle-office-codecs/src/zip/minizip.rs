@@ -34,7 +34,7 @@ pub fn crc32(data: &[u8]) -> u32 {
     for &b in data {
         crc ^= b as u32;
         for _ in 0..8 {
-            let mask = -( (crc & 1) as i32 ) as u32;
+            let mask = -((crc & 1) as i32) as u32;
             crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
         }
     }
@@ -69,7 +69,8 @@ impl ZipPackage {
     }
 
     pub fn get_str(&self, path: &str) -> Option<String> {
-        self.get(path).and_then(|bytes| String::from_utf8(bytes.to_vec()).ok())
+        self.get(path)
+            .and_then(|bytes| String::from_utf8(bytes.to_vec()).ok())
     }
 
     /// Serialize all contained files into a standard ZIP archive byte vector.
@@ -86,15 +87,15 @@ impl ZipPackage {
             // Local file header (30 bytes + name length)
             out.extend_from_slice(&LOCAL_HEADER_SIG.to_le_bytes());
             out.extend_from_slice(&20u16.to_le_bytes()); // version needed (2.0)
-            out.extend_from_slice(&0u16.to_le_bytes());  // flags
-            out.extend_from_slice(&0u16.to_le_bytes());  // compression: 0 = Stored
-            out.extend_from_slice(&0u16.to_le_bytes());  // mod time
-            out.extend_from_slice(&0u16.to_le_bytes());  // mod date
+            out.extend_from_slice(&0u16.to_le_bytes()); // flags
+            out.extend_from_slice(&0u16.to_le_bytes()); // compression: 0 = Stored
+            out.extend_from_slice(&0u16.to_le_bytes()); // mod time
+            out.extend_from_slice(&0u16.to_le_bytes()); // mod date
             out.extend_from_slice(&crc.to_le_bytes());
-            out.extend_from_slice(&size.to_le_bytes());  // compressed size
-            out.extend_from_slice(&size.to_le_bytes());  // uncompressed size
+            out.extend_from_slice(&size.to_le_bytes()); // compressed size
+            out.extend_from_slice(&size.to_le_bytes()); // uncompressed size
             out.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
-            out.extend_from_slice(&0u16.to_le_bytes());  // extra field len
+            out.extend_from_slice(&0u16.to_le_bytes()); // extra field len
             out.extend_from_slice(name_bytes);
             out.extend_from_slice(data);
 
@@ -102,19 +103,19 @@ impl ZipPackage {
             central_directory.extend_from_slice(&CENTRAL_HEADER_SIG.to_le_bytes());
             central_directory.extend_from_slice(&20u16.to_le_bytes()); // version made by
             central_directory.extend_from_slice(&20u16.to_le_bytes()); // version needed
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // flags
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // compression: 0
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // mod time
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // mod date
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // flags
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // compression: 0
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // mod time
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // mod date
             central_directory.extend_from_slice(&crc.to_le_bytes());
-            central_directory.extend_from_slice(&size.to_le_bytes());  // compressed size
-            central_directory.extend_from_slice(&size.to_le_bytes());  // uncompressed size
+            central_directory.extend_from_slice(&size.to_le_bytes()); // compressed size
+            central_directory.extend_from_slice(&size.to_le_bytes()); // uncompressed size
             central_directory.extend_from_slice(&(name_bytes.len() as u16).to_le_bytes());
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // extra field len
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // comment len
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // disk number start
-            central_directory.extend_from_slice(&0u16.to_le_bytes());  // internal file attr
-            central_directory.extend_from_slice(&0u32.to_le_bytes());  // external file attr
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // extra field len
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // comment len
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // disk number start
+            central_directory.extend_from_slice(&0u16.to_le_bytes()); // internal file attr
+            central_directory.extend_from_slice(&0u32.to_le_bytes()); // external file attr
             central_directory.extend_from_slice(&offset.to_le_bytes());
             central_directory.extend_from_slice(name_bytes);
         }
@@ -156,7 +157,8 @@ impl ZipPackage {
         }
 
         let eocd = eocd_pos.ok_or(ZipError::BadCentralDirectory)?;
-        let total_entries = u16::from_le_bytes(buf[eocd + 10..eocd + 12].try_into().unwrap()) as usize;
+        let total_entries =
+            u16::from_le_bytes(buf[eocd + 10..eocd + 12].try_into().unwrap()) as usize;
         let cd_size = u32::from_le_bytes(buf[eocd + 12..eocd + 16].try_into().unwrap()) as usize;
         let cd_offset = u32::from_le_bytes(buf[eocd + 16..eocd + 20].try_into().unwrap()) as usize;
 
@@ -177,11 +179,16 @@ impl ZipPackage {
             }
 
             let comp_method = u16::from_le_bytes(buf[cd_cur + 10..cd_cur + 12].try_into().unwrap());
-            let uncomp_size = u32::from_le_bytes(buf[cd_cur + 24..cd_cur + 28].try_into().unwrap()) as usize;
-            let name_len = u16::from_le_bytes(buf[cd_cur + 28..cd_cur + 30].try_into().unwrap()) as usize;
-            let extra_len = u16::from_le_bytes(buf[cd_cur + 30..cd_cur + 32].try_into().unwrap()) as usize;
-            let comment_len = u16::from_le_bytes(buf[cd_cur + 32..cd_cur + 34].try_into().unwrap()) as usize;
-            let local_offset = u32::from_le_bytes(buf[cd_cur + 42..cd_cur + 46].try_into().unwrap()) as usize;
+            let uncomp_size =
+                u32::from_le_bytes(buf[cd_cur + 24..cd_cur + 28].try_into().unwrap()) as usize;
+            let name_len =
+                u16::from_le_bytes(buf[cd_cur + 28..cd_cur + 30].try_into().unwrap()) as usize;
+            let extra_len =
+                u16::from_le_bytes(buf[cd_cur + 30..cd_cur + 32].try_into().unwrap()) as usize;
+            let comment_len =
+                u16::from_le_bytes(buf[cd_cur + 32..cd_cur + 34].try_into().unwrap()) as usize;
+            let local_offset =
+                u32::from_le_bytes(buf[cd_cur + 42..cd_cur + 46].try_into().unwrap()) as usize;
 
             let name_bytes = &buf[cd_cur + 46..cd_cur + 46 + name_len];
             let name = String::from_utf8_lossy(name_bytes).to_string();
@@ -192,12 +199,21 @@ impl ZipPackage {
             if local_offset + 30 > buf.len() {
                 continue;
             }
-            let local_sig = u32::from_le_bytes(buf[local_offset..local_offset + 4].try_into().unwrap());
+            let local_sig =
+                u32::from_le_bytes(buf[local_offset..local_offset + 4].try_into().unwrap());
             if local_sig != LOCAL_HEADER_SIG {
                 continue;
             }
-            let loc_name_len = u16::from_le_bytes(buf[local_offset + 26..local_offset + 28].try_into().unwrap()) as usize;
-            let loc_extra_len = u16::from_le_bytes(buf[local_offset + 28..local_offset + 30].try_into().unwrap()) as usize;
+            let loc_name_len = u16::from_le_bytes(
+                buf[local_offset + 26..local_offset + 28]
+                    .try_into()
+                    .unwrap(),
+            ) as usize;
+            let loc_extra_len = u16::from_le_bytes(
+                buf[local_offset + 28..local_offset + 30]
+                    .try_into()
+                    .unwrap(),
+            ) as usize;
             let data_offset = local_offset + 30 + loc_name_len + loc_extra_len;
 
             if comp_method == 0 {
@@ -208,7 +224,11 @@ impl ZipPackage {
                 }
             } else {
                 // If compressed (deflate), store raw bytes as fallback
-                let comp_size = u32::from_le_bytes(buf[local_offset + 18..local_offset + 22].try_into().unwrap()) as usize;
+                let comp_size = u32::from_le_bytes(
+                    buf[local_offset + 18..local_offset + 22]
+                        .try_into()
+                        .unwrap(),
+                ) as usize;
                 if data_offset + comp_size <= buf.len() {
                     let entry_data = buf[data_offset..data_offset + comp_size].to_vec();
                     package.insert(name, entry_data);

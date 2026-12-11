@@ -794,7 +794,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga"
+name = "prism"
 version = "29.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b2bf919621e7975acb27d881bae2fb993e0d45c8e0446e85e6272971e00dc8df"
@@ -2018,7 +2018,7 @@ dependencies = [
  "hashbrown 0.16.1",
  "js-sys",
  "log",
- "naga",
+ "prism",
  "parking_lot",
  "portable-atomic",
  "profiling",
@@ -2049,7 +2049,7 @@ dependencies = [
  "hashbrown 0.16.1",
  "indexmap",
  "log",
- "naga",
+ "prism",
  "once_cell",
  "parking_lot",
  "portable-atomic",
@@ -2063,7 +2063,7 @@ dependencies = [
  "wgpu-core-deps-wasm",
  "wgpu-core-deps-windows-linux-android",
  "wgpu-hal",
- "wgpu-naga-bridge",
+ "wgpu-prism-bridge",
  "wgpu-types",
 ]
 
@@ -2128,7 +2128,7 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga",
+ "prism",
  "ndk-sys",
  "objc2 0.6.4",
  "objc2-core-foundation",
@@ -2150,7 +2150,7 @@ dependencies = [
  "wasm-bindgen",
  "wayland-sys",
  "web-sys",
- "wgpu-naga-bridge",
+ "wgpu-prism-bridge",
  "wgpu-types",
  "windows",
  "windows-core",
@@ -2158,12 +2158,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "wgpu-naga-bridge"
+name = "wgpu-prism-bridge"
 version = "29.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95226013f547544b223281cd16a4fb549aa9dcb562adbda0faae4c73ffbbc161"
 dependencies = [
- "naga",
+ "prism",
  "wgpu-types",
 ]
 

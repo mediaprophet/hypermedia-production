@@ -15,10 +15,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let polyline = Polyline::from_points(&vertices, true);
     assert!(polyline.area() > 0.0);
     assert!(points.len() > 4);
-    let invalid = Profile::Circle { radius: f64::NAN, segments: 16 };
-    assert!(matches!(invalid.points(ProfileLimits::default()), Err(AuthoringError::Invalid(_))));
-    assert!(matches!(profile.points(ProfileLimits { points: 3, scratch_bytes: 64 }), Err(AuthoringError::Budget(_))));
-    assert_eq!(blend_rgb(BlendOperator::VividLight, [0.5; 3], [0.75; 3]), [1.0; 3]);
-    println!("migrated profile and aliased drafting geometry consumer passed ({} points)", points.len());
+    let invalid = Profile::Circle {
+        radius: f64::NAN,
+        segments: 16,
+    };
+    assert!(matches!(
+        invalid.points(ProfileLimits::default()),
+        Err(AuthoringError::Invalid(_))
+    ));
+    assert!(matches!(
+        profile.points(ProfileLimits {
+            points: 3,
+            scratch_bytes: 64
+        }),
+        Err(AuthoringError::Budget(_))
+    ));
+    assert_eq!(
+        blend_rgb(BlendOperator::VividLight, [0.5; 3], [0.75; 3]),
+        [1.0; 3]
+    );
+    println!(
+        "migrated profile and aliased drafting geometry consumer passed ({} points)",
+        points.len()
+    );
     Ok(())
 }

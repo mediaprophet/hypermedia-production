@@ -45,12 +45,18 @@ impl Complex32 {
 
     #[inline]
     pub fn conj(self) -> Self {
-        Self { re: self.re, im: -self.im }
+        Self {
+            re: self.re,
+            im: -self.im,
+        }
     }
 
     #[inline]
     pub fn add(self, other: Self) -> Self {
-        Self { re: self.re + other.re, im: self.im + other.im }
+        Self {
+            re: self.re + other.re,
+            im: self.im + other.im,
+        }
     }
 
     #[inline]
@@ -63,7 +69,10 @@ impl Complex32 {
 
     #[inline]
     pub fn scale(self, factor: f32) -> Self {
-        Self { re: self.re * factor, im: self.im * factor }
+        Self {
+            re: self.re * factor,
+            im: self.im * factor,
+        }
     }
 }
 
@@ -102,7 +111,10 @@ impl CsiFrame {
         let n_sub = self.subcarrier_indices.len();
         let offset = (tx * self.num_rx + rx) * n_sub;
         if offset + n_sub <= self.subcarriers.len() {
-            self.subcarriers[offset..offset + n_sub].iter().map(|c| c.abs()).collect()
+            self.subcarriers[offset..offset + n_sub]
+                .iter()
+                .map(|c| c.abs())
+                .collect()
         } else {
             Vec::new()
         }
@@ -113,7 +125,10 @@ impl CsiFrame {
         let n_sub = self.subcarrier_indices.len();
         let offset = (tx * self.num_rx + rx) * n_sub;
         if offset + n_sub <= self.subcarriers.len() {
-            self.subcarriers[offset..offset + n_sub].iter().map(|c| c.arg()).collect()
+            self.subcarriers[offset..offset + n_sub]
+                .iter()
+                .map(|c| c.arg())
+                .collect()
         } else {
             Vec::new()
         }
@@ -255,7 +270,8 @@ pub fn compute_doppler_spectrum(
     sampling_rate_hz: f32,
     carrier_freq_hz: f64,
     fft_size: usize,
-) -> Vec<(f32, f32)> { // (velocity_m_s, power)
+) -> Vec<(f32, f32)> {
+    // (velocity_m_s, power)
     let n = fft_size.min(amplitudes.len());
     if n < 8 {
         return Vec::new();

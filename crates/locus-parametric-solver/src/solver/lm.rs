@@ -16,7 +16,13 @@ pub struct Outcome {
 }
 
 pub fn max_abs(v: &[f64]) -> f64 {
-    v.iter().fold(0.0f64, |m, a| if a.is_finite() { m.max(a.abs()) } else { f64::INFINITY })
+    v.iter().fold(0.0f64, |m, a| {
+        if a.is_finite() {
+            m.max(a.abs())
+        } else {
+            f64::INFINITY
+        }
+    })
 }
 
 pub fn norm2(v: &[f64]) -> f64 {
@@ -24,7 +30,12 @@ pub fn norm2(v: &[f64]) -> f64 {
 }
 
 /// Numerical Jacobian over the free parameters (row-major, rows x free.len()).
-pub fn jacobian(f: &dyn Fn(&[f64], &mut Vec<f64>), x: &[f64], free: &[usize], rows: usize) -> Vec<f64> {
+pub fn jacobian(
+    f: &dyn Fn(&[f64], &mut Vec<f64>),
+    x: &[f64],
+    free: &[usize],
+    rows: usize,
+) -> Vec<f64> {
     let nf = free.len();
     let mut jac = vec![0.0; rows * nf];
     let mut xp = x.to_vec();
@@ -46,7 +57,8 @@ pub fn jacobian(f: &dyn Fn(&[f64], &mut Vec<f64>), x: &[f64], free: &[usize], ro
             *v = xj;
         }
         for i in 0..rows {
-            let d = (rp.get(i).copied().unwrap_or(0.0) - rm.get(i).copied().unwrap_or(0.0)) / (2.0 * h);
+            let d =
+                (rp.get(i).copied().unwrap_or(0.0) - rm.get(i).copied().unwrap_or(0.0)) / (2.0 * h);
             if let Some(slot) = jac.get_mut(i * nf + k) {
                 *slot = if d.is_finite() { d } else { 0.0 };
             }
@@ -107,9 +119,16 @@ pub fn solve_dense(mut a: Vec<f64>, mut b: Vec<f64>, n: usize) -> Option<Vec<f64
 pub fn rank(m: &[f64], rows: usize, cols: usize) -> usize {
     let mut a: Vec<Vec<f64>> = (0..rows)
         .map(|i| {
-            let r: Vec<f64> = m.get(i * cols..(i + 1) * cols).map(<[f64]>::to_vec).unwrap_or_default();
+            let r: Vec<f64> = m
+                .get(i * cols..(i + 1) * cols)
+                .map(<[f64]>::to_vec)
+                .unwrap_or_default();
             let n = norm2(&r).sqrt();
-            if n > 1e-12 { r.iter().map(|v| v / n).collect() } else { vec![0.0; cols] }
+            if n > 1e-12 {
+                r.iter().map(|v| v / n).collect()
+            } else {
+                vec![0.0; cols]
+            }
         })
         .collect();
     let mut rk = 0;
@@ -166,10 +185,16 @@ pub fn solve(
         return Outcome { x, converged: true };
     }
     if free.is_empty() || rows > MAX_ROWS {
-        return Outcome { x, converged: false };
+        return Outcome {
+            x,
+            converged: false,
+        };
     }
     let nf = free.len();
-    let winv: Vec<f64> = free.iter().map(|&j| 1.0 / weights.get(j).copied().unwrap_or(1.0).max(1e-12)).collect();
+    let winv: Vec<f64> = free
+        .iter()
+        .map(|&j| 1.0 / weights.get(j).copied().unwrap_or(1.0).max(1e-12))
+        .collect();
     let mut mu = 1e-10;
     let mut cost = norm2(&r);
     let mut iter = 0;
@@ -183,7 +208,9 @@ pub fn solve(
             for k in i..rows {
                 let mut s = 0.0;
                 for (c, w) in winv.iter().enumerate() {
-                    s += jac.get(i * nf + c).copied().unwrap_or(0.0) * jac.get(k * nf + c).copied().unwrap_or(0.0) * w;
+                    s += jac.get(i * nf + c).copied().unwrap_or(0.0)
+                        * jac.get(k * nf + c).copied().unwrap_or(0.0)
+                        * w;
                 }
                 if let Some(v) = a.get_mut(i * rows + k) {
                     *v = s;
@@ -193,7 +220,10 @@ pub fn solve(
                 }
             }
         }
-        let diag_max = (0..rows).map(|i| a.get(i * rows + i).copied().unwrap_or(0.0)).fold(0.0f64, f64::max).max(1e-12);
+        let diag_max = (0..rows)
+            .map(|i| a.get(i * rows + i).copied().unwrap_or(0.0))
+            .fold(0.0f64, f64::max)
+            .max(1e-12);
         let mut improved = false;
         for _ in 0..12 {
             let mut ad = a.clone();

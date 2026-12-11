@@ -7,7 +7,7 @@ use std::f32::consts::FRAC_PI_4;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub enum PanLaw {
     #[default]
-    Minus3,   // -3 dB constant power
+    Minus3, // -3 dB constant power
     Minus4_5, // -4.5 dB compromise
     Minus6,   // -6 dB constant voltage
     Zero,     // Linear balance
@@ -43,7 +43,12 @@ pub struct SpeakerPosition {
 
 impl SpeakerPosition {
     pub const fn new(name: &'static str, az: f32, el: f32, is_lfe: bool) -> Self {
-        Self { name, azimuth_deg: az, elevation_deg: el, is_lfe }
+        Self {
+            name,
+            azimuth_deg: az,
+            elevation_deg: el,
+            is_lfe,
+        }
     }
 
     /// Unit Cartesian direction vector (x: right, y: front, z: up).
@@ -118,7 +123,8 @@ impl<'a> VbapPanner<'a> {
                 let v2 = self.speakers[j].to_cartesian();
 
                 // 2D projection dot product
-                let dot = (v1.0 * p.0 + v1.1 * p.1 + v1.2 * p.2) + (v2.0 * p.0 + v2.1 * p.1 + v2.2 * p.2);
+                let dot =
+                    (v1.0 * p.0 + v1.1 * p.1 + v1.2 * p.2) + (v2.0 * p.0 + v2.1 * p.1 + v2.2 * p.2);
                 if dot > best_score {
                     best_score = dot;
                     best_idx1 = i;

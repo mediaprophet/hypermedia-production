@@ -3,7 +3,7 @@
 
 //! Lint pass: shaders must not use dynamically computed indices.
 
-use naga::{Expression, Function, Module};
+use prism::{Expression, Function, Module};
 
 use super::LintReport;
 
@@ -41,7 +41,7 @@ fn check_function(function: &Function, function_label: &str, violations: &mut Ve
 
 #[cfg(test)]
 mod tests {
-    use naga::front::wgsl;
+    use prism::front::wgsl;
 
     use super::super::lint;
 

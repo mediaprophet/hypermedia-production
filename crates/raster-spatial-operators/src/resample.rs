@@ -135,7 +135,11 @@ struct Contribution {
     weights: Vec<f64>,
 }
 
-fn contributions(source_len: usize, target_len: usize, filter: ResampleFilter) -> Vec<Contribution> {
+fn contributions(
+    source_len: usize,
+    target_len: usize,
+    filter: ResampleFilter,
+) -> Vec<Contribution> {
     let factor = target_len as f64 / source_len as f64;
     let (scale, support) = if factor < 1.0 {
         let s = 1.0 / factor;
@@ -181,7 +185,12 @@ pub fn resample_rgba8(
     target_height: usize,
     filter: ResampleFilter,
 ) -> Vec<u8> {
-    if width == 0 || height == 0 || target_width == 0 || target_height == 0 || src.len() != width * height * 4 {
+    if width == 0
+        || height == 0
+        || target_width == 0
+        || target_height == 0
+        || src.len() != width * height * 4
+    {
         return Vec::new();
     }
     if width == target_width && height == target_height {
@@ -257,7 +266,12 @@ pub fn resample_rgba32f(
     target_height: usize,
     filter: ResampleFilter,
 ) -> Vec<f32> {
-    if width == 0 || height == 0 || target_width == 0 || target_height == 0 || src.len() != width * height * 4 {
+    if width == 0
+        || height == 0
+        || target_width == 0
+        || target_height == 0
+        || src.len() != width * height * 4
+    {
         return Vec::new();
     }
     if width == target_width && height == target_height {
@@ -325,7 +339,12 @@ pub fn resample_rgba32f(
 }
 
 /// Compute target dimensions to fit aspect ratio inside bounding box.
-pub fn fit_size(width: usize, height: usize, box_width: usize, box_height: usize) -> (usize, usize) {
+pub fn fit_size(
+    width: usize,
+    height: usize,
+    box_width: usize,
+    box_height: usize,
+) -> (usize, usize) {
     if width == 0 || height == 0 || box_width == 0 || box_height == 0 {
         return (0, 0);
     }

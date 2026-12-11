@@ -94,7 +94,11 @@ pub struct DVec3 {
 }
 
 impl DVec3 {
-    pub const ZERO: Self = Self { x: 0.0, y: 0.0, z: 0.0 };
+    pub const ZERO: Self = Self {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
 
     #[inline(always)]
     pub const fn new(x: f64, y: f64, z: f64) -> Self {
@@ -128,11 +132,7 @@ impl DVec3 {
     #[inline(always)]
     pub fn normalize(self) -> Self {
         let len = self.length();
-        if len > 1e-15 {
-            self / len
-        } else {
-            Self::ZERO
-        }
+        if len > 1e-15 { self / len } else { Self::ZERO }
     }
 
     #[inline(always)]

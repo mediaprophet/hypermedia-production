@@ -26,7 +26,11 @@ impl CsrMatrix {
     }
 
     /// Construct CSR matrix from triplets (row, col, value).
-    pub fn from_triplets(nrows: usize, ncols: usize, mut triplets: Vec<(usize, usize, f64)>) -> Self {
+    pub fn from_triplets(
+        nrows: usize,
+        ncols: usize,
+        mut triplets: Vec<(usize, usize, f64)>,
+    ) -> Self {
         triplets.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
 
         let mut row_ptrs = vec![0; nrows + 1];

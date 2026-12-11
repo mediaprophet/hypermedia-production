@@ -7,7 +7,7 @@ use vector_locus_geometry::PathData;
 
 pub use kurbo::{Cap, Join};
 
-use crate::pathops::boolean::{boolean, BoolOp};
+use crate::pathops::boolean::{BoolOp, boolean};
 
 const STROKE_TOL: f64 = 1e-3;
 
@@ -34,12 +34,26 @@ fn close_all(bp: &BezPath) -> BezPath {
 }
 
 fn stroke_bez(bp: &BezPath, width: f64, cap: Cap, join: Join, miter_limit: f64) -> BezPath {
-    let style = Stroke::new(width).with_join(join).with_caps(cap).with_miter_limit(miter_limit.max(1.0));
-    close_all(&kurbo::stroke(bp.iter(), &style, &StrokeOpts::default(), STROKE_TOL))
+    let style = Stroke::new(width)
+        .with_join(join)
+        .with_caps(cap)
+        .with_miter_limit(miter_limit.max(1.0));
+    close_all(&kurbo::stroke(
+        bp.iter(),
+        &style,
+        &StrokeOpts::default(),
+        STROKE_TOL,
+    ))
 }
 
 /// Outline stroke: generate the filled compound path representing the painted stroke of `path`.
-pub fn outline_stroke(path: &PathData, width: f64, cap: Cap, join: Join, miter_limit: f64) -> PathData {
+pub fn outline_stroke(
+    path: &PathData,
+    width: f64,
+    cap: Cap,
+    join: Join,
+    miter_limit: f64,
+) -> PathData {
     if width <= 0.0 || !width.is_finite() || path.is_empty() {
         return PathData::default();
     }

@@ -15,10 +15,16 @@ pub fn needs_quotes(name: &str) -> bool {
         return true;
     }
     let first = name.chars().next().unwrap_or('_');
-    if first.is_ascii_digit() || name.chars().any(|c| !(c.is_alphanumeric() || c == '_' || c == '.')) {
+    if first.is_ascii_digit()
+        || name
+            .chars()
+            .any(|c| !(c.is_alphanumeric() || c == '_' || c == '.'))
+    {
         return true;
     }
-    CellRef::parse(name).is_some() || name.eq_ignore_ascii_case("TRUE") || name.eq_ignore_ascii_case("FALSE")
+    CellRef::parse(name).is_some()
+        || name.eq_ignore_ascii_case("TRUE")
+        || name.eq_ignore_ascii_case("FALSE")
 }
 
 pub fn quote_sheet(name: &str) -> String {
@@ -59,7 +65,13 @@ pub fn reference_a1(r: &Reference) -> String {
         RefKind::Cell(a) => anchor_a1(a),
         RefKind::Range(a, b) => format!("{}:{}", anchor_a1(a), anchor_a1(b)),
         RefKind::Rows(r0, a0, r1, a1) => {
-            format!("{}{}:{}{}", if *a0 { "$" } else { "" }, r0 + 1, if *a1 { "$" } else { "" }, r1 + 1)
+            format!(
+                "{}{}:{}{}",
+                if *a0 { "$" } else { "" },
+                r0 + 1,
+                if *a1 { "$" } else { "" },
+                r1 + 1
+            )
         }
         RefKind::Cols(c0, a0, c1, a1) => {
             format!(

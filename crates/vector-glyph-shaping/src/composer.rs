@@ -80,7 +80,11 @@ struct Node {
 }
 
 fn fitness(r: f64, ragged: bool) -> u8 {
-    let bounds = if ragged { [0.15, 0.4, 0.75] } else { [-0.5, 0.5, 1.0] };
+    let bounds = if ragged {
+        [0.15, 0.4, 0.75]
+    } else {
+        [-0.5, 0.5, 1.0]
+    };
     if r < bounds[0] {
         0
     } else if r <= bounds[1] {
@@ -107,7 +111,10 @@ pub fn compose(
 
     let mut breaks = cands.to_vec();
     if breaks.last().map_or(true, |b| b.end < n) {
-        breaks.push(Breakpoint { end: n, hyphen: 0.0 });
+        breaks.push(Breakpoint {
+            end: n,
+            hyphen: 0.0,
+        });
     }
 
     let mut nodes = vec![Node {
@@ -150,12 +157,20 @@ pub fn compose(
             let (r, demerits) = if p.ragged {
                 let r = diff / (target_w * RAG_ZONE).max(1.0);
                 let badness = r.abs() * 10.0;
-                let penalty = if brk.hyphen > 0.0 { HYPHEN_PENALTY_RAGGED } else { 0.0 };
+                let penalty = if brk.hyphen > 0.0 {
+                    HYPHEN_PENALTY_RAGGED
+                } else {
+                    0.0
+                };
                 let d = (LINE_PENALTY + badness + penalty).powi(2);
                 (r, d)
             } else {
                 let r = if diff >= 0.0 {
-                    if stretch_w > EPS { diff / stretch_w } else { 0.0 }
+                    if stretch_w > EPS {
+                        diff / stretch_w
+                    } else {
+                        0.0
+                    }
                 } else if shrink_w > EPS {
                     diff / shrink_w
                 } else {
@@ -165,14 +180,22 @@ pub fn compose(
                     continue;
                 }
                 let badness = 100.0 * (r.abs()).powi(3);
-                let penalty = if brk.hyphen > 0.0 { HYPHEN_PENALTY } else { 0.0 };
+                let penalty = if brk.hyphen > 0.0 {
+                    HYPHEN_PENALTY
+                } else {
+                    0.0
+                };
                 let d = (LINE_PENALTY + badness + penalty).powi(2);
                 (r, d)
             };
 
             let fit_class = fitness(r, p.ragged);
             let adj_demerits = if (fit_class as i32 - act.fitness as i32).abs() > 1 {
-                if p.ragged { ADJ_DEMERITS_RAGGED } else { ADJ_DEMERITS_JUSTIFIED }
+                if p.ragged {
+                    ADJ_DEMERITS_RAGGED
+                } else {
+                    ADJ_DEMERITS_JUSTIFIED
+                }
             } else {
                 0.0
             };

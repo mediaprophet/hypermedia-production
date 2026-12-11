@@ -4,7 +4,7 @@
 
 use vector_locus_geometry::{FillRule, PathData};
 
-use crate::pathops::boolean::{boolean, BoolOp};
+use crate::pathops::boolean::{BoolOp, boolean};
 
 /// A filled shape in a Pathfinder stack.
 #[derive(Clone, Debug, PartialEq)]
@@ -57,7 +57,12 @@ pub fn pathfinder(shapes: &[Shape], op: PathfinderOp) -> Vec<Shape> {
     if shapes.is_empty() {
         return Vec::new();
     }
-    if shapes.len() == 1 && matches!(op, PathfinderOp::Unite | PathfinderOp::Trim | PathfinderOp::Merge) {
+    if shapes.len() == 1
+        && matches!(
+            op,
+            PathfinderOp::Unite | PathfinderOp::Trim | PathfinderOp::Merge
+        )
+    {
         return shapes.to_vec();
     }
 
@@ -146,7 +151,10 @@ pub fn pathfinder(shapes: &[Shape], op: PathfinderOp) -> Vec<Shape> {
                 .map(|r| {
                     let front_source = r.sources.last().copied().unwrap_or(0);
                     let key = shapes.get(front_source).map(|s| s.key).unwrap_or(0);
-                    let rule = shapes.get(front_source).map(|s| s.rule).unwrap_or(FillRule::NonZero);
+                    let rule = shapes
+                        .get(front_source)
+                        .map(|s| s.rule)
+                        .unwrap_or(FillRule::NonZero);
                     Shape::new(r.path, rule, key)
                 })
                 .collect()
@@ -169,11 +177,17 @@ pub fn regions(shapes: &[Shape]) -> Vec<Region> {
                     let mut sources = vec![i, j];
                     sources.sort_unstable();
                     sources.dedup();
-                    out.push(Region { path: inter, sources });
+                    out.push(Region {
+                        path: inter,
+                        sources,
+                    });
                 }
             }
         }
-        out.push(Region { path: curr, sources: vec![i] });
+        out.push(Region {
+            path: curr,
+            sources: vec![i],
+        });
     }
     out
 }
@@ -186,8 +200,16 @@ mod tests {
 
     #[test]
     fn pathfinder_unite_two_shapes() {
-        let s1 = Shape::new(shapes::rectangle(Rect::new(0.0, 0.0, 40.0, 40.0)), FillRule::NonZero, 1);
-        let s2 = Shape::new(shapes::rectangle(Rect::new(20.0, 0.0, 60.0, 40.0)), FillRule::NonZero, 2);
+        let s1 = Shape::new(
+            shapes::rectangle(Rect::new(0.0, 0.0, 40.0, 40.0)),
+            FillRule::NonZero,
+            1,
+        );
+        let s2 = Shape::new(
+            shapes::rectangle(Rect::new(20.0, 0.0, 60.0, 40.0)),
+            FillRule::NonZero,
+            2,
+        );
         let res = pathfinder(&[s1, s2], PathfinderOp::Unite);
         assert_eq!(res.len(), 1);
         assert_eq!(res[0].key, 2);
@@ -195,8 +217,16 @@ mod tests {
 
     #[test]
     fn pathfinder_minus_front() {
-        let s1 = Shape::new(shapes::rectangle(Rect::new(0.0, 0.0, 40.0, 40.0)), FillRule::NonZero, 1);
-        let s2 = Shape::new(shapes::rectangle(Rect::new(20.0, 0.0, 60.0, 40.0)), FillRule::NonZero, 2);
+        let s1 = Shape::new(
+            shapes::rectangle(Rect::new(0.0, 0.0, 40.0, 40.0)),
+            FillRule::NonZero,
+            1,
+        );
+        let s2 = Shape::new(
+            shapes::rectangle(Rect::new(20.0, 0.0, 60.0, 40.0)),
+            FillRule::NonZero,
+            2,
+        );
         let res = pathfinder(&[s1, s2], PathfinderOp::MinusFront);
         assert_eq!(res.len(), 1);
         assert_eq!(res[0].key, 1);

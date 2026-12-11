@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 use crate::texparse::caps;
-use crate::texparse::lex::{lex, Pos, Tok, Token};
+use crate::texparse::lex::{Pos, Tok, Token, lex};
 
 /// A structural problem worth surfacing to the user.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,10 +60,29 @@ pub struct DocStructure {
     pub issues: Vec<Issue>,
 }
 
-const SECTIONING: &[(&str, u8)] =
-    &[("part", 0), ("chapter", 1), ("section", 2), ("subsection", 3), ("subsubsection", 4), ("paragraph", 5), ("subparagraph", 6)];
+const SECTIONING: &[(&str, u8)] = &[
+    ("part", 0),
+    ("chapter", 1),
+    ("section", 2),
+    ("subsection", 3),
+    ("subsubsection", 4),
+    ("paragraph", 5),
+    ("subparagraph", 6),
+];
 
-const CITES: &[&str] = &["cite", "parencite", "textcite", "autocite", "footcite", "citep", "citet", "citeyear", "citeauthor", "nocite", "smartcite"];
+const CITES: &[&str] = &[
+    "cite",
+    "parencite",
+    "textcite",
+    "autocite",
+    "footcite",
+    "citep",
+    "citet",
+    "citeyear",
+    "citeauthor",
+    "nocite",
+    "smartcite",
+];
 
 const REFS: &[&str] = &["ref", "eqref", "pageref", "autoref", "cref", "Cref", "vref"];
 
@@ -88,7 +107,11 @@ pub fn parse_structure(src: &str) -> DocStructure {
                         if let Some((name, ni)) = group_text(&toks, i, c, &mut d.issues) {
                             if Some(&name) == verbatim.as_ref() {
                                 let begin = env_stack.pop().map(|(_, p)| p).unwrap_or(tok.pos);
-                                d.envs.push(Env { name, begin, end: tok.pos });
+                                d.envs.push(Env {
+                                    name,
+                                    begin,
+                                    end: tok.pos,
+                                });
                                 verbatim = None;
                                 i = ni;
                             }
@@ -101,12 +124,18 @@ pub fn parse_structure(src: &str) -> DocStructure {
                 depth += 1;
                 if depth > caps::MAX_DEPTH && !depth_warned {
                     depth_warned = true;
-                    d.issues.push(Issue { message: "brace nesting too deep".into(), pos: tok.pos });
+                    d.issues.push(Issue {
+                        message: "brace nesting too deep".into(),
+                        pos: tok.pos,
+                    });
                 }
             }
             Tok::RBrace => {
                 if depth == 0 {
-                    d.issues.push(Issue { message: "unmatched }".into(), pos: tok.pos });
+                    d.issues.push(Issue {
+                        message: "unmatched }".into(),
+                        pos: tok.pos,
+                    });
                 } else {
                     depth -= 1;
                 }
@@ -119,7 +148,10 @@ pub fn parse_structure(src: &str) -> DocStructure {
                             i = ni;
                             if env_stack.len() >= caps::MAX_DEPTH && !depth_warned {
                                 depth_warned = true;
-                                d.issues.push(Issue { message: "environment nesting too deep".into(), pos: cmd_pos });
+                                d.issues.push(Issue {
+                                    message: "environment nesting too deep".into(),
+                                    pos: cmd_pos,
+                                });
                             } else {
                                 if VERBATIM.contains(&env_name.as_str()) {
                                     verbatim = Some(env_name.clone());
@@ -133,13 +165,23 @@ pub fn parse_structure(src: &str) -> DocStructure {
                             i = ni;
                             match env_stack.pop() {
                                 Some((open_name, open_pos)) if open_name == env_name => {
-                                    d.envs.push(Env { name: env_name.clone(), begin: open_pos, end: cmd_pos });
+                                    d.envs.push(Env {
+                                        name: env_name.clone(),
+                                        begin: open_pos,
+                                        end: cmd_pos,
+                                    });
                                     if env_name == "document" {
                                         for (n, p) in env_stack.drain(..) {
-                                            d.issues.push(Issue { message: format!("unclosed \\begin{{{n}}}"), pos: p });
+                                            d.issues.push(Issue {
+                                                message: format!("unclosed \\begin{{{n}}}"),
+                                                pos: p,
+                                            });
                                         }
                                         if depth > 0 {
-                                            d.issues.push(Issue { message: format!("{depth} unclosed {{"), pos: tok.pos });
+                                            d.issues.push(Issue {
+                                                message: format!("{depth} unclosed {{"),
+                                                pos: tok.pos,
+                                            });
                                         }
                                         return d;
                                     }
@@ -152,7 +194,10 @@ pub fn parse_structure(src: &str) -> DocStructure {
                                     env_stack.push((open_name, open_pos));
                                 }
                                 None => {
-                                    d.issues.push(Issue { message: format!("\\end{{{env_name}}} without \\begin"), pos: cmd_pos });
+                                    d.issues.push(Issue {
+                                        message: format!("\\end{{{env_name}}} without \\begin"),
+                                        pos: cmd_pos,
+                                    });
                                 }
                             }
                         }
@@ -227,15 +272,23 @@ pub fn parse_structure(src: &str) -> DocStructure {
                             d.bibstyles.push((s, cmd_pos));
                         }
                     }
-                    "newcommand" | "renewcommand" | "providecommand" | "DeclareMathOperator" | "DeclareRobustCommand" => {
+                    "newcommand"
+                    | "renewcommand"
+                    | "providecommand"
+                    | "DeclareMathOperator"
+                    | "DeclareRobustCommand" => {
                         if let Some((n, ni)) = group_text(&toks, i, name, &mut d.issues) {
                             i = ni;
-                            d.commands.push((n.trim_start_matches('\\').to_string(), cmd_pos));
+                            d.commands
+                                .push((n.trim_start_matches('\\').to_string(), cmd_pos));
                         }
                     }
                     "def" => {
                         let j = skip_ws(&toks, i);
-                        if let Some(Token { kind: Tok::Cmd(n), .. }) = toks.get(j) {
+                        if let Some(Token {
+                            kind: Tok::Cmd(n), ..
+                        }) = toks.get(j)
+                        {
                             d.commands.push((n.clone(), cmd_pos));
                             i = j + 1;
                         }
@@ -249,7 +302,11 @@ pub fn parse_structure(src: &str) -> DocStructure {
                                 i = ni;
                                 t
                             });
-                            d.headings.push(Heading { level: lvl, title: title.unwrap_or_default(), pos: cmd_pos });
+                            d.headings.push(Heading {
+                                level: lvl,
+                                title: title.unwrap_or_default(),
+                                pos: cmd_pos,
+                            });
                         } else if CITES.contains(&c) {
                             let (_o, ni) = opt_arg(&toks, i);
                             i = ni;
@@ -276,16 +333,26 @@ pub fn parse_structure(src: &str) -> DocStructure {
     }
 
     if depth > 0 {
-        d.issues.push(Issue { message: format!("{depth} unclosed {{"), pos: end_pos(&toks) });
+        d.issues.push(Issue {
+            message: format!("{depth} unclosed {{"),
+            pos: end_pos(&toks),
+        });
     }
     for (n, p) in env_stack {
-        d.issues.push(Issue { message: format!("unclosed \\begin{{{n}}}"), pos: p });
+        d.issues.push(Issue {
+            message: format!("unclosed \\begin{{{n}}}"),
+            pos: p,
+        });
     }
     d
 }
 
 fn end_pos(toks: &[Token]) -> Pos {
-    toks.last().map(|t| t.pos).unwrap_or(Pos { offset: 0, line: 1, col: 1 })
+    toks.last().map(|t| t.pos).unwrap_or(Pos {
+        offset: 0,
+        line: 1,
+        col: 1,
+    })
 }
 
 pub fn skip_ws(toks: &[Token], mut i: usize) -> usize {
@@ -332,12 +399,22 @@ pub fn opt_arg(toks: &[Token], i: usize) -> (String, usize) {
     (text, k)
 }
 
-pub fn group_text(toks: &[Token], i: usize, cmd: &str, issues: &mut Vec<Issue>) -> Option<(String, usize)> {
+pub fn group_text(
+    toks: &[Token],
+    i: usize,
+    cmd: &str,
+    issues: &mut Vec<Issue>,
+) -> Option<(String, usize)> {
     let j = skip_ws(toks, i);
     let first = toks.get(j)?;
     if !matches!(first.kind, Tok::LBrace) {
         let text = match &first.kind {
-            Tok::Text(s) => s.trim_start().chars().next().map(String::from).unwrap_or_default(),
+            Tok::Text(s) => s
+                .trim_start()
+                .chars()
+                .next()
+                .map(String::from)
+                .unwrap_or_default(),
             _ => {
                 let mut t = String::new();
                 push_surface(&mut t, first);
@@ -371,8 +448,15 @@ pub fn group_text(toks: &[Token], i: usize, cmd: &str, issues: &mut Vec<Issue>) 
             break;
         }
     }
-    let pos = toks.get(j).map(|t| t.pos).unwrap_or(Pos { offset: 0, line: 1, col: 1 });
-    issues.push(Issue { message: format!("unclosed {{ argument to \\{cmd}"), pos });
+    let pos = toks.get(j).map(|t| t.pos).unwrap_or(Pos {
+        offset: 0,
+        line: 1,
+        col: 1,
+    });
+    issues.push(Issue {
+        message: format!("unclosed {{ argument to \\{cmd}"),
+        pos,
+    });
     Some((text, k))
 }
 
@@ -446,6 +530,10 @@ trailing \section{ignored}
 \end{document}
 "#;
         let d = parse_structure(src);
-        assert!(d.issues.iter().any(|i| i.message.contains("unclosed \\begin{itemize}")));
+        assert!(
+            d.issues
+                .iter()
+                .any(|i| i.message.contains("unclosed \\begin{itemize}"))
+        );
     }
 }

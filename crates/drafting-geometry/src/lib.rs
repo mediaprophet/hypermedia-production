@@ -4,7 +4,14 @@
 //! bounding boxes, angles, lines, circular arcs (and polyline bulges), ellipses, NURBS splines,
 //! intersections, closest points, offsets and tessellation. All angles are radians,
 //! counter-clockwise from +X, as in DXF.
-#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
 #![forbid(unsafe_code)]
 
 mod bounds;
@@ -76,7 +83,11 @@ pub fn arc_segments(radius: f64, sweep: f64, tol: f64) -> usize {
     let tol = tol.max(r * 1e-6).min(r);
     // chord error e = r(1 - cos(θ/2)) → θ = 2 acos(1 - e/r)
     let step = 2.0 * (1.0 - tol / r).clamp(-1.0, 1.0).acos();
-    let n = if step > 1e-6 { (sweep.abs() / step).ceil() } else { 4096.0 };
+    let n = if step > 1e-6 {
+        (sweep.abs() / step).ceil()
+    } else {
+        4096.0
+    };
     (n as usize).clamp(1, 4096)
 }
 
