@@ -14,7 +14,7 @@ license = "CC-BY-NC-ND-4.0"
 license-file = "LICENSE"
 
 [workspace.dependencies]
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
