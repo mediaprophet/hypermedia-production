@@ -156,9 +156,14 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
         }
     }
 
-    // 3. Real OpenEXR magic header (0x76 0x2F 0x31 0x01) + CBOR-LD (0xD9 0x05 0x01)
+    // 3. Real OpenEXR magic header (0x76 0x2F 0x31 0x01) + CBOR-LD (0xD9 0x05 0x01) + STU-15 WESL binding (#1081)
     let exr = host.invoke("hypermedia.radiance.composite_deep_exr_holdouts_and_volumetrics", &empty).unwrap();
     if let Value::Record(r) = exr {
+        assert_eq!(
+            r.get("wesl_kernel"),
+            Some(&Value::String("etalon.studio.rayquery_3dgs_deep_exr_oklab_continuity_15".into()))
+        );
+        assert_eq!(r.get("sink0_format"), Some(&Value::String("Rgba16Float".into())));
         if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
             assert_eq!(&res.bytes[..4], &[0x76, 0x2F, 0x31, 0x01]);
         } else {
@@ -170,4 +175,40 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
             panic!("expected Encoded CBOR-LD");
         }
     }
+
+    // 4. Animatic compile (#1091): 6-channel Previs MRT + exact 705,600,000 flicks/s + OTIO timeline handle
+    let anim = host
+        .invoke("hypermedia.chronicle.compile_script_breakdown_storyboard_and_animatic", &empty)
+        .unwrap();
+    if let Value::Record(r) = anim {
+        assert_eq!(r.get("previs_aov_channels"), Some(&Value::I64(6)));
+        assert_eq!(r.get("total_duration_flicks"), Some(&Value::I64(180 * 705_600_000)));
+        assert_eq!(
+            r.get("wesl_kernel"),
+            Some(&Value::String("etalon.studio.previs_6channel_aov_guide_sink0_mrt_06".into()))
+        );
+        assert!(host.workspace.get(r.get("otio_handle").unwrap()).is_ok());
+    } else {
+        panic!("expected Record for #1091");
+    }
+
+    // 5. Broadcast & Harding < 3.0 Hz Photosensitive Flash QC (#1111)
+    let qc = host
+        .invoke("hypermedia.chronicle.verify_broadcast_qc_gamut_loudness_cadence", &empty)
+        .unwrap();
+    if let Value::Record(r) = qc {
+        assert_eq!(r.get("ebu_r128_qc_pass"), Some(&Value::Bool(true)));
+        assert_eq!(
+            r.get("wesl_kernel"),
+            Some(&Value::String("etalon.studio.gate_story_v3_harding_3hz_flash_qc_27".into()))
+        );
+        if let Some(Value::F64(hz)) = r.get("harding_max_flash_hz") {
+            assert!(*hz < 3.0, "expected Harding flash limit < 3.0 Hz, got {hz}");
+        } else {
+            panic!("missing harding_max_flash_hz");
+        }
+    } else {
+        panic!("expected Record for #1111");
+    }
 }
+

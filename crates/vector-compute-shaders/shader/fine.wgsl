@@ -40,8 +40,13 @@ var<storage> info: array<u32>;
 @group(0) @binding(4)
 var<storage, read_write> blend_spill: array<u32>;
 
+#ifdef hdr16f
+@group(0) @binding(5)
+var output: texture_storage_2d<rgba16float, write>;
+#else
 @group(0) @binding(5)
 var output: texture_storage_2d<rgba8unorm, write>;
+#endif
 
 @group(0) @binding(6)
 var gradients: texture_2d<f32>;

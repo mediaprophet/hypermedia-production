@@ -3,5 +3,7 @@ pathtag_scan
 + pathtag_scan_small: small
 fine
 + fine_area
++ fine_area_hdr16f: hdr16f
 + fine_msaa8: msaa msaa8
 + fine_msaa16: msaa msaa16
++ fine_msaa16_hdr16f: msaa msaa16 hdr16f

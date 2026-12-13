@@ -139,3 +139,25 @@ pub struct MslSource<'a> {
 include!(concat!(env!("OUT_DIR"), "/shaders.rs"));
 
 pub use generated::SHADERS;
+
+#[cfg(all(test, feature = "wgsl"))]
+mod hdr_story_tests {
+    use super::{BindType, SHADERS};
+
+    #[test]
+    fn hdr16f_fine_permutations_and_story_hdr_overlay_compile_cleanly() {
+        assert!(SHADERS.fine_area_hdr16f.wgsl.code.contains("rgba16float"));
+        assert!(SHADERS.fine_msaa16_hdr16f.wgsl.code.contains("rgba16float"));
+        assert_eq!(SHADERS.story_hdr_overlay.workgroup_size, [8, 8, 1]);
+        assert!(SHADERS.story_hdr_overlay.wgsl.code.contains("rgba16float"));
+        assert_eq!(
+            SHADERS.story_hdr_overlay.bindings.as_ref(),
+            &[
+                BindType::Uniform,
+                BindType::ImageRead,
+                BindType::ImageRead,
+                BindType::Image,
+            ]
+        );
+    }
+}

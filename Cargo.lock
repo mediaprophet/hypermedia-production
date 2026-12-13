@@ -2161,6 +2161,7 @@ dependencies = [
  "etalon",
  "etalon-types",
  "etalon-wasm",
+ "etalon-wgsl-forge",
  "flate2",
  "js-sys",
  "log",

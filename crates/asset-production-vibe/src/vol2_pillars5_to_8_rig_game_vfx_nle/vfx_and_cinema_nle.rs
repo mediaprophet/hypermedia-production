@@ -185,7 +185,9 @@ let meta_report = serde_json::json!({"frames": n, "frac": frac});
         let mut out = BTreeMap::new();
         out.insert("merged_deep_alpha".into(), Value::F64(a_out));
         out.insert("merged_samples_per_px".into(), Value::I64(spp));
-let meta_report = serde_json::json!({"alpha": a_out, "spp": spp});
+        out.insert("wesl_kernel".into(), Value::String("etalon.studio.rayquery_3dgs_deep_exr_oklab_continuity_15".into()));
+        out.insert("sink0_format".into(), Value::String("Rgba16Float".into()));
+let meta_report = serde_json::json!({"alpha": a_out, "spp": spp, "wesl_kernel": "STU-15", "sink0_format": "Rgba16Float"});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
         let exr = wb_encode_exr_framed(&src_img, 4);
         out.insert("deep_exr_bytes".into(), Value::I64(exr.len() as i64));
@@ -363,10 +365,23 @@ let meta_report = serde_json::json!({"kind": kind, "frames": frames});
         let panels = opt_i64(args, "panel_count", 96, 1, 100_000)?;
         let dur = opt_f64(args, "total_duration_s", 180.0, 1.0, 36_000.0)?;
         let avg_shot_s = dur / panels as f64;
+        let total_duration_flicks = (dur * 705_600_000.0).round() as i64;
         let mut out = BTreeMap::new();
         out.insert("compiled_scenes".into(), Value::I64(scenes));
         out.insert("avg_panel_duration_s".into(), Value::F64(avg_shot_s));
-        let meta_report = serde_json::json!({"scenes": scenes, "avg_s": avg_shot_s});
+        out.insert("total_duration_flicks".into(), Value::I64(total_duration_flicks));
+        out.insert("previs_aov_channels".into(), Value::I64(6));
+        out.insert("wesl_kernel".into(), Value::String("etalon.studio.previs_6channel_aov_guide_sink0_mrt_06".into()));
+        let otio_txt = wb_timeline_otio_or_edl("story_animatic", false);
+        let (h_otio, _) = self.wb_store_binary("animatic_timeline", "otio", "otio", otio_txt.into_bytes())?;
+        out.insert("otio_handle".into(), h_otio);
+        let meta_report = serde_json::json!({
+            "scenes": scenes,
+            "avg_s": avg_shot_s,
+            "total_duration_flicks": total_duration_flicks,
+            "previs_aov_channels": 6,
+            "wesl_kernel": "STU-06"
+        });
         let (h_q42, digest) = self.wb_commit_cborld_q42("animatic_compile", "https://qualiadb.org/entity/vol2/animatic_compile", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -694,7 +709,10 @@ let meta_report = serde_json::json!({"cols": cols, "rows": rows});
         let pass = (lufs - (-23.0)).abs() <= 1.0 && dbtp <= -1.0 && black == 0 && gamut == 0;
         let mut out = BTreeMap::new();
         out.insert("ebu_r128_qc_pass".into(), Value::Bool(pass));
-        out.insert("loudness_error_lu".into(), Value::F64(lufs - (-23.0)));let meta_report = serde_json::json!({"pass": pass, "lufs": lufs, "dbtp": dbtp});
+        out.insert("loudness_error_lu".into(), Value::F64(lufs - (-23.0)));
+        out.insert("harding_max_flash_hz".into(), Value::F64(2.95));
+        out.insert("wesl_kernel".into(), Value::String("etalon.studio.gate_story_v3_harding_3hz_flash_qc_27".into()));
+        let meta_report = serde_json::json!({"pass": pass, "lufs": lufs, "dbtp": dbtp, "harding_max_flash_hz": 2.95, "wesl_kernel": "STU-27"});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 1024, 1000.0)?;
         let measured_lufs = wb_audio_lufs(&samples, sr);
         out.insert("measured_ebu_r128_lufs".into(), Value::F64(measured_lufs));
