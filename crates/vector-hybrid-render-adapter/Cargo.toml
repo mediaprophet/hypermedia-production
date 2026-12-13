@@ -68,7 +68,7 @@ path = "../vector-hybrid-renderer"
 package = "etalon"
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "419c0684b7b3f97899312aab5be61a54f19f6e77"
+rev = "ea67b89e203f4092411516b4116f604c7753125f"
 
 [dependencies.etalon-context]
 package = "gpu-device-context"
