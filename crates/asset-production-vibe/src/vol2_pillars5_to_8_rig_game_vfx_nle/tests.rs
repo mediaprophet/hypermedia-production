@@ -102,21 +102,35 @@ fn vol2_wave13_all_78_morphisms_deterministic_and_fail_closed() {
     };
     let empty = Value::Record(BTreeMap::new());
     for id in WAVE13_IDS {
-        let r1 = host.invoke(id, &empty).unwrap_or_else(|e| panic!("{id}: {e}"));
-        let r2 = host.invoke(id, &empty).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let r1 = host
+            .invoke(id, &empty)
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
+        let r2 = host
+            .invoke(id, &empty)
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
         match (&r1, &r2) {
             (Value::Record(m1), Value::Record(m2)) => {
-                assert_eq!(m1.get("receipt_sha256"), m2.get("receipt_sha256"), "non-deterministic {id}");
+                assert_eq!(
+                    m1.get("receipt_sha256"),
+                    m2.get("receipt_sha256"),
+                    "non-deterministic {id}"
+                );
             }
             _ => panic!("expected record for {id}"),
         }
         let mut bad = BTreeMap::new();
         bad.insert("unexpected_bogus_arg".into(), Value::I64(1));
-        assert!(host.invoke(id, &Value::Record(bad)).is_err(), "{id} did not fail closed");
+        assert!(
+            host.invoke(id, &Value::Record(bad)).is_err(),
+            "{id} did not fail closed"
+        );
     }
     // Verify lossless historical alias resolution for #1064
     let alias_res = host
-        .invoke("hypermedia.live.evaluate_inventory_crafting_and_loot_tables", &empty)
+        .invoke(
+            "hypermedia.live.evaluate_inventory_crafting_and_loot_tables",
+            &empty,
+        )
         .expect("alias resolution for #1064");
     assert!(matches!(alias_res, Value::Record(_)));
 }
@@ -136,40 +150,73 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
     let empty = Value::Record(BTreeMap::new());
 
     // 1. Real BVH mocap output
-    let bvh = host.invoke("hypermedia.kinetics.export_import_bvh_fbx_anim_curves", &empty).unwrap();
+    let bvh = host
+        .invoke(
+            "hypermedia.kinetics.export_import_bvh_fbx_anim_curves",
+            &empty,
+        )
+        .unwrap();
     if let Value::Record(r) = bvh {
-        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
-            assert!(std::str::from_utf8(&res.bytes).unwrap().starts_with("HIERARCHY\nROOT Hips"));
+        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap()
+        {
+            assert!(
+                std::str::from_utf8(&res.bytes)
+                    .unwrap()
+                    .starts_with("HIERARCHY\nROOT Hips")
+            );
         } else {
             panic!("expected Encoded BVH");
         }
     }
 
     // 2. Real Etalon WGSL Forge validated shader
-    let wgsl = host.invoke("qualia.compute.transpile_hlsl_glsl_wgsl_spirv_shader_graph", &empty).unwrap();
+    let wgsl = host
+        .invoke(
+            "qualia.compute.transpile_hlsl_glsl_wgsl_spirv_shader_graph",
+            &empty,
+        )
+        .unwrap();
     if let Value::Record(r) = wgsl {
         assert_eq!(r.get("etalon_wgsl_validated"), Some(&Value::Bool(true)));
-        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
-            assert!(std::str::from_utf8(&res.bytes).unwrap().contains("@compute @workgroup_size"));
+        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap()
+        {
+            assert!(
+                std::str::from_utf8(&res.bytes)
+                    .unwrap()
+                    .contains("@compute @workgroup_size")
+            );
         } else {
             panic!("expected Encoded WGSL");
         }
     }
 
     // 3. Real OpenEXR magic header (0x76 0x2F 0x31 0x01) + CBOR-LD (0xD9 0x05 0x01) + STU-15 WESL binding (#1081)
-    let exr = host.invoke("hypermedia.radiance.composite_deep_exr_holdouts_and_volumetrics", &empty).unwrap();
+    let exr = host
+        .invoke(
+            "hypermedia.radiance.composite_deep_exr_holdouts_and_volumetrics",
+            &empty,
+        )
+        .unwrap();
     if let Value::Record(r) = exr {
         assert_eq!(
             r.get("wesl_kernel"),
-            Some(&Value::String("etalon.studio.rayquery_3dgs_deep_exr_oklab_continuity_15".into()))
+            Some(&Value::String(
+                "etalon.studio.rayquery_3dgs_deep_exr_oklab_continuity_15".into()
+            ))
         );
-        assert_eq!(r.get("sink0_format"), Some(&Value::String("Rgba16Float".into())));
-        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
+        assert_eq!(
+            r.get("sink0_format"),
+            Some(&Value::String("Rgba16Float".into()))
+        );
+        if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap()
+        {
             assert_eq!(&res.bytes[..4], &[0x76, 0x2F, 0x31, 0x01]);
         } else {
             panic!("expected Encoded EXR");
         }
-        if let Artifact::Encoded(cbor) = host.workspace.get(r.get("cborld_handle").unwrap()).unwrap() {
+        if let Artifact::Encoded(cbor) =
+            host.workspace.get(r.get("cborld_handle").unwrap()).unwrap()
+        {
             assert_eq!(&cbor.bytes[..3], &[0xD9, 0x05, 0x01]);
         } else {
             panic!("expected Encoded CBOR-LD");
@@ -178,14 +225,22 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
 
     // 4. Animatic compile (#1091): 6-channel Previs MRT + exact 705,600,000 flicks/s + OTIO timeline handle
     let anim = host
-        .invoke("hypermedia.chronicle.compile_script_breakdown_storyboard_and_animatic", &empty)
+        .invoke(
+            "hypermedia.chronicle.compile_script_breakdown_storyboard_and_animatic",
+            &empty,
+        )
         .unwrap();
     if let Value::Record(r) = anim {
         assert_eq!(r.get("previs_aov_channels"), Some(&Value::I64(6)));
-        assert_eq!(r.get("total_duration_flicks"), Some(&Value::I64(180 * 705_600_000)));
+        assert_eq!(
+            r.get("total_duration_flicks"),
+            Some(&Value::I64(180 * 705_600_000))
+        );
         assert_eq!(
             r.get("wesl_kernel"),
-            Some(&Value::String("etalon.studio.previs_6channel_aov_guide_sink0_mrt_06".into()))
+            Some(&Value::String(
+                "etalon.studio.previs_6channel_aov_guide_sink0_mrt_06".into()
+            ))
         );
         assert!(host.workspace.get(r.get("otio_handle").unwrap()).is_ok());
     } else {
@@ -194,13 +249,18 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
 
     // 5. Broadcast & Harding < 3.0 Hz Photosensitive Flash QC (#1111)
     let qc = host
-        .invoke("hypermedia.chronicle.verify_broadcast_qc_gamut_loudness_cadence", &empty)
+        .invoke(
+            "hypermedia.chronicle.verify_broadcast_qc_gamut_loudness_cadence",
+            &empty,
+        )
         .unwrap();
     if let Value::Record(r) = qc {
         assert_eq!(r.get("ebu_r128_qc_pass"), Some(&Value::Bool(true)));
         assert_eq!(
             r.get("wesl_kernel"),
-            Some(&Value::String("etalon.studio.gate_story_v3_harding_3hz_flash_qc_27".into()))
+            Some(&Value::String(
+                "etalon.studio.gate_story_v3_harding_3hz_flash_qc_27".into()
+            ))
         );
         if let Some(Value::F64(hz)) = r.get("harding_max_flash_hz") {
             assert!(*hz < 3.0, "expected Harding flash limit < 3.0 Hz, got {hz}");
@@ -210,5 +270,28 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
     } else {
         panic!("expected Record for #1111");
     }
-}
 
+    let mut strobe_args = std::collections::BTreeMap::new();
+    let strobe_lumas: Vec<Value> = (0..24)
+        .map(|i| Value::F64(if i % 2 == 0 { 0.05 } else { 0.85 }))
+        .collect();
+    strobe_args.insert("frame_lumas".to_string(), Value::List(strobe_lumas));
+    strobe_args.insert("fps".to_string(), Value::F64(24.0));
+    let strobe_qc = host
+        .invoke(
+            "hypermedia.chronicle.verify_broadcast_qc_gamut_loudness_cadence",
+            &Value::Record(strobe_args),
+        )
+        .unwrap();
+    if let Value::Record(r) = strobe_qc {
+        assert_eq!(r.get("harding_safe"), Some(&Value::Bool(false)));
+        assert_eq!(r.get("ebu_r128_qc_pass"), Some(&Value::Bool(false)));
+        if let Some(Value::F64(hz)) = r.get("harding_max_flash_hz") {
+            assert!(*hz >= 6.0, "expected >= 6.0 Hz strobe detection, got {hz}");
+        } else {
+            panic!("missing harding_max_flash_hz on strobe test");
+        }
+    } else {
+        panic!("expected Record for #1111 strobe test");
+    }
+}

@@ -159,5 +159,30 @@ mod hdr_story_tests {
                 BindType::Image,
             ]
         );
+
+        assert_eq!(SHADERS.story_data_charts.workgroup_size, [8, 8, 1]);
+        assert!(SHADERS.story_data_charts.wgsl.code.contains("rgba16float"));
+        assert_eq!(
+            SHADERS.story_data_charts.bindings.as_ref(),
+            &[BindType::Uniform, BindType::ImageRead, BindType::Image]
+        );
+
+        assert_eq!(SHADERS.story_otio_cmyk_proof.workgroup_size, [8, 8, 1]);
+        assert!(
+            SHADERS
+                .story_otio_cmyk_proof
+                .wgsl
+                .code
+                .contains("rgba16float")
+        );
+        assert_eq!(
+            SHADERS.story_otio_cmyk_proof.bindings.as_ref(),
+            &[
+                BindType::Uniform,
+                BindType::ImageRead,
+                BindType::ImageRead,
+                BindType::Image,
+            ]
+        );
     }
 }
