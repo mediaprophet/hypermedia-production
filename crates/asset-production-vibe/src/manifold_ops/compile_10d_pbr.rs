@@ -130,6 +130,7 @@ impl AssetHost<'_> {
                     mats[0].base_color = single_mat.base_color;
                     mats[0].roughness = single_mat.roughness;
                     mats[0].metallic = single_mat.metallic;
+                    super::compile_10d_pbr_mat5::copy_mat5_fields(&single_mat, &mut mats[0]);
                 }
                 for mat in &mut mats {
                     if colour_digest != [0u8; 32] && mat.base_color_texture == [0u8; 32] {
@@ -146,9 +147,11 @@ impl AssetHost<'_> {
                             mat.occlusion_texture = orm_digest;
                         }
                     }
+                    super::compile_10d_pbr_mat5::finalize_height_source_flag(mat);
                 }
                 Some((mats, data.submeshes.clone()))
             } else {
+                super::compile_10d_pbr_mat5::finalize_height_source_flag(&mut single_mat);
                 let range = qualia_core_db::container_10d::SubmeshRange {
                     first_index: 0,
                     index_count: total_indices,
@@ -545,13 +548,7 @@ impl AssetHost<'_> {
         let graph: serde_json::Value = serde_json::from_slice(&resource.bytes)
             .map_err(|e| format!("Invalid BSDF graph: {e}"))?;
         if graph["schema"] != "cycles.bsdf.closure/v2" || graph["closure"] != "principled_v2" {
-            return Err("Only principled_v2 graphs can bind to MAT1".into());
-        }
-        if graph["coat_weight"].as_f64() != Some(0.0)
-            || graph["thin_film_nm"].as_f64() != Some(0.0)
-            || graph["ior"].as_f64() != Some(1.5)
-        {
-            return Err("MAT1 binding requires coat_weight=0, thin_film_nm=0 and ior=1.5".into());
+            return Err("Only principled_v2 graphs can bind to MAT4/MAT5".into());
         }
         let color = graph["base_color"]
             .as_array()
@@ -572,6 +569,7 @@ impl AssetHost<'_> {
             .as_f64()
             .filter(|v| (0.0..=1.0).contains(v))
             .ok_or("Invalid BSDF metallic")? as f32;
+        super::compile_10d_pbr_mat5::apply_bsdf_graph_mat5_fields(&graph, mat)?;
         Ok(())
     }
 
@@ -666,6 +664,7 @@ impl AssetHost<'_> {
             }
             mat.emissive = [e[0] as f32, e[1] as f32, e[2] as f32];
         }
+        super::compile_10d_pbr_mat5::apply_material_entry_mat5_fields(entry, mat)?;
         for (field_name, slot) in [
             ("colour_map", "colour_map"),
             ("base_color_map", "base_color_map"),
@@ -691,6 +690,7 @@ impl AssetHost<'_> {
                 textures.push((digest, dep));
             }
         }
+        super::compile_10d_pbr_mat5::finalize_height_source_flag(mat);
         Ok(())
     }
 
@@ -717,7 +717,7 @@ impl AssetHost<'_> {
         if items.is_empty() || items.len() > 512 {
             return Err("materials must contain 1..=512 entries".into());
         }
-        const ALLOWED: &[&str] = &[
+        const BASE_ALLOWED: &[&str] = &[
             "id",
             "key",
             "part_key",
@@ -739,13 +739,18 @@ impl AssetHost<'_> {
             "orm_map",
             "emissive_map",
         ];
+        let allowed_keys: Vec<&str> = BASE_ALLOWED
+            .iter()
+            .copied()
+            .chain(super::compile_10d_pbr_mat5::MAT5_MATERIAL_ENTRY_KEYS.iter().copied())
+            .collect();
 
         let mut entries = Vec::with_capacity(items.len());
         let mut any_explicit_range = false;
         let mut all_explicit_range = true;
         for item in items {
             let rec = record(item)?;
-            fields(rec, ALLOWED)?;
+            fields(rec, &allowed_keys)?;
             let has_range = rec.contains_key("first_triangle")
                 || rec.contains_key("triangle_count")
                 || rec.contains_key("first_index")

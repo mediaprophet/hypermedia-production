@@ -143,6 +143,137 @@ use vibe::Value;
         assert_ne!(material[0].normal_texture, [0; 32]);
     }
 
+    #[test]
+    fn authored_mat5_bsdf_graph_admits_all_extended_optical_layers() {
+        use qualia_core_db::container_10d::{
+            Container10dHeader, MaterialRecord, SectionType, SubmeshRange, parse_section_table,
+            read_material_section_into,
+        };
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_test_host(&limits, &cancel, &[]);
+        let mesh = host
+            .store_mesh(
+                vec![
+                    Point3::new(0.0, 0.0, 0.0),
+                    Point3::new(1.0, 0.0, 0.0),
+                    Point3::new(0.0, 1.0, 0.0),
+                ],
+                vec![[0, 1, 2]],
+            )
+            .unwrap();
+        let uv = host
+            .surface_bsdf_uv_op(
+                "hypermedia.surface.unwrap_slim",
+                &BTreeMap::from([("mesh".into(), mesh.clone())]),
+            )
+            .unwrap();
+        let source = required(record(&uv).unwrap(), "container_10d").unwrap().clone();
+        let graph = host
+            .encode(
+                "json",
+                br#"{
+                    "schema": "cycles.bsdf.closure/v2",
+                    "closure": "principled_v2",
+                    "base_color": [0.72, 0.14, 0.18],
+                    "roughness": 0.28,
+                    "metallic": 0.15,
+                    "coat_weight": 0.85,
+                    "coat_roughness": 0.06,
+                    "coat_ior": 1.58,
+                    "thin_film_nm": 410.0,
+                    "ior": 1.52,
+                    "subsurface_weight": 0.65,
+                    "subsurface_radius": [1.1, 0.35, 0.12],
+                    "subsurface_anisotropy": 0.4,
+                    "sheen_color": [0.35, 0.45, 0.92],
+                    "sheen_roughness": 0.3,
+                    "anisotropy": 0.75,
+                    "anisotropy_rotation": 0.5,
+                    "transmission_weight": 0.8,
+                    "attenuation_color": [0.18, 0.82, 0.44],
+                    "attenuation_distance": 1.2,
+                    "thin_walled": true,
+                    "height_scale": 0.05,
+                    "detail_scale_m": 0.2,
+                    "detail_normal_strength": 0.6,
+                    "detail_roughness_strength": 0.2
+                }"#
+                .to_vec(),
+            )
+            .unwrap();
+        let mut png_bytes = Vec::new();
+        {
+            let mut e = png::Encoder::new(&mut png_bytes, 1, 1);
+            e.set_color(png::ColorType::Rgba);
+            e.set_depth(png::BitDepth::Eight);
+            let mut w = e.write_header().unwrap();
+            w.write_image_data(&[128, 128, 255, 200]).unwrap();
+        }
+        let normal_png = host.encode("png", png_bytes).unwrap();
+        let tangents = Value::List(vec![
+            Value::List(vec![
+                Value::F64(1.0),
+                Value::F64(0.0),
+                Value::F64(0.0),
+                Value::F64(1.0),
+            ]);
+            3
+        ]);
+        let args = BTreeMap::from([
+            ("mesh".into(), mesh),
+            ("source_10d".into(), source),
+            ("bsdf_graph".into(), graph),
+            ("normal_map".into(), normal_png),
+            ("tangents".into(), tangents),
+        ]);
+        let result = host
+            .manifold_ext("hypermedia.manifold.compile_10d_pbr", &args)
+            .expect("MAT5 principled_v2 graph must be admitted cleanly");
+        let bytes = &host.workspace.encoded(&result).unwrap().bytes;
+        let header = Container10dHeader::parse(bytes).unwrap();
+        let sections = parse_section_table(bytes, &header).unwrap();
+        let mat_sec = sections
+            .iter()
+            .find(|s| s.typ() == Some(SectionType::Materials))
+            .expect("Materials section present");
+        let start = mat_sec.byte_offset as usize;
+        assert_eq!(&bytes[start..start + 4], b"MAT5", "must emit MAT5 magic");
+
+        let mut material = [MaterialRecord::legacy_default()];
+        let mut ranges = [SubmeshRange {
+            first_index: 0,
+            index_count: 0,
+            material_id: 0,
+            semantic_id: 0,
+        }];
+        read_material_section_into(bytes, 3, &mut material, &mut ranges).unwrap();
+        let m = material[0];
+        assert!(m.uses_mat5_extensions());
+        assert!((m.clearcoat_weight - 0.85).abs() < 1e-6);
+        assert!((m.clearcoat_roughness - 0.06).abs() < 1e-6);
+        assert!((m.clearcoat_ior - 1.58).abs() < 1e-6);
+        assert!((m.thin_film_nm - 410.0).abs() < 1e-6);
+        assert!((m.ior - 1.52).abs() < 1e-6);
+        assert!((m.subsurface_weight - 0.65).abs() < 1e-6);
+        assert_eq!(m.subsurface_radius_rgb, [1.1, 0.35, 0.12]);
+        assert!((m.subsurface_anisotropy - 0.4).abs() < 1e-6);
+        assert_eq!(m.sheen_color, [0.35, 0.45, 0.92]);
+        assert!((m.sheen_roughness - 0.3).abs() < 1e-6);
+        assert!((m.anisotropy_strength - 0.75).abs() < 1e-6);
+        assert!((m.anisotropy_rotation - 0.5).abs() < 1e-6);
+        assert!((m.transmission_weight - 0.8).abs() < 1e-6);
+        assert_eq!(m.attenuation_color, [0.18, 0.82, 0.44]);
+        assert!((m.attenuation_distance - 1.2).abs() < 1e-6);
+        assert!(m.thin_walled);
+        assert!((m.height_scale - 0.05).abs() < 1e-6);
+        assert!(m.normal_alpha_height);
+        assert!(!m.occlusion_red_height);
+        assert!((m.detail_scale_m - 0.2).abs() < 1e-6);
+        assert!((m.detail_normal_strength - 0.6).abs() < 1e-6);
+        assert!((m.detail_roughness_strength - 0.2).abs() < 1e-6);
+    }
+
     fn unit_cube_mesh(host: &mut AssetHost<'_>) -> Value {
         let positions = vec![
             [-1.0, -1.0, -1.0],

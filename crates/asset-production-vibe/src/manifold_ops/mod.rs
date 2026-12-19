@@ -8,6 +8,7 @@ pub(super) mod production_simplify;
 
 mod boolean_and_simplify;
 mod compile_10d_pbr;
+mod compile_10d_pbr_mat5;
 mod dxf_and_mesh_import;
 mod loft_and_densify;
 
