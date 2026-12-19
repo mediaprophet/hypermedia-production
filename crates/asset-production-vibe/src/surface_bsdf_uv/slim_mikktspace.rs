@@ -625,6 +625,7 @@ impl AssetHost<'_> {
                 "seams",
                 "atlas_size",
                 "dihedral_angle_deg",
+                "tile_size_m",
             ],
         )?;
         let mode = match a.get("mode") {
@@ -633,9 +634,11 @@ impl AssetHost<'_> {
         };
         match mode {
             "slim" if a.contains_key("seams") => Err("seams require mode=atlas".into()),
+            "box" if a.contains_key("seams") => Err("seams require mode=atlas".into()),
             "slim" => self.unwrap_slim_parameterize(a),
             "atlas" => self.unwrap_atlas_parameterize(a),
-            _ => Err("Unknown unwrap_slim mode: expected 'slim' or 'atlas'".into()),
+            "box" => self.unwrap_box_parameterize(a),
+            _ => Err("Unknown unwrap_slim mode: expected 'slim', 'atlas', or 'box'".into()),
         }
     }
 
@@ -1281,6 +1284,247 @@ impl AssetHost<'_> {
         ])))
     }
 
+    /// World-scale 6-plane box-planar UV projection (`mode = "box"`).
+    /// Assigns each triangle to its dominant cardinal plane (`±X`, `±Y`, `±Z`)
+    /// with right-handed positive UV Jacobian, splits shared vertices only along
+    /// plane transitions while retaining smooth unsplit vertex normals, and scales
+    /// UVs by `1.0 / tile_size_m` in physical metres so small props and kilometre-
+    /// scale environments alike receive uniform, pinch-free texel density.
+    fn unwrap_box_parameterize(&mut self, a: &Args) -> Result<Value, String> {
+        let mesh = self.mesh(required(a, "mesh")?)?.clone();
+        let nv = mesh.positions.len();
+        let nt = mesh.triangles.len();
+        if nv < 3 || nt == 0 {
+            return Err("unwrap_slim requires at least 3 vertices and 1 triangle".into());
+        }
+        let tile_size_m = number(a, "tile_size_m", 2.0)?;
+        if !tile_size_m.is_finite() || tile_size_m <= 1e-4 || tile_size_m > 1e5 {
+            return Err("tile_size_m must be finite and within (1e-4, 1e5]".into());
+        }
+
+        self.charge(nv * 10 + nt * 16 + 2048, nt * 96 + nv * 48 + 65536)?;
+
+        let source_handle = integer(required(record(required(a, "mesh")?)?, "handle")?, "handle")?;
+        let imported = self.workspace.imported.get(source_handle).and_then(|v| v.clone());
+        let base_normals = match imported.as_ref().and_then(|v| v.normals.as_ref()) {
+            Some(values) if values.len() == nv => values.clone(),
+            Some(_) => return Err("source normal count mismatch".into()),
+            None => compute_smooth_vertex_normals(&mesh),
+        };
+
+        let origin = [
+            mesh.min[0].floor() as f64,
+            mesh.min[1].floor() as f64,
+            mesh.min[2].floor() as f64,
+        ];
+        let project_uv = |p: [f32; 3], plane: u8| -> [f64; 2] {
+            let x = p[0] as f64 - origin[0];
+            let y = p[1] as f64 - origin[1];
+            let z = p[2] as f64 - origin[2];
+            let inv = 1.0 / tile_size_m;
+            match plane {
+                0 => [-z * inv, y * inv],  // +X: (-Z) x (+Y) = +X
+                1 => [z * inv, y * inv],   // -X: (+Z) x (+Y) = -X
+                2 => [x * inv, -z * inv],  // +Y: (+X) x (-Z) = +Y
+                3 => [x * inv, z * inv],   // -Y: (+X) x (+Z) = -Y
+                4 => [x * inv, y * inv],   // +Z: (+X) x (+Y) = +Z
+                _ => [-x * inv, y * inv],  // -Z: (-X) x (+Y) = -Z
+            }
+        };
+
+        let mut split_map: BTreeMap<(u32, u8), u32> = BTreeMap::new();
+        let mut source_vertices: Vec<u32> = Vec::with_capacity(nv);
+        let mut split_positions: Vec<Point3> = Vec::with_capacity(nv);
+        let mut split_normals: Vec<[f32; 3]> = Vec::with_capacity(nv);
+        let mut uv: Vec<[f64; 2]> = Vec::with_capacity(nv);
+        let mut out_tris: Vec<[u32; 3]> = Vec::with_capacity(nt);
+        let mut used_planes = [false; 6];
+
+        for tri in &mesh.triangles {
+            let p0 = mesh.positions[tri[0] as usize];
+            let p1 = mesh.positions[tri[1] as usize];
+            let p2 = mesh.positions[tri[2] as usize];
+            let e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+            let e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+            let mut fn_vec = [
+                e1[1] * e2[2] - e1[2] * e2[1],
+                e1[2] * e2[0] - e1[0] * e2[2],
+                e1[0] * e2[1] - e1[1] * e2[0],
+            ];
+            let fn_len2 = fn_vec[0] * fn_vec[0] + fn_vec[1] * fn_vec[1] + fn_vec[2] * fn_vec[2];
+            if fn_len2 <= 1e-18 {
+                let n0 = base_normals[tri[0] as usize];
+                let n1 = base_normals[tri[1] as usize];
+                let n2 = base_normals[tri[2] as usize];
+                fn_vec = [n0[0] + n1[0] + n2[0], n0[1] + n1[1] + n2[1], n0[2] + n1[2] + n2[2]];
+            }
+            let ax = fn_vec[0].abs();
+            let ay = fn_vec[1].abs();
+            let az = fn_vec[2].abs();
+            let plane: u8 = if ay >= ax && ay >= az {
+                if fn_vec[1] >= 0.0 { 2 } else { 3 }
+            } else if ax >= az {
+                if fn_vec[0] >= 0.0 { 0 } else { 1 }
+            } else if fn_vec[2] >= 0.0 {
+                4
+            } else {
+                5
+            };
+            used_planes[plane as usize] = true;
+
+            let mut out_tri = [0u32; 3];
+            for k in 0..3 {
+                let src = tri[k];
+                let new_idx = *split_map.entry((src, plane)).or_insert_with(|| {
+                    let idx = source_vertices.len() as u32;
+                    let pos = mesh.positions[src as usize];
+                    source_vertices.push(src);
+                    split_positions.push(Point3::new(pos[0] as f64, pos[1] as f64, pos[2] as f64));
+                    split_normals.push(base_normals[src as usize]);
+                    uv.push(project_uv(pos, plane));
+                    idx
+                });
+                out_tri[k] = new_idx;
+            }
+            out_tris.push(out_tri);
+        }
+
+        let box_handle = self.store_mesh(split_positions, out_tris.clone())?;
+        let box_mesh = self.mesh(&box_handle)?.clone();
+        let uv_f32: Vec<[f32; 2]> = uv.iter().map(|c| [c[0] as f32, c[1] as f32]).collect();
+
+        // Preserve smooth unsplit vertex normals plus any imported multi-part materials/submeshes.
+        let materials = imported.as_ref().map(|s| s.materials.clone()).unwrap_or_default();
+        let texture_dependencies = imported
+            .as_ref()
+            .map(|s| s.texture_dependencies.clone())
+            .unwrap_or_default();
+        let submeshes = imported.as_ref().map(|s| s.submeshes.clone()).unwrap_or_default();
+        let extra = box_mesh.positions.len() * 12
+            + box_mesh.triangles.len() * 12
+            + split_normals.len() * 12
+            + uv_f32.len() * 8
+            + texture_dependencies
+                .iter()
+                .map(|d| d.bytes.len() + d.mime_type.len())
+                .sum::<usize>()
+            + materials.len() * std::mem::size_of::<qualia_core_db::container_10d::MaterialRecord>()
+            + submeshes.len() * std::mem::size_of::<qualia_core_db::container_10d::SubmeshRange>();
+        let total = self
+            .workspace
+            .bytes
+            .checked_add(extra)
+            .ok_or("box UV attribute budget overflow")?;
+        if extra > self.limits.resource_bytes || total > self.limits.total_resource_bytes {
+            return Err("box UV attributes exceed workspace byte budget".into());
+        }
+        let remapped = qualia_core_db::render::assets::ImportedMesh {
+            mesh: box_mesh.clone(),
+            normals: Some(split_normals.clone()),
+            tangents: None,
+            texture_coordinates_0: Some(uv_f32.clone()),
+            materials,
+            texture_dependencies,
+            submeshes,
+        };
+        let box_index = integer(required(record(&box_handle)?, "handle")?, "handle")?;
+        self.workspace.imported[box_index] = Some(std::sync::Arc::new(remapped));
+        self.workspace.bytes = total;
+
+        let (rest_tris, total_rest_area) = build_rest_tris(&box_mesh);
+        let mut total_weighted_energy = 0.0;
+        let mut flipped_count = 0u64;
+        for rt in &rest_tris {
+            let (e, flip) = eval_tri_sd(rt, &uv);
+            if flip {
+                flipped_count += 1;
+            }
+            total_weighted_energy += rt.area * e.min(1e6);
+        }
+        let mean_sd_energy = if total_rest_area > 0.0 {
+            total_weighted_energy / total_rest_area
+        } else {
+            0.0
+        };
+
+        // Preview-only [0, 1] wrapped UVs for SVG/thumbnail diagnostics; UV01 retains true metre-scale UVs.
+        let preview_uv: Vec<[f64; 2]> = uv
+            .iter()
+            .map(|c| [c[0].rem_euclid(1.0), c[1].rem_euclid(1.0)])
+            .collect();
+        let mut svg = String::with_capacity(box_mesh.triangles.len() * 96 + 512);
+        svg.push_str(r##"<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">"##);
+        svg.push_str(r##"<rect width="1024" height="1024" fill="#0f172a"/>"##);
+        for tri in &box_mesh.triangles {
+            let p0 = preview_uv[tri[0] as usize];
+            let p1 = preview_uv[tri[1] as usize];
+            let p2 = preview_uv[tri[2] as usize];
+            let (x0, y0) = (p0[0] * 1024.0, (1.0 - p0[1]) * 1024.0);
+            let (x1, y1) = (p1[0] * 1024.0, (1.0 - p1[1]) * 1024.0);
+            let (x2, y2) = (p2[0] * 1024.0, (1.0 - p2[1]) * 1024.0);
+            svg.push_str(&format!(
+                r##"<polygon points="{x0:.1},{y0:.1} {x1:.1},{y1:.1} {x2:.1},{y2:.1}" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="0.75"/>"##
+            ));
+        }
+        svg.push_str("</svg>");
+        let svg_handle = self.encode("svg", svg.into_bytes())?;
+
+        let uv_container = self.encode(
+            "10d",
+            seal_mesh_10d_with_slim_uvs(&box_mesh, &uv_f32, &split_normals)?,
+        )?;
+        let container_10d = if imported.is_some() {
+            self.manifold_ext(
+                "hypermedia.manifold.compile_10d_pbr",
+                &BTreeMap::from([
+                    ("mesh".into(), box_handle.clone()),
+                    ("source_10d".into(), uv_container),
+                ]),
+            )?
+        } else {
+            uv_container
+        };
+
+        let island_pts = uv_island_hull(&preview_uv);
+        let uv_island_profile = match self.store_profile(island_pts) {
+            Ok(h) => h,
+            Err(_) => self.store_profile(vec![[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]])?,
+        };
+        let uv_island_rgba = self.store_rgba(
+            32,
+            32,
+            rasterize_uv_chart(&preview_uv, &box_mesh.triangles, 32, 32),
+        )?;
+        let sample_uvs: Vec<Value> = uv
+            .iter()
+            .map(|coord| Value::List(vec![Value::F64(coord[0]), Value::F64(coord[1])]))
+            .collect();
+        let chart_count = used_planes.iter().filter(|&&used| used).count() as u64;
+        let seam_count = source_vertices.len().saturating_sub(nv) as u64;
+
+        Ok(Value::Record(BTreeMap::from([
+            ("mesh".into(), box_handle),
+            (
+                "source_vertices".into(),
+                Value::List(source_vertices.iter().map(|&i| Value::U64(i as u64)).collect()),
+            ),
+            ("uv_count".into(), Value::U64(uv.len() as u64)),
+            ("tile_size_m".into(), Value::F64(tile_size_m)),
+            ("chart_count".into(), Value::U64(chart_count)),
+            ("seam_count".into(), Value::U64(seam_count)),
+            (
+                "symmetric_dirichlet_energy".into(),
+                Value::F64(mean_sd_energy),
+            ),
+            ("flipped_triangles".into(), Value::U64(flipped_count)),
+            ("uv_chart_svg".into(), svg_handle),
+            ("uvs".into(), Value::List(sample_uvs)),
+            ("uv_island_profile".into(), uv_island_profile),
+            ("container_10d".into(), container_10d),
+            ("uv_island_rgba".into(), uv_island_rgba),
+        ])))
+    }
+
     // ── 2. MikkTSpace-Compatible Orthogonal Tangent Space Computation ───────
 
     pub(super) fn compute_mikktspace(&mut self, a: &Args) -> Result<Value, String> {
@@ -1504,5 +1748,101 @@ mod tests {
             let area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
             assert!(area2 > 1e-10, "triangle UV area collapsed: {area2}");
         }
+    }
+
+    #[test]
+    fn test_unwrap_box_world_scale_uniform_density_and_zero_flips() {
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_host(&limits, &cancel);
+        // A 4m x 4m x 4m boulder located 1000m from world origin (corridor-scale offset).
+        let (ox, oy, oz) = (-1000.0_f32, 32.0_f32, 350.0_f32);
+        let s = 2.0_f32;
+        let positions = vec![
+            [ox - s, oy - s, oz - s],
+            [ox + s, oy - s, oz - s],
+            [ox + s, oy + s, oz - s],
+            [ox - s, oy + s, oz - s],
+            [ox - s, oy - s, oz + s],
+            [ox + s, oy - s, oz + s],
+            [ox + s, oy + s, oz + s],
+            [ox - s, oy + s, oz + s],
+        ];
+        let triangles = vec![
+            [0, 3, 2], [0, 2, 1], // -Z
+            [4, 5, 6], [4, 6, 7], // +Z
+            [0, 1, 5], [0, 5, 4], // -Y
+            [2, 3, 7], [2, 7, 6], // +Y
+            [0, 4, 7], [0, 7, 3], // -X
+            [1, 2, 6], [1, 6, 5], // +X
+        ];
+        let mesh_h = host
+            .workspace
+            .insert(
+                Artifact::Mesh(Mesh {
+                    positions,
+                    triangles,
+                    min: [ox - s, oy - s, oz - s],
+                    max: [ox + s, oy + s, oz + s],
+                }),
+                host.limits,
+            )
+            .expect("insert offset cube");
+
+        // Invalid tile_size_m fails closed.
+        let bad = host.surface_bsdf_uv_op(
+            "hypermedia.surface.unwrap_slim",
+            &BTreeMap::from([
+                ("mesh".into(), mesh_h.clone()),
+                ("mode".into(), Value::String("box".into())),
+                ("tile_size_m".into(), Value::F64(0.0)),
+            ]),
+        );
+        assert!(bad.is_err(), "zero tile_size_m must be rejected");
+
+        // Valid 2.0m tile_size_m yields exact 2.0 x 2.0 UV tiles per 4m face with zero flips.
+        let res = host
+            .surface_bsdf_uv_op(
+                "hypermedia.surface.unwrap_slim",
+                &BTreeMap::from([
+                    ("mesh".into(), mesh_h),
+                    ("mode".into(), Value::String("box".into())),
+                    ("tile_size_m".into(), Value::F64(2.0)),
+                ]),
+            )
+            .expect("box unwrap succeeds");
+        let rec = record(&res).expect("record");
+        assert_eq!(rec.get("flipped_triangles"), Some(&Value::U64(0)));
+        assert_eq!(rec.get("chart_count"), Some(&Value::U64(6)));
+        assert_eq!(rec.get("uv_count"), Some(&Value::U64(24)));
+
+        let split_h = required(rec, "mesh").unwrap().clone();
+        let split_mesh = host.mesh(&split_h).expect("split mesh");
+        assert_eq!(split_mesh.triangles.len(), 12);
+        let uvs = parse_vertex_uvs(&host, required(rec, "uvs").unwrap(), split_mesh.positions.len())
+            .expect("uvs");
+        for t in &split_mesh.triangles {
+            let a = uvs[t[0] as usize];
+            let b = uvs[t[1] as usize];
+            let c = uvs[t[2] as usize];
+            let area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            // Each half of a 4m x 4m face at tile_size_m = 2.0 has 2D UV triangle area2 = 4.0.
+            assert!(
+                (area2 - 4.0).abs() < 1e-4,
+                "expected exact world-scale UV area2=4.0, got {area2}"
+            );
+        }
+
+        // Verify MikkTSpace tangents compute cleanly on the box-unwrapped mesh.
+        let mikkt = host
+            .surface_bsdf_uv_op(
+                "hypermedia.surface.compute_mikktspace",
+                &BTreeMap::from([
+                    ("mesh".into(), split_h),
+                    ("uvs".into(), required(rec, "uvs").unwrap().clone()),
+                ]),
+            )
+            .expect("mikktspace on box-unwrapped mesh");
+        assert!(record(&mikkt).unwrap().contains_key("tangents"));
     }
 }
