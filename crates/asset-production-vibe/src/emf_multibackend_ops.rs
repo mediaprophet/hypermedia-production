@@ -1351,7 +1351,10 @@ impl AssetHost<'_> {
             [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.5],
         )
         .map_err(|e| format!("Legacy 10d HOLO v2 upgrade failed: {e}"))?;
-        let asset_handle = self.admit_encoded("10d", upgraded)?;
+        let mut asset_handle = self.admit_encoded("10d", upgraded)?;
+        if let Some(src_val) = args.get("source_10d") {
+            crate::propagate_textures(src_val, &mut asset_handle);
+        }
 
         Ok(Value::Record(BTreeMap::from([
             ("asset".into(), asset_handle),

@@ -130,13 +130,15 @@ fn render(host: &mut AssetHost<'_>, args: &Args) -> Result<Value, String> {
     if source_bytes.len() > host.limits.resource_bytes || source_bytes.len() > 128 * 1024 * 1024 {
         return Err("GPU hybrid source exceeds the admitted cold resource budget".into());
     }
-    let (drawing, source_frame) = match (kind, entry) {
+    let (drawing, source_frame, resolved_textures) = match (kind, entry) {
         ("10d", None) => {
             require_standalone(source_bytes)?;
-            (
-                Drawing::Standalone(decode_load_10d(source_bytes)?),
-                "portal_orbit",
-            )
+            let mesh = decode_load_10d(source_bytes)?;
+            if mesh.governance_refused {
+                return Err("GPU hybrid source is governance-refused".into());
+            }
+            let textures = resolve_hybrid_textures(host, source, None, &mesh.materials)?;
+            (Drawing::Standalone(mesh), "portal_orbit", textures)
         }
         ("hmc", Some(key)) => {
             let bundle = BundleReader::parse_with_limits(
@@ -158,13 +160,24 @@ fn render(host: &mut AssetHost<'_>, args: &Args) -> Result<Value, String> {
             let data = bundle
                 .get(key)
                 .ok_or("GPU hybrid HMC entry is missing its bytes")?;
-            if assembly_residency_digest(&bundle, data, metadata.sha256)?.is_some() {
-                (
-                    Drawing::Assembly(decode_hmc_leaf_assembly(&bundle, key)?),
-                    "authored_assembly",
-                )
+            let entry_sha256: [u8; 32] = metadata
+                .sha256
+                .as_slice()
+                .try_into()
+                .map_err(|_| "GPU hybrid HMC entry sha256 must be 32 bytes")?;
+            if assembly_residency_digest(&bundle, data, entry_sha256)?.is_some() {
+                let assembly = decode_hmc_leaf_assembly(&bundle, key)?;
+                let textures =
+                    resolve_hybrid_textures(host, source, Some(&bundle), &assembly.materials)?;
+                (Drawing::Assembly(assembly), "authored_assembly", textures)
             } else {
-                (Drawing::Standalone(decode_load_10d(data)?), "portal_orbit")
+                let mesh = decode_load_10d(data)?;
+                if mesh.governance_refused {
+                    return Err("GPU hybrid source is governance-refused".into());
+                }
+                let textures =
+                    resolve_hybrid_textures(host, source, Some(&bundle), &mesh.materials)?;
+                (Drawing::Standalone(mesh), "portal_orbit", textures)
             }
         }
         _ => return Err(
@@ -173,42 +186,37 @@ fn render(host: &mut AssetHost<'_>, args: &Args) -> Result<Value, String> {
         ),
     };
     let (materials, triangles) = match &drawing {
-        Drawing::Standalone(mesh) => {
-            if mesh.governance_refused {
-                return Err("GPU hybrid source is governance-refused".into());
-            }
-            (&mesh.materials, mesh.triangle_count)
-        }
+        Drawing::Standalone(mesh) => (&mesh.materials, mesh.triangle_count),
         Drawing::Assembly(mesh) => (&mesh.materials, mesh.triangle_count),
     };
     if triangles == 0 {
         return Err("GPU hybrid source has no renderable triangles".into());
     }
-    if materials.iter().any(|m| {
-        [
-            m.base_color_texture,
-            m.normal_texture,
-            m.metallic_roughness_texture,
-            m.occlusion_texture,
-            m.emissive_texture,
-            m.stylized_ramp_texture,
-        ]
+    let texture_bytes: usize = resolved_textures
         .iter()
-        .any(|hash| *hash != [0; 32])
-    }) {
-        return Err(
-            "GPU hybrid branch requires materials without external texture dependencies".into(),
-        );
-    }
+        .try_fold(0usize, |acc, tex| acc.checked_add(tex.rgba8.len()))
+        .ok_or("GPU hybrid decoded texture size overflow")?;
     host.charge(
-        triangles as usize * 60,
-        triangles as usize * 160 + pixel_count * 8,
+        (triangles as usize)
+            .saturating_mul(60)
+            .saturating_add(texture_bytes / 4),
+        (triangles as usize)
+            .saturating_mul(160)
+            .saturating_add(pixel_count * 8)
+            .saturating_add(texture_bytes),
     )?;
     let mut renderer = PortalGpu::new_offscreen_shared_hardware(w as u32, h as u32)?;
     let [r, g, b, a] = clear;
     renderer.set_clear_color(r, g, b, a);
     let [x, y, z] = target.map(|v| v as f32);
     renderer.set_camera_target(yaw as f32, pitch as f32, zoom as f32, x, y, z);
+    for decoded in &resolved_textures {
+        qualia_core_db::render::portal_load_textures::upload_portal_texture_rgba8(
+            &mut renderer,
+            materials,
+            decoded,
+        )?;
+    }
     match &drawing {
         Drawing::Standalone(mesh) => {
             if upload_load_10d_to_gpu(&mut renderer, mesh)? == 0 {
@@ -227,6 +235,7 @@ fn render(host: &mut AssetHost<'_>, args: &Args) -> Result<Value, String> {
         .ok_or("Missing GPU hybrid adapter receipt")?;
     let adapter_name = adapter.name.clone();
     let backend = format!("{:?}", adapter.backend);
+    let resolved_texture_count = resolved_textures.len() as u64;
     let image = host.admit_artifact(TypedArtifact::RadianceLattice(Arc::new(RadianceLattice {
         width: w as u32,
         height: h as u32,
@@ -241,6 +250,10 @@ fn render(host: &mut AssetHost<'_>, args: &Args) -> Result<Value, String> {
         ("backend".into(), Value::String(backend)),
         ("source_frame".into(), Value::String(source_frame.into())),
         ("triangle_count".into(), Value::U64(u64::from(triangles))),
+        (
+            "resolved_texture_count".into(),
+            Value::U64(resolved_texture_count),
+        ),
     ])))
 }
 
@@ -266,3 +279,244 @@ fn require_standalone(bytes: &[u8]) -> Result<(), String> {
     }
     Ok(())
 }
+
+#[allow(dead_code)]
+pub(crate) fn collect_required_material_texture_digests(
+    materials: &[qualia_core_db::container_10d::MaterialRecord],
+) -> Vec<[u8; 32]> {
+    let mut digests = std::collections::BTreeSet::new();
+    for m in materials {
+        for hash in [
+            m.base_color_texture,
+            m.normal_texture,
+            m.metallic_roughness_texture,
+            m.occlusion_texture,
+            m.emissive_texture,
+            m.stylized_ramp_texture,
+        ] {
+            if hash != [0u8; 32] {
+                digests.insert(hash);
+            }
+        }
+    }
+    digests.into_iter().collect()
+}
+
+#[allow(dead_code)]
+fn decode_hybrid_texture(
+    digest: [u8; 32],
+    mime_type: Option<&str>,
+    bytes: &[u8],
+    max_decoded_bytes: usize,
+) -> Result<qualia_core_db::render::portal_load_textures::DecodedPortalRgba8, String> {
+    use qualia_core_db::render::{
+        asset_package::HmcTextureResource,
+        portal_load_textures::{
+            detect_texture_mime, ingest_portal_texture, DecodedPortalRgba8, PortalTextureError,
+            PortalTextureIngest,
+        },
+        texture_decode::{decode_hmc_texture_rgba8, TextureDecodeError, TextureDecodeLimits},
+    };
+    let digest_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    match ingest_portal_texture(mime_type, bytes) {
+        Ok(PortalTextureIngest::Rgba8(decoded)) => {
+            if decoded.rgba8.len() > max_decoded_bytes {
+                return Err(format!(
+                    "GPU hybrid texture {digest_hex} decoded size exceeds budget"
+                ));
+            }
+            Ok(decoded)
+        }
+        Ok(PortalTextureIngest::SkippedTranscode) => Err(format!(
+            "GPU hybrid texture {digest_hex} requires KTX2 GPU transcoding (not yet decoded to RGBA8)"
+        )),
+        Err(PortalTextureError::Decode(
+            TextureDecodeError::EncodedInputTooLarge | TextureDecodeError::DecodedImageExceedsLimit,
+        )) if max_decoded_bytes > 4 * 1024 * 1024 =>
+        {
+            let resolved_mime = mime_type
+                .filter(|m| !m.is_empty())
+                .or_else(|| detect_texture_mime(bytes))
+                .ok_or_else(|| format!("GPU hybrid texture {digest_hex}: unknown MIME type"))?;
+            let resource = HmcTextureResource {
+                digest,
+                mime_type: resolved_mime,
+                bytes,
+            };
+            let limits = TextureDecodeLimits {
+                max_encoded_bytes: max_decoded_bytes.min(64 * 1024 * 1024),
+                max_width: 4096,
+                max_height: 4096,
+                max_decoded_bytes: max_decoded_bytes.min(64 * 1024 * 1024),
+            };
+            let (rgba8, info) = decode_hmc_texture_rgba8(&resource, limits)
+                .map_err(|e| format!("GPU hybrid texture decode for {digest_hex}: {e}"))?;
+            Ok(DecodedPortalRgba8 {
+                digest,
+                width: info.width,
+                height: info.height,
+                color_space: info.color_space,
+                rgba8,
+            })
+        }
+        Err(err) => Err(format!("GPU hybrid texture decode for {digest_hex}: {err}")),
+    }
+}
+
+#[allow(dead_code)]
+pub(crate) fn resolve_hybrid_textures(
+    host: &AssetHost<'_>,
+    source: &Value,
+    bundle: Option<&qualia_core_db::bundle::BundleReader<'_>>,
+    materials: &[qualia_core_db::container_10d::MaterialRecord],
+) -> Result<Vec<qualia_core_db::render::portal_load_textures::DecodedPortalRgba8>, String> {
+    use sha2::{Digest, Sha256};
+
+    let required_digests = collect_required_material_texture_digests(materials);
+    if required_digests.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    // Index any textures attached directly to the source Value handle.
+    let mut handle_textures: std::collections::BTreeMap<[u8; 32], (&str, &[u8])> =
+        std::collections::BTreeMap::new();
+    if let Some(Value::List(entries)) = crate::extract_textures(source) {
+        for entry in entries {
+            let rec = crate::record(entry)?;
+            let digest_str = crate::text(crate::required(rec, "digest")?)?;
+            let mime_type = crate::text(crate::required(rec, "mime_type")?)?;
+            let res_handle = crate::required(rec, "resource")?;
+            let resource = host.workspace.encoded(res_handle)?;
+            let actual: [u8; 32] = Sha256::digest(&resource.bytes).into();
+            let actual_hex: String = actual.iter().map(|b| format!("{b:02x}")).collect();
+            if actual_hex != digest_str {
+                return Err(format!(
+                    "GPU hybrid source texture digest mismatch: expected {digest_str}, got {actual_hex}"
+                ));
+            }
+            handle_textures.insert(actual, (mime_type, resource.bytes.as_slice()));
+        }
+    }
+
+    let max_decoded_bytes = host.limits.resource_bytes.min(64 * 1024 * 1024);
+    let mut decoded_all = Vec::with_capacity(required_digests.len());
+    for digest in required_digests {
+        let digest_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+        let (mime_type, raw_bytes) = if let Some(reader) = bundle {
+            match qualia_core_db::render::asset_package::resolve_hmc_texture_resource(
+                reader, &digest,
+            ) {
+                Ok(res) => (Some(res.mime_type), res.bytes),
+                Err(_) => match handle_textures.get(&digest) {
+                    Some((mime, bytes)) => (Some(*mime), *bytes),
+                    None => {
+                        return Err(format!(
+                            "GPU hybrid missing texture dependency in HMC for digest {digest_hex}"
+                        ));
+                    }
+                },
+            }
+        } else if let Some((mime, bytes)) = handle_textures.get(&digest) {
+            (Some(*mime), *bytes)
+        } else {
+            return Err(format!(
+                "GPU hybrid missing texture dependency on standalone .10d for digest {digest_hex}"
+            ));
+        };
+        decoded_all.push(decode_hybrid_texture(
+            digest,
+            mime_type,
+            raw_bytes,
+            max_decoded_bytes,
+        )?);
+    }
+    Ok(decoded_all)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{AssetWorkspace, ToolLimits};
+    use qualia_core_db::{
+        bundle::{BundleReader, BundleWriter},
+        container_10d::MaterialRecord,
+        render::asset_package::texture_hmc_key,
+    };
+    use sha2::{Digest, Sha256};
+    use std::collections::BTreeMap;
+    use std::sync::atomic::AtomicBool;
+
+    fn solid_png_2x2(rgba: [u8; 4]) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut bytes, 2, 2);
+            enc.set_color(png::ColorType::Rgba);
+            enc.set_depth(png::BitDepth::Eight);
+            let mut writer = enc.write_header().unwrap();
+            let pixels = [rgba; 4].concat();
+            writer.write_image_data(&pixels).unwrap();
+        }
+        bytes
+    }
+
+    #[test]
+    fn hybrid_resolves_textured_standalone_and_hmc_materials_and_fails_closed_on_missing() {
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = AssetHost {
+            workspace: AssetWorkspace::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+        let png_bytes = solid_png_2x2([42, 180, 96, 255]);
+        let digest: [u8; 32] = Sha256::digest(&png_bytes).into();
+        let digest_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+        let tex_handle = host.admit_encoded("png", png_bytes.clone()).unwrap();
+
+        let mut mat = MaterialRecord::legacy_default();
+        mat.base_color_texture = digest;
+
+        // 1. Standalone .10d handle carrying "textures" resolves cleanly.
+        let mut source_handle = host.admit_encoded("10d", vec![1, 2, 3, 4]).unwrap();
+        if let Value::Record(ref mut rec) = source_handle {
+            rec.insert(
+                "textures".into(),
+                Value::List(vec![Value::Record(BTreeMap::from([
+                    ("digest".into(), Value::String(digest_hex.clone())),
+                    ("mime_type".into(), Value::String("image/png".into())),
+                    ("resource".into(), tex_handle),
+                ]))]),
+            );
+        }
+        let resolved =
+            resolve_hybrid_textures(&host, &source_handle, None, &[mat]).expect("standalone tex");
+        assert_eq!(resolved.len(), 1);
+        assert_eq!(resolved[0].digest, digest);
+        assert_eq!(resolved[0].width, 2);
+        assert_eq!(resolved[0].height, 2);
+        assert_eq!(&resolved[0].rgba8[..4], &[42, 180, 96, 255]);
+
+        // 2. Sealed HMC carrying textures/sha256/<digest> resolves cleanly.
+        let mut writer = BundleWriter::new();
+        writer
+            .add_file(texture_hmc_key(&digest), "image/png", png_bytes, None)
+            .unwrap();
+        let hmc_bytes = writer.build().unwrap();
+        let reader = BundleReader::parse(&hmc_bytes).unwrap();
+        let bare_handle = host.admit_encoded("hmc", hmc_bytes.clone()).unwrap();
+        let resolved_hmc =
+            resolve_hybrid_textures(&host, &bare_handle, Some(&reader), &[mat]).expect("hmc tex");
+        assert_eq!(resolved_hmc.len(), 1);
+        assert_eq!(resolved_hmc[0].digest, digest);
+
+        // 3. Missing texture digest fails closed.
+        let err = resolve_hybrid_textures(&host, &bare_handle, None, &[mat]).unwrap_err();
+        assert!(
+            err.contains("missing texture dependency"),
+            "unexpected error: {err}"
+        );
+    }
+}
+

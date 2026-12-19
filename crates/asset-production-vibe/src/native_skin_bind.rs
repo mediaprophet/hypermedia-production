@@ -140,7 +140,8 @@ impl AssetHost<'_> {
             (artifact, encoded)
         };
         let mesh = self.admit_artifact(TypedArtifact::AttributedMesh(Arc::new(artifact)))?;
-        let container = self.admit_encoded("10d", encoded)?;
+        let mut container = self.admit_encoded("10d", encoded)?;
+        crate::propagate_textures(source, &mut container);
         Ok(Value::Record(Args::from([
             ("mesh".into(), mesh), ("container_10d".into(), container), ("rig".into(), rig_handle.clone()),
         ])))

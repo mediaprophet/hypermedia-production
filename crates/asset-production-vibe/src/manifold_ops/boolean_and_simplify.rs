@@ -6,7 +6,7 @@ use qualia_core_db::specialized_libs::computational_geometry::{
     RemeshOptions, boolean_3::Boolean3Op,
 };
 use vibe::Value;
-use crate::{Args, Artifact, AssetHost, count, fields, integer, list, num, number, required, text};
+use crate::{Args, Artifact, AssetHost, count, fields, integer, list, num, number, record, required, text};
 use super::{is_production_handle, production_simplify};
 
 impl AssetHost<'_> {
@@ -149,6 +149,156 @@ impl AssetHost<'_> {
         }
     }
 
+    fn simplify_mesh_imported(
+        &self,
+        a: &Args,
+    ) -> Result<Option<std::sync::Arc<qualia_core_db::render::assets::ImportedMesh>>, String> {
+        let mesh_val = required(a, "mesh")?;
+        let index = integer(required(record(mesh_val)?, "handle")?, "handle")?;
+        Ok(self.workspace.imported.get(index).and_then(|v| v.clone()))
+    }
+
+    fn store_mesh_with_submeshes(
+        &mut self,
+        vertices: Vec<Point3>,
+        triangles: Vec<[u32; 3]>,
+        source: &qualia_core_db::render::assets::ImportedMesh,
+        ranges: Vec<qualia_core_db::container_10d::SubmeshRange>,
+    ) -> Result<Value, String> {
+        let handle = self.store_mesh(vertices, triangles)?;
+        let out_index = integer(required(record(&handle)?, "handle")?, "handle")?;
+        let out_mesh = self.mesh(&handle)?.clone();
+        let used_mat_ids: BTreeSet<u64> = ranges.iter().map(|r| r.material_id).collect();
+        let mut materials: Vec<_> = source
+            .materials
+            .iter()
+            .filter(|m| used_mat_ids.contains(&m.id))
+            .cloned()
+            .collect();
+        materials.sort_by_key(|m| m.id);
+        materials.dedup_by_key(|m| m.id);
+        self.workspace.imported[out_index] = Some(std::sync::Arc::new(
+            qualia_core_db::render::assets::ImportedMesh {
+                mesh: out_mesh,
+                normals: None,
+                tangents: None,
+                texture_coordinates_0: None,
+                materials,
+                texture_dependencies: source.texture_dependencies.clone(),
+                submeshes: ranges,
+            },
+        ));
+        Ok(handle)
+    }
+
+    fn simplify_multipart_decimate_like(
+        &mut self,
+        vertices: &[Point3],
+        triangles: &[[u32; 3]],
+        source: &qualia_core_db::render::assets::ImportedMesh,
+        target_triangles: usize,
+        max_error: Option<f64>,
+        domain_tags: Option<&[u64]>,
+        locked: Option<&[bool]>,
+    ) -> Result<Value, String> {
+        let valid_ranges = extract_valid_submesh_ranges(source, triangles.len())
+            .ok_or("Invalid submesh ranges on multi-part mesh")?;
+        let part_counts: Vec<usize> = valid_ranges
+            .iter()
+            .map(|r| (r.index_count as usize) / 3)
+            .collect();
+        let targets = distribute_submesh_targets(&part_counts, target_triangles);
+        let shared = mark_shared_submesh_vertices(vertices.len(), triangles, &valid_ranges);
+
+        let mut combined_v: Vec<Point3> = Vec::new();
+        let mut combined_t: Vec<[u32; 3]> = Vec::new();
+        let mut new_ranges: Vec<qualia_core_db::container_10d::SubmeshRange> =
+            Vec::with_capacity(valid_ranges.len());
+
+        for (range, &part_target) in valid_ranges.iter().zip(&targets) {
+            let start_tri = (range.first_index as usize) / 3;
+            let end_tri = start_tri + (range.index_count as usize) / 3;
+            let (local_v, local_t, global_indices) =
+                extract_local_submesh(vertices, &triangles[start_tri..end_tri]);
+            let local_nt = local_t.len();
+            let local_nv = local_v.len();
+            let has_shared = global_indices.iter().any(|&gi| shared[gi]);
+            let has_explicit_locks = locked.is_some_and(|l| global_indices.iter().any(|&gi| l[gi]));
+            let has_explicit_domains = domain_tags.is_some();
+
+            let (sub_v, sub_t) = if part_target >= local_nt || local_nt <= 4 || local_nv < 3 {
+                (local_v, local_t)
+            } else if has_shared || has_explicit_locks || has_explicit_domains {
+                let mut attrs = vec![cg::SemanticVertexAttributes::default(); local_nv];
+                for (li, &gi) in global_indices.iter().enumerate() {
+                    if let Some(tags) = domain_tags {
+                        attrs[li].subpart_tag = tags[gi] as u32;
+                    }
+                    attrs[li].cluster_border_locked =
+                        shared[gi] || locked.is_some_and(|l| l[gi]);
+                }
+                let mut out_v = vec![Point3::default(); local_nv];
+                let mut out_a = vec![cg::SemanticVertexAttributes::default(); local_nv];
+                let mut out_t = vec![[0u32; 3]; local_nt];
+                match cg::decimate_semantic_qem_3(
+                    &local_v,
+                    &attrs,
+                    &local_t,
+                    DecimateOptions {
+                        target_faces: part_target.max(4),
+                        max_error,
+                    },
+                    cg::SemanticDecimateWeights::default(),
+                    &mut out_v,
+                    &mut out_a,
+                    &mut out_t,
+                ) {
+                    Ok(report) if report.faces > 0 && report.vertices >= 3 => {
+                        out_v.truncate(report.vertices);
+                        out_t.truncate(report.faces);
+                        (out_v, out_t)
+                    }
+                    _ => (local_v, local_t),
+                }
+            } else {
+                let mut out_v = vec![Point3::default(); local_nv];
+                let mut out_t = vec![[0u32; 3]; local_nt];
+                match cg::decimate_qem(
+                    &local_v,
+                    &local_t,
+                    DecimateOptions {
+                        target_faces: part_target.max(4),
+                        max_error,
+                    },
+                    &mut out_v,
+                    &mut out_t,
+                ) {
+                    Ok(report) if report.faces > 0 && report.vertices >= 3 => {
+                        out_v.truncate(report.vertices);
+                        out_t.truncate(report.faces);
+                        (out_v, out_t)
+                    }
+                    _ => (local_v, local_t),
+                }
+            };
+
+            let first_index = (combined_t.len() * 3) as u32;
+            let v_offset = combined_v.len() as u32;
+            combined_v.extend_from_slice(&sub_v);
+            for tri in &sub_t {
+                combined_t.push([tri[0] + v_offset, tri[1] + v_offset, tri[2] + v_offset]);
+            }
+            new_ranges.push(qualia_core_db::container_10d::SubmeshRange {
+                first_index,
+                index_count: (sub_t.len() * 3) as u32,
+                material_id: range.material_id,
+                semantic_id: range.semantic_id,
+            });
+        }
+
+        self.store_mesh_with_submeshes(combined_v, combined_t, source, new_ranges)
+    }
+
     fn simplify_mesh_buffers(&self, a: &Args) -> Result<(Vec<Point3>, Vec<[u32; 3]>), String> {
         let Artifact::Mesh(mesh) = self.workspace.get(required(a, "mesh")?)? else {
             return Err("Expected mesh handle".into());
@@ -180,6 +330,20 @@ impl AssetHost<'_> {
         }
 
         self.charge((nv + nt) * 20, nv * 64 + nt * 32)?;
+
+        if let Some(source) = self.simplify_mesh_imported(a)? {
+            if extract_valid_submesh_ranges(&source, nt).is_some() {
+                return self.simplify_multipart_decimate_like(
+                    &vertices,
+                    &triangles,
+                    &source,
+                    target_triangles,
+                    Some(max_error),
+                    None,
+                    None,
+                );
+            }
+        }
 
         let target_faces = target_triangles.min(nt);
         let mut out_v = vec![Point3::default(); nv];
@@ -230,6 +394,30 @@ impl AssetHost<'_> {
         let input_closed =
             crate::boolean_conforming::closed_oriented(&triangles, vertices.len()).is_ok();
         self.charge((nv + nt) * 20, nv * 96 + nt * 48)?;
+
+        if let Some(source) = self.simplify_mesh_imported(a)? {
+            if extract_valid_submesh_ranges(&source, nt).is_some() {
+                let domain_tags = if a.get("domains").is_some() {
+                    Some(self.semantic_domain_tags(a, nv)?)
+                } else {
+                    None
+                };
+                let locked = if a.get("locks").is_some() {
+                    Some(self.semantic_locks(a, nv)?)
+                } else {
+                    None
+                };
+                return self.simplify_multipart_decimate_like(
+                    &vertices,
+                    &triangles,
+                    &source,
+                    target_triangles,
+                    max_error,
+                    domain_tags.as_deref(),
+                    locked.as_deref(),
+                );
+            }
+        }
 
         if a.get("domains").is_none() && a.get("locks").is_none() {
             let labels = vec![0u32; triangles.len()];
@@ -389,6 +577,62 @@ impl AssetHost<'_> {
             };
             (mean * (nt as f64 / target_triangles as f64).sqrt()).max(1e-6)
         };
+        if let Some(source) = self.simplify_mesh_imported(a)? {
+            if let Some(valid_ranges) = extract_valid_submesh_ranges(&source, nt) {
+                let shared = mark_shared_submesh_vertices(nv, &triangles, &valid_ranges);
+                let mut combined_v = Vec::new();
+                let mut combined_t = Vec::new();
+                let mut new_ranges = Vec::with_capacity(valid_ranges.len());
+                for range in &valid_ranges {
+                    let start_tri = (range.first_index as usize) / 3;
+                    let end_tri = start_tri + (range.index_count as usize) / 3;
+                    let (local_v, local_t, global_indices) =
+                        extract_local_submesh(&vertices, &triangles[start_tri..end_tri]);
+                    let has_shared = global_indices.iter().any(|&gi| shared[gi]);
+                    let (sub_v, sub_t) = if has_shared || local_t.is_empty() || local_v.len() < 3 {
+                        (local_v, local_t)
+                    } else {
+                        let (cap_v, cap_t) =
+                            cg::required_output_capacity(local_v.len(), local_t.len(), iterations);
+                        let cap_v = cap_v.min(200_000);
+                        let cap_t = cap_t.min(400_000);
+                        self.mesh_budget(cap_v, cap_t)?;
+                        let mut out_v = vec![Point3::default(); cap_v];
+                        let mut out_t = vec![[0u32; 3]; cap_t];
+                        match cg::isotropic_remesh(
+                            &local_v,
+                            &local_t,
+                            RemeshOptions {
+                                target_edge_length,
+                                iterations,
+                            },
+                            &mut out_v,
+                            &mut out_t,
+                        ) {
+                            Ok(report) if report.triangle_count > 0 && report.vertex_count >= 3 => {
+                                out_v.truncate(report.vertex_count);
+                                out_t.truncate(report.triangle_count);
+                                (out_v, out_t)
+                            }
+                            _ => (local_v, local_t),
+                        }
+                    };
+                    let first_index = (combined_t.len() * 3) as u32;
+                    let v_offset = combined_v.len() as u32;
+                    combined_v.extend_from_slice(&sub_v);
+                    for tri in &sub_t {
+                        combined_t.push([tri[0] + v_offset, tri[1] + v_offset, tri[2] + v_offset]);
+                    }
+                    new_ranges.push(qualia_core_db::container_10d::SubmeshRange {
+                        first_index,
+                        index_count: (sub_t.len() * 3) as u32,
+                        material_id: range.material_id,
+                        semantic_id: range.semantic_id,
+                    });
+                }
+                return self.store_mesh_with_submeshes(combined_v, combined_t, &source, new_ranges);
+            }
+        }
         let (cap_v, cap_t) = cg::required_output_capacity(nv, nt, iterations);
         let cap_v = cap_v.min(200_000);
         let cap_t = cap_t.min(400_000);
@@ -419,6 +663,69 @@ impl AssetHost<'_> {
             return Err("Mesh has too few triangles or vertices for anisotropic remesh".into());
         }
         let iterations = count(a, "iterations", 2, 8)? as u32;
+        if let Some(source) = self.simplify_mesh_imported(a)? {
+            if let Some(valid_ranges) = extract_valid_submesh_ranges(&source, nt) {
+                let shared = mark_shared_submesh_vertices(nv, &triangles, &valid_ranges);
+                let mut combined_v = Vec::new();
+                let mut combined_t = Vec::new();
+                let mut new_ranges = Vec::with_capacity(valid_ranges.len());
+                for range in &valid_ranges {
+                    let start_tri = (range.first_index as usize) / 3;
+                    let end_tri = start_tri + (range.index_count as usize) / 3;
+                    let (local_v, local_t, global_indices) =
+                        extract_local_submesh(&vertices, &triangles[start_tri..end_tri]);
+                    let has_shared = global_indices.iter().any(|&gi| shared[gi]);
+                    let (sub_v, sub_t) = if has_shared || local_t.is_empty() || local_v.len() < 3 {
+                        (local_v, local_t)
+                    } else {
+                        let field = anisotropy_field_from_args(a, &local_v, &local_t)?;
+                        let (cap_v, cap_t) = cg::required_anisotropic_output_capacity(
+                            local_v.len(),
+                            local_t.len(),
+                            iterations,
+                        );
+                        let cap_v = cap_v.min(200_000);
+                        let cap_t = cap_t.min(400_000);
+                        self.mesh_budget(cap_v, cap_t)?;
+                        let mut out_v = vec![Point3::default(); cap_v];
+                        let mut out_t = vec![[0u32; 3]; cap_t];
+                        match cg::anisotropic_remesh(
+                            &local_v,
+                            &local_t,
+                            &field,
+                            &[],
+                            &[],
+                            AnisotropicRemeshOptions {
+                                iterations,
+                                ..AnisotropicRemeshOptions::default()
+                            },
+                            &mut out_v,
+                            &mut out_t,
+                        ) {
+                            Ok(report) if report.triangle_count > 0 && report.vertex_count >= 3 => {
+                                out_v.truncate(report.vertex_count);
+                                out_t.truncate(report.triangle_count);
+                                (out_v, out_t)
+                            }
+                            _ => (local_v, local_t),
+                        }
+                    };
+                    let first_index = (combined_t.len() * 3) as u32;
+                    let v_offset = combined_v.len() as u32;
+                    combined_v.extend_from_slice(&sub_v);
+                    for tri in &sub_t {
+                        combined_t.push([tri[0] + v_offset, tri[1] + v_offset, tri[2] + v_offset]);
+                    }
+                    new_ranges.push(qualia_core_db::container_10d::SubmeshRange {
+                        first_index,
+                        index_count: (sub_t.len() * 3) as u32,
+                        material_id: range.material_id,
+                        semantic_id: range.semantic_id,
+                    });
+                }
+                return self.store_mesh_with_submeshes(combined_v, combined_t, &source, new_ranges);
+            }
+        }
         let field = anisotropy_field_from_args(a, &vertices, &triangles)?;
         let (cap_v, cap_t) = cg::required_anisotropic_output_capacity(nv, nt, iterations);
         let cap_v = cap_v.min(200_000);
@@ -457,6 +764,19 @@ impl AssetHost<'_> {
         let locked = self.semantic_locks(a, nv)?;
         let scratch = production_simplify::estimated_scratch_bytes(nv, nt)?;
         self.charge((nv + nt) * 20, scratch)?;
+        if let Some(source) = self.simplify_mesh_imported(a)? {
+            if extract_valid_submesh_ranges(&source, nt).is_some() {
+                return self.simplify_multipart_decimate_like(
+                    &vertices,
+                    &triangles,
+                    &source,
+                    request.target_triangles,
+                    request.max_error,
+                    Some(&domain_tags),
+                    Some(&locked),
+                );
+            }
+        }
         let byte_limit = self
             .limits
             .total_resource_bytes
@@ -608,6 +928,133 @@ fn mean_triangle_edge_length(vertices: &[Point3], triangles: &[[u32; 3]]) -> f64
     } else {
         1.0
     }
+}
+
+fn extract_valid_submesh_ranges(
+    source: &qualia_core_db::render::assets::ImportedMesh,
+    total_triangles: usize,
+) -> Option<Vec<qualia_core_db::container_10d::SubmeshRange>> {
+    if source.submeshes.is_empty() || source.materials.is_empty() || total_triangles == 0 {
+        return None;
+    }
+    let total_indices = (total_triangles as u64).checked_mul(3)?;
+    let mut ranges = source.submeshes.clone();
+    ranges.sort_by_key(|r| r.first_index);
+    let mut cursor = 0u64;
+    for r in &ranges {
+        let first = u64::from(r.first_index);
+        let count = u64::from(r.index_count);
+        if count == 0 || first % 3 != 0 || count % 3 != 0 || first != cursor {
+            return None;
+        }
+        cursor = first.checked_add(count)?;
+        if cursor > total_indices {
+            return None;
+        }
+    }
+    if cursor != total_indices {
+        return None;
+    }
+    Some(ranges)
+}
+
+fn distribute_submesh_targets(part_counts: &[usize], target_triangles: usize) -> Vec<usize> {
+    let total: usize = part_counts.iter().sum();
+    if target_triangles >= total {
+        return part_counts.to_vec();
+    }
+    let mins: Vec<usize> = part_counts.iter().map(|&c| c.min(4)).collect();
+    let min_sum: usize = mins.iter().sum();
+    if target_triangles <= min_sum {
+        return mins;
+    }
+    let extra_budget = target_triangles - min_sum;
+    let reducible: Vec<usize> = part_counts
+        .iter()
+        .zip(&mins)
+        .map(|(&c, &m)| c.saturating_sub(m))
+        .collect();
+    let reducible_sum: usize = reducible.iter().sum();
+    if reducible_sum == 0 {
+        return part_counts.to_vec();
+    }
+    let mut targets = mins;
+    let mut assigned = 0usize;
+    let mut remainders: Vec<(usize, u128)> = Vec::with_capacity(part_counts.len());
+    for (i, &r) in reducible.iter().enumerate() {
+        let num = (r as u128) * (extra_budget as u128);
+        let add = (num / (reducible_sum as u128)) as usize;
+        let rem = num % (reducible_sum as u128);
+        let clamped = add.min(r);
+        targets[i] += clamped;
+        assigned += clamped;
+        if targets[i] < part_counts[i] {
+            remainders.push((i, rem));
+        }
+    }
+    remainders.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    let mut leftover = extra_budget.saturating_sub(assigned);
+    for (i, _) in remainders {
+        if leftover == 0 {
+            break;
+        }
+        if targets[i] < part_counts[i] {
+            targets[i] += 1;
+            leftover -= 1;
+        }
+    }
+    targets
+}
+
+fn mark_shared_submesh_vertices(
+    vertex_count: usize,
+    triangles: &[[u32; 3]],
+    ranges: &[qualia_core_db::container_10d::SubmeshRange],
+) -> Vec<bool> {
+    let mut owner: Vec<Option<usize>> = vec![None; vertex_count];
+    let mut shared = vec![false; vertex_count];
+    for (sub_idx, range) in ranges.iter().enumerate() {
+        let start_tri = (range.first_index as usize) / 3;
+        let end_tri = start_tri + (range.index_count as usize) / 3;
+        for tri in &triangles[start_tri..end_tri] {
+            for &vi in tri {
+                let idx = vi as usize;
+                if idx < vertex_count {
+                    match owner[idx] {
+                        None => owner[idx] = Some(sub_idx),
+                        Some(prev) if prev != sub_idx => shared[idx] = true,
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+    shared
+}
+
+fn extract_local_submesh(
+    vertices: &[Point3],
+    sub_tris: &[[u32; 3]],
+) -> (Vec<Point3>, Vec<[u32; 3]>, Vec<usize>) {
+    let mut remap: std::collections::BTreeMap<u32, u32> = std::collections::BTreeMap::new();
+    let mut local_v: Vec<Point3> = Vec::new();
+    let mut global_indices: Vec<usize> = Vec::new();
+    let mut local_t: Vec<[u32; 3]> = Vec::with_capacity(sub_tris.len());
+    for tri in sub_tris {
+        let mut lt = [0u32; 3];
+        for (c, &gv) in tri.iter().enumerate() {
+            let lv = *remap.entry(gv).or_insert_with(|| {
+                let next = local_v.len() as u32;
+                let gi = gv as usize;
+                local_v.push(vertices[gi]);
+                global_indices.push(gi);
+                next
+            });
+            lt[c] = lv;
+        }
+        local_t.push(lt);
+    }
+    (local_v, local_t, global_indices)
 }
 
 #[cfg(test)]

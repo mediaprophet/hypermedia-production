@@ -256,7 +256,8 @@ impl AssetHost<'_> {
                 samples: basis,
             },
         )))?;
-        let result = self.admit_encoded("10d", sealed)?;
+        let mut result = self.admit_encoded("10d", sealed)?;
+        crate::propagate_textures(source, &mut result);
         Ok(Value::Record(Args::from([
             ("container_10d".into(), result),
             ("basis".into(), basis),

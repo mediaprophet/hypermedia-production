@@ -75,9 +75,7 @@ impl AssetHost<'_> {
             let len = qualia_core_db::container_10d::skeletal_container::attach_skeletal_section_into(&source_resource.bytes, payload, &mut bytes).map_err(|e| format!("skeleton transfer: {e:?}"))?;
             bytes.truncate(len);
             let mut result = self.encode("10d", bytes)?;
-            if let Value::Record(source_record) = source { if let Some(textures) = source_record.get("textures") {
-                if let Value::Record(ref mut output) = result { output.insert("textures".into(), textures.clone()); }
-            }}
+            crate::propagate_textures(source, &mut result);
             return Ok(Value::Record(BTreeMap::from([("container_10d".into(), result)])));
         }
         let emit_emf_qac = boolean(a, "emit_emf_qac", false)?;
@@ -233,9 +231,7 @@ impl AssetHost<'_> {
                 .map_err(|e| format!("invalid skeletal binding: {e:?}"))?;
             bytes.truncate(len);
             let mut result = self.encode("10d", bytes)?;
-            if let Value::Record(source_record) = source { if let Some(textures) = source_record.get("textures") {
-                if let Value::Record(ref mut output) = result { output.insert("textures".into(), textures.clone()); }
-            }}
+            crate::propagate_textures(source, &mut result);
             Some(result)
         } else { None };
         let active_state_index = rig.absm.layers[0].current_state;

@@ -56,10 +56,14 @@ impl AssetHost<'_> {
                         self.workspace.get(value)?;
                         let index = integer(required(rec, "handle")?, "handle")?;
                         if let Some(Some(source)) = self.workspace.imported.get(index) {
-                            // Untextured atlas remapping has an explicit vertex correspondence.
-                            if id != "hypermedia.surface.unwrap_slim"
-                                || !source.texture_dependencies.is_empty()
-                            {
+                            // Untextured atlas remapping and per-part material-preserving simplify
+                            // transport material/submesh assignments cleanly.
+                            let unwrap_preserves = id == "hypermedia.surface.unwrap_slim"
+                                && source.texture_dependencies.is_empty();
+                            let simplify_preserves = id == "hypermedia.manifold.simplify"
+                                && source.texture_dependencies.is_empty()
+                                && source.texture_coordinates_0.is_none();
+                            if !unwrap_preserves && !simplify_preserves {
                                 attributed = true;
                             }
                         }

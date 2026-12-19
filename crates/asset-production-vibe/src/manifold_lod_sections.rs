@@ -125,7 +125,8 @@ impl AssetHost<'_> {
         }
         require_holographic_leaf(&sealed)?;
         let preview = turntable(&surfels, &mini);
-        let asset = self.encode("10d", sealed)?;
+        let mut asset = self.encode("10d", sealed)?;
+        crate::propagate_textures(source, &mut asset);
         let preview = self.admit_artifact(TypedArtifact::RadianceLattice(Arc::new(preview)))?;
         Ok(Value::Record(BTreeMap::from([
             ("asset".into(), asset),
@@ -319,7 +320,10 @@ impl AssetHost<'_> {
             ));
         }
         require_holographic_leaf(&sealed)?;
-        let asset = self.encode("10d", sealed)?;
+        let mut asset = self.encode("10d", sealed)?;
+        if let Some(src_val) = args.get("source_10d") {
+            crate::propagate_textures(src_val, &mut asset);
+        }
 
         Ok(Value::Record(BTreeMap::from([
             ("asset".into(), asset),

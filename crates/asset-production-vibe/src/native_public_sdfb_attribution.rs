@@ -218,7 +218,9 @@ impl AssetHost<'_> {
             ("max_delta_m".into(), Value::F64(f64::from(QUANTUM_M))),
         ]);
         if let Some(field) = encoded_field {
-            output.insert("asset".into(), self.admit_encoded("10d", candidate)?);
+            let mut marked_asset = self.admit_encoded("10d", candidate)?;
+            crate::propagate_textures(source, &mut marked_asset);
+            output.insert("asset".into(), marked_asset);
             output.insert("field".into(), self.admit_encoded("sdfb", field)?);
         }
         Ok(Value::Record(output))
@@ -709,7 +711,9 @@ impl AssetHost<'_> {
             ("eligible_slots".into(), Value::U64(eligible.len() as u64)),
         ]);
         if let Some(field) = encoded_field {
-            output.insert("asset".into(), self.admit_encoded("10d", candidate)?);
+            let mut marked_asset = self.admit_encoded("10d", candidate)?;
+            crate::propagate_textures(source, &mut marked_asset);
+            output.insert("asset".into(), marked_asset);
             output.insert("field".into(), self.admit_encoded("sdfb", field)?);
         }
         Ok(Value::Record(output))

@@ -2234,12 +2234,47 @@ impl AssetHost<'_> {
         )
         .map_err(|e| format!("UV01 attach failed: {e:?}"))?;
         let mut resealed = self.encode("10d", with_uv)?;
-        if let (Value::Record(old), Value::Record(new)) = (&compiled, &mut resealed) {
-            if let Some(textures) = old.get("textures") {
-                new.insert("textures".into(), textures.clone());
+        propagate_textures(&compiled, &mut resealed);
+        Ok(resealed)
+    }
+}
+
+pub(crate) fn extract_textures(source: &Value) -> Option<&Value> {
+    let Value::Record(rec) = source else {
+        return None;
+    };
+    if let Some(textures) = rec.get("textures") {
+        return Some(textures);
+    }
+    for nested_key in ["container_10d", "asset", "assembly"] {
+        if let Some(nested) = rec.get(nested_key) {
+            if let Some(textures) = extract_textures(nested) {
+                return Some(textures);
             }
         }
-        Ok(resealed)
+    }
+    None
+}
+
+pub(crate) fn propagate_textures(source: &Value, target: &mut Value) {
+    let Some(textures) = extract_textures(source).cloned() else {
+        return;
+    };
+    let Value::Record(ref mut dest) = target else {
+        return;
+    };
+    match (dest.get_mut("textures"), textures) {
+        (Some(Value::List(existing)), Value::List(incoming)) => {
+            for item in incoming {
+                if !existing.contains(&item) {
+                    existing.push(item);
+                }
+            }
+        }
+        (None, incoming) => {
+            dest.insert("textures".into(), incoming);
+        }
+        _ => {}
     }
 }
 type Args = BTreeMap<String, Value>;

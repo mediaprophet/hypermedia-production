@@ -260,11 +260,11 @@ impl AssetHost<'_> {
 
     fn admit_leaf_assembly(
         &mut self,
-        frame: &Value,
+        frame_val: &Value,
         leaves: &[Leaf<'_>],
         impostor: Option<(Vec<(Option<String>, Vec<u8>)>, AssemblyImpostorOptions)>,
     ) -> Result<Value, String> {
-        let frame = encoded_resource(self, frame)?;
+        let frame = encoded_resource(self, frame_val)?;
         let limit = self.limits.resource_bytes.min(RING_BYTES);
         if frame.kind != "10d" || frame.bytes.len() > limit {
             return Err("Assembly frame must be a .10d resource within the ring budget".into());
@@ -296,7 +296,8 @@ impl AssetHost<'_> {
             let scene =
                 SceneGraph10d::from_fields(TenDFields::parse(Arc::from(with_impo.as_slice()))?)?;
             let scene = self.admit_artifact(TypedArtifact::SceneGraph10d(Arc::new(scene)))?;
-            let assembly = self.admit_encoded("10d", with_impo)?;
+            let mut assembly = self.admit_encoded("10d", with_impo)?;
+            crate::propagate_textures(frame_val, &mut assembly);
             let emf_companion = self.admit_encoded("emf", emf_bytes)?;
             return Ok(Value::Record(BTreeMap::from([
                 ("scene".into(), scene),
@@ -309,7 +310,8 @@ impl AssetHost<'_> {
 
         let scene = SceneGraph10d::from_fields(TenDFields::parse(Arc::from(sealed.as_slice()))?)?;
         let scene = self.admit_artifact(TypedArtifact::SceneGraph10d(Arc::new(scene)))?;
-        let assembly = self.admit_encoded("10d", sealed)?;
+        let mut assembly = self.admit_encoded("10d", sealed)?;
+        crate::propagate_textures(frame_val, &mut assembly);
         Ok(Value::Record(BTreeMap::from([
             ("scene".into(), scene),
             ("assembly".into(), assembly),

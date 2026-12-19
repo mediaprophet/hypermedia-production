@@ -371,7 +371,20 @@ impl AssetHost<'_> {
         let blueprint_svg = self.encode("svg", blueprint_bytes)?;
         let mesh_handle = self
             .workspace
-            .insert(Artifact::Mesh(compiled.mesh), self.limits)?;
+            .insert(Artifact::Mesh(compiled.mesh.clone()), self.limits)?;
+        let mesh_index = integer(required(record(&mesh_handle)?, "handle")?, "handle")?;
+        let normal_count = compiled.normals.len();
+        self.workspace.imported[mesh_index] = Some(std::sync::Arc::new(
+            qualia_core_db::render::assets::ImportedMesh {
+                mesh: compiled.mesh,
+                normals: Some(compiled.normals),
+                tangents: None,
+                texture_coordinates_0: None,
+                materials: sorted_mats,
+                texture_dependencies: Vec::new(),
+                submeshes: compiled.ranges,
+            },
+        ));
 
         let mut out = BTreeMap::new();
         out.insert("mesh".into(), mesh_handle);
@@ -381,7 +394,7 @@ impl AssetHost<'_> {
         out.insert("part_count".into(), Value::I64(part_count as i64));
         out.insert("vertex_count".into(), Value::I64(vertex_count as i64));
         out.insert("triangle_count".into(), Value::I64(triangle_count as i64));
-        out.insert("normal_count".into(), Value::I64(compiled.normals.len() as i64));
+        out.insert("normal_count".into(), Value::I64(normal_count as i64));
         Ok(Value::Record(out))
     }
 

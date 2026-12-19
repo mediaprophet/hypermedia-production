@@ -1051,3 +1051,365 @@ use vibe::Value;
             assert!(p[0].is_finite() && p[1].is_finite() && p[2].is_finite());
         }
     }
+
+    fn test_png_rgba(rgba: [u8; 4]) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut bytes, 2, 2);
+            enc.set_color(png::ColorType::Rgba);
+            enc.set_depth(png::BitDepth::Eight);
+            let mut w = enc.write_header().unwrap();
+            let pixels = [rgba; 4].concat();
+            w.write_image_data(&pixels).unwrap();
+        }
+        bytes
+    }
+
+    #[test]
+    fn multipart_sweep_simplify_unwrap_compile_10d_pbr_preserves_distinct_materials() {
+        use qualia_core_db::container_10d::{
+            MaterialRecord, SubmeshRange, material_container_counts, read_material_section_into,
+        };
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_test_host(&limits, &cancel, &[]);
+
+        // Build 3-part assembly with distinct materials (granite boulder, cobble bar, riffle water).
+        let parts = Value::List(vec![
+            Value::Record(BTreeMap::from([
+                ("key".into(), Value::String("granite_boulder".into())),
+                ("shape".into(), Value::String("sphere".into())),
+                ("radius".into(), Value::F64(1.0)),
+                ("translation".into(), vec3(0.0, 0.0, 0.0)),
+                (
+                    "color".into(),
+                    Value::List(vec![
+                        Value::F64(0.55),
+                        Value::F64(0.50),
+                        Value::F64(0.45),
+                        Value::F64(1.0),
+                    ]),
+                ),
+                ("roughness".into(), Value::F64(0.84)),
+                ("metallic".into(), Value::F64(0.03)),
+                ("shading".into(), Value::String("smooth".into())),
+            ])),
+            Value::Record(BTreeMap::from([
+                ("key".into(), Value::String("cobble_point_bar".into())),
+                ("shape".into(), Value::String("sphere".into())),
+                ("radius".into(), Value::F64(0.8)),
+                ("translation".into(), vec3(3.0, 0.0, 0.0)),
+                (
+                    "color".into(),
+                    Value::List(vec![
+                        Value::F64(0.61),
+                        Value::F64(0.55),
+                        Value::F64(0.42),
+                        Value::F64(1.0),
+                    ]),
+                ),
+                ("roughness".into(), Value::F64(0.88)),
+                ("metallic".into(), Value::F64(0.02)),
+                ("shading".into(), Value::String("smooth".into())),
+            ])),
+            Value::Record(BTreeMap::from([
+                ("key".into(), Value::String("riffle_water".into())),
+                ("shape".into(), Value::String("sphere".into())),
+                ("radius".into(), Value::F64(0.6)),
+                ("translation".into(), vec3(6.0, 0.0, 0.0)),
+                (
+                    "color".into(),
+                    Value::List(vec![
+                        Value::F64(0.14),
+                        Value::F64(0.34),
+                        Value::F64(0.42),
+                        Value::F64(1.0),
+                    ]),
+                ),
+                ("roughness".into(), Value::F64(0.16)),
+                ("metallic".into(), Value::F64(0.01)),
+                ("shading".into(), Value::String("smooth".into())),
+            ])),
+        ]);
+        let assembly = host
+            .invoke(
+                "hypermedia.manifold.sweep_assembly_profile",
+                &Value::Record(BTreeMap::from([
+                    ("title".into(), Value::String("river_test_assembly".into())),
+                    ("parts".into(), parts),
+                ])),
+            )
+            .expect("sweep_assembly_profile");
+        let asm_mesh = required(record(&assembly).unwrap(), "mesh")
+            .unwrap()
+            .clone();
+        let orig_tris = host.mesh(&asm_mesh).unwrap().triangles.len();
+        assert!(orig_tris > 120, "expected >120 assembly triangles");
+
+        // Decimate through invoke() (must pass mesh_edit_policy without attribute_policy=discard).
+        let simplified = host
+            .invoke(
+                "hypermedia.manifold.simplify",
+                &Value::Record(BTreeMap::from([
+                    ("mesh".into(), asm_mesh),
+                    ("mode".into(), Value::String("decimate".into())),
+                    ("target_triangles".into(), Value::U64(96)),
+                    ("max_error".into(), Value::F64(0.5)),
+                ])),
+            )
+            .expect("simplify multi-part mesh");
+        let sim_mesh_data = host.mesh(&simplified).unwrap().clone();
+        assert!(sim_mesh_data.triangles.len() < orig_tris);
+        let sim_idx = integer(required(record(&simplified).unwrap(), "handle").unwrap(), "handle").unwrap();
+        let sim_imp = host.workspace.imported[sim_idx]
+            .as_ref()
+            .expect("simplified mesh retains imported submesh metadata");
+        assert_eq!(sim_imp.materials.len(), 3, "all 3 part materials preserved across simplify");
+        assert_eq!(sim_imp.submeshes.len(), 3, "all 3 submesh ranges preserved across simplify");
+
+        // Unwrap SLIM preserves per-part submeshes and produces UV01.
+        let unwrapped = host
+            .invoke(
+                "hypermedia.surface.unwrap_slim",
+                &Value::Record(BTreeMap::from([
+                    ("mesh".into(), simplified.clone()),
+                    ("iterations".into(), Value::U64(4)),
+                ])),
+            )
+            .expect("unwrap_slim");
+        let uv_c10d = required(record(&unwrapped).unwrap(), "container_10d")
+            .unwrap()
+            .clone();
+
+        // 1. Default compile_10d_pbr preserves all 3 distinct MAT4 materials and 3 submesh ranges.
+        let compiled_default = host
+            .invoke(
+                "hypermedia.manifold.compile_10d_pbr",
+                &Value::Record(BTreeMap::from([
+                    ("mesh".into(), simplified.clone()),
+                    ("source_10d".into(), uv_c10d.clone()),
+                    ("entity_iri".into(), Value::String("urn:qualia:test:river-default".into())),
+                ])),
+            )
+            .expect("compile_10d_pbr default multi-material");
+        let bytes_default = &host.workspace.encoded(&compiled_default).unwrap().bytes;
+        let (mc, rc) = material_container_counts(bytes_default).unwrap();
+        assert_eq!(mc, 3);
+        assert_eq!(rc, 3);
+
+        // 2. Explicit multi-material override binds distinct texture maps per part.
+        let boulder_tex = host.encode("png", test_png_rgba([140, 130, 118, 255])).unwrap();
+        let cobble_tex = host.encode("png", test_png_rgba([160, 145, 112, 255])).unwrap();
+        let water_tex = host.encode("png", test_png_rgba([36, 92, 116, 255])).unwrap();
+        let compiled_multi = host
+            .invoke(
+                "hypermedia.manifold.compile_10d_pbr",
+                &Value::Record(BTreeMap::from([
+                    ("mesh".into(), simplified),
+                    ("source_10d".into(), uv_c10d),
+                    ("entity_iri".into(), Value::String("urn:qualia:test:river-multi".into())),
+                    (
+                        "materials".into(),
+                        Value::List(vec![
+                            Value::Record(BTreeMap::from([
+                                ("key".into(), Value::String("granite_boulder".into())),
+                                ("colour_map".into(), boulder_tex),
+                                ("roughness".into(), Value::F64(0.86)),
+                            ])),
+                            Value::Record(BTreeMap::from([
+                                ("key".into(), Value::String("cobble_point_bar".into())),
+                                ("colour_map".into(), cobble_tex),
+                                ("roughness".into(), Value::F64(0.90)),
+                            ])),
+                            Value::Record(BTreeMap::from([
+                                ("key".into(), Value::String("riffle_water".into())),
+                                ("colour_map".into(), water_tex),
+                                ("roughness".into(), Value::F64(0.12)),
+                            ])),
+                        ]),
+                    ),
+                ])),
+            )
+            .expect("compile_10d_pbr explicit multi-material");
+        let bytes_multi = &host.workspace.encoded(&compiled_multi).unwrap().bytes;
+        let (mc2, rc2) = material_container_counts(bytes_multi).unwrap();
+        assert_eq!(mc2, 3);
+        assert_eq!(rc2, 3);
+        let mut mats = vec![MaterialRecord::legacy_default(); mc2];
+        let mut ranges = vec![
+            SubmeshRange {
+                first_index: 0,
+                index_count: 0,
+                material_id: 0,
+                semantic_id: 0,
+            };
+            rc2
+        ];
+        read_material_section_into(
+            bytes_multi,
+            (sim_mesh_data.triangles.len() * 3) as u32,
+            &mut mats,
+            &mut ranges,
+        )
+        .unwrap();
+        let distinct_digests: std::collections::BTreeSet<[u8; 32]> =
+            mats.iter().map(|m| m.base_color_texture).collect();
+        assert_eq!(distinct_digests.len(), 3, "each part bound its own distinct texture digest");
+        assert!(!distinct_digests.contains(&[0u8; 32]));
+        let textures = list(required(record(&compiled_multi).unwrap(), "textures").unwrap()).unwrap();
+        assert_eq!(textures.len(), 3, "all 3 distinct textures attached to compiled .10d handle");
+    }
+
+    #[test]
+    fn chained_skl2_skin_and_ssm1_eont_propagate_textures() {
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_test_host(&limits, &cancel, &[]);
+
+        let cube = unit_cube_mesh(&mut host);
+        let unwrapped = host
+            .invoke(
+                "hypermedia.surface.unwrap_slim",
+                &Value::Record(BTreeMap::from([("mesh".into(), cube.clone())])),
+            )
+            .expect("unwrap_slim");
+        let uv_c10d = required(record(&unwrapped).unwrap(), "container_10d")
+            .unwrap()
+            .clone();
+        let colour_png = host.encode("png", test_png_rgba([80, 140, 200, 255])).unwrap();
+        let orm_png = host.encode("png", test_png_rgba([255, 128, 32, 255])).unwrap();
+
+        let pbr_base = host
+            .invoke(
+                "hypermedia.manifold.compile_10d_pbr",
+                &Value::Record(BTreeMap::from([
+                    ("mesh".into(), cube),
+                    ("source_10d".into(), uv_c10d),
+                    ("colour_map".into(), colour_png),
+                    ("orm_map".into(), orm_png),
+                    ("entity_iri".into(), Value::String("https://qualiadb.org/test/chained-tex".into())),
+                ])),
+            )
+            .expect("compile_10d_pbr");
+        let pbr_textures = list(required(record(&pbr_base).unwrap(), "textures").unwrap()).unwrap();
+        assert_eq!(pbr_textures.len(), 2);
+
+        let skl2 = host
+            .invoke(
+                "hypermedia.kinetics.compile_skl2_rig",
+                &Value::Record(BTreeMap::from([
+                    ("source".into(), pbr_base),
+                    (
+                        "joints".into(),
+                        Value::List(vec![Value::Record(BTreeMap::from([
+                            ("iri".into(), Value::String("https://qualiadb.org/test/chained-tex#root".into())),
+                            ("swing_twist_rad".into(), Value::List(vec![Value::F64(0.2), Value::F64(0.2), Value::F64(-0.1), Value::F64(0.1)])),
+                            ("solver_regime".into(), Value::U64(0)),
+                            ("bone_length_m".into(), Value::F64(1.0)),
+                            ("segment_mass_kg".into(), Value::F64(10.0)),
+                            ("epistemic_tier".into(), Value::U64(1)),
+                            ("confidence_q8".into(), Value::U64(250)),
+                        ]))]),
+                    ),
+                ])),
+            )
+            .expect("compile_skl2_rig");
+        let skl2_c10d = required(record(&skl2).unwrap(), "container_10d").unwrap().clone();
+        let skl2_rig = required(record(&skl2).unwrap(), "rig").unwrap().clone();
+        let skl2_textures = list(required(record(&skl2_c10d).unwrap(), "textures").unwrap()).unwrap();
+        assert_eq!(skl2_textures.len(), 2, "compile_skl2_rig must propagate textures");
+
+        let binds = Value::List(vec![Value::Record(BTreeMap::from([
+            ("iri".into(), Value::String("https://qualiadb.org/test/chained-tex#root".into())),
+            ("world_position_m".into(), vec3(0.0, 0.0, 0.0)),
+            ("world_rotor_wxyz".into(), Value::List(vec![Value::F64(1.0), Value::F64(0.0), Value::F64(0.0), Value::F64(0.0)])),
+        ]))]);
+        let skinned = host
+            .invoke(
+                "hypermedia.kinetics.bind_skin_and_morphs",
+                &Value::Record(BTreeMap::from([
+                    ("source".into(), skl2_c10d.clone()),
+                    ("rig".into(), skl2_rig),
+                    ("binds".into(), binds),
+                    ("method".into(), Value::String("envelope".into())),
+                    ("falloff_m".into(), Value::F64(5.0)),
+                    ("actor_group_iri".into(), Value::String("https://qualiadb.org/test/chained-tex#root".into())),
+                    ("context_iri".into(), Value::String("https://qualiadb.org/test/chained-tex".into())),
+                ])),
+            )
+            .expect("bind_skin_and_morphs");
+        let skinned_c10d = required(record(&skinned).unwrap(), "container_10d").unwrap().clone();
+        let skinned_mesh = required(record(&skinned).unwrap(), "mesh").unwrap().clone();
+        let skinned_textures =
+            list(required(record(&skinned_c10d).unwrap(), "textures").unwrap()).unwrap();
+        assert_eq!(skinned_textures.len(), 2, "bind_skin_and_morphs must propagate textures");
+
+        let pheno_alt = host
+            .invoke(
+                "hypermedia.kinetics.step_cartoon_kinetics",
+                &Value::Record(BTreeMap::from([
+                    ("source".into(), skinned_mesh.clone()),
+                    ("steps".into(), Value::U64(2)),
+                    ("step_s".into(), Value::F64(0.02)),
+                    ("mass_kg".into(), Value::F64(12.0)),
+                    ("rest_height_m".into(), Value::F64(2.0)),
+                    ("pivot_m".into(), vec3(0.0, 0.0, 0.0)),
+                    ("initial_spring_displacement_m".into(), Value::F64(0.1)),
+                    ("initial_spring_velocity_m_s".into(), Value::F64(0.0)),
+                ])),
+            )
+            .expect("step_cartoon_kinetics");
+        let pheno_alt_mesh = required(record(&pheno_alt).unwrap(), "mesh").unwrap().clone();
+
+        let eont = host
+            .invoke(
+                "qualia.manifold.compile_ssm1_and_eont_affordances",
+                &Value::Record(BTreeMap::from([
+                    ("source".into(), skl2_c10d),
+                    ("taxon_iri".into(), Value::String("https://qualiadb.org/test/chained-tex".into())),
+                    (
+                        "envelope".into(),
+                        Value::Record(BTreeMap::from([
+                            ("length_m".into(), Value::List(vec![Value::F64(0.5), Value::F64(10.0)])),
+                            ("width_m".into(), Value::List(vec![Value::F64(0.5), Value::F64(10.0)])),
+                            ("height_m".into(), Value::List(vec![Value::F64(0.5), Value::F64(10.0)])),
+                            ("mass_kg".into(), Value::List(vec![Value::F64(1.0), Value::F64(100.0)])),
+                        ])),
+                    ),
+                    ("frame_mass_kg".into(), Value::F64(10.0)),
+                    (
+                        "phenotypes".into(),
+                        Value::List(vec![
+                            Value::Record(BTreeMap::from([
+                                ("mesh".into(), skinned_mesh),
+                                ("mass_kg".into(), Value::F64(10.0)),
+                            ])),
+                            Value::Record(BTreeMap::from([
+                                ("mesh".into(), pheno_alt_mesh),
+                                ("mass_kg".into(), Value::F64(12.0)),
+                            ])),
+                        ]),
+                    ),
+                    ("mode_count".into(), Value::U64(1)),
+                    (
+                        "affordances".into(),
+                        Value::List(vec![Value::Record(BTreeMap::from([
+                            ("action_iri".into(), Value::String("https://qualiadb.org/test/chained-tex#act".into())),
+                            ("anchor_joint_iri".into(), Value::String("https://qualiadb.org/test/chained-tex#root".into())),
+                            ("capability_iri".into(), Value::String("https://qualiadb.org/test/cap".into())),
+                            ("topic_iri".into(), Value::String("https://qualiadb.org/test/topic".into())),
+                            ("category".into(), Value::String("physical".into())),
+                        ]))]),
+                    ),
+                ])),
+            )
+            .expect("compile_ssm1_and_eont_affordances");
+        let eont_c10d = required(record(&eont).unwrap(), "container_10d").unwrap().clone();
+        let eont_textures = list(required(record(&eont_c10d).unwrap(), "textures").unwrap()).unwrap();
+        assert_eq!(
+            eont_textures.len(),
+            2,
+            "compile_ssm1_and_eont_affordances must propagate textures"
+        );
+    }
+

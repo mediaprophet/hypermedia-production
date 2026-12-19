@@ -75,7 +75,8 @@ impl AssetHost<'_> {
             None
         };
 
-        let source = self.workspace.encoded(required(args, "source")?)?;
+        let source_val = required(args, "source")?;
+        let source = self.workspace.encoded(source_val)?;
         let limit = self.limits.resource_bytes.min(ten::GRAPHICS_ASSET_RING_BYTES);
         if source.kind != "10d" || source.bytes.len() > limit {
             return Err("SKL2 source must be an encoded .10d within its ring budget".into());
@@ -97,7 +98,8 @@ impl AssetHost<'_> {
         self.charge(source.bytes.len().saturating_add(enriched.len()).saturating_add(size),
             size.saturating_add(enriched.len()).saturating_add(rig_scratch.len()))?;
         let rig = self.admit_artifact(TypedArtifact::SkeletalRig(Arc::new(rig)))?;
-        let container = self.admit_encoded("10d", out)?;
+        let mut container = self.admit_encoded("10d", out)?;
+        crate::propagate_textures(source_val, &mut container);
         let mut result = BTreeMap::from([
             ("rig".into(), rig),
             ("container_10d".into(), container),

@@ -11,7 +11,7 @@ use qualia_core_db::{
     render::compile_10d::{Compile10dExtras, compile_mesh_to_10d_with_extras_and_frames, decode_10d_mesh},
 };
 use vibe::Value;
-use crate::{Args, Artifact, AssetHost, boolean, fields, integer, list, number, record, required, vector};
+use crate::{Args, Artifact, AssetHost, boolean, fields, integer, list, num, number, record, required, text, vector};
 
 impl AssetHost<'_> {
     pub(super) fn manifold_compile_10d_pbr(&mut self, a: &Args) -> Result<Value, String> {
@@ -27,6 +27,7 @@ impl AssetHost<'_> {
                 "colour_map",
                 "normal_map",
                 "orm_map",
+                "materials",
                 "topology",
                 "spatial_index",
                 "camera_position",
@@ -47,61 +48,118 @@ impl AssetHost<'_> {
         };
         let mesh_index = integer(required(record(required(a, "mesh")?)?, "handle")?, "handle")?;
         let imported = self.workspace.imported.get(mesh_index).and_then(|v| v.clone());
-        let binding_requested = ["bsdf_graph", "colour_map", "normal_map", "orm_map"].iter().any(|key| a.contains_key(*key));
-        if binding_requested && imported.as_ref().is_some_and(|v| !v.materials.is_empty()) {
-            return Err("Explicit material binding cannot replace imported material assignments".into());
+        let single_binding_requested = ["bsdf_graph", "colour_map", "normal_map", "orm_map"]
+            .iter()
+            .any(|key| a.contains_key(*key));
+        let multi_materials_requested = a.contains_key("materials");
+        if single_binding_requested && multi_materials_requested {
+            return Err(
+                "Specify either 'materials' or single-material binding fields (bsdf_graph/colour_map/normal_map/orm_map), not both"
+                    .into(),
+            );
         }
-        let mut authored_material = if binding_requested {
-            Some(qualia_core_db::container_10d::MaterialRecord::legacy_default())
-        } else { None };
-        if let Some(graph) = a.get("bsdf_graph") {
-            let resource = self.workspace.encoded(graph)?;
-            if resource.kind != "json" { return Err("bsdf_graph must be the encoded JSON graph handle".into()); }
-            let graph: serde_json::Value = serde_json::from_slice(&resource.bytes).map_err(|e| format!("Invalid BSDF graph: {e}"))?;
-            if graph["schema"] != "cycles.bsdf.closure/v2" || graph["closure"] != "principled_v2" {
-                return Err("Only principled_v2 graphs can bind to MAT1".into());
-            }
-            if graph["coat_weight"].as_f64() != Some(0.0) || graph["thin_film_nm"].as_f64() != Some(0.0) || graph["ior"].as_f64() != Some(1.5) {
-                return Err("MAT1 binding requires coat_weight=0, thin_film_nm=0 and ior=1.5".into());
-            }
-            let color = graph["base_color"].as_array().filter(|v| v.len() == 3).ok_or("Invalid BSDF base_color")?;
-            let mat = authored_material.as_mut().unwrap();
-            for (i, c) in color.iter().enumerate() {
-                let value = c.as_f64().filter(|v| (0.0..=1.0).contains(v)).ok_or("Invalid BSDF base_color")?;
-                mat.base_color[i] = value as f32;
-            }
-            mat.roughness = graph["roughness"].as_f64().filter(|v| (0.0..=1.0).contains(v)).ok_or("Invalid BSDF roughness")? as f32;
-            mat.metallic = graph["metallic"].as_f64().filter(|v| (0.0..=1.0).contains(v)).ok_or("Invalid BSDF metallic")? as f32;
+        let binding_requested = single_binding_requested || multi_materials_requested;
+        if binding_requested
+            && imported
+                .as_ref()
+                .is_some_and(|v| !v.materials.is_empty() && !v.texture_dependencies.is_empty())
+        {
+            return Err(
+                "Explicit material binding cannot replace imported material assignments".into(),
+            );
         }
-        let mut authored_textures = Vec::new();
-        for key in ["colour_map", "normal_map", "orm_map"] {
-            if let Some(handle) = a.get(key) {
-                use sha2::{Digest, Sha256};
-                let resource = self.workspace.encoded(handle)?;
-                if resource.kind != "png" || !resource.bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-                    return Err(format!("{key} requires an encoded PNG handle"));
+
+        let total_indices = u32::try_from(mesh.triangles.len().saturating_mul(3))
+            .map_err(|_| "Mesh index count exceeds u32")?;
+        let mut authored_textures: Vec<Value> = Vec::new();
+        let mut seen_texture_digests: std::collections::BTreeSet<[u8; 32]> =
+            std::collections::BTreeSet::new();
+        let mut any_normal_map = a.contains_key("normal_map");
+
+        let authored_multi: Option<(
+            Vec<qualia_core_db::container_10d::MaterialRecord>,
+            Vec<qualia_core_db::container_10d::SubmeshRange>,
+        )> = if let Some(materials_val) = a.get("materials") {
+            let (mats, ranges, textures, has_normal) =
+                self.parse_explicit_materials(materials_val, imported.as_deref(), total_indices)?;
+            any_normal_map |= has_normal;
+            for (digest, dep) in textures {
+                if seen_texture_digests.insert(digest) {
+                    authored_textures.push(dep);
                 }
-                let decoder = png::Decoder::new_with_limits(std::io::Cursor::new(&resource.bytes), png::Limits { bytes: self.limits.total_resource_bytes });
-                let mut reader = decoder.read_info().map_err(|e| format!("Invalid {key} PNG: {e}"))?;
-                if reader.info().animation_control.is_some() { return Err(format!("{key} cannot be animated")); }
-                let size = reader.output_buffer_size().ok_or("Texture PNG size overflow")?;
-                if size > self.limits.resource_bytes { return Err(format!("{key} decoded PNG exceeds resource budget")); }
-                let mut pixels = vec![0; size];
-                reader.next_frame(&mut pixels).map_err(|e| format!("Invalid {key} PNG: {e}"))?;
-                let digest: [u8; 32] = Sha256::digest(&resource.bytes).into();
-                let mat = authored_material.as_mut().unwrap();
-                match key {
-                    "colour_map" => mat.base_color_texture = digest,
-                    "normal_map" => mat.normal_texture = digest,
-                    _ => { mat.metallic_roughness_texture = digest; mat.occlusion_texture = digest; }
-                }
-                authored_textures.push(Value::Record(BTreeMap::from([
-                    ("digest".into(), Value::String(digest.iter().map(|b| format!("{b:02x}")).collect())),
-                    ("mime_type".into(), Value::String("image/png".into())),
-                    ("resource".into(), handle.clone()),
-                ])));
             }
-        }
+            Some((mats, ranges))
+        } else if single_binding_requested {
+            let mut single_mat = qualia_core_db::container_10d::MaterialRecord::legacy_default();
+            if let Some(graph) = a.get("bsdf_graph") {
+                self.apply_bsdf_graph(graph, &mut single_mat)?;
+            }
+            let mut colour_digest = [0u8; 32];
+            let mut normal_digest = [0u8; 32];
+            let mut orm_digest = [0u8; 32];
+            for key in ["colour_map", "normal_map", "orm_map"] {
+                if let Some(handle) = a.get(key) {
+                    let (digest, dep) = self.bind_png_texture_handle(handle, key)?;
+                    match key {
+                        "colour_map" => {
+                            single_mat.base_color_texture = digest;
+                            colour_digest = digest;
+                        }
+                        "normal_map" => {
+                            single_mat.normal_texture = digest;
+                            normal_digest = digest;
+                        }
+                        _ => {
+                            single_mat.metallic_roughness_texture = digest;
+                            single_mat.occlusion_texture = digest;
+                            orm_digest = digest;
+                        }
+                    }
+                    if seen_texture_digests.insert(digest) {
+                        authored_textures.push(dep);
+                    }
+                }
+            }
+            if let Some(data) = imported
+                .as_ref()
+                .filter(|v| !v.materials.is_empty() && !v.submeshes.is_empty())
+            {
+                // Preserve per-part assembly materials and ranges while binding shared maps.
+                let mut mats = data.materials.clone();
+                if mats.len() == 1 && a.contains_key("bsdf_graph") {
+                    mats[0].base_color = single_mat.base_color;
+                    mats[0].roughness = single_mat.roughness;
+                    mats[0].metallic = single_mat.metallic;
+                }
+                for mat in &mut mats {
+                    if colour_digest != [0u8; 32] && mat.base_color_texture == [0u8; 32] {
+                        mat.base_color_texture = colour_digest;
+                    }
+                    if normal_digest != [0u8; 32] && mat.normal_texture == [0u8; 32] {
+                        mat.normal_texture = normal_digest;
+                    }
+                    if orm_digest != [0u8; 32] {
+                        if mat.metallic_roughness_texture == [0u8; 32] {
+                            mat.metallic_roughness_texture = orm_digest;
+                        }
+                        if mat.occlusion_texture == [0u8; 32] {
+                            mat.occlusion_texture = orm_digest;
+                        }
+                    }
+                }
+                Some((mats, data.submeshes.clone()))
+            } else {
+                let range = qualia_core_db::container_10d::SubmeshRange {
+                    first_index: 0,
+                    index_count: total_indices,
+                    material_id: single_mat.id,
+                    semantic_id: 0,
+                };
+                Some((vec![single_mat], vec![range]))
+            }
+        } else {
+            None
+        };
 
         let albedo = if let Some(av) = a.get("albedo") {
             let Artifact::Rgba(rgba) = self.workspace.get(av)? else {
@@ -217,7 +275,7 @@ impl AssetHost<'_> {
         if !authored_textures.is_empty() && atlas_uvs.is_none() {
             return Err("Texture binding requires vertex-aligned UV01 via source_10d".into());
         }
-        if a.contains_key("normal_map") && tangents.is_none() {
+        if any_normal_map && tangents.is_none() {
             return Err("Normal map binding requires vertex-aligned tangents".into());
         }
 
@@ -384,25 +442,61 @@ impl AssetHost<'_> {
         };
         let entity_iri = crate::asset_entity_iri(a.get("entity_iri"), &sealed)?;
         let entity_hash = qualia_core_db::q_hash(&entity_iri);
-        let sealed = if let Some(mat) = authored_material {
-            let range = qualia_core_db::container_10d::SubmeshRange {
-                first_index: 0,
-                index_count: (mesh.triangles.len() * 3) as u32,
-                material_id: mat.id,
-                semantic_id: entity_hash,
-            };
-            qualia_core_db::container_10d::attach_material_section(&sealed, &[mat], &[range], (mesh.triangles.len() * 3) as u32)
-                .map_err(|e| format!("Material attachment failed: {e:?}"))?
+        let mut inherited_source_materials = false;
+        let sealed = if let Some((mut mats, mut ranges)) = authored_multi {
+            mats.sort_by_key(|m| m.id);
+            mats.dedup_by_key(|m| m.id);
+            for range in &mut ranges {
+                if range.semantic_id == 0 {
+                    range.semantic_id = entity_hash;
+                }
+            }
+            qualia_core_db::container_10d::attach_material_section(
+                &sealed,
+                &mats,
+                &ranges,
+                total_indices,
+            )
+            .map_err(|e| format!("Material attachment failed: {e:?}"))?
         } else if let Some(data) = imported.as_ref().filter(|v| !v.materials.is_empty()) {
+            let mut mats = data.materials.clone();
+            mats.sort_by_key(|m| m.id);
+            mats.dedup_by_key(|m| m.id);
             let mut ranges = data.submeshes.clone();
             for range in &mut ranges {
                 if range.semantic_id == 0 {
                     range.semantic_id = entity_hash;
                 }
             }
-            qualia_core_db::container_10d::attach_material_section(&sealed, &data.materials, &ranges, (mesh.triangles.len() * 3) as u32)
-                .map_err(|e| format!("Imported material attachment failed: {e:?}"))?
-        } else { sealed };
+            qualia_core_db::container_10d::attach_material_section(
+                &sealed,
+                &mats,
+                &ranges,
+                total_indices,
+            )
+            .map_err(|e| format!("Imported material attachment failed: {e:?}"))?
+        } else if let Some((mut mats, mut ranges)) = source_10d_bytes
+            .as_deref()
+            .and_then(|b| read_source_10d_materials(b, total_indices))
+        {
+            inherited_source_materials = true;
+            mats.sort_by_key(|m| m.id);
+            mats.dedup_by_key(|m| m.id);
+            for range in &mut ranges {
+                if range.semantic_id == 0 {
+                    range.semantic_id = entity_hash;
+                }
+            }
+            qualia_core_db::container_10d::attach_material_section(
+                &sealed,
+                &mats,
+                &ranges,
+                total_indices,
+            )
+            .map_err(|e| format!("Source material attachment failed: {e:?}"))?
+        } else {
+            sealed
+        };
         let centroid = mesh.centroid();
         let sealed = qualia_core_db::render::compile_10d::upgrade_legacy_10d_to_holographic_v2(
             &sealed,
@@ -431,7 +525,451 @@ impl AssetHost<'_> {
         if !textures.is_empty() {
             if let Value::Record(ref mut handle) = result { handle.insert("textures".into(), Value::List(textures)); }
         }
+        if inherited_source_materials {
+            if let Some(src_val) = a.get("source_10d") {
+                crate::propagate_textures(src_val, &mut result);
+            }
+        }
         Ok(result)
+    }
+
+    fn apply_bsdf_graph(
+        &self,
+        graph_val: &Value,
+        mat: &mut qualia_core_db::container_10d::MaterialRecord,
+    ) -> Result<(), String> {
+        let resource = self.workspace.encoded(graph_val)?;
+        if resource.kind != "json" {
+            return Err("bsdf_graph must be the encoded JSON graph handle".into());
+        }
+        let graph: serde_json::Value = serde_json::from_slice(&resource.bytes)
+            .map_err(|e| format!("Invalid BSDF graph: {e}"))?;
+        if graph["schema"] != "cycles.bsdf.closure/v2" || graph["closure"] != "principled_v2" {
+            return Err("Only principled_v2 graphs can bind to MAT1".into());
+        }
+        if graph["coat_weight"].as_f64() != Some(0.0)
+            || graph["thin_film_nm"].as_f64() != Some(0.0)
+            || graph["ior"].as_f64() != Some(1.5)
+        {
+            return Err("MAT1 binding requires coat_weight=0, thin_film_nm=0 and ior=1.5".into());
+        }
+        let color = graph["base_color"]
+            .as_array()
+            .filter(|v| v.len() == 3)
+            .ok_or("Invalid BSDF base_color")?;
+        for (i, c) in color.iter().enumerate() {
+            let value = c
+                .as_f64()
+                .filter(|v| (0.0..=1.0).contains(v))
+                .ok_or("Invalid BSDF base_color")?;
+            mat.base_color[i] = value as f32;
+        }
+        mat.roughness = graph["roughness"]
+            .as_f64()
+            .filter(|v| (0.0..=1.0).contains(v))
+            .ok_or("Invalid BSDF roughness")? as f32;
+        mat.metallic = graph["metallic"]
+            .as_f64()
+            .filter(|v| (0.0..=1.0).contains(v))
+            .ok_or("Invalid BSDF metallic")? as f32;
+        Ok(())
+    }
+
+    fn bind_png_texture_handle(
+        &self,
+        handle: &Value,
+        key: &str,
+    ) -> Result<([u8; 32], Value), String> {
+        use sha2::{Digest, Sha256};
+        let resource = self.workspace.encoded(handle)?;
+        if resource.kind != "png" || !resource.bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return Err(format!("{key} requires an encoded PNG handle"));
+        }
+        let decoder = png::Decoder::new_with_limits(
+            std::io::Cursor::new(&resource.bytes),
+            png::Limits {
+                bytes: self.limits.total_resource_bytes,
+            },
+        );
+        let mut reader = decoder
+            .read_info()
+            .map_err(|e| format!("Invalid {key} PNG: {e}"))?;
+        if reader.info().animation_control.is_some() {
+            return Err(format!("{key} cannot be animated"));
+        }
+        let size = reader
+            .output_buffer_size()
+            .ok_or("Texture PNG size overflow")?;
+        if size > self.limits.resource_bytes {
+            return Err(format!("{key} decoded PNG exceeds resource budget"));
+        }
+        let mut pixels = vec![0; size];
+        reader
+            .next_frame(&mut pixels)
+            .map_err(|e| format!("Invalid {key} PNG: {e}"))?;
+        let digest: [u8; 32] = Sha256::digest(&resource.bytes).into();
+        let dep = Value::Record(BTreeMap::from([
+            (
+                "digest".into(),
+                Value::String(digest.iter().map(|b| format!("{b:02x}")).collect()),
+            ),
+            ("mime_type".into(), Value::String("image/png".into())),
+            ("resource".into(), handle.clone()),
+        ]));
+        Ok((digest, dep))
+    }
+
+    fn apply_material_entry_fields(
+        &self,
+        entry: &Args,
+        mat: &mut qualia_core_db::container_10d::MaterialRecord,
+        textures: &mut Vec<([u8; 32], Value)>,
+        any_normal_map: &mut bool,
+    ) -> Result<(), String> {
+        if let Some(graph) = entry.get("bsdf_graph") {
+            self.apply_bsdf_graph(graph, mat)?;
+        }
+        if let Some(color_val) = entry.get("base_color").or_else(|| entry.get("color")) {
+            let items = list(color_val)?;
+            if items.len() != 3 && items.len() != 4 {
+                return Err("Material base_color/color must have 3 or 4 components".into());
+            }
+            for (i, item) in items.iter().enumerate() {
+                let c = num(item)?;
+                if !(0.0..=1.0).contains(&c) {
+                    return Err("Material base_color component must be in [0,1]".into());
+                }
+                mat.base_color[i] = c as f32;
+            }
+            if items.len() == 3 {
+                mat.base_color[3] = 1.0;
+            }
+        }
+        if let Some(r_val) = entry.get("roughness") {
+            let r = num(r_val)?;
+            if !(0.0..=1.0).contains(&r) {
+                return Err("Material roughness must be in [0,1]".into());
+            }
+            mat.roughness = r as f32;
+        }
+        if let Some(m_val) = entry.get("metallic") {
+            let m = num(m_val)?;
+            if !(0.0..=1.0).contains(&m) {
+                return Err("Material metallic must be in [0,1]".into());
+            }
+            mat.metallic = m as f32;
+        }
+        if let Some(e_val) = entry.get("emissive") {
+            let e = vector::<3>(e_val)?;
+            if e.iter().any(|v| !v.is_finite() || *v < 0.0 || *v > 100.0) {
+                return Err("Material emissive components must be finite in [0,100]".into());
+            }
+            mat.emissive = [e[0] as f32, e[1] as f32, e[2] as f32];
+        }
+        for (field_name, slot) in [
+            ("colour_map", "colour_map"),
+            ("base_color_map", "base_color_map"),
+            ("normal_map", "normal_map"),
+            ("orm_map", "orm_map"),
+            ("emissive_map", "emissive_map"),
+        ] {
+            if let Some(handle) = entry.get(field_name) {
+                let (digest, dep) = self.bind_png_texture_handle(handle, field_name)?;
+                match slot {
+                    "colour_map" | "base_color_map" => mat.base_color_texture = digest,
+                    "normal_map" => {
+                        mat.normal_texture = digest;
+                        *any_normal_map = true;
+                    }
+                    "orm_map" => {
+                        mat.metallic_roughness_texture = digest;
+                        mat.occlusion_texture = digest;
+                    }
+                    "emissive_map" => mat.emissive_texture = digest,
+                    _ => {}
+                }
+                textures.push((digest, dep));
+            }
+        }
+        Ok(())
+    }
+
+    fn parse_explicit_materials(
+        &self,
+        materials_val: &Value,
+        imported: Option<&qualia_core_db::render::assets::ImportedMesh>,
+        total_indices: u32,
+    ) -> Result<
+        (
+            Vec<qualia_core_db::container_10d::MaterialRecord>,
+            Vec<qualia_core_db::container_10d::SubmeshRange>,
+            Vec<([u8; 32], Value)>,
+            bool,
+        ),
+        String,
+    > {
+        use qualia_core_db::container_10d::{
+            MaterialRecord, OpacityMode, ShadingModel, SubmeshRange,
+        };
+        use qualia_core_db::q_hash;
+
+        let items = list(materials_val)?;
+        if items.is_empty() || items.len() > 512 {
+            return Err("materials must contain 1..=512 entries".into());
+        }
+        const ALLOWED: &[&str] = &[
+            "id",
+            "key",
+            "part_key",
+            "part_index",
+            "semantic_id",
+            "first_triangle",
+            "triangle_count",
+            "first_index",
+            "index_count",
+            "bsdf_graph",
+            "base_color",
+            "color",
+            "roughness",
+            "metallic",
+            "emissive",
+            "colour_map",
+            "base_color_map",
+            "normal_map",
+            "orm_map",
+            "emissive_map",
+        ];
+
+        let mut entries = Vec::with_capacity(items.len());
+        let mut any_explicit_range = false;
+        let mut all_explicit_range = true;
+        for item in items {
+            let rec = record(item)?;
+            fields(rec, ALLOWED)?;
+            let has_range = rec.contains_key("first_triangle")
+                || rec.contains_key("triangle_count")
+                || rec.contains_key("first_index")
+                || rec.contains_key("index_count");
+            any_explicit_range |= has_range;
+            all_explicit_range &= has_range;
+            entries.push(rec);
+        }
+        if any_explicit_range && !all_explicit_range {
+            return Err(
+                "Either all materials entries must specify explicit triangle/index ranges or none"
+                    .into(),
+            );
+        }
+
+        let mut textures = Vec::new();
+        let mut any_normal_map = false;
+
+        if all_explicit_range {
+            let mut materials_by_id: BTreeMap<u64, MaterialRecord> = BTreeMap::new();
+            let mut ranges = Vec::with_capacity(entries.len());
+            for (idx, entry) in entries.iter().enumerate() {
+                let (first_index, index_count) = if entry.contains_key("first_triangle")
+                    || entry.contains_key("triangle_count")
+                {
+                    let ft = integer(required(entry, "first_triangle")?, "first_triangle")?;
+                    let tc = integer(required(entry, "triangle_count")?, "triangle_count")?;
+                    let fi = u32::try_from(ft.saturating_mul(3))
+                        .map_err(|_| "first_triangle index overflow")?;
+                    let ic = u32::try_from(tc.saturating_mul(3))
+                        .map_err(|_| "triangle_count index overflow")?;
+                    (fi, ic)
+                } else {
+                    let fi = u32::try_from(integer(required(entry, "first_index")?, "first_index")?)
+                        .map_err(|_| "first_index overflow")?;
+                    let ic = u32::try_from(integer(required(entry, "index_count")?, "index_count")?)
+                        .map_err(|_| "index_count overflow")?;
+                    (fi, ic)
+                };
+                if index_count == 0
+                    || first_index % 3 != 0
+                    || index_count % 3 != 0
+                    || first_index.checked_add(index_count).is_none_or(|end| end > total_indices)
+                {
+                    return Err(format!("Material entry {idx} has out-of-bounds triangle/index range"));
+                }
+                let mat_id = match entry.get("id") {
+                    Some(Value::String(s)) => q_hash(s).max(1),
+                    Some(v) => (integer(v, "id")? as u64).max(1),
+                    None => match entry.get("key").or_else(|| entry.get("part_key")) {
+                        Some(v) => q_hash(&format!("mat_part_{}", text(v)?)).max(1),
+                        None => q_hash(&format!("mat_explicit_{idx}")).max(1),
+                    },
+                };
+                let semantic_id = match entry.get("semantic_id") {
+                    Some(Value::String(s)) => q_hash(s).max(1),
+                    Some(v) => (integer(v, "semantic_id")? as u64).max(1),
+                    None => 0,
+                };
+                let mut mat = MaterialRecord::legacy_default();
+                mat.id = mat_id;
+                mat.shading_model = ShadingModel::MetallicRoughness;
+                mat.opacity_mode = OpacityMode::Opaque;
+                self.apply_material_entry_fields(entry, &mut mat, &mut textures, &mut any_normal_map)?;
+                materials_by_id.insert(mat.id, mat);
+                ranges.push(SubmeshRange {
+                    first_index,
+                    index_count,
+                    material_id: mat_id,
+                    semantic_id,
+                });
+            }
+            return Ok((
+                materials_by_id.into_values().collect(),
+                ranges,
+                textures,
+                any_normal_map,
+            ));
+        }
+
+        // Per-part override mode against existing imported/assembly submeshes.
+        let Some(data) = imported.filter(|v| !v.materials.is_empty() && !v.submeshes.is_empty()) else {
+            return Err(
+                "materials without explicit triangle/index ranges require a multi-part mesh with existing submeshes"
+                    .into(),
+            );
+        };
+        let mut materials_by_id: BTreeMap<u64, MaterialRecord> = data
+            .materials
+            .iter()
+            .cloned()
+            .map(|m| (m.id, m))
+            .collect();
+        let mut ranges = data.submeshes.clone();
+
+        for (entry_idx, entry) in entries.iter().enumerate() {
+            let target_indices: Vec<usize> = if let Some(pi_val) = entry.get("part_index") {
+                let pi = integer(pi_val, "part_index")?;
+                if pi >= ranges.len() {
+                    return Err(format!("Material part_index {pi} out of range (len={})", ranges.len()));
+                }
+                vec![pi]
+            } else if let Some(key_val) = entry.get("key").or_else(|| entry.get("part_key")) {
+                let k = text(key_val)?;
+                let mat_hash = q_hash(&format!("mat_part_{k}"));
+                let sem_hash = q_hash(k);
+                let matched: Vec<usize> = ranges
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.material_id == mat_hash || r.semantic_id == sem_hash)
+                    .map(|(i, _)| i)
+                    .collect();
+                if matched.is_empty() {
+                    return Err(format!("No submesh matched material key '{k}'"));
+                }
+                matched
+            } else if let Some(id_val) = entry.get("id") {
+                let target_id = match id_val {
+                    Value::String(s) => q_hash(s).max(1),
+                    v => (integer(v, "id")? as u64).max(1),
+                };
+                let matched: Vec<usize> = ranges
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.material_id == target_id)
+                    .map(|(i, _)| i)
+                    .collect();
+                if matched.is_empty() {
+                    return Err(format!("No submesh matched material id {target_id}"));
+                }
+                matched
+            } else if let Some(sem_val) = entry.get("semantic_id") {
+                let target_sem = match sem_val {
+                    Value::String(s) => q_hash(s).max(1),
+                    v => (integer(v, "semantic_id")? as u64).max(1),
+                };
+                let matched: Vec<usize> = ranges
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.semantic_id == target_sem)
+                    .map(|(i, _)| i)
+                    .collect();
+                if matched.is_empty() {
+                    return Err(format!("No submesh matched semantic_id {target_sem}"));
+                }
+                matched
+            } else if entries.len() == ranges.len() {
+                vec![entry_idx]
+            } else {
+                return Err(
+                    "Material override entry requires part_index, key, id, semantic_id, or 1:1 count matching submeshes"
+                        .into(),
+                );
+            };
+
+            for range_idx in target_indices {
+                let orig_mat_id = ranges[range_idx].material_id;
+                let mut mat = materials_by_id
+                    .get(&orig_mat_id)
+                    .cloned()
+                    .unwrap_or_else(|| {
+                        let mut m = MaterialRecord::legacy_default();
+                        m.id = orig_mat_id;
+                        m
+                    });
+                self.apply_material_entry_fields(entry, &mut mat, &mut textures, &mut any_normal_map)?;
+                // If multiple ranges shared orig_mat_id and only one is targeted by part_index,
+                // mint a unique material id for the overridden range so siblings remain untouched.
+                let shared_by_others = ranges
+                    .iter()
+                    .enumerate()
+                    .any(|(i, r)| i != range_idx && r.material_id == orig_mat_id);
+                if shared_by_others && entry.contains_key("part_index") {
+                    let unique_id = q_hash(&format!("mat_override_{orig_mat_id}_{range_idx}")).max(1);
+                    mat.id = unique_id;
+                    ranges[range_idx].material_id = unique_id;
+                }
+                materials_by_id.insert(mat.id, mat);
+            }
+        }
+
+        let used_ids: std::collections::BTreeSet<u64> =
+            ranges.iter().map(|r| r.material_id).collect();
+        let mats: Vec<MaterialRecord> = materials_by_id
+            .into_values()
+            .filter(|m| used_ids.contains(&m.id))
+            .collect();
+        Ok((mats, ranges, textures, any_normal_map))
+    }
+}
+
+fn read_source_10d_materials(
+    bytes: &[u8],
+    mesh_index_count: u32,
+) -> Option<(
+    Vec<qualia_core_db::container_10d::MaterialRecord>,
+    Vec<qualia_core_db::container_10d::SubmeshRange>,
+)> {
+    let (mat_count, range_count) =
+        qualia_core_db::container_10d::material_container_counts(bytes).ok()?;
+    if mat_count == 0 || range_count == 0 {
+        return None;
+    }
+    let mut mats = vec![qualia_core_db::container_10d::MaterialRecord::legacy_default(); mat_count];
+    let mut ranges = vec![
+        qualia_core_db::container_10d::SubmeshRange {
+            first_index: 0,
+            index_count: 0,
+            material_id: 0,
+            semantic_id: 0,
+        };
+        range_count
+    ];
+    let (got_m, got_r) = qualia_core_db::container_10d::read_material_section_into(
+        bytes,
+        mesh_index_count,
+        &mut mats,
+        &mut ranges,
+    )
+    .ok()?;
+    if got_m == mat_count && got_r == range_count {
+        Some((mats, ranges))
+    } else {
+        None
     }
 }
 

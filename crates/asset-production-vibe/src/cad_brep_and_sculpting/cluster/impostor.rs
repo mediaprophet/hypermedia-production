@@ -2255,7 +2255,8 @@ impl AssetHost<'_> {
 
         let asset_sha256 = format!("{:x}", Sha256::digest(&sealed_10d));
         let emf_blake3_hex = hex_encode_lower(&baked.emf_companion_blake3);
-        let asset_handle = self.admit_encoded("10d", sealed_10d)?;
+        let mut asset_handle = self.admit_encoded("10d", sealed_10d)?;
+        crate::propagate_textures(required(args, "source_10d")?, &mut asset_handle);
         let impo_handle = self.admit_encoded("bin", baked.impo_section_bytes.clone())?;
         let emf_handle = self.admit_encoded("emf", baked.emf_companion_bytes.clone())?;
         let metrics = baked_metrics_record(&baked, cfg);
