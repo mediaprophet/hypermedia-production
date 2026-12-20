@@ -6,6 +6,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 mod cage_bake_and_pad;
+pub mod hmc_chronicle_packager;
 mod masks_and_projection;
 mod material_dag;
 pub mod svt_dag_cook;

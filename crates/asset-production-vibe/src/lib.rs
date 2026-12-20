@@ -156,7 +156,7 @@ mod workspace_bridge;
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
 pub use surface_procedural_and_bake::{
-    svt_dag_cook, svt_dag_recipe, svt_exr, svt_formats, svt_ktx2,
+    hmc_chronicle_packager, svt_dag_cook, svt_dag_recipe, svt_exr, svt_formats, svt_ktx2,
 };
 
 /// An intact retained input or encoded output; the application owns persistence.
