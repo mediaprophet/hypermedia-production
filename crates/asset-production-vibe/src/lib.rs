@@ -2,6 +2,7 @@
 //! This module owns handles and admission, not geometry/image/audio algorithms.
 mod acoustics_discourse_chronicle_ext;
 mod acoustics_ops;
+pub mod asset_upgrader;
 mod boolean_conforming;
 mod chronicle_ops;
 mod chronicle_sequence;

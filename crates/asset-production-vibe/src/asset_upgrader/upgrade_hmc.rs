@@ -1,0 +1,436 @@
+//! Deterministic, fail-closed `.hmc` Chronicle bundle upgrader (`WP-SOTA-23`).
+//!
+//! Detects legacy ZIP `.hmc` (`PK\x03\x04`) and legacy unaligned `QBDL` v1 (`flags == 0`)
+//! bundles, extracts safely with zip-bomb and path-traversal guards, upgrades embedded `.10d`
+//! (`HOLO` v2 + `MAT5`) and `.q42.yaml`/`.n3` manifests, re-keys legacy `.ktx2`/`.exr` textures
+//! to `svt_texture_hmc_key`/`exr_texture_hmc_key`, emits a 4 KB page-aligned `QBDL` v1 bundle
+//! with header-discoverable `qhmc:OntologicalIndex` + `WavebandCoverageDescriptor`, preserves
+//! honest `M0`/`M1` provenance, and writes atomically with optional `.qar` cold-archive backup.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+//! Human-rights, fiduciary, guardianship, and human-agency vocabulary exclusively.
+
+use crate::asset_upgrader::upgrade_10d::{upgrade_10d_bytes, Upgrade10dOptions};
+use crate::asset_upgrader::upgrade_manifest::{
+    upgrade_manifest_text, ManifestFormat, ManifestSubjectDomain, ManifestUpgradeOptions,
+};
+use crate::asset_upgrader::{
+    encode_hex, is_safe_relative_entry_key, sha256_bytes, sha256_hex, write_atomic_distinct,
+    write_qar_cold_archive_backup, AssetUpgradeError, EpistemicUpgradePolicy, UpgradeAuditReport,
+    UpgradeTransformation, PC_PAYDOWN_POLICY_ID,
+};
+use qualia_core_db::bundle::{
+    read_ontological_index_via_range, BundleReadLimits, BundleReader, BundleWriter,
+    OntologicalEntityRecord, OntologicalIndex, TierChunkEntry, WavebandCoverageDescriptor,
+    WavebandDomain, BUNDLE_MAGIC, ONTOLOGICAL_INDEX_ENTRY_KEY,
+};
+use qualia_core_db::render::asset_package::{exr_texture_hmc_key, svt_texture_hmc_key};
+use serde_json::json;
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+const ZIP_LOCAL_FILE_MAGIC: [u8; 4] = *b"PK\x03\x04";
+const ZIP_CENTRAL_DIR_MAGIC: [u8; 4] = *b"PK\x01\x02";
+const ZIP_EOCD_MAGIC: [u8; 4] = *b"PK\x05\x06";
+pub const MAX_ZIP_ENTRIES: usize = 1_024;
+pub const MAX_SINGLE_ENTRY_BYTES: usize = 64 * 1024 * 1024;
+pub const MAX_TOTAL_EXTRACTED_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_ZIP_COMPRESSION_RATIO: u64 = 100;
+const RANGE_VERIFY_BUDGET_BYTES: u64 = 4 * 1024 * 1024;
+const UPGRADE_PROVENANCE_ENTRY_KEY: &str = "manifest/upgrade_provenance.json";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HmcInputFormat {
+    LegacyZip,
+    LegacyUnalignedQbdl,
+    QbdlMissingOntologicalIndex,
+    CanonicalAlignedQbdl,
+}
+
+impl HmcInputFormat {
+    pub const fn as_tag(self) -> &'static str {
+        match self {
+            Self::LegacyZip => "legacy-zip-hmc",
+            Self::LegacyUnalignedQbdl => "legacy-unaligned-qbdl",
+            Self::QbdlMissingOntologicalIndex => "qbdl-missing-ontological-index",
+            Self::CanonicalAlignedQbdl => "canonical-aligned-qbdl",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct UpgradeHmcOptions {
+    pub chronicle_did: String,
+    pub entity_uri: String,
+    pub subject_domain: ManifestSubjectDomain,
+    pub scale_min_m: f64,
+    pub scale_max_m: f64,
+    pub epistemic: EpistemicUpgradePolicy,
+    pub attach_uncalibrated_mm64_sidecar: bool,
+}
+
+impl Default for UpgradeHmcOptions {
+    fn default() -> Self {
+        Self {
+            chronicle_did: "did:q42:legacy-hmc-upgrade".to_string(),
+            entity_uri: "https://ns.civics.au/qualiadb/assets/legacy-hmc-upgrade".to_string(),
+            subject_domain: ManifestSubjectDomain::LivingTaxon,
+            scale_min_m: 0.01,
+            scale_max_m: 10.0,
+            epistemic: EpistemicUpgradePolicy::honest_m0_provisional(),
+            attach_uncalibrated_mm64_sidecar: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct UpgradedHmcResult {
+    pub source_format: HmcInputFormat,
+    pub bytes: Vec<u8>,
+    pub ontological_index: OntologicalIndex,
+    pub pre_upgrade_sha256: [u8; 32],
+    pub post_upgrade_sha256: [u8; 32],
+    pub audit: UpgradeAuditReport,
+}
+
+pub fn detect_hmc_input_format(bytes: &[u8]) -> Result<HmcInputFormat, AssetUpgradeError> {
+    if bytes.is_empty() { return Err(AssetUpgradeError::EmptyInput); }
+    if bytes.len() >= 4 && bytes[..4] == ZIP_LOCAL_FILE_MAGIC {
+        return Ok(HmcInputFormat::LegacyZip);
+    }
+    if bytes.len() >= 4 && bytes[..4] == BUNDLE_MAGIC {
+        let reader = BundleReader::parse_with_limits(bytes, BundleReadLimits::default())
+            .map_err(|e| AssetUpgradeError::CorruptContainer(format!("QBDL parse: {e}")))?;
+        if !reader.is_page_aligned_4096() { return Ok(HmcInputFormat::LegacyUnalignedQbdl); }
+        return Ok(if reader.entry(ONTOLOGICAL_INDEX_ENTRY_KEY).is_some() {
+            HmcInputFormat::CanonicalAlignedQbdl
+        } else {
+            HmcInputFormat::QbdlMissingOntologicalIndex
+        });
+    }
+    Err(AssetUpgradeError::UnsupportedFormat("unrecognized .hmc magic (expected PK\\x03\\x04 or QBDL)".into()))
+}
+
+fn read_u16_le(bytes: &[u8], off: usize) -> Result<u16, AssetUpgradeError> {
+    let s = bytes.get(off..off + 2).ok_or_else(|| AssetUpgradeError::CorruptContainer("truncated ZIP u16".into()))?;
+    Ok(u16::from_le_bytes([s[0], s[1]]))
+}
+
+fn read_u32_le(bytes: &[u8], off: usize) -> Result<u32, AssetUpgradeError> {
+    let s = bytes.get(off..off + 4).ok_or_else(|| AssetUpgradeError::CorruptContainer("truncated ZIP u32".into()))?;
+    Ok(u32::from_le_bytes([s[0], s[1], s[2], s[3]]))
+}
+
+pub(crate) fn ieee_crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xffff_ffffu32;
+    for &b in data {
+        crc ^= u32::from(b);
+        for _ in 0..8 { crc = (crc >> 1) ^ (0xedb8_8320u32 & (crc & 1).wrapping_neg()); }
+    }
+    !crc
+}
+
+fn checked_zip_add(base: usize, delta: usize, label: &str) -> Result<usize, AssetUpgradeError> {
+    base.checked_add(delta)
+        .ok_or_else(|| AssetUpgradeError::CorruptContainer(format!("ZIP offset overflow: {label}")))
+}
+
+fn extract_legacy_zip_bounded(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>)>, AssetUpgradeError> {
+    if bytes.len() < 22 { return Err(AssetUpgradeError::CorruptContainer("ZIP too short".into())); }
+    let search_start = bytes.len().saturating_sub(65_557);
+    let eocd = (search_start..=bytes.len() - 22)
+        .rev()
+        .find(|&p| {
+            bytes[p..p + 4] == ZIP_EOCD_MAGIC
+                && read_u16_le(bytes, p + 20)
+                    .ok()
+                    .and_then(|c| p.checked_add(22)?.checked_add(usize::from(c)))
+                    == Some(bytes.len())
+        })
+        .ok_or_else(|| AssetUpgradeError::CorruptContainer("ZIP EOCD missing".into()))?;
+    if read_u16_le(bytes, eocd + 4)? != 0 || read_u16_le(bytes, eocd + 6)? != 0 {
+        return Err(AssetUpgradeError::UnsupportedFormat("multi-disk ZIP unsupported".into()));
+    }
+    let (disk_n, entry_count) = (usize::from(read_u16_le(bytes, eocd + 8)?), usize::from(read_u16_le(bytes, eocd + 10)?));
+    if entry_count == 0 || disk_n != entry_count {
+        return Err(AssetUpgradeError::CorruptContainer("ZIP entry count invalid".into()));
+    }
+    if entry_count > MAX_ZIP_ENTRIES {
+        return Err(AssetUpgradeError::ZipBombLimitExceeded(format!("ZIP entry count {entry_count} > {MAX_ZIP_ENTRIES}")));
+    }
+    let (cd_size, cd_offset) = (read_u32_le(bytes, eocd + 12)? as usize, read_u32_le(bytes, eocd + 16)? as usize);
+    let cd_end = cd_offset.checked_add(cd_size).filter(|&e| e <= eocd)
+        .ok_or_else(|| AssetUpgradeError::CorruptContainer("ZIP central directory out of bounds".into()))?;
+
+    let (mut out, mut seen) = (Vec::with_capacity(entry_count), BTreeMap::<String, ()>::new());
+    let (mut cursor, mut total_uncomp) = (cd_offset, 0usize);
+
+    for _ in 0..entry_count {
+        let name_start = checked_zip_add(cursor, 46, "cd header")?;
+        if name_start > cd_end || bytes[cursor..cursor + 4] != ZIP_CENTRAL_DIR_MAGIC {
+            return Err(AssetUpgradeError::CorruptContainer("invalid ZIP central dir entry".into()));
+        }
+        let method = read_u16_le(bytes, cursor + 10)?;
+        let expected_crc = read_u32_le(bytes, cursor + 16)?;
+        let comp_size = read_u32_le(bytes, cursor + 20)? as usize;
+        let uncomp_size = read_u32_le(bytes, cursor + 24)? as usize;
+        let name_len = usize::from(read_u16_le(bytes, cursor + 28)?);
+        let extra_len = usize::from(read_u16_le(bytes, cursor + 30)?);
+        let comment_len = usize::from(read_u16_le(bytes, cursor + 32)?);
+        let local_off = read_u32_le(bytes, cursor + 42)? as usize;
+
+        let name_end = checked_zip_add(name_start, name_len, "cd name")?;
+        let extra_end = checked_zip_add(name_end, extra_len, "cd extra")?;
+        cursor = checked_zip_add(extra_end, comment_len, "cd comment")?;
+        if cursor > cd_end { return Err(AssetUpgradeError::CorruptContainer("ZIP metadata truncated".into())); }
+
+        let raw_name = std::str::from_utf8(&bytes[name_start..name_end])
+            .map_err(|_| AssetUpgradeError::UnsafeEntryPath("non-UTF-8 ZIP entry name".into()))?;
+        if raw_name.ends_with('/') && uncomp_size == 0 {
+            if !is_safe_relative_entry_key(raw_name.trim_end_matches('/')) {
+                return Err(AssetUpgradeError::UnsafeEntryPath(raw_name.to_string()));
+            }
+            continue;
+        }
+        if !is_safe_relative_entry_key(raw_name) { return Err(AssetUpgradeError::UnsafeEntryPath(raw_name.to_string())); }
+        if seen.insert(raw_name.to_string(), ()).is_some() {
+            return Err(AssetUpgradeError::CorruptContainer(format!("duplicate ZIP entry '{raw_name}'")));
+        }
+        if (comp_size == 0 && uncomp_size > 0)
+            || uncomp_size > MAX_SINGLE_ENTRY_BYTES
+            || (comp_size > 0 && (uncomp_size as u64) > (comp_size as u64).saturating_mul(MAX_ZIP_COMPRESSION_RATIO))
+        {
+            return Err(AssetUpgradeError::ZipBombLimitExceeded(format!("ZIP bomb guard rejected '{raw_name}'")));
+        }
+        total_uncomp = total_uncomp.checked_add(uncomp_size).filter(|&t| t <= MAX_TOTAL_EXTRACTED_BYTES)
+            .ok_or_else(|| AssetUpgradeError::ZipBombLimitExceeded("ZIP aggregate limit exceeded".into()))?;
+
+        let lf_name_start = checked_zip_add(local_off, 30, "local header")?;
+        if lf_name_start > cd_offset || bytes[local_off..local_off + 4] != ZIP_LOCAL_FILE_MAGIC {
+            return Err(AssetUpgradeError::CorruptContainer("invalid ZIP local header".into()));
+        }
+        let lf_name_len = usize::from(read_u16_le(bytes, local_off + 26)?);
+        let lf_extra_len = usize::from(read_u16_le(bytes, local_off + 28)?);
+        let lf_name_end = checked_zip_add(lf_name_start, lf_name_len, "local name")?;
+        if lf_name_end > cd_offset || bytes[lf_name_start..lf_name_end] != *raw_name.as_bytes() {
+            return Err(AssetUpgradeError::CorruptContainer("ZIP local/central filename mismatch".into()));
+        }
+        let data_start = checked_zip_add(lf_name_end, lf_extra_len, "local extra")?;
+        let data_end = checked_zip_add(data_start, comp_size, "local data")?;
+        if data_end > cd_offset {
+            return Err(AssetUpgradeError::CorruptContainer("ZIP local data out of bounds".into()));
+        }
+        let comp_slice = &bytes[data_start..data_end];
+        let extracted = match method {
+            0 if comp_slice.len() == uncomp_size => comp_slice.to_vec(),
+            0 => return Err(AssetUpgradeError::CorruptContainer("ZIP store length mismatch".into())),
+            other => return Err(AssetUpgradeError::UnsupportedFormat(format!(
+                "unsupported ZIP compression method {other} (store method 0 supported without external deflate codec)"
+            ))),
+        };
+        if ieee_crc32(&extracted) != expected_crc {
+            return Err(AssetUpgradeError::CorruptContainer(format!("ZIP CRC-32 mismatch on '{raw_name}'")));
+        }
+        out.push((raw_name.to_string(), infer_entry_kind(raw_name).to_string(), extracted));
+    }
+    if cursor != cd_end { return Err(AssetUpgradeError::CorruptContainer("ZIP trailing central directory bytes".into())); }
+    if out.is_empty() { return Err(AssetUpgradeError::EmptyInput); }
+    Ok(out)
+}
+
+fn infer_entry_kind(key: &str) -> &'static str {
+    let l = key.to_ascii_lowercase();
+    if l.ends_with(".10d") { "10d" }
+    else if l.ends_with(".ktx2") { "image/ktx2" }
+    else if l.ends_with(".exr") { "image/x-exr" }
+    else if l.ends_with(".q42.yaml") || l.ends_with(".yaml") { "manifest" }
+    else if l.ends_with(".n3") { "n3" }
+    else if l.ends_with(".mm64") { "mm64" }
+    else { "parcel" }
+}
+
+fn strip_10d_suffix_ci(key: &str) -> &str {
+    if key.len() >= 4 && key[key.len() - 4..].eq_ignore_ascii_case(".10d") {
+        &key[..key.len() - 4]
+    } else {
+        key
+    }
+}
+
+fn extract_qbdl_entries(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>)>, AssetUpgradeError> {
+    let reader = BundleReader::parse_with_limits(bytes, BundleReadLimits::default())
+        .map_err(|e| AssetUpgradeError::CorruptContainer(format!("QBDL parse: {e}")))?;
+    let mut out = Vec::with_capacity(reader.entries().len());
+    for entry in reader.entries() {
+        if !is_safe_relative_entry_key(&entry.key) { return Err(AssetUpgradeError::UnsafeEntryPath(entry.key.clone())); }
+        if !reader.verify_entry(&entry.key) {
+            return Err(AssetUpgradeError::CorruptContainer(format!("QBDL SHA-256 mismatch on '{}'", entry.key)));
+        }
+        let slice = reader.get(&entry.key)
+            .ok_or_else(|| AssetUpgradeError::CorruptContainer(format!("missing QBDL entry '{}'", entry.key)))?;
+        out.push((entry.key.clone(), entry.kind.clone(), slice.to_vec()));
+    }
+    Ok(out)
+}
+
+pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<UpgradedHmcResult, AssetUpgradeError> {
+    opts.epistemic.validate()?;
+    if !opts.chronicle_did.starts_with("did:q42:") || opts.chronicle_did.len() <= 8
+        || opts.chronicle_did.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        return Err(AssetUpgradeError::InvalidOption("invalid chronicle_did".into()));
+    }
+    if !opts.scale_min_m.is_finite() || !opts.scale_max_m.is_finite() || opts.scale_min_m <= 0.0 || opts.scale_max_m < opts.scale_min_m {
+        return Err(AssetUpgradeError::InvalidOption("invalid scale range".into()));
+    }
+
+    let (pre_sha, pre_hex) = (sha256_bytes(input), sha256_hex(input));
+    let source_format = detect_hmc_input_format(input)?;
+    let raw_entries = match source_format {
+        HmcInputFormat::LegacyZip => extract_legacy_zip_bounded(input)?,
+        _ => extract_qbdl_entries(input)?,
+    };
+
+    let existing_mm64: BTreeMap<String, Vec<u8>> = raw_entries
+        .iter()
+        .filter(|(k, kind, _)| kind == "mm64" || k.to_ascii_lowercase().ends_with(".mm64"))
+        .map(|(k, _, b)| (k.clone(), b.clone()))
+        .collect();
+    let mut staged: BTreeMap<String, (String, Vec<u8>)> = BTreeMap::new();
+    let (mut transforms, mut up_10d, mut up_mm64, mut rekey_tex, mut up_man) = (Vec::new(), 0usize, 0usize, 0usize, 0usize);
+    for (key, kind, bytes) in raw_entries {
+        if key == ONTOLOGICAL_INDEX_ENTRY_KEY || key == UPGRADE_PROVENANCE_ENTRY_KEY { continue; }
+        let lower = key.to_ascii_lowercase();
+        if kind == "10d" || lower.ends_with(".10d") {
+            let res = upgrade_10d_bytes(&bytes, &Upgrade10dOptions {
+                entity_uri: opts.entity_uri.clone(),
+                domain_id: u64::from(opts.subject_domain == ManifestSubjectDomain::LivingTaxon),
+                coordinates_10d: [0.0; 10],
+                epistemic: opts.epistemic.clone(),
+                existing_mm64_sidecar: None,
+                attach_uncalibrated_mm64_sidecar: opts.attach_uncalibrated_mm64_sidecar,
+            })?;
+            if !res.audit.was_already_canonical { up_10d += 1; }
+            if let Some(mm64) = res.mm64_sidecar {
+                let stem = strip_10d_suffix_ci(&key).replace('/', "_");
+                let mm64_key = format!("materials/mm64/{stem}.mm64");
+                if existing_mm64.get(&mm64_key).is_none_or(|existing| existing != &mm64) {
+                    up_mm64 += 1;
+                }
+                staged.insert(mm64_key, ("mm64".into(), mm64));
+            }
+            staged.insert(key, ("10d".into(), res.bytes));
+        } else if lower.ends_with(".ktx2") || kind == "image/ktx2" {
+            let ck = svt_texture_hmc_key(&sha256_bytes(&bytes));
+            if ck != key { rekey_tex += 1; }
+            staged.insert(ck, ("image/ktx2".into(), bytes));
+        } else if lower.ends_with(".exr") || kind == "image/x-exr" {
+            let ck = exr_texture_hmc_key(&sha256_bytes(&bytes));
+            if ck != key { rekey_tex += 1; }
+            staged.insert(ck, ("image/x-exr".into(), bytes));
+        } else if let Some(fmt) = ManifestFormat::from_path(Path::new(&key)) {
+            let text = String::from_utf8(bytes).map_err(|e| AssetUpgradeError::CorruptContainer(format!("UTF-8 '{key}': {e}")))?;
+            let mres = upgrade_manifest_text(&text, &ManifestUpgradeOptions {
+                format: fmt, subject_domain: opts.subject_domain, epistemic: opts.epistemic.clone(),
+                subject_iri: opts.entity_uri.clone(), ..ManifestUpgradeOptions::default()
+            })?;
+            if !mres.audit.was_already_canonical { up_man += 1; }
+            staged.insert(key, (kind, mres.text.into_bytes()));
+        } else {
+            staged.entry(key).or_insert((kind, bytes));
+        }
+    }
+
+    if source_format != HmcInputFormat::CanonicalAlignedQbdl {
+        transforms.push(UpgradeTransformation {
+            rule_id: "HMC-QBDL-PAGE-ALIGN-4096".into(),
+            description: format!("Upgraded {} to 4 KB-aligned QBDL v1 + OntologicalIndex", source_format.as_tag()),
+            count: 1,
+        });
+    }
+    if up_10d > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-10D-UPGRADE".into(), description: "Upgraded embedded .10d parcels to HOLO v2 + MAT5".into(), count: up_10d }); }
+    if up_mm64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-MM64-PROVISIONAL-ATTACH".into(), description: "Attached provisional M0/M1 MM64 sidecar parcels".into(), count: up_mm64 }); }
+    if rekey_tex > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-CONTENT-ADDRESSED-TEXTURES".into(), description: "Re-keyed legacy KTX2/EXR textures to svt/exr keys".into(), count: rekey_tex }); }
+    if up_man > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-MANIFEST-UPGRADE".into(), description: "Upgraded embedded .q42.yaml / .n3 manifests".into(), count: up_man }); }
+
+    if source_format == HmcInputFormat::CanonicalAlignedQbdl && transforms.is_empty() {
+        let mut slice = input;
+        let verified = read_ontological_index_via_range(&mut slice, RANGE_VERIFY_BUDGET_BYTES)
+            .map_err(|e| AssetUpgradeError::BundleError(format!("range index verify: {e}")))?;
+        return Ok(UpgradedHmcResult {
+            source_format, bytes: input.to_vec(), ontological_index: verified.index.clone(),
+            pre_upgrade_sha256: pre_sha, post_upgrade_sha256: pre_sha,
+            audit: UpgradeAuditReport {
+                asset_kind: "hmc".into(), pre_upgrade_sha256_hex: pre_hex.clone(), post_upgrade_sha256_hex: pre_hex.clone(),
+                was_already_canonical: true, assigned_maturity_tier: verified.index.maturity_tier.as_canonical_tag().into(),
+                prov_was_derived_from: format!("urn:sha256:{pre_hex}"), archive_backup_path: None, transformations: Vec::new(),
+            },
+        });
+    }
+
+    let maturity_tag = opts.epistemic.requested_maturity.as_canonical_tag();
+    let prov_bytes = serde_json::to_vec_pretty(&json!({
+        "schema": "qualia.hmc.upgrade-provenance/v1", "source_format": source_format.as_tag(),
+        "pre_upgrade_sha256": pre_hex, "prov:wasDerivedFrom": format!("urn:sha256:{pre_hex}"),
+        "assigned_maturity_tier": maturity_tag, "odrl_policy_id": PC_PAYDOWN_POLICY_ID,
+    })).map_err(|e| AssetUpgradeError::BundleError(format!("serialize provenance: {e}")))?;
+
+    let mut writer = BundleWriter::new().with_page_align_4096(true);
+    for (key, (kind, bytes)) in staged {
+        writer.add_file(key, kind, bytes, None).map_err(|e| AssetUpgradeError::BundleError(format!("add_file: {e}")))?;
+    }
+    writer.add_file(UPGRADE_PROVENANCE_ENTRY_KEY, "json", prov_bytes, None)
+        .map_err(|e| AssetUpgradeError::BundleError(format!("add provenance: {e}")))?;
+
+    let planned = writer.planned_entries().map_err(|e| AssetUpgradeError::BundleError(format!("planned: {e}")))?;
+    let mut index = OntologicalIndex::new(&opts.chronicle_did, opts.epistemic.requested_maturity);
+    index.attested_solely_by_probabilistic_agent = !opts.epistemic.attested_by_human_steward;
+    index.uses_legacy_hex_color_fallback = false;
+    index.entities.push(OntologicalEntityRecord {
+        uri: opts.entity_uri.clone(), kind: opts.subject_domain.ontological_entity_kind().into(),
+        scale_min_m: opts.scale_min_m, scale_max_m: opts.scale_max_m, cohort_ids: Vec::new(),
+    });
+    for (idx, entry) in planned.iter().filter(|e| e.kind == "10d").enumerate() {
+        let uri = if idx == 0 { opts.entity_uri.clone() } else { format!("{}#part-{idx}", opts.entity_uri) };
+        index.tier_chunk_table.push(TierChunkEntry {
+            uri, tier: 0, entry_key: entry.key.clone(), byte_offset: entry.offset,
+            byte_length: entry.length, sha256_hex: encode_hex(&entry.sha256),
+        });
+    }
+    index.waveband_coverage.push(WavebandCoverageDescriptor {
+        wave_domain: WavebandDomain::ElectromagneticEmf, min_freq_hz: 2.0e13, max_freq_hz: 1.0e15,
+        representation: "MAT5+HOLO-v2".into(), provenance_uri: format!("urn:sha256:{pre_hex}"),
+    });
+
+    writer.add_ontological_index(&index).map_err(|e| AssetUpgradeError::BundleError(format!("add_index: {e}")))?;
+    let out_bytes = writer.build().map_err(|e| AssetUpgradeError::BundleError(format!("build: {e}")))?;
+    let mut verify_slice = out_bytes.as_slice();
+    let verified = read_ontological_index_via_range(&mut verify_slice, RANGE_VERIFY_BUDGET_BYTES)
+        .map_err(|e| AssetUpgradeError::BundleError(format!("post-build range verify: {e}")))?;
+
+    let (post_sha, post_hex) = (sha256_bytes(&out_bytes), sha256_hex(&out_bytes));
+    Ok(UpgradedHmcResult {
+        source_format, bytes: out_bytes, ontological_index: verified.index,
+        pre_upgrade_sha256: pre_sha, post_upgrade_sha256: post_sha,
+        audit: UpgradeAuditReport {
+            asset_kind: "hmc".into(), pre_upgrade_sha256_hex: pre_hex.clone(), post_upgrade_sha256_hex: post_hex,
+            was_already_canonical: false, assigned_maturity_tier: maturity_tag.into(),
+            prov_was_derived_from: format!("urn:sha256:{pre_hex}"), archive_backup_path: None, transformations: transforms,
+        },
+    })
+}
+
+pub fn upgrade_hmc_file(
+    source_path: &Path, dest_path: &Path, archive_backup_path: Option<&Path>, opts: &UpgradeHmcOptions,
+) -> Result<UpgradedHmcResult, AssetUpgradeError> {
+    let original = fs::read(source_path).map_err(|e| AssetUpgradeError::IoError(format!("read '{}': {e}", source_path.display())))?;
+    let mut upgraded = upgrade_hmc_bytes(&original, opts)?;
+    if let Some(backup) = archive_backup_path {
+        write_qar_cold_archive_backup(backup, &[source_path, dest_path], &original)?;
+        upgraded.audit.archive_backup_path = Some(backup.to_path_buf());
+    }
+    let protected: Vec<&Path> = archive_backup_path.into_iter().collect();
+    write_atomic_distinct(dest_path, &protected, &upgraded.bytes)?;
+    Ok(upgraded)
+}
