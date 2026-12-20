@@ -304,6 +304,9 @@ fn require_unique_merge_items(program: &Program) -> Result<(), String> {
             Item::Field(item) => format!("field:{}", item.name),
             Item::Cell(item) => format!("cell:{}", item.name),
             Item::Present(item) => format!("present:{}", item.name),
+            Item::Direction(item) => format!("direction:{}", item.name),
+            Item::Cohort(item) => format!("cohort:{}", item.name),
+            Item::WindField(item) => format!("wind_field:{}", item.name),
             Item::Bind(_) | Item::Statement(_) => {
                 one.items.push(item.clone());
                 let key = format!("anonymous:{:?}", semantic_tree(&one)?);
