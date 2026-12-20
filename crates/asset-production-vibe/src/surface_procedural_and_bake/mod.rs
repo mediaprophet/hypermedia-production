@@ -8,8 +8,19 @@
 mod cage_bake_and_pad;
 mod masks_and_projection;
 mod material_dag;
+pub mod svt_dag_cook;
+mod svt_dag_eval;
+pub mod svt_dag_recipe;
+pub mod svt_exr;
+pub mod svt_formats;
+pub mod svt_ktx2;
+mod svt_pyramid_cook;
 mod validate_and_export;
 
+#[cfg(test)]
+mod svt_dag_cook_negative_tests;
+#[cfg(test)]
+mod svt_dag_cook_tests;
 #[cfg(test)]
 mod tests;
 

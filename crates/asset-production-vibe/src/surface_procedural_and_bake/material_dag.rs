@@ -387,6 +387,16 @@ impl AssetHost<'_> {
                 "normal_convention",
                 "epistemic_class",
                 "emf_standpoint",
+                "preserve_dag_recipe",
+                "emit_svt_pyramid",
+                "emit_exr_16bit",
+                "svt_tile_size",
+                "svt_virtual_width",
+                "svt_virtual_height",
+                "udim_cols",
+                "udim_rows",
+                "svt_tier_profile",
+                "tile_request",
             ],
         )?;
         let res = opt_u32(args, "resolution", 64, 8, MAX_SURFACE_DIM)?;
@@ -395,35 +405,25 @@ impl AssetHost<'_> {
         let normal_conv = opt_str(args, "normal_convention", "opengl")?;
         let epistemic_class = opt_str(args, "epistemic_class", "VIS_ONLY")?;
         let emf_standpoint = opt_str(args, "emf_standpoint", "HumanPhotopicD65")?;
+        let preserve_dag = opt_bool(args, "preserve_dag_recipe", false)?;
+        let emit_svt = opt_bool(args, "emit_svt_pyramid", false)?;
+        let emit_exr = opt_bool(args, "emit_exr_16bit", false)?;
+        let svt_tile_size = opt_u32(args, "svt_tile_size", 128, 64, 256)?;
+        if !svt_ktx2::is_valid_svt_tile_size(svt_tile_size) {
+            return Err("svt_tile_size must be 64, 128, or 256".into());
+        }
+        let svt_virtual_w = opt_u32(args, "svt_virtual_width", res, 8, 16_384)?;
+        let svt_virtual_h = opt_u32(args, "svt_virtual_height", res, 8, 16_384)?;
+        let udim_cols = opt_u32(args, "udim_cols", 1, 1, 16)?;
+        let udim_rows = opt_u32(args, "udim_rows", 1, 1, 16)?;
+        let svt_tier_profile = opt_str(args, "svt_tier_profile", "H0:RGBA8")?;
         let graph_rec = record(required(args, "graph")?)?;
         let node_list = list(required(graph_rec, "nodes")?)?;
-
-        self.charge((res * res) as usize * node_list.len().max(1), 65_536)?;
 
         let overrides: BTreeMap<String, Value> = match args.get("params") {
             Some(v) => record(v)?.clone(),
             None => BTreeMap::new(),
         };
-
-        let mut external_inputs: BTreeMap<String, Lattice> = BTreeMap::new();
-        if let Some(v) = args.get("inputs") {
-            for (k, h) in record(v)? {
-                let img = self.rgba(h)?;
-                let mut px = Vec::with_capacity((res * res) as usize);
-                for y in 0..res {
-                    for x in 0..res {
-                        px.push(sample_toroidal_rgba(
-                            img.width,
-                            img.height,
-                            &img.pixels,
-                            x as f32 / res as f32,
-                            y as f32 / res as f32,
-                        ));
-                    }
-                }
-                external_inputs.insert(k.clone(), Lattice { w: res, h: res, px });
-            }
-        }
 
         let mut nodes: BTreeMap<String, (String, BTreeMap<String, Value>, Vec<String>)> = BTreeMap::new();
         let mut explicit_outputs: Vec<(String, String)> = Vec::new();
@@ -454,6 +454,111 @@ impl AssetHost<'_> {
         }
 
         let order = topo_sort(&nodes)?;
+
+        // Fast O(tile_size^2) SVT tile path up to 16384^2 + UDIM without full-frame allocation.
+        if let Some(tile_val) = args.get("tile_request") {
+            let trec = record(tile_val)?;
+            let req = svt_dag_cook::SvtTileRequest {
+                virtual_width: opt_u32(trec, "virtual_width", svt_virtual_w, 8, 16_384)?,
+                virtual_height: opt_u32(trec, "virtual_height", svt_virtual_h, 8, 16_384)?,
+                mip: opt_u32(trec, "mip", 0, 0, 15)?,
+                tile_x: opt_u32(trec, "tile_x", 0, 0, 1024)?,
+                tile_y: opt_u32(trec, "tile_y", 0, 0, 1024)?,
+                tile_size: opt_u32(trec, "tile_size", svt_tile_size, 64, 256)?,
+                udim_u: opt_u32(trec, "udim_u", 0, 0, udim_cols.saturating_sub(1))?,
+                udim_v: opt_u32(trec, "udim_v", 0, 0, udim_rows.saturating_sub(1))?,
+            };
+            self.charge((req.tile_size * req.tile_size) as usize * order.len().max(1), 65_536)?;
+            let recipe = svt_dag_recipe::MaterialDagRecipe::from_vibe_graph(
+                seed,
+                normal_conv,
+                udim_cols,
+                udim_rows,
+                &overrides,
+                &nodes,
+                &explicit_outputs,
+            )?;
+            let dag_bytes = recipe.to_canonical_json_bytes()?;
+            let dag_sha256 = recipe.sha256_hex()?;
+            let dag_key = format!("materials/dag/{dag_sha256}.json");
+            let tile = svt_dag_cook::cook_dag_tile(&recipe, &req)?;
+            let mut out_handles = BTreeMap::new();
+            out_handles.insert(
+                "albedo".into(),
+                self.store_rgba(tile.width, tile.height, tile.albedo_rgba8.clone())?,
+            );
+            out_handles.insert(
+                "normal_height".into(),
+                self.store_rgba(tile.width, tile.height, tile.normal_height_rgba8.clone())?,
+            );
+            out_handles.insert(
+                "orm".into(),
+                self.store_rgba(tile.width, tile.height, tile.orm_rgba8.clone())?,
+            );
+            let mean_rgb = mean_linear_rgb_from_rgba8(&tile.albedo_rgba8);
+            let emf_binding =
+                build_emf_surface_binding(&dag_sha256, mean_rgb, epistemic_class, emf_standpoint)?;
+            let mut result_map = BTreeMap::from([
+                ("outputs".into(), Value::Record(out_handles)),
+                ("resolution".into(), Value::U64(u64::from(req.virtual_width))),
+                ("tile_width".into(), Value::U64(u64::from(tile.width))),
+                ("tile_height".into(), Value::U64(u64::from(tile.height))),
+                ("mip".into(), Value::U64(u64::from(tile.mip))),
+                ("nodes_evaluated".into(), Value::U64(order.len() as u64)),
+                ("cache_digest".into(), Value::String(dag_sha256.clone())),
+                ("dag_sha256".into(), Value::String(dag_sha256)),
+                ("normal_convention".into(), Value::String(normal_conv.to_string())),
+                ("emf_binding".into(), emf_binding),
+            ]);
+            let mut deps_list = Vec::new();
+            if preserve_dag || emit_exr {
+                let dag_handle = store_encoded_resource(self, dag_key.clone(), "json", dag_bytes)?;
+                result_map.insert("dag_recipe".into(), dag_handle.clone());
+                deps_list.push(record_from_map(BTreeMap::from([
+                    ("key".into(), Value::String(dag_key)),
+                    ("resource".into(), dag_handle),
+                ])));
+            }
+            if emit_exr {
+                let exr_bytes =
+                    svt_exr::encode_openexr2_rgba16f(tile.width, tile.height, &tile.linear_hdr_rgba)?;
+                let exr_sha = format!("{:x}", Sha256::digest(&exr_bytes));
+                let exr_key = format!("textures/exr/{exr_sha}.exr");
+                let exr_handle = store_encoded_resource(self, exr_key.clone(), "exr", exr_bytes)?;
+                result_map.insert("exr_layer".into(), exr_handle.clone());
+                deps_list.push(record_from_map(BTreeMap::from([
+                    ("key".into(), Value::String(exr_key)),
+                    ("resource".into(), exr_handle),
+                ])));
+            }
+            if !deps_list.is_empty() {
+                result_map.insert("dependencies".into(), Value::List(deps_list));
+            }
+            return Ok(record_from_map(result_map));
+        }
+
+        self.charge((res * res) as usize * node_list.len().max(1), 65_536)?;
+
+        let mut external_inputs: BTreeMap<String, Lattice> = BTreeMap::new();
+        if let Some(v) = args.get("inputs") {
+            for (k, h) in record(v)? {
+                let img = self.rgba(h)?;
+                let mut px = Vec::with_capacity((res * res) as usize);
+                for y in 0..res {
+                    for x in 0..res {
+                        px.push(sample_toroidal_rgba(
+                            img.width,
+                            img.height,
+                            &img.pixels,
+                            x as f32 / res as f32,
+                            y as f32 / res as f32,
+                        ));
+                    }
+                }
+                external_inputs.insert(k.clone(), Lattice { w: res, h: res, px });
+            }
+        }
+
         let mut evaluated: BTreeMap<String, Lattice> = BTreeMap::new();
         let mut hasher = Sha256::new();
         hasher.update(res.to_le_bytes());
@@ -490,10 +595,10 @@ impl AssetHost<'_> {
                 out_handles.insert(last_id.clone(), h);
             }
         } else {
-            for (usage, node_id) in explicit_outputs {
-                if let Some(lat) = evaluated.get(&node_id) {
+            for (usage, node_id) in &explicit_outputs {
+                if let Some(lat) = evaluated.get(node_id) {
                     let h = self.store_rgba(lat.w, lat.h, lat.to_rgba8())?;
-                    out_handles.insert(usage, h);
+                    out_handles.insert(usage.clone(), h);
                 }
             }
         }
@@ -514,14 +619,87 @@ impl AssetHost<'_> {
             .unwrap_or([0.5, 0.5, 0.5]);
         let digest = format!("{:x}", hasher.finalize());
         let emf_binding = build_emf_surface_binding(&digest, mean_rgb, epistemic_class, emf_standpoint)?;
-        Ok(record_from_map(BTreeMap::from([
+        let mut result_map = BTreeMap::from([
             ("outputs".into(), Value::Record(out_handles)),
             ("resolution".into(), Value::U64(u64::from(res))),
             ("nodes_evaluated".into(), Value::U64(order.len() as u64)),
             ("cache_digest".into(), Value::String(digest)),
             ("normal_convention".into(), Value::String(normal_conv.to_string())),
             ("emf_binding".into(), emf_binding),
-        ])))
+        ]);
+
+        if preserve_dag || emit_svt || emit_exr {
+            let recipe = svt_dag_recipe::MaterialDagRecipe::from_vibe_graph(
+                seed,
+                normal_conv,
+                udim_cols,
+                udim_rows,
+                &overrides,
+                &nodes,
+                &explicit_outputs,
+            )?;
+            let dag_bytes = recipe.to_canonical_json_bytes()?;
+            let dag_sha256 = recipe.sha256_hex()?;
+            let dag_key = format!("materials/dag/{dag_sha256}.json");
+            let dag_handle = store_encoded_resource(self, dag_key.clone(), "json", dag_bytes)?;
+            let mut deps_list = vec![record_from_map(BTreeMap::from([
+                ("key".into(), Value::String(dag_key)),
+                ("resource".into(), dag_handle.clone()),
+            ]))];
+            result_map.insert("dag_sha256".into(), Value::String(dag_sha256));
+            result_map.insert("dag_recipe".into(), dag_handle);
+
+            if emit_svt {
+                let mut svt_map = BTreeMap::new();
+                for ch in [
+                    svt_dag_cook::SvtPbrChannel::Albedo,
+                    svt_dag_cook::SvtPbrChannel::NormalHeight,
+                    svt_dag_cook::SvtPbrChannel::Orm,
+                ] {
+                    let ktx_bytes = svt_dag_cook::cook_svt_ktx2_pyramid(
+                        &recipe,
+                        res,
+                        svt_virtual_w,
+                        svt_virtual_h,
+                        svt_tile_size,
+                        svt_tier_profile,
+                        ch,
+                    )?;
+                    let ktx_sha = format!("{:x}", Sha256::digest(&ktx_bytes));
+                    let ktx_key = format!("textures/svt/{ktx_sha}.ktx2");
+                    let ktx_handle =
+                        store_encoded_resource(self, ktx_key.clone(), "ktx2", ktx_bytes)?;
+                    svt_map.insert(ch.as_str().to_string(), ktx_handle.clone());
+                    deps_list.push(record_from_map(BTreeMap::from([
+                        ("key".into(), Value::String(ktx_key)),
+                        ("resource".into(), ktx_handle),
+                    ])));
+                }
+                result_map.insert("svt_pyramids".into(), Value::Record(svt_map));
+            }
+
+            if emit_exr {
+                let exr_bytes = svt_dag_cook::cook_exr_16bit_layer(
+                    &recipe,
+                    res,
+                    res,
+                    svt_tile_size,
+                    0,
+                    0,
+                )?;
+                let exr_sha = format!("{:x}", Sha256::digest(&exr_bytes));
+                let exr_key = format!("textures/exr/{exr_sha}.exr");
+                let exr_handle = store_encoded_resource(self, exr_key.clone(), "exr", exr_bytes)?;
+                result_map.insert("exr_layer".into(), exr_handle.clone());
+                deps_list.push(record_from_map(BTreeMap::from([
+                    ("key".into(), Value::String(exr_key)),
+                    ("resource".into(), exr_handle),
+                ])));
+            }
+            result_map.insert("dependencies".into(), Value::List(deps_list));
+        }
+
+        Ok(record_from_map(result_map))
     }
 
     /// #284: `hypermedia.surface.eval_fx_pattern`

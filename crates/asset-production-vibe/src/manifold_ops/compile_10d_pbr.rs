@@ -35,6 +35,7 @@ impl AssetHost<'_> {
                 "camera_up",
                 "camera_fov",
                 "camera_near",
+                "dependencies",
             ],
         )?;
         let topology = boolean(a, "topology", true)?;
@@ -527,6 +528,14 @@ impl AssetHost<'_> {
         }
         if !textures.is_empty() {
             if let Value::Record(ref mut handle) = result { handle.insert("textures".into(), Value::List(textures)); }
+        }
+        if let Some(deps_val) = a.get("dependencies") {
+            let deps_list = list(deps_val)?;
+            if !deps_list.is_empty() {
+                if let Value::Record(ref mut handle) = result {
+                    handle.insert("dependencies".into(), Value::List(deps_list.to_vec()));
+                }
+            }
         }
         if inherited_source_materials {
             if let Some(src_val) = a.get("source_10d") {

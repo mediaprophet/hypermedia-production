@@ -155,6 +155,9 @@ mod workspace_bridge;
 
 pub use biosphere_authoring_forge;
 pub use operations_catalog::OPERATIONS;
+pub use surface_procedural_and_bake::{
+    svt_dag_cook, svt_dag_recipe, svt_exr, svt_formats, svt_ktx2,
+};
 
 /// An intact retained input or encoded output; the application owns persistence.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2256,25 +2259,56 @@ pub(crate) fn extract_textures(source: &Value) -> Option<&Value> {
     None
 }
 
-pub(crate) fn propagate_textures(source: &Value, target: &mut Value) {
-    let Some(textures) = extract_textures(source).cloned() else {
-        return;
+pub(crate) fn extract_dependencies(source: &Value) -> Option<&Value> {
+    let Value::Record(rec) = source else {
+        return None;
     };
+    if let Some(deps) = rec.get("dependencies") {
+        return Some(deps);
+    }
+    for nested_key in ["container_10d", "asset", "assembly"] {
+        if let Some(nested) = rec.get(nested_key) {
+            if let Some(deps) = extract_dependencies(nested) {
+                return Some(deps);
+            }
+        }
+    }
+    None
+}
+
+pub(crate) fn propagate_textures(source: &Value, target: &mut Value) {
     let Value::Record(ref mut dest) = target else {
         return;
     };
-    match (dest.get_mut("textures"), textures) {
-        (Some(Value::List(existing)), Value::List(incoming)) => {
-            for item in incoming {
-                if !existing.contains(&item) {
-                    existing.push(item);
+    if let Some(textures) = extract_textures(source).cloned() {
+        match (dest.get_mut("textures"), textures) {
+            (Some(Value::List(existing)), Value::List(incoming)) => {
+                for item in incoming {
+                    if !existing.contains(&item) {
+                        existing.push(item);
+                    }
                 }
             }
+            (None, incoming) => {
+                dest.insert("textures".into(), incoming);
+            }
+            _ => {}
         }
-        (None, incoming) => {
-            dest.insert("textures".into(), incoming);
+    }
+    if let Some(deps) = extract_dependencies(source).cloned() {
+        match (dest.get_mut("dependencies"), deps) {
+            (Some(Value::List(existing)), Value::List(incoming)) => {
+                for item in incoming {
+                    if !existing.contains(&item) {
+                        existing.push(item);
+                    }
+                }
+            }
+            (None, incoming) => {
+                dest.insert("dependencies".into(), incoming);
+            }
+            _ => {}
         }
-        _ => {}
     }
 }
 type Args = BTreeMap<String, Value>;
