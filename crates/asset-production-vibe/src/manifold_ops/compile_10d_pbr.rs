@@ -36,6 +36,9 @@ impl AssetHost<'_> {
                 "camera_fov",
                 "camera_near",
                 "dependencies",
+                "meshlet_dag",
+                "cohort_ids",
+                "cohort_count",
             ],
         )?;
         let topology = boolean(a, "topology", true)?;
@@ -509,6 +512,7 @@ impl AssetHost<'_> {
             [0.0, 3.0, 2.0, centroid[0], centroid[1], centroid[2], 0.0, 1.0, 1.0, 0.5],
         )
         .map_err(|e| format!("10D PBR semantic sealing: {e:?}"))?;
+        let sealed = super::compile_10d_pbr_meshlet::maybe_attach_mshl_v2_dag(a, &mesh, sealed)?;
         let mut result = self.encode("10d", sealed)?;
         let mut textures = authored_textures;
         if let Some(data) = imported {
