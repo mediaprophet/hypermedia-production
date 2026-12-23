@@ -408,3 +408,36 @@ pub fn validate_domain_m64_bytes(
         elevation_datum: reader.header().elevation_datum,
     })
 }
+
+/// Deterministically regenerate a domain-authentic `.m64` container for `(domain, slug, org_hint)`
+/// when `synth upgrade-assets` or `upgrade_hmc_bytes` encounters a wrong-mode `16,512 B` `Mode 0x02`
+/// dirt-patch stamp or subterranean `-301.5 m` `catchment-600m.m64`.
+pub fn regenerate_domain_m64_bytes(
+    domain: M64EntityDomain,
+    slug: &str,
+    org_hint: Option<&str>,
+    aabb_min: [f32; 3],
+    aabb_max: [f32; 3],
+) -> Result<Vec<u8>, String> {
+    match domain {
+        M64EntityDomain::GeologicalTerrain => {
+            build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default())
+        }
+        M64EntityDomain::Flora => {
+            let spec = FloraHoloSpec::for_species(slug, aabb_min, aabb_max);
+            build_flora_holo_m64(&spec)
+        }
+        M64EntityDomain::FaunaAndClinicalAnatomy => {
+            let spec = BioTissueSpec::for_entity(slug, org_hint, aabb_min, aabb_max);
+            build_fauna_or_anatomy_bio_tissue_m64(&spec)
+        }
+        M64EntityDomain::MadeWorldShell => {
+            let spec = MadeShellSpec::for_artefact(slug, aabb_min, aabb_max);
+            build_made_world_shell_m64(&spec)
+        }
+        M64EntityDomain::CelestialGeodetic => {
+            let spec = CelestialGeodeticSpec::for_body(slug);
+            build_celestial_point_m64(&spec)
+        }
+    }
+}

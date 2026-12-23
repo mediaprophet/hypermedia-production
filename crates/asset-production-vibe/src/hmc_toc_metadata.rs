@@ -331,6 +331,212 @@ pub fn decode_texture_variant_hints(bytes: &[u8]) -> Result<Vec<TextureVariantHi
         .collect())
 }
 
+pub const MAGIC_TXVR: [u8; 4] = *b"TXVR";
+pub const MAGIC_TXVE: [u8; 4] = *b"TXVE";
+const TXVR_HEADER_BYTES: usize = 16;
+const TXVE_FOOTER_BYTES: usize = 16;
+
+fn inspect_field_sidecar_txve(sidecar: &[u8]) -> Option<(usize, usize)> {
+    if sidecar.len() < TXVR_HEADER_BYTES + TXVE_FOOTER_BYTES {
+        return None;
+    }
+    let foot = &sidecar[sidecar.len() - TXVE_FOOTER_BYTES..];
+    if foot[0..4] != MAGIC_TXVE {
+        return None;
+    }
+    let kind = u16::from_le_bytes([foot[4], foot[5]]);
+    let ver = u16::from_le_bytes([foot[6], foot[7]]);
+    if kind != FIELD_KIND_TEXTURE_VARIANT_HINTS || ver != 1 {
+        return None;
+    }
+    let start_off = u32::from_le_bytes(foot[8..12].try_into().ok()?) as usize;
+    let count = u32::from_le_bytes(foot[12..16].try_into().ok()?) as usize;
+    let payload_bytes = count.checked_mul(TEXTURE_VARIANT_HINT_BYTES)?;
+    let expected_total = start_off
+        .checked_add(TXVR_HEADER_BYTES)?
+        .checked_add(payload_bytes)?
+        .checked_add(TXVE_FOOTER_BYTES)?;
+    if expected_total != sidecar.len() {
+        return None;
+    }
+    let hdr = &sidecar[start_off..start_off + TXVR_HEADER_BYTES];
+    if hdr[0..4] != MAGIC_TXVR {
+        return None;
+    }
+    let h_kind = u16::from_le_bytes([hdr[4], hdr[5]]);
+    let h_ver = u16::from_le_bytes([hdr[6], hdr[7]]);
+    let h_count = u32::from_le_bytes(hdr[8..12].try_into().ok()?) as usize;
+    let stored_crc = u32::from_le_bytes(hdr[12..16].try_into().ok()?);
+    if h_kind != FIELD_KIND_TEXTURE_VARIANT_HINTS || h_ver != 1 || h_count != count {
+        return None;
+    }
+    let payload = &sidecar[start_off + TXVR_HEADER_BYTES..start_off + TXVR_HEADER_BYTES + payload_bytes];
+    if qualia_core_db::container_10d::crc32c::crc32c(payload) != stored_crc {
+        return None;
+    }
+    Some((start_off, count))
+}
+
+/// Read sealed `TXVR` (`0x0412`) `TextureVariantHintRecord` entries from a `.10d` container.
+pub fn read_10d_txvr_records(bytes_10d: &[u8]) -> Option<Vec<TextureVariantHintRecord>> {
+    use qualia_core_db::container_10d::{parse_section_table, Container10dHeader, SectionType};
+    let hdr = Container10dHeader::parse(bytes_10d).ok()?;
+    let descs = parse_section_table(bytes_10d, &hdr).ok()?;
+    let sidecar_desc = descs.iter().find(|d| d.typ() == Some(SectionType::FieldSidecar))?;
+    let s = sidecar_desc.byte_offset as usize;
+    let e = s.checked_add(sidecar_desc.byte_length as usize)?;
+    let sidecar = bytes_10d.get(s..e)?;
+    let (start_off, count) = inspect_field_sidecar_txve(sidecar)?;
+    let payload_start = start_off + TXVR_HEADER_BYTES;
+    let payload_end = payload_start + count * TEXTURE_VARIANT_HINT_BYTES;
+    decode_texture_variant_hints(&sidecar[payload_start..payload_end]).ok()
+}
+
+/// Return `true` when `bytes_10d` carries at least one verified `TXVR` (`0x0412`) record.
+pub fn has_10d_txvr_hints(bytes_10d: &[u8]) -> bool {
+    read_10d_txvr_records(bytes_10d).is_some_and(|r| !r.is_empty())
+}
+
+/// Deterministically compute and seal `TXVR` (`0x0412`, `32 B/slot`) UV texel density and
+/// alpha-coverage hints into a `.10d` container's `FieldSidecar` without disturbing `MID2`
+/// payload offsets. Idempotent: returns `(input, 0)` when untextured or already up-to-date.
+pub fn seal_10d_txvr_hints(bytes_10d: &[u8], default_tex_dim: u16) -> Result<(Vec<u8>, usize), String> {
+    use qualia_core_db::container_10d::{
+        crc32c::crc32c, encode_container, material_container_counts, parse_mesh_header,
+        parse_section_table, read_material_section_into, seal_whole_file_crc32c, AlignmentTier,
+        Container10dHeader, SectionInput, SectionTableError, SectionType, SubmeshRange,
+    };
+
+    let hdr = Container10dHeader::parse(bytes_10d).map_err(|e| format!("10d header: {e:?}"))?;
+    let descs =
+        parse_section_table(bytes_10d, &hdr).map_err(|e| format!("10d section table: {e:?}"))?;
+    let Some((mc, rc)) = material_container_counts(bytes_10d).ok().filter(|&(m, r)| m > 0 && r > 0)
+    else {
+        return Ok((bytes_10d.to_vec(), 0));
+    };
+
+    let mut mesh_indices = 0u32;
+    let mut existing_sidecar: &[u8] = &[];
+    for d in descs {
+        let s = d.byte_offset as usize;
+        let e = s
+            .checked_add(d.byte_length as usize)
+            .filter(|&end| end <= bytes_10d.len())
+            .ok_or("10d section out of bounds")?;
+        match d.typ() {
+            Some(SectionType::QuantizedMesh) => {
+                let (mh, _) = parse_mesh_header(&bytes_10d[s..e])
+                    .map_err(|err| format!("10d mesh header: {err:?}"))?;
+                mesh_indices = mh.triangle_count.saturating_mul(3);
+            }
+            Some(SectionType::FieldSidecar) => {
+                existing_sidecar = &bytes_10d[s..e];
+            }
+            _ => {}
+        }
+    }
+
+    let mut mats = vec![MaterialRecord::legacy_default(); mc];
+    let mut ranges = vec![
+        SubmeshRange {
+            first_index: 0,
+            index_count: 0,
+            material_id: 0,
+            semantic_id: 0,
+        };
+        rc
+    ];
+    let Ok((got_m, _)) = read_material_section_into(bytes_10d, mesh_indices, &mut mats, &mut ranges)
+    else {
+        return Ok((bytes_10d.to_vec(), 0));
+    };
+    mats.truncate(got_m);
+
+    let dim_u16 = default_tex_dim.max(64);
+    let rho_uv = estimate_10d_uv_texels_per_meter(bytes_10d, u32::from(dim_u16)).unwrap_or(256.0);
+    let records = build_txvr_records_for_materials(&mats, dim_u16, dim_u16, rho_uv);
+    if records.is_empty() {
+        return Ok((bytes_10d.to_vec(), 0));
+    }
+    if read_10d_txvr_records(bytes_10d).as_deref() == Some(records.as_slice()) {
+        return Ok((bytes_10d.to_vec(), 0));
+    }
+
+    // Strip any prior trailing TXVR..TXVE block while keeping preceding MID2/NRM1/HOLO bytes intact
+    let base_sidecar_end = match inspect_field_sidecar_txve(existing_sidecar) {
+        Some((start_off, _)) => start_off,
+        None => existing_sidecar.len(),
+    };
+    let mut new_sidecar = existing_sidecar[..base_sidecar_end].to_vec();
+    while new_sidecar.len() % 16 != 0 {
+        new_sidecar.push(0);
+    }
+    let txvr_start = u32::try_from(new_sidecar.len()).map_err(|_| "TXVR sidecar offset overflow")?;
+    let payload = encode_texture_variant_hints(&records);
+    let payload_crc = crc32c(&payload);
+    let rec_count_u32 = u32::try_from(records.len()).map_err(|_| "TXVR record count overflow")?;
+
+    new_sidecar.extend_from_slice(&MAGIC_TXVR);
+    new_sidecar.extend_from_slice(&FIELD_KIND_TEXTURE_VARIANT_HINTS.to_le_bytes());
+    new_sidecar.extend_from_slice(&1u16.to_le_bytes());
+    new_sidecar.extend_from_slice(&rec_count_u32.to_le_bytes());
+    new_sidecar.extend_from_slice(&payload_crc.to_le_bytes());
+    new_sidecar.extend_from_slice(&payload);
+    new_sidecar.extend_from_slice(&MAGIC_TXVE);
+    new_sidecar.extend_from_slice(&FIELD_KIND_TEXTURE_VARIANT_HINTS.to_le_bytes());
+    new_sidecar.extend_from_slice(&1u16.to_le_bytes());
+    new_sidecar.extend_from_slice(&txvr_start.to_le_bytes());
+    new_sidecar.extend_from_slice(&rec_count_u32.to_le_bytes());
+
+    let mut inputs: Vec<SectionInput<'_>> = Vec::with_capacity(descs.len() + 1);
+    let mut replaced_sidecar = false;
+    for d in descs {
+        let st = d.typ().ok_or("unknown 10d section type")?;
+        let tier = d.tier().ok_or("unknown 10d alignment tier")?;
+        if st == SectionType::FieldSidecar {
+            replaced_sidecar = true;
+            inputs.push(SectionInput {
+                section_type: SectionType::FieldSidecar,
+                alignment_tier: tier,
+                stride: 0,
+                element_count: 0,
+                payload: &new_sidecar,
+            });
+        } else {
+            let s = d.byte_offset as usize;
+            let e = s + d.byte_length as usize;
+            inputs.push(SectionInput {
+                section_type: st,
+                alignment_tier: tier,
+                stride: d.stride,
+                element_count: d.element_count,
+                payload: &bytes_10d[s..e],
+            });
+        }
+    }
+    if !replaced_sidecar {
+        inputs.push(SectionInput {
+            section_type: SectionType::FieldSidecar,
+            alignment_tier: AlignmentTier::CacheLine,
+            stride: 0,
+            element_count: 0,
+            payload: &new_sidecar,
+        });
+    }
+
+    let needed = match encode_container(&hdr, &inputs, &mut []) {
+        Err(SectionTableError::OutputBufferTooSmall { needed, .. }) => needed,
+        Ok(n) => n,
+        Err(e) => return Err(format!("TXVR container size probe: {e:?}")),
+    };
+    let mut out = vec![0u8; needed];
+    let total = encode_container(&hdr, &inputs, &mut out)
+        .map_err(|e| format!("TXVR container encode: {e:?}"))?;
+    out.truncate(total);
+    seal_whole_file_crc32c(&mut out);
+    Ok((out, records.len()))
+}
+
 /// Build the inline `.emf` scalar optical envelope for an `.hmc` TOC entry (`WP-06`, `WP-13`).
 ///
 /// Guarantees freshwater optical scalars (`epsilon_relative = 78.4`, `conductivity_s_per_m = 0.012`,
@@ -571,8 +777,11 @@ fn cbor_to_u32(v: &ciborium::Value) -> Option<u32> {
     }
 }
 
-/// Decode typed [`HmcTocEntryMeta`] from a `BundleEntry.meta` CBOR slice (ignoring unrelated identity keys).
+/// Decode typed [`HmcTocEntryMeta`] from a `BundleEntry.meta` CBOR (or JSON) slice.
 pub fn decode_hmc_entry_meta(meta_bytes: &[u8]) -> Result<HmcTocEntryMeta, String> {
+    if let Some(json_meta) = decode_json_hmc_entry_meta(meta_bytes) {
+        return Ok(json_meta);
+    }
     let root: ciborium::Value =
         ciborium::from_reader(meta_bytes).map_err(|e| format!("HmcTocEntryMeta decode: {e}"))?;
     let ciborium::Value::Map(entries) = root else {
@@ -648,6 +857,71 @@ pub fn decode_hmc_entry_meta(meta_bytes: &[u8]) -> Result<HmcTocEntryMeta, Strin
         }
     }
     Ok(out)
+}
+
+fn decode_json_hmc_entry_meta(meta_bytes: &[u8]) -> Option<HmcTocEntryMeta> {
+    if meta_bytes.first().copied() != Some(b'{') {
+        return None;
+    }
+    let obj = serde_json::from_slice::<serde_json::Value>(meta_bytes).ok()?;
+    let map = obj.as_object()?;
+    let mut out = HmcTocEntryMeta::default();
+    out.role = map.get("role").and_then(|v| v.as_str()).map(String::from);
+    out.logical_texture_id = map
+        .get("logical_texture_id")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    out.codec_family = map
+        .get("codec_family")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    out.base_width = map
+        .get("base_width")
+        .and_then(|v| v.as_u64())
+        .and_then(|n| u32::try_from(n).ok());
+    out.base_height = map
+        .get("base_height")
+        .and_then(|v| v.as_u64())
+        .and_then(|n| u32::try_from(n).ok());
+    out.mip_count = map
+        .get("mip_count")
+        .and_then(|v| v.as_u64())
+        .and_then(|n| u32::try_from(n).ok());
+    if let Some(arr) = map.get("mip_prefix_lengths").and_then(|v| v.as_array()) {
+        out.mip_prefix_lengths = arr
+            .iter()
+            .filter_map(|x| x.as_u64().and_then(|n| u32::try_from(n).ok()))
+            .collect();
+    }
+    if let Some(arr) = map.get("mip_prefix_sha256").and_then(|v| v.as_array()) {
+        out.mip_prefix_sha256 = arr
+            .iter()
+            .filter_map(|x| x.as_str().map(String::from))
+            .collect();
+    }
+    if let Some(rho) = map.get("uv_texels_per_meter").and_then(|v| v.as_f64()) {
+        out.uv_texels_per_meter = rho as f32;
+    }
+    let parse_f64_obj = |v: &serde_json::Value| -> Option<BTreeMap<String, f64>> {
+        let o = v.as_object()?;
+        Some(
+            o.iter()
+                .filter_map(|(k, val)| val.as_f64().map(|f| (k.clone(), f)))
+                .collect(),
+        )
+    };
+    out.inline_envelope = map.get("inline_envelope").and_then(parse_f64_obj);
+    if let Some(ef) = map.get("emf_field").and_then(|v| v.as_object()) {
+        out.emf_field = Some(EmfFieldTocMeta {
+            inline_envelope: ef.get("inline_envelope").and_then(parse_f64_obj),
+        });
+    }
+    if out.inline_envelope.is_none() {
+        if let Some(ref emf) = out.emf_field {
+            out.inline_envelope = emf.inline_envelope.clone();
+        }
+    }
+    Some(out)
 }
 
 #[cfg(test)]

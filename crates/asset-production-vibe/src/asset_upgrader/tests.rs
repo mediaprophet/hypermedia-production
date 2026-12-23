@@ -166,6 +166,7 @@ fn asset_upgrader_roundtrip_and_provenance_probe() {
         epistemic: EpistemicUpgradePolicy::honest_m1_provisional(),
         existing_mm64_sidecar: None,
         attach_uncalibrated_mm64_sidecar: true,
+        ..Upgrade10dOptions::default()
     };
     let up_10d = upgrade_10d_file(&src_10d, &dst_10d, Some(&bak_10d), &opts_10d).expect("upgrade .10d");
     assert!(!up_10d.audit.was_already_canonical);
@@ -226,6 +227,7 @@ fn asset_upgrader_roundtrip_and_provenance_probe() {
         scale_max_m: 25.0,
         epistemic: EpistemicUpgradePolicy::honest_m0_provisional(),
         attach_uncalibrated_mm64_sidecar: false,
+        ..UpgradeHmcOptions::default()
     };
     let up_hmc = upgrade_hmc_file(&src_hmc, &dst_hmc, Some(&bak_hmc), &hmc_opts).expect("upgrade .hmc");
     assert_eq!(up_hmc.source_format, HmcInputFormat::LegacyUnalignedQbdl);
@@ -393,4 +395,103 @@ fn asset_upgrader_fail_closed_adversarial_probes() {
     forged_zip[cd_pos + 20..cd_pos + 24].copy_from_slice(&0u32.to_le_bytes());
     let err = upgrade_hmc_bytes(&forged_zip, &UpgradeHmcOptions::default()).unwrap_err();
     assert!(matches!(err, AssetUpgradeError::ZipBombLimitExceeded(_)));
+}
+
+#[test]
+fn wp49_hmc_cooks_png_ktx2_upgrades_m64_and_rebinds_flora_lod_txvr() {
+    use crate::flora_lod_textures::{extract_flora_textures_from_10d, FloraPbrTextureDigests, preserve_flora_lod_textures_10d};
+    use crate::hmc_toc_metadata::{decode_hmc_entry_meta, has_10d_txvr_hints};
+    use crate::m64_domain_emitters::{
+        build_cotter_bend_catchment_m64, validate_domain_m64_bytes, CotterCatchmentM64Config,
+        M64EntityDomain,
+    };
+
+    // Build an 8x8 RGBA8 cutout foliage PNG (50% covered pixels with alpha=255, 50% transparent alpha=0).
+    let mut png_bytes = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut png_bytes, 8, 8);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        let mut w = enc.write_header().unwrap();
+        let mut px = Vec::with_capacity(8 * 8 * 4);
+        for y in 0..8 {
+            for x in 0..8 {
+                let alpha = if (x + y) % 2 == 0 { 255 } else { 0 };
+                px.extend_from_slice(&[54, 148, 62, alpha]);
+            }
+        }
+        w.write_image_data(&px).unwrap();
+    }
+    let png_sha = sha256_bytes(&png_bytes);
+    let png_hex = sha256_hex(&png_bytes);
+
+    let untextured_mesh = build_legacy_mat4_10d();
+    let donor_10d = preserve_flora_lod_textures_10d(
+        &untextured_mesh,
+        "https://ecopunk.org/entity/taxa/eucalyptus-camaldulensis",
+        &FloraPbrTextureDigests {
+            foliage_albedo: png_sha,
+            bark_albedo: png_sha,
+            ..FloraPbrTextureDigests::default()
+        },
+    )
+    .unwrap();
+    assert!(has_10d_txvr_hints(&donor_10d));
+
+    // Wrong-mode geological Mode 0x02 strata M64 embedded inside a flora bundle!
+    let wrong_mode_m64 =
+        build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default()).unwrap();
+
+    let mut legacy_w = BundleWriter::new().with_page_align_4096(true);
+    legacy_w.add_file("outputs/eucalyptus-pbr.10d", "10d", donor_10d, None).unwrap();
+    legacy_w.add_file("outputs/lods/lod1.10d", "10d", untextured_mesh, None).unwrap();
+    legacy_w.add_file(format!("textures/sha256/{png_hex}"), "image/png", png_bytes, None).unwrap();
+    legacy_w.add_file("outputs/eucalyptus-strata.m64", "m64", wrong_mode_m64, None).unwrap();
+    legacy_w.add_file("fields/water-optics.emf", "emf", vec![0u8; 128], None).unwrap();
+    let idx = qualia_core_db::bundle::OntologicalIndex::new(
+        "did:q42:test:wp49",
+        CommonsMaturityTier::M0AgentSeededProvisionalSketch,
+    );
+    legacy_w.add_ontological_index(&idx).unwrap();
+    let raw_hmc = legacy_w.build().unwrap();
+
+    let opts = UpgradeHmcOptions {
+        chronicle_did: "did:q42:test:wp49".into(),
+        entity_uri: "https://ecopunk.org/entity/taxa/eucalyptus-camaldulensis".into(),
+        subject_domain: ManifestSubjectDomain::LivingTaxon,
+        org_hint: Some("intenteco".into()),
+        repo_slug: Some("eucalyptus-camaldulensis".into()),
+        ..UpgradeHmcOptions::default()
+    };
+
+    let upgraded = upgrade_hmc_bytes(&raw_hmc, &opts).expect("WP-49 HMC upgrade");
+    assert!(!upgraded.audit.was_already_canonical);
+
+    let reader = BundleReader::parse_with_limits(&upgraded.bytes, BundleReadLimits::default()).unwrap();
+    let cooked_key = format!("textures/ktx2/{png_hex}/rgba8.ktx2");
+    let ktx_entry = reader.entry(&cooked_key).expect("cooked KTX2 pyramid present");
+    let ktx_meta = decode_hmc_entry_meta(ktx_entry.meta.as_deref().unwrap()).unwrap();
+    assert_eq!(ktx_meta.mip_count, Some(4)); // 8x8 -> 4x4 -> 2x2 -> 1x1
+    assert_eq!(ktx_meta.mip_prefix_lengths.len(), 4);
+    assert!(ktx_meta.mip_prefix_lengths[3] < ktx_meta.mip_prefix_lengths[0]);
+
+    let lod1_bytes = reader.get("outputs/lods/lod1.10d").unwrap();
+    let lod1_tex = extract_flora_textures_from_10d(lod1_bytes).expect("LOD1 rebound donor textures");
+    assert_eq!(lod1_tex.foliage_albedo, png_sha);
+    assert!(has_10d_txvr_hints(lod1_bytes));
+
+    let m64_bytes = reader.get("outputs/eucalyptus-strata.m64").unwrap();
+    let m64_sum = validate_domain_m64_bytes(m64_bytes, Some(M64EntityDomain::Flora))
+        .expect("embedded M64 upgraded to Flora Mode 0x01");
+    assert_eq!(m64_sum.chunk_record_mode, qualia_core_db::q42::m64_matter::M64_MODE_HOLO);
+
+    let emf_meta = decode_hmc_entry_meta(
+        reader.entry("fields/water-optics.emf").unwrap().meta.as_deref().unwrap(),
+    )
+    .unwrap();
+    assert!(emf_meta.inline_envelope.is_some());
+
+    // Second pass must be strictly idempotent!
+    let second = upgrade_hmc_bytes(&upgraded.bytes, &opts).expect("idempotent second pass");
+    assert!(second.audit.was_already_canonical);
 }

@@ -44,6 +44,11 @@ pub struct Upgrade10dOptions {
     /// Explicitly request attaching an honest uncalibrated provisional `M0`/`M1` `MM64` sidecar
     /// when no calibrated sidecar is supplied. Ignored when `existing_mm64_sidecar` is `Some`.
     pub attach_uncalibrated_mm64_sidecar: bool,
+    /// Optional sibling donor flora bark/foliage texture SHA-256 digests (`dist/<slug>.10d` or `-pbr.10d`)
+    /// bound onto untextured LOD `.10d` containers (`lods/*.10d`, `-aboveground-lod1.10d`).
+    pub donor_flora_textures: Option<crate::flora_lod_textures::FloraPbrTextureDigests>,
+    /// Seal `.10d` `TXVR` (`0x0412`, `32 B/slot`) UV texel density and alpha-coverage hints when textured.
+    pub seal_txvr_hints: bool,
 }
 
 impl Default for Upgrade10dOptions {
@@ -55,6 +60,8 @@ impl Default for Upgrade10dOptions {
             epistemic: EpistemicUpgradePolicy::honest_m0_provisional(),
             existing_mm64_sidecar: None,
             attach_uncalibrated_mm64_sidecar: false,
+            donor_flora_textures: None,
+            seal_txvr_hints: false,
         }
     }
 }
@@ -350,6 +357,40 @@ pub fn upgrade_10d_bytes(
             description: "Upgraded legacy MAT1-MAT4 material section to canonical MAT5 preserving optical semantics".into(),
             count,
         });
+    }
+
+    if let Some(ref donor_digests) = opts.donor_flora_textures {
+        if donor_digests.has_any()
+            && crate::flora_lod_textures::container_10d_missing_material_textures(&working)
+        {
+            working = crate::flora_lod_textures::preserve_flora_lod_textures_10d(
+                &working,
+                &opts.entity_uri,
+                donor_digests,
+            )
+            .map_err(AssetUpgradeError::Container10dError)?;
+            upgraded_any = true;
+            transforms.push(UpgradeTransformation {
+                rule_id: "10D-FLORA-LOD-TEXTURE-REBIND".into(),
+                description: "Rebound sibling donor bark & foliage MAT5 texture digests onto untextured flora LOD".into(),
+                count: 2,
+            });
+        }
+    }
+
+    if opts.seal_txvr_hints {
+        let (txvr_sealed, txvr_count) =
+            crate::hmc_toc_metadata::seal_10d_txvr_hints(&working, 2048)
+                .map_err(AssetUpgradeError::Container10dError)?;
+        if txvr_count > 0 {
+            working = txvr_sealed;
+            upgraded_any = true;
+            transforms.push(UpgradeTransformation {
+                rule_id: "10D-TXVR-0x0412-SEAL".into(),
+                description: "Sealed .10d TXVR (0x0412) 32 B/slot UV texel density and alpha-coverage hints".into(),
+                count: txvr_count,
+            });
+        }
     }
 
     // Re-validate final container integrity fail-closed before returning.

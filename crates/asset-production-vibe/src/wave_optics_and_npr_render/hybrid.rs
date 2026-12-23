@@ -327,9 +327,11 @@ fn decode_hybrid_texture(
             }
             Ok(decoded)
         }
-        Ok(PortalTextureIngest::SkippedTranscode) => Err(format!(
-            "GPU hybrid texture {digest_hex} requires KTX2 GPU transcoding (not yet decoded to RGBA8)"
-        )),
+        Ok(PortalTextureIngest::SkippedTranscode | PortalTextureIngest::CompressedKtx2(_)) => {
+            Err(format!(
+                "GPU hybrid texture {digest_hex} requires KTX2 GPU transcoding (not yet decoded to RGBA8)"
+            ))
+        }
         Err(PortalTextureError::Decode(
             TextureDecodeError::EncodedInputTooLarge | TextureDecodeError::DecodedImageExceedsLimit,
         )) if max_decoded_bytes > 4 * 1024 * 1024 =>

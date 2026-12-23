@@ -465,13 +465,55 @@ pub fn preserve_flora_lod_textures_10d(
     qualia_core_db::container_10d::seal_whole_file_crc32c(&mut out_10d);
 
     let c = ordered_mesh.centroid();
-    upgrade_legacy_10d_to_holographic_v2(
+    let holo_v2 = upgrade_legacy_10d_to_holographic_v2(
         &out_10d,
         entity_iri,
         1,
         [0.0, 3.0, 2.0, c[0], c[1], c[2], 0.0, 1.0, 1.0, 0.5],
     )
-    .map_err(|e| format!("Flora LOD HOLO v2 seal: {e:?}"))
+    .map_err(|e| format!("Flora LOD HOLO v2 seal: {e:?}"))?;
+
+    let (with_txvr, _) = crate::hmc_toc_metadata::seal_10d_txvr_hints(&holo_v2, 2048)?;
+    Ok(with_txvr)
+}
+
+/// Return `true` if `bytes_10d` lacks a `Materials` section or every `MaterialRecord` has
+/// `base_color_texture == [0; 32]` (untextured LOD candidate eligible for sibling donor rebinding).
+pub fn container_10d_missing_material_textures(bytes_10d: &[u8]) -> bool {
+    let Ok(mesh) = decode_10d_mesh(bytes_10d) else {
+        return false;
+    };
+    let Some(index_count) = mesh
+        .triangles
+        .len()
+        .checked_mul(3)
+        .and_then(|n| u32::try_from(n).ok())
+    else {
+        return false;
+    };
+    let Ok((mc, rc)) = material_container_counts(bytes_10d) else {
+        return true;
+    };
+    if mc == 0 || rc == 0 {
+        return true;
+    }
+    let mut mats = vec![MaterialRecord::legacy_default(); mc];
+    let mut ranges = vec![
+        SubmeshRange {
+            first_index: 0,
+            index_count: 0,
+            material_id: 0,
+            semantic_id: 0,
+        };
+        rc
+    ];
+    let Ok((got_m, _)) = read_material_section_into(bytes_10d, index_count, &mut mats, &mut ranges)
+    else {
+        return true;
+    };
+    mats[..got_m]
+        .iter()
+        .all(|m| m.base_color_texture == [0u8; 32])
 }
 
 #[cfg(test)]

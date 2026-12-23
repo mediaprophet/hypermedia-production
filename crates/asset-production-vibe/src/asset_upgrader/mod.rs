@@ -8,6 +8,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 //! Human-rights, fiduciary, guardianship, and human-agency vocabulary exclusively.
 
+pub mod ktx2_hmc_cooker;
 pub mod upgrade_10d;
 pub mod upgrade_hmc;
 pub mod upgrade_manifest;

@@ -68,6 +68,8 @@ pub struct UpgradeHmcOptions {
     pub scale_max_m: f64,
     pub epistemic: EpistemicUpgradePolicy,
     pub attach_uncalibrated_mm64_sidecar: bool,
+    pub org_hint: Option<String>,
+    pub repo_slug: Option<String>,
 }
 
 impl Default for UpgradeHmcOptions {
@@ -80,8 +82,38 @@ impl Default for UpgradeHmcOptions {
             scale_max_m: 10.0,
             epistemic: EpistemicUpgradePolicy::honest_m0_provisional(),
             attach_uncalibrated_mm64_sidecar: false,
+            org_hint: None,
+            repo_slug: None,
         }
     }
+}
+
+fn infer_m64_slug_from_key(key: &str, fallback_slug: Option<&str>) -> String {
+    if let Some(s) = fallback_slug.filter(|s| !s.trim().is_empty()) {
+        return s.trim().to_string();
+    }
+    let fname = key.rsplit('/').next().unwrap_or(key);
+    let stem = fname
+        .strip_suffix(".m64")
+        .or_else(|| fname.strip_suffix(".M64"))
+        .unwrap_or(fname);
+    for suf in ["-strata", "-holo", "-tissue", "-shell", "-geodetic", "-matter"] {
+        if let Some(stripped) = stem.strip_suffix(suf) {
+            if !stripped.is_empty() {
+                return stripped.to_string();
+            }
+        }
+    }
+    stem.to_string()
+}
+
+fn is_lod_10d_key(lower_key: &str) -> bool {
+    lower_key.starts_with("lods/")
+        || lower_key.contains("/lods/")
+        || lower_key.ends_with("-lod0.10d")
+        || lower_key.ends_with("-lod1.10d")
+        || lower_key.ends_with("-aboveground-lod1.10d")
+        || lower_key.ends_with("-lod2.10d")
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -297,13 +329,52 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         .filter(|(k, kind, _, _)| kind == "mm64" || k.to_ascii_lowercase().ends_with(".mm64"))
         .map(|(k, _, b, _)| (k.clone(), b.clone()))
         .collect();
+
+    // Pre-scan primary embedded .10d parcels for donor flora textures & mesh AABB bounds.
+    let mut hmc_flora_donor = crate::flora_lod_textures::FloraPbrTextureDigests::default();
+    let mut aabb_min = [-0.6f32, 0.0, -0.6];
+    let mut aabb_max = [0.6f32, 2.0, 0.6];
+    let mut have_aabb = false;
+    for (k, kind, b, _) in &raw_entries {
+        let lk = k.to_ascii_lowercase();
+        if kind == "10d" || lk.ends_with(".10d") {
+            if !have_aabb && !is_lod_10d_key(&lk) {
+                if let Ok(m) = qualia_core_db::render::compile_10d::decode_10d_mesh(b) {
+                    aabb_min = m.min;
+                    aabb_max = m.max;
+                    have_aabb = true;
+                }
+            }
+            if !is_lod_10d_key(&lk) {
+                if let Some(donors) = crate::flora_lod_textures::extract_flora_textures_from_10d(b) {
+                    hmc_flora_donor.merge_missing_from(&donors);
+                }
+            }
+        }
+    }
+
+    let mut referenced_mat_digests = BTreeMap::new();
+    let mut m64_keys_pending: Vec<String> = Vec::new();
     let mut staged: BTreeMap<String, (String, Vec<u8>, Option<Vec<u8>>)> = BTreeMap::new();
-    let (mut transforms, mut up_10d, mut up_mm64, mut rekey_tex, mut up_man, mut up_toc_meta) =
-        (Vec::new(), 0usize, 0usize, 0usize, 0usize, 0usize);
+    let (
+        mut transforms,
+        mut up_10d,
+        mut up_mm64,
+        mut rekey_tex,
+        mut up_man,
+        mut up_toc_meta,
+        mut up_m64,
+        mut cooked_ktx2,
+    ) = (Vec::new(), 0usize, 0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+
     for (key, kind, bytes, existing_meta) in raw_entries {
         if key == ONTOLOGICAL_INDEX_ENTRY_KEY || key == UPGRADE_PROVENANCE_ENTRY_KEY { continue; }
         let lower = key.to_ascii_lowercase();
         if kind == "10d" || lower.ends_with(".10d") {
+            let donor_for_lod = (opts.subject_domain == ManifestSubjectDomain::LivingTaxon
+                && is_lod_10d_key(&lower)
+                && hmc_flora_donor.has_any())
+            .then_some(hmc_flora_donor);
             let res = upgrade_10d_bytes(&bytes, &Upgrade10dOptions {
                 entity_uri: opts.entity_uri.clone(),
                 domain_id: u64::from(opts.subject_domain == ManifestSubjectDomain::LivingTaxon),
@@ -311,8 +382,14 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 epistemic: opts.epistemic.clone(),
                 existing_mm64_sidecar: None,
                 attach_uncalibrated_mm64_sidecar: opts.attach_uncalibrated_mm64_sidecar,
+                donor_flora_textures: donor_for_lod,
+                seal_txvr_hints: true,
             })?;
             if !res.audit.was_already_canonical { up_10d += 1; }
+            crate::asset_upgrader::ktx2_hmc_cooker::collect_10d_material_texture_semantics(
+                &res.bytes,
+                &mut referenced_mat_digests,
+            );
             if let Some(mm64) = res.mm64_sidecar {
                 let stem = strip_10d_suffix_ci(&key).replace('/', "_");
                 let mm64_key = format!("materials/mm64/{stem}.mm64");
@@ -331,7 +408,11 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
             .map_err(AssetUpgradeError::BundleError)?;
             staged.insert(key, ("10d".into(), res.bytes, enriched_meta));
         } else if lower.ends_with(".ktx2") || kind == "image/ktx2" {
-            let ck = svt_texture_hmc_key(&sha256_bytes(&bytes));
+            let ck = if crate::asset_upgrader::ktx2_hmc_cooker::is_canonical_hmc_ktx2_key(&key) {
+                key.clone()
+            } else {
+                svt_texture_hmc_key(&sha256_bytes(&bytes))
+            };
             if ck != key { rekey_tex += 1; }
             let enriched_meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
                 existing_meta.as_deref(),
@@ -362,6 +443,9 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 up_toc_meta += 1;
             }
             staged.insert(key, (kind, bytes, enriched_meta));
+        } else if lower.ends_with(".m64") || kind == "m64" {
+            m64_keys_pending.push(key.clone());
+            staged.insert(key, ("m64".into(), bytes, existing_meta));
         } else if let Some(fmt) = ManifestFormat::from_path(Path::new(&key)) {
             let text = String::from_utf8(bytes).map_err(|e| AssetUpgradeError::CorruptContainer(format!("UTF-8 '{key}': {e}")))?;
             let mres = upgrade_manifest_text(&text, &ManifestUpgradeOptions {
@@ -375,6 +459,95 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         }
     }
 
+    // Upgrade any embedded .m64 parcel that fails domain-authentic M64Reader validation.
+    let org_effective = opts.org_hint.as_deref().unwrap_or(match opts.subject_domain {
+        ManifestSubjectDomain::LivingTaxon => "intenteco",
+        ManifestSubjectDomain::ManufacturedProperty => "qualia-poiesis",
+    });
+    for m64_key in m64_keys_pending {
+        if let Some((_, m64_bytes, _)) = staged.get_mut(&m64_key) {
+            let slug_guess = infer_m64_slug_from_key(&m64_key, opts.repo_slug.as_deref());
+            let expected_dom = crate::m64_domain_emitters::classify_m64_entity_domain(
+                Some(org_effective),
+                Some(&slug_guess),
+                None,
+                None,
+            )
+            .map_err(AssetUpgradeError::BundleError)?;
+            if crate::m64_domain_emitters::validate_domain_m64_bytes(m64_bytes, Some(expected_dom))
+                .is_err()
+            {
+                let rebuilt = crate::m64_domain_emitters::regenerate_domain_m64_bytes(
+                    expected_dom,
+                    &slug_guess,
+                    Some(org_effective),
+                    aabb_min,
+                    aabb_max,
+                )
+                .map_err(AssetUpgradeError::BundleError)?;
+                *m64_bytes = rebuilt;
+                up_m64 += 1;
+            }
+        }
+    }
+
+    // Cook embedded PNG/JPEG textures lacking a corresponding KTX2 mip-pyramid entry.
+    let mut existing_logical_ktx2 = std::collections::BTreeSet::new();
+    for (k, (kind, _, meta)) in &staged {
+        if kind == "image/ktx2" || k.to_ascii_lowercase().ends_with(".ktx2") {
+            if let Some(raw_m) = meta.as_deref() {
+                if let Ok(decoded) = crate::hmc_toc_metadata::decode_hmc_entry_meta(raw_m) {
+                    if let Some(lid) = decoded.logical_texture_id {
+                        existing_logical_ktx2.insert(lid);
+                    }
+                }
+            }
+        }
+    }
+    let mut newly_cooked: Vec<(String, Vec<u8>, Option<Vec<u8>>)> = Vec::new();
+    for (k, (kind, bytes, _)) in &staged {
+        let sha = sha256_bytes(bytes);
+        if !crate::asset_upgrader::ktx2_hmc_cooker::is_cookable_raster_entry(
+            k,
+            kind,
+            &sha,
+            &referenced_mat_digests,
+        ) {
+            continue;
+        }
+        let logical_hex = encode_hex(&sha);
+        let ktx2_key = crate::asset_upgrader::ktx2_hmc_cooker::cooked_ktx2_hmc_key(&logical_hex);
+        if staged.contains_key(&ktx2_key) || existing_logical_ktx2.contains(&logical_hex) {
+            continue;
+        }
+        let sem = referenced_mat_digests.get(&sha).copied();
+        if let Ok(ktx2_bytes) =
+            crate::asset_upgrader::ktx2_hmc_cooker::cook_png_or_jpeg_to_ktx2_pyramid(
+                k,
+                kind,
+                bytes,
+                &sha,
+                &logical_hex,
+                sem,
+            )
+        {
+            let ktx2_meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+                None,
+                &ktx2_key,
+                "image/ktx2",
+                &ktx2_bytes,
+                None,
+            )
+            .map_err(AssetUpgradeError::BundleError)?;
+            existing_logical_ktx2.insert(logical_hex);
+            newly_cooked.push((ktx2_key, ktx2_bytes, ktx2_meta));
+        }
+    }
+    for (ktx2_key, ktx2_bytes, ktx2_meta) in newly_cooked {
+        staged.insert(ktx2_key, ("image/ktx2".into(), ktx2_bytes, ktx2_meta));
+        cooked_ktx2 += 1;
+    }
+
     if source_format != HmcInputFormat::CanonicalAlignedQbdl {
         transforms.push(UpgradeTransformation {
             rule_id: "HMC-QBDL-PAGE-ALIGN-4096".into(),
@@ -382,9 +555,11 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
             count: 1,
         });
     }
-    if up_10d > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-10D-UPGRADE".into(), description: "Upgraded embedded .10d parcels to HOLO v2 + MAT5".into(), count: up_10d }); }
+    if up_10d > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-10D-UPGRADE".into(), description: "Upgraded embedded .10d parcels to HOLO v2 + MAT5 + TXVR".into(), count: up_10d }); }
     if up_mm64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-MM64-PROVISIONAL-ATTACH".into(), description: "Attached provisional M0/M1 MM64 sidecar parcels".into(), count: up_mm64 }); }
     if rekey_tex > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-CONTENT-ADDRESSED-TEXTURES".into(), description: "Re-keyed legacy KTX2/EXR textures to svt/exr keys".into(), count: rekey_tex }); }
+    if cooked_ktx2 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-COOK-PNG-TO-KTX2-PYRAMID".into(), description: "Cooked embedded PNG/JPEG textures into alpha-coverage KTX2 mip pyramids with TOC prefix metadata".into(), count: cooked_ktx2 }); }
+    if up_m64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-M64-DOMAIN-UPGRADE".into(), description: "Regenerated embedded wrong-mode/corrupt .m64 parcels to domain-authentic Matter-64 modes".into(), count: up_m64 }); }
     if up_man > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-MANIFEST-UPGRADE".into(), description: "Upgraded embedded .q42.yaml / .n3 manifests".into(), count: up_man }); }
     if up_toc_meta > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-TOC-CAPABILITY-META".into(), description: "Populated adaptive KTX2 mip-prefix & EmfField.inline_envelope TOC metadata".into(), count: up_toc_meta }); }
 
