@@ -164,6 +164,7 @@ impl AssetHost<'_> {
         triangles: Vec<[u32; 3]>,
         source: &qualia_core_db::render::assets::ImportedMesh,
         ranges: Vec<qualia_core_db::container_10d::SubmeshRange>,
+        transferred_uvs: Option<Vec<[f32; 2]>>,
     ) -> Result<Value, String> {
         let handle = self.store_mesh(vertices, triangles)?;
         let out_index = integer(required(record(&handle)?, "handle")?, "handle")?;
@@ -177,12 +178,22 @@ impl AssetHost<'_> {
             .collect();
         materials.sort_by_key(|m| m.id);
         materials.dedup_by_key(|m| m.id);
+        let needs_tangents = source.tangents.is_some()
+            || materials.iter().any(|m| m.normal_texture != [0u8; 32]);
+        let tangents = if needs_tangents {
+            Some(compute_simplified_mesh_tangents(
+                &out_mesh.positions,
+                &out_mesh.triangles,
+            ))
+        } else {
+            None
+        };
         self.workspace.imported[out_index] = Some(std::sync::Arc::new(
             qualia_core_db::render::assets::ImportedMesh {
                 mesh: out_mesh,
                 normals: None,
-                tangents: None,
-                texture_coordinates_0: None,
+                tangents,
+                texture_coordinates_0: transferred_uvs,
                 materials,
                 texture_dependencies: source.texture_dependencies.clone(),
                 submeshes: ranges,
@@ -210,8 +221,13 @@ impl AssetHost<'_> {
         let targets = distribute_submesh_targets(&part_counts, target_triangles);
         let shared = mark_shared_submesh_vertices(vertices.len(), triangles, &valid_ranges);
 
+        let src_uvs = source
+            .texture_coordinates_0
+            .as_deref()
+            .filter(|u| u.len() == vertices.len());
         let mut combined_v: Vec<Point3> = Vec::new();
         let mut combined_t: Vec<[u32; 3]> = Vec::new();
+        let mut combined_uv: Option<Vec<[f32; 2]>> = src_uvs.map(|_| Vec::new());
         let mut new_ranges: Vec<qualia_core_db::container_10d::SubmeshRange> =
             Vec::with_capacity(valid_ranges.len());
 
@@ -220,6 +236,12 @@ impl AssetHost<'_> {
             let end_tri = start_tri + (range.index_count as usize) / 3;
             let (local_v, local_t, global_indices) =
                 extract_local_submesh(vertices, &triangles[start_tri..end_tri]);
+            let local_uvs: Option<Vec<[f32; 2]>> = src_uvs.map(|uv_all| {
+                global_indices
+                    .iter()
+                    .map(|&gi| uv_all[gi])
+                    .collect()
+            });
             let local_nt = local_t.len();
             let local_nv = local_v.len();
             let has_shared = global_indices.iter().any(|&gi| shared[gi]);
@@ -227,7 +249,7 @@ impl AssetHost<'_> {
             let has_explicit_domains = domain_tags.is_some();
 
             let (sub_v, sub_t) = if part_target >= local_nt || local_nt <= 4 || local_nv < 3 {
-                (local_v, local_t)
+                (local_v.clone(), local_t)
             } else if has_shared || has_explicit_locks || has_explicit_domains {
                 let mut attrs = vec![cg::SemanticVertexAttributes::default(); local_nv];
                 for (li, &gi) in global_indices.iter().enumerate() {
@@ -258,7 +280,7 @@ impl AssetHost<'_> {
                         out_t.truncate(report.faces);
                         (out_v, out_t)
                     }
-                    _ => (local_v, local_t),
+                    _ => (local_v.clone(), local_t),
                 }
             } else {
                 let mut out_v = vec![Point3::default(); local_nv];
@@ -278,9 +300,13 @@ impl AssetHost<'_> {
                         out_t.truncate(report.faces);
                         (out_v, out_t)
                     }
-                    _ => (local_v, local_t),
+                    _ => (local_v.clone(), local_t),
                 }
             };
+
+            if let (Some(dst_uv), Some(ref_uv)) = (combined_uv.as_mut(), local_uvs.as_deref()) {
+                transfer_submesh_nearest_uvs(&sub_v, &local_v, ref_uv, dst_uv);
+            }
 
             let first_index = (combined_t.len() * 3) as u32;
             let v_offset = combined_v.len() as u32;
@@ -296,7 +322,7 @@ impl AssetHost<'_> {
             });
         }
 
-        self.store_mesh_with_submeshes(combined_v, combined_t, source, new_ranges)
+        self.store_mesh_with_submeshes(combined_v, combined_t, source, new_ranges, combined_uv)
     }
 
     fn simplify_mesh_buffers(&self, a: &Args) -> Result<(Vec<Point3>, Vec<[u32; 3]>), String> {
@@ -580,17 +606,25 @@ impl AssetHost<'_> {
         if let Some(source) = self.simplify_mesh_imported(a)? {
             if let Some(valid_ranges) = extract_valid_submesh_ranges(&source, nt) {
                 let shared = mark_shared_submesh_vertices(nv, &triangles, &valid_ranges);
+                let src_uvs = source
+                    .texture_coordinates_0
+                    .as_deref()
+                    .filter(|u| u.len() == nv);
                 let mut combined_v = Vec::new();
                 let mut combined_t = Vec::new();
+                let mut combined_uv: Option<Vec<[f32; 2]>> = src_uvs.map(|_| Vec::new());
                 let mut new_ranges = Vec::with_capacity(valid_ranges.len());
                 for range in &valid_ranges {
                     let start_tri = (range.first_index as usize) / 3;
                     let end_tri = start_tri + (range.index_count as usize) / 3;
                     let (local_v, local_t, global_indices) =
                         extract_local_submesh(&vertices, &triangles[start_tri..end_tri]);
+                    let local_uvs: Option<Vec<[f32; 2]>> = src_uvs.map(|uv_all| {
+                        global_indices.iter().map(|&gi| uv_all[gi]).collect()
+                    });
                     let has_shared = global_indices.iter().any(|&gi| shared[gi]);
                     let (sub_v, sub_t) = if has_shared || local_t.is_empty() || local_v.len() < 3 {
-                        (local_v, local_t)
+                        (local_v.clone(), local_t)
                     } else {
                         let (cap_v, cap_t) =
                             cg::required_output_capacity(local_v.len(), local_t.len(), iterations);
@@ -614,9 +648,12 @@ impl AssetHost<'_> {
                                 out_t.truncate(report.triangle_count);
                                 (out_v, out_t)
                             }
-                            _ => (local_v, local_t),
+                            _ => (local_v.clone(), local_t),
                         }
                     };
+                    if let (Some(dst_uv), Some(ref_uv)) = (combined_uv.as_mut(), local_uvs.as_deref()) {
+                        transfer_submesh_nearest_uvs(&sub_v, &local_v, ref_uv, dst_uv);
+                    }
                     let first_index = (combined_t.len() * 3) as u32;
                     let v_offset = combined_v.len() as u32;
                     combined_v.extend_from_slice(&sub_v);
@@ -630,7 +667,13 @@ impl AssetHost<'_> {
                         semantic_id: range.semantic_id,
                     });
                 }
-                return self.store_mesh_with_submeshes(combined_v, combined_t, &source, new_ranges);
+                return self.store_mesh_with_submeshes(
+                    combined_v,
+                    combined_t,
+                    &source,
+                    new_ranges,
+                    combined_uv,
+                );
             }
         }
         let (cap_v, cap_t) = cg::required_output_capacity(nv, nt, iterations);
@@ -666,17 +709,25 @@ impl AssetHost<'_> {
         if let Some(source) = self.simplify_mesh_imported(a)? {
             if let Some(valid_ranges) = extract_valid_submesh_ranges(&source, nt) {
                 let shared = mark_shared_submesh_vertices(nv, &triangles, &valid_ranges);
+                let src_uvs = source
+                    .texture_coordinates_0
+                    .as_deref()
+                    .filter(|u| u.len() == nv);
                 let mut combined_v = Vec::new();
                 let mut combined_t = Vec::new();
+                let mut combined_uv: Option<Vec<[f32; 2]>> = src_uvs.map(|_| Vec::new());
                 let mut new_ranges = Vec::with_capacity(valid_ranges.len());
                 for range in &valid_ranges {
                     let start_tri = (range.first_index as usize) / 3;
                     let end_tri = start_tri + (range.index_count as usize) / 3;
                     let (local_v, local_t, global_indices) =
                         extract_local_submesh(&vertices, &triangles[start_tri..end_tri]);
+                    let local_uvs: Option<Vec<[f32; 2]>> = src_uvs.map(|uv_all| {
+                        global_indices.iter().map(|&gi| uv_all[gi]).collect()
+                    });
                     let has_shared = global_indices.iter().any(|&gi| shared[gi]);
                     let (sub_v, sub_t) = if has_shared || local_t.is_empty() || local_v.len() < 3 {
-                        (local_v, local_t)
+                        (local_v.clone(), local_t)
                     } else {
                         let field = anisotropy_field_from_args(a, &local_v, &local_t)?;
                         let (cap_v, cap_t) = cg::required_anisotropic_output_capacity(
@@ -707,9 +758,12 @@ impl AssetHost<'_> {
                                 out_t.truncate(report.triangle_count);
                                 (out_v, out_t)
                             }
-                            _ => (local_v, local_t),
+                            _ => (local_v.clone(), local_t),
                         }
                     };
+                    if let (Some(dst_uv), Some(ref_uv)) = (combined_uv.as_mut(), local_uvs.as_deref()) {
+                        transfer_submesh_nearest_uvs(&sub_v, &local_v, ref_uv, dst_uv);
+                    }
                     let first_index = (combined_t.len() * 3) as u32;
                     let v_offset = combined_v.len() as u32;
                     combined_v.extend_from_slice(&sub_v);
@@ -723,7 +777,13 @@ impl AssetHost<'_> {
                         semantic_id: range.semantic_id,
                     });
                 }
-                return self.store_mesh_with_submeshes(combined_v, combined_t, &source, new_ranges);
+                return self.store_mesh_with_submeshes(
+                    combined_v,
+                    combined_t,
+                    &source,
+                    new_ranges,
+                    combined_uv,
+                );
             }
         }
         let field = anisotropy_field_from_args(a, &vertices, &triangles)?;
@@ -1055,6 +1115,83 @@ fn extract_local_submesh(
         local_t.push(lt);
     }
     (local_v, local_t, global_indices)
+}
+
+fn transfer_submesh_nearest_uvs(
+    target_v: &[Point3],
+    ref_v: &[Point3],
+    ref_uv: &[[f32; 2]],
+    dst_uv: &mut Vec<[f32; 2]>,
+) {
+    dst_uv.reserve(target_v.len());
+    for p in target_v {
+        let mut best_d2 = f64::INFINITY;
+        let mut best_uv = [0.0f32, 0.0];
+        for (rv, &ruv) in ref_v.iter().zip(ref_uv.iter()) {
+            let dx = p.x - rv.x;
+            let dy = p.y - rv.y;
+            let dz = p.z - rv.z;
+            let d2 = dx * dx + dy * dy + dz * dz;
+            if d2 < best_d2 {
+                best_d2 = d2;
+                best_uv = ruv;
+                if d2 <= 1e-18 {
+                    break;
+                }
+            }
+        }
+        dst_uv.push(best_uv);
+    }
+}
+
+fn compute_simplified_mesh_tangents(
+    positions: &[[f32; 3]],
+    triangles: &[[u32; 3]],
+) -> Vec<[f32; 4]> {
+    let mut normals = vec![[0.0f32; 3]; positions.len()];
+    for tri in triangles {
+        let (i0, i1, i2) = (tri[0] as usize, tri[1] as usize, tri[2] as usize);
+        if i0 >= positions.len() || i1 >= positions.len() || i2 >= positions.len() {
+            continue;
+        }
+        let (p0, p1, p2) = (positions[i0], positions[i1], positions[i2]);
+        let e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+        let e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+        let cx = e1[1] * e2[2] - e1[2] * e2[1];
+        let cy = e1[2] * e2[0] - e1[0] * e2[2];
+        let cz = e1[0] * e2[1] - e1[1] * e2[0];
+        for &idx in &[i0, i1, i2] {
+            normals[idx][0] += cx;
+            normals[idx][1] += cy;
+            normals[idx][2] += cz;
+        }
+    }
+    normals
+        .into_iter()
+        .map(|n| {
+            let nl = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+            let unit_n = if nl > 1e-8 {
+                [n[0] / nl, n[1] / nl, n[2] / nl]
+            } else {
+                [0.0, 1.0, 0.0]
+            };
+            let axis = if unit_n[0].abs() < 0.85 {
+                [1.0f32, 0.0, 0.0]
+            } else {
+                [0.0f32, 0.0, 1.0]
+            };
+            let dot = unit_n[0] * axis[0] + unit_n[1] * axis[1] + unit_n[2] * axis[2];
+            let tx = axis[0] - dot * unit_n[0];
+            let ty = axis[1] - dot * unit_n[1];
+            let tz = axis[2] - dot * unit_n[2];
+            let tl = (tx * tx + ty * ty + tz * tz).sqrt();
+            if tl > 1e-8 {
+                [tx / tl, ty / tl, tz / tl, 1.0]
+            } else {
+                [1.0, 0.0, 0.0, 1.0]
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]

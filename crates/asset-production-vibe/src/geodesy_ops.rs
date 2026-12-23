@@ -483,6 +483,22 @@ impl AssetHost<'_> {
                 "strokes",
                 "record_mode",
                 "heightfield",
+                "preset",
+                "chunks_per_axis",
+                "valley_span_m",
+                "slug",
+                "domain",
+                "org",
+                "asset_class",
+                "aabb_min",
+                "aabb_max",
+                "mesh",
+                "youngs_modulus_mpa",
+                "density_kg_m3",
+                "chlorophyll_ug_cm2",
+                "shell_thickness_mm",
+                "thermal_conductivity_w_mk",
+                "buoyant_displacement_m3",
             ],
         )?;
         let origin = match a.get("origin_lat_lon") {
@@ -492,13 +508,48 @@ impl AssetHost<'_> {
         if !(-90.0..=90.0).contains(&origin[0]) || !(-180.0..=180.0).contains(&origin[1]) {
             return Err("origin_lat_lon outside valid geodetic range".into());
         }
+
+        if let Some(preset_val) = a.get("preset") {
+            let preset = text(preset_val)?;
+            return match preset {
+                "cotter_bend_catchment_600m" | "cotter-bend-catchment-600m" => {
+                    let cpa = count(a, "chunks_per_axis", 1, 16)?;
+                    let span = number(a, "valley_span_m", 600.0)?;
+                    let ahd = number(
+                        a,
+                        "base_elevation_m",
+                        crate::m64_domain_emitters::COTTER_BEND_AHD_DATUM_M,
+                    )?;
+                    let lat_lon = if a.contains_key("origin_lat_lon") {
+                        origin
+                    } else {
+                        crate::m64_domain_emitters::COTTER_BEND_LAT_LON
+                    };
+                    let rec_count = cpa * cpa * 4096;
+                    self.charge(rec_count * 12, rec_count * 64 + 32_768)?;
+                    let bytes = crate::m64_domain_emitters::build_cotter_bend_catchment_m64(
+                        &crate::m64_domain_emitters::CotterCatchmentM64Config {
+                            valley_span_m: span,
+                            chunks_per_axis: cpa,
+                            origin_lat_lon: lat_lon,
+                            ahd_datum_m: ahd,
+                        },
+                    )?;
+                    self.encode("m64", bytes)
+                }
+                other => Err(format!(
+                    "Unknown compile_m64 preset '{other}'; expected 'cotter_bend_catchment_600m'"
+                )),
+            };
+        }
+
         let base_elev = number(a, "base_elevation_m", 350.0)? as f32;
         if !(-10_000.0..=10_000.0).contains(&base_elev) {
             return Err("base_elevation_m outside -10000..=10000".into());
         }
-        let side = count(a, "grid_side", 8, 32)?;
+        let side = count(a, "grid_side", 8, 64)?;
         if side < 2 {
-            return Err("grid_side must be in 2..=32".into());
+            return Err("grid_side must be in 2..=64".into());
         }
         let strokes = match a.get("strokes") {
             Some(v) => parse_brush_strokes(v)?,
@@ -510,8 +561,14 @@ impl AssetHost<'_> {
             .transpose()?
             .unwrap_or("strata");
         let supplied = a.get("heightfield").map(parse_heightfield).transpose()?;
-        if supplied.is_some() && (!strokes.is_empty() || a.contains_key("grid_side") || a.contains_key("base_elevation_m")) {
-            return Err("heightfield cannot be combined with strokes, grid_side or base_elevation_m".into());
+        if supplied.is_some()
+            && (!strokes.is_empty()
+                || a.contains_key("grid_side")
+                || a.contains_key("base_elevation_m"))
+        {
+            return Err(
+                "heightfield cannot be combined with strokes, grid_side or base_elevation_m".into(),
+            );
         }
         if supplied.is_some() && record_mode != "strata" {
             return Err("heightfield input currently requires strata mode".into());
@@ -519,6 +576,45 @@ impl AssetHost<'_> {
         if let Some((side, spacing, local_origin, heights)) = supplied {
             return self.compile_heightfield_m64(origin, side, spacing, local_origin, &heights);
         }
+
+        let has_domain_metadata = [
+            "slug",
+            "domain",
+            "org",
+            "asset_class",
+            "mesh",
+            "youngs_modulus_mpa",
+            "density_kg_m3",
+            "chlorophyll_ug_cm2",
+            "shell_thickness_mm",
+            "thermal_conductivity_w_mk",
+            "buoyant_displacement_m3",
+        ]
+        .iter()
+        .any(|k| a.contains_key(*k));
+
+        let is_domain_mode = matches!(
+            record_mode,
+            "auto"
+                | "flora"
+                | "botanical"
+                | "bio_tissue"
+                | "biotissue"
+                | "tissue"
+                | "fauna"
+                | "anatomy"
+                | "shell"
+                | "brep"
+                | "made_world"
+                | "poiesis"
+                | "celestial"
+                | "geodetic"
+        ) || (has_domain_metadata && matches!(record_mode, "holo" | "point"));
+
+        if is_domain_mode {
+            return self.compile_domain_authentic_m64(a, record_mode, origin, base_elev, side, &strokes);
+        }
+
         match record_mode {
             "strata" => self.compile_m64_strata(origin, base_elev, side, &strokes, None),
             "holo" => self.compile_m64_occupancy(origin, base_elev, side, &strokes, M64_MODE_HOLO),
@@ -526,8 +622,131 @@ impl AssetHost<'_> {
                 self.compile_m64_occupancy(origin, base_elev, side, &strokes, M64_MODE_POINT)
             }
             other => Err(format!(
-                "Unknown record_mode '{other}'; expected strata|holo|point"
+                "Unknown record_mode '{other}'; expected strata|holo|bio_tissue|shell|point|auto"
             )),
+        }
+    }
+
+    fn compile_domain_authentic_m64(
+        &mut self,
+        a: &Args,
+        record_mode: &str,
+        origin: [f64; 2],
+        base_elev: f32,
+        side: usize,
+        strokes: &[ParsedBrushStroke],
+    ) -> Result<Value, String> {
+        use crate::m64_domain_emitters::{
+            build_celestial_point_m64, build_cotter_bend_catchment_m64,
+            build_fauna_or_anatomy_bio_tissue_m64, build_flora_holo_m64,
+            build_made_world_shell_m64, classify_m64_entity_domain, BioTissueSpec,
+            CelestialGeodeticSpec, CotterCatchmentM64Config, FloraHoloSpec, M64EntityDomain,
+            MadeShellSpec,
+        };
+
+        let slug = a.get("slug").map(text).transpose()?;
+        let org_or_dom = match a.get("org") {
+            Some(v) => Some(text(v)?),
+            None => a.get("domain").map(text).transpose()?,
+        };
+        let asset_class = a.get("asset_class").map(text).transpose()?;
+        let domain = classify_m64_entity_domain(org_or_dom, slug, asset_class, Some(record_mode))?;
+        let slug_str = slug.unwrap_or("entity");
+
+        let explicit_mesh = if let Some(mv) = a.get("mesh") {
+            let m = self.mesh(mv)?;
+            Some((m.positions.clone(), m.triangles.clone(), m.min, m.max))
+        } else {
+            None
+        };
+        let aabb_min = match a.get("aabb_min") {
+            Some(v) => {
+                let r = vector::<3>(v)?;
+                [r[0] as f32, r[1] as f32, r[2] as f32]
+            }
+            None => explicit_mesh
+                .as_ref()
+                .map(|m| m.2)
+                .unwrap_or([-0.6, 0.0, -0.6]),
+        };
+        let aabb_max = match a.get("aabb_max") {
+            Some(v) => {
+                let r = vector::<3>(v)?;
+                [r[0] as f32, r[1] as f32, r[2] as f32]
+            }
+            None => explicit_mesh
+                .as_ref()
+                .map(|m| m.3)
+                .unwrap_or([0.6, 2.0, 0.6]),
+        };
+
+        match domain {
+            M64EntityDomain::GeologicalTerrain => {
+                if slug_str.contains("cotter") || slug_str.contains("catchment") {
+                    self.charge(4096 * 12, 4096 * 64 + 16_384)?;
+                    let bytes =
+                        build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default())?;
+                    self.encode("m64", bytes)
+                } else {
+                    self.compile_m64_strata(origin, base_elev, side, strokes, None)
+                }
+            }
+            M64EntityDomain::Flora => {
+                self.charge(4096, 8192)?;
+                let mut spec = FloraHoloSpec::for_species(slug_str, aabb_min, aabb_max);
+                if let Some(v) = a.get("youngs_modulus_mpa") {
+                    spec.youngs_modulus_mpa = crate::num(v)? as f32;
+                }
+                if let Some(v) = a.get("density_kg_m3") {
+                    spec.wood_density_kg_m3 = crate::num(v)? as f32;
+                }
+                if let Some(v) = a.get("chlorophyll_ug_cm2") {
+                    spec.chlorophyll_ug_cm2 = crate::num(v)? as f32;
+                }
+                let bytes = build_flora_holo_m64(&spec)?;
+                self.encode("m64", bytes)
+            }
+            M64EntityDomain::FaunaAndClinicalAnatomy => {
+                self.charge(4096 * 16, 4096 * 64 + 16_384)?;
+                let spec = BioTissueSpec::for_entity(slug_str, org_or_dom, aabb_min, aabb_max);
+                let bytes = build_fauna_or_anatomy_bio_tissue_m64(&spec)?;
+                self.encode("m64", bytes)
+            }
+            M64EntityDomain::MadeWorldShell => {
+                let mut spec = MadeShellSpec::for_artefact(slug_str, aabb_min, aabb_max);
+                if let Some(v) = a.get("shell_thickness_mm") {
+                    spec.shell_thickness_mm = crate::num(v)? as f32;
+                }
+                if let Some(v) = a.get("youngs_modulus_mpa") {
+                    spec.youngs_modulus_gpa = (crate::num(v)? as f32) * 1.0e-3;
+                }
+                if let Some(v) = a.get("density_kg_m3") {
+                    spec.density_kg_m3 = crate::num(v)? as f32;
+                }
+                if let Some(v) = a.get("thermal_conductivity_w_mk") {
+                    spec.thermal_conductivity_w_mk = crate::num(v)? as f32;
+                }
+                if let Some(v) = a.get("buoyant_displacement_m3") {
+                    spec.buoyant_displacement_m3 = crate::num(v)? as f32;
+                }
+                if let Some((pos, tris, _, _)) = explicit_mesh {
+                    spec.explicit_mesh = Some((pos, tris));
+                }
+                let tri_est = spec
+                    .explicit_mesh
+                    .as_ref()
+                    .map(|(_, t)| t.len().min(4096))
+                    .unwrap_or(28);
+                self.charge(tri_est * 24 + 1024, tri_est * 64 + 8192)?;
+                let bytes = build_made_world_shell_m64(&spec)?;
+                self.encode("m64", bytes)
+            }
+            M64EntityDomain::CelestialGeodetic => {
+                self.charge(2048, 8192)?;
+                let spec = CelestialGeodeticSpec::for_body(slug_str);
+                let bytes = build_celestial_point_m64(&spec)?;
+                self.encode("m64", bytes)
+            }
         }
     }
 
@@ -710,7 +929,7 @@ impl AssetHost<'_> {
     }
 
     fn verify_m64(&mut self, a: &Args) -> Result<Value, String> {
-        fields(a, &["m64"])?;
+        fields(a, &["m64", "expected_domain", "org", "slug", "asset_class"])?;
         let m64_val = required(a, "m64")?;
         let bytes: Vec<u8> = if let Ok(key) = text(m64_val) {
             self.inputs
@@ -733,7 +952,7 @@ impl AssetHost<'_> {
         let limits = M64ReadLimits {
             max_file_bytes: self.limits.resource_bytes,
             max_chunks: 1024,
-            max_records: 262_144,
+            max_records: 524_288,
         };
         let mut scratch = vec![M64PayloadInterval::default(); 1024];
         let reader = M64Reader::parse(&bytes, limits, &mut scratch)
@@ -752,14 +971,31 @@ impl AssetHost<'_> {
                 return Err("M64 occupancy omitted full BLAKE3 seal".into());
             }
         }
+        if a.contains_key("expected_domain")
+            || a.contains_key("org")
+            || a.contains_key("slug")
+            || a.contains_key("asset_class")
+        {
+            let exp_mode = a.get("expected_domain").map(text).transpose()?;
+            let org = a.get("org").map(text).transpose()?;
+            let slug = a.get("slug").map(text).transpose()?;
+            let cls = a.get("asset_class").map(text).transpose()?;
+            let dom = crate::m64_domain_emitters::classify_m64_entity_domain(org, slug, cls, exp_mode)?;
+            crate::m64_domain_emitters::validate_domain_m64_bytes(&bytes, Some(dom))?;
+        }
         let v = reader.verification();
         let h = reader.header();
+        let chunk_mode = reader
+            .chunk(0)
+            .map(|c| c.directory_entry().chunk_record_mode)
+            .unwrap_or(M64_MODE_STRATA);
 
         Ok(Value::Record(BTreeMap::from([
             ("valid".into(), Value::Bool(true)),
             ("chunks".into(), Value::U64(v.chunks as u64)),
             ("total_records".into(), Value::U64(v.total_records)),
             ("crc_checked".into(), Value::U64(v.record_crc_checked)),
+            ("chunk_record_mode".into(), Value::U64(chunk_mode as u64)),
             ("full_hash_chunks".into(), Value::U64(v.full_hash_chunks as u64)),
             ("legacy_prefix_chunks".into(), Value::U64(v.legacy_prefix_chunks as u64)),
             ("records_without_checksum".into(), Value::U64(v.records_without_checksum)),
@@ -774,6 +1010,7 @@ impl AssetHost<'_> {
             }.into())),
             ("origin_lat".into(), Value::F64(h.spatial_origin[0] as f64)),
             ("origin_lon".into(), Value::F64(h.spatial_origin[1] as f64)),
+            ("elevation_datum_m".into(), Value::F64(h.elevation_datum[0] as f64)),
         ])))
     }
 }

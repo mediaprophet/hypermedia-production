@@ -136,7 +136,7 @@ fn checked_zip_add(base: usize, delta: usize, label: &str) -> Result<usize, Asse
         .ok_or_else(|| AssetUpgradeError::CorruptContainer(format!("ZIP offset overflow: {label}")))
 }
 
-fn extract_legacy_zip_bounded(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>)>, AssetUpgradeError> {
+fn extract_legacy_zip_bounded(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>, Option<Vec<u8>>)>, AssetUpgradeError> {
     if bytes.len() < 22 { return Err(AssetUpgradeError::CorruptContainer("ZIP too short".into())); }
     let search_start = bytes.len().saturating_sub(65_557);
     let eocd = (search_start..=bytes.len() - 22)
@@ -232,7 +232,7 @@ fn extract_legacy_zip_bounded(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u
         if ieee_crc32(&extracted) != expected_crc {
             return Err(AssetUpgradeError::CorruptContainer(format!("ZIP CRC-32 mismatch on '{raw_name}'")));
         }
-        out.push((raw_name.to_string(), infer_entry_kind(raw_name).to_string(), extracted));
+        out.push((raw_name.to_string(), infer_entry_kind(raw_name).to_string(), extracted, None));
     }
     if cursor != cd_end { return Err(AssetUpgradeError::CorruptContainer("ZIP trailing central directory bytes".into())); }
     if out.is_empty() { return Err(AssetUpgradeError::EmptyInput); }
@@ -258,7 +258,7 @@ fn strip_10d_suffix_ci(key: &str) -> &str {
     }
 }
 
-fn extract_qbdl_entries(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>)>, AssetUpgradeError> {
+fn extract_qbdl_entries(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>, Option<Vec<u8>>)>, AssetUpgradeError> {
     let reader = BundleReader::parse_with_limits(bytes, BundleReadLimits::default())
         .map_err(|e| AssetUpgradeError::CorruptContainer(format!("QBDL parse: {e}")))?;
     let mut out = Vec::with_capacity(reader.entries().len());
@@ -269,7 +269,7 @@ fn extract_qbdl_entries(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u8>)>, 
         }
         let slice = reader.get(&entry.key)
             .ok_or_else(|| AssetUpgradeError::CorruptContainer(format!("missing QBDL entry '{}'", entry.key)))?;
-        out.push((entry.key.clone(), entry.kind.clone(), slice.to_vec()));
+        out.push((entry.key.clone(), entry.kind.clone(), slice.to_vec(), entry.meta.clone()));
     }
     Ok(out)
 }
@@ -294,12 +294,13 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
 
     let existing_mm64: BTreeMap<String, Vec<u8>> = raw_entries
         .iter()
-        .filter(|(k, kind, _)| kind == "mm64" || k.to_ascii_lowercase().ends_with(".mm64"))
-        .map(|(k, _, b)| (k.clone(), b.clone()))
+        .filter(|(k, kind, _, _)| kind == "mm64" || k.to_ascii_lowercase().ends_with(".mm64"))
+        .map(|(k, _, b, _)| (k.clone(), b.clone()))
         .collect();
-    let mut staged: BTreeMap<String, (String, Vec<u8>)> = BTreeMap::new();
-    let (mut transforms, mut up_10d, mut up_mm64, mut rekey_tex, mut up_man) = (Vec::new(), 0usize, 0usize, 0usize, 0usize);
-    for (key, kind, bytes) in raw_entries {
+    let mut staged: BTreeMap<String, (String, Vec<u8>, Option<Vec<u8>>)> = BTreeMap::new();
+    let (mut transforms, mut up_10d, mut up_mm64, mut rekey_tex, mut up_man, mut up_toc_meta) =
+        (Vec::new(), 0usize, 0usize, 0usize, 0usize, 0usize);
+    for (key, kind, bytes, existing_meta) in raw_entries {
         if key == ONTOLOGICAL_INDEX_ENTRY_KEY || key == UPGRADE_PROVENANCE_ENTRY_KEY { continue; }
         let lower = key.to_ascii_lowercase();
         if kind == "10d" || lower.ends_with(".10d") {
@@ -318,17 +319,49 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 if existing_mm64.get(&mm64_key).is_none_or(|existing| existing != &mm64) {
                     up_mm64 += 1;
                 }
-                staged.insert(mm64_key, ("mm64".into(), mm64));
+                staged.insert(mm64_key, ("mm64".into(), mm64, None));
             }
-            staged.insert(key, ("10d".into(), res.bytes));
+            let enriched_meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+                existing_meta.as_deref(),
+                &key,
+                "10d",
+                &res.bytes,
+                None,
+            )
+            .map_err(AssetUpgradeError::BundleError)?;
+            staged.insert(key, ("10d".into(), res.bytes, enriched_meta));
         } else if lower.ends_with(".ktx2") || kind == "image/ktx2" {
             let ck = svt_texture_hmc_key(&sha256_bytes(&bytes));
             if ck != key { rekey_tex += 1; }
-            staged.insert(ck, ("image/ktx2".into(), bytes));
+            let enriched_meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+                existing_meta.as_deref(),
+                &ck,
+                "image/ktx2",
+                &bytes,
+                None,
+            )
+            .map_err(AssetUpgradeError::BundleError)?;
+            if enriched_meta != existing_meta && crate::hmc_toc_metadata::compute_ktx2_mip_prefixes(&bytes).is_ok() {
+                up_toc_meta += 1;
+            }
+            staged.insert(ck, ("image/ktx2".into(), bytes, enriched_meta));
         } else if lower.ends_with(".exr") || kind == "image/x-exr" {
             let ck = exr_texture_hmc_key(&sha256_bytes(&bytes));
             if ck != key { rekey_tex += 1; }
-            staged.insert(ck, ("image/x-exr".into(), bytes));
+            staged.insert(ck, ("image/x-exr".into(), bytes, existing_meta));
+        } else if lower.ends_with(".emf") || kind == "emf" {
+            let enriched_meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+                existing_meta.as_deref(),
+                &key,
+                &kind,
+                &bytes,
+                None,
+            )
+            .map_err(AssetUpgradeError::BundleError)?;
+            if enriched_meta != existing_meta {
+                up_toc_meta += 1;
+            }
+            staged.insert(key, (kind, bytes, enriched_meta));
         } else if let Some(fmt) = ManifestFormat::from_path(Path::new(&key)) {
             let text = String::from_utf8(bytes).map_err(|e| AssetUpgradeError::CorruptContainer(format!("UTF-8 '{key}': {e}")))?;
             let mres = upgrade_manifest_text(&text, &ManifestUpgradeOptions {
@@ -336,9 +369,9 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 subject_iri: opts.entity_uri.clone(), ..ManifestUpgradeOptions::default()
             })?;
             if !mres.audit.was_already_canonical { up_man += 1; }
-            staged.insert(key, (kind, mres.text.into_bytes()));
+            staged.insert(key, (kind, mres.text.into_bytes(), existing_meta));
         } else {
-            staged.entry(key).or_insert((kind, bytes));
+            staged.entry(key).or_insert((kind, bytes, existing_meta));
         }
     }
 
@@ -353,6 +386,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
     if up_mm64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-MM64-PROVISIONAL-ATTACH".into(), description: "Attached provisional M0/M1 MM64 sidecar parcels".into(), count: up_mm64 }); }
     if rekey_tex > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-CONTENT-ADDRESSED-TEXTURES".into(), description: "Re-keyed legacy KTX2/EXR textures to svt/exr keys".into(), count: rekey_tex }); }
     if up_man > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-MANIFEST-UPGRADE".into(), description: "Upgraded embedded .q42.yaml / .n3 manifests".into(), count: up_man }); }
+    if up_toc_meta > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-TOC-CAPABILITY-META".into(), description: "Populated adaptive KTX2 mip-prefix & EmfField.inline_envelope TOC metadata".into(), count: up_toc_meta }); }
 
     if source_format == HmcInputFormat::CanonicalAlignedQbdl && transforms.is_empty() {
         let mut slice = input;
@@ -377,8 +411,8 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
     })).map_err(|e| AssetUpgradeError::BundleError(format!("serialize provenance: {e}")))?;
 
     let mut writer = BundleWriter::new().with_page_align_4096(true);
-    for (key, (kind, bytes)) in staged {
-        writer.add_file(key, kind, bytes, None).map_err(|e| AssetUpgradeError::BundleError(format!("add_file: {e}")))?;
+    for (key, (kind, bytes, meta)) in staged {
+        writer.add_file(key, kind, bytes, meta).map_err(|e| AssetUpgradeError::BundleError(format!("add_file: {e}")))?;
     }
     writer.add_file(UPGRADE_PROVENANCE_ENTRY_KEY, "json", prov_bytes, None)
         .map_err(|e| AssetUpgradeError::BundleError(format!("add provenance: {e}")))?;

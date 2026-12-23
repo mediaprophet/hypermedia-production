@@ -2349,7 +2349,7 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
     };
 
     let cancel = Cancellation::new();
-    let (result, root_iri) = if let Some(mesh_handle) = args.get("mesh") {
+    let (result, root_iri, stem_donor, foliar_donor) = if let Some(mesh_handle) = args.get("mesh") {
         if args.contains_key("source_10d") || args.contains_key("archetypes") || args.contains_key("instances") {
             return Err("Supply either mesh, source_10d, or archetypes+instances".into());
         }
@@ -2357,6 +2357,7 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
         let tri_count = att.surface.mesh.triangles.len();
         host.charge(tri_count * 40 + 4096, tri_count * 128 + 131_072)?;
         let att = source_mesh(host, mesh_handle)?;
+        let (stem_d, foliar_d) = extract_flora_material_donors(&att.surface.materials, None);
         let res = FoliageAggregateLodBuilder::build_from_mesh(
             &att.surface.mesh,
             att.surface.normals.as_deref(),
@@ -2371,7 +2372,7 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
             Some(v) => text(v)?.to_owned(),
             None => format!("urn:qualia:botany:foliage-aggregate:{seed:016x}"),
         };
-        (res, iri)
+        (res, iri, stem_d, foliar_d)
     } else if let Some(source_handle) = args.get("source_10d") {
         if args.contains_key("instances") {
             return Err("instances cannot be combined with source_10d".into());
@@ -2399,8 +2400,9 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
                 Some(v) => text(v)?.to_owned(),
                 None => assembly.root_entity_iri.clone(),
             };
+            let (stem_d, foliar_d) = extract_assembly_material_donors(&assembly);
             let res = FoliageAggregateLodBuilder::build_from_assembly(&assembly, &spec, &cancel)?;
-            (res, iri)
+            (res, iri, stem_d, foliar_d)
         } else {
             let mesh_payload = view
                 .section_payload(SectionType::QuantizedMesh)
@@ -2422,6 +2424,7 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
                 .section_payload(SectionType::SurfaceReading)
                 .and_then(decode_surface_reading);
             let (materials, submeshes) = read_materials(&src_bytes.bytes, nt)?;
+            let (stem_d, foliar_d) = extract_flora_material_donors(&materials, None);
             let iri = match args.get("entity_iri") {
                 Some(v) => text(v)?.to_owned(),
                 None => format!("urn:qualia:botany:foliage-aggregate:{seed:016x}"),
@@ -2436,7 +2439,7 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
                 &spec,
                 &cancel,
             )?;
-            (res, iri)
+            (res, iri, stem_d, foliar_d)
         }
     } else if let (Some(archetypes_val), Some(instances_val)) =
         (args.get("archetypes"), args.get("instances"))
@@ -2450,8 +2453,9 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
             Some(v) => text(v)?.to_owned(),
             None => assembly.root_entity_iri.clone(),
         };
+        let (stem_d, foliar_d) = extract_assembly_material_donors(&assembly);
         let res = FoliageAggregateLodBuilder::build_from_assembly(&assembly, &spec, &cancel)?;
-        (res, iri)
+        (res, iri, stem_d, foliar_d)
     } else {
         return Err("Supply mesh, source_10d, or archetypes+instances".into());
     };
@@ -2464,12 +2468,14 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
         return Err("Selected foliage aggregate LOD produced no geometry".into());
     }
 
-    let sealed_10d = seal_foliage_lod_10d(
+    let sealed_10d = seal_foliage_lod_10d_with_donors(
         selected_mesh,
         selected.lod_index,
         selected.cell_size_m,
         &root_iri,
         ring_limit,
+        stem_donor.as_ref(),
+        foliar_donor.as_ref(),
     )?;
     let asset_sha256 = format!("{:x}", Sha256::digest(&sealed_10d));
     let asset_handle = host.admit_encoded("10d", sealed_10d)?;
@@ -2608,12 +2614,134 @@ pub(super) fn cluster_foliage_aggregate_lods_impl(
     ])))
 }
 
+fn material_has_any_texture(m: &MaterialRecord) -> bool {
+    m.base_color_texture != [0u8; 32]
+        || m.normal_texture != [0u8; 32]
+        || m.metallic_roughness_texture != [0u8; 32]
+        || m.occlusion_texture != [0u8; 32]
+        || m.emissive_texture != [0u8; 32]
+}
+
+fn is_foliar_material(m: &MaterialRecord) -> bool {
+    m.opacity_mode != OpacityMode::Opaque || m.wind_animated || m.double_sided
+}
+
+fn extract_flora_material_donors(
+    materials: &[MaterialRecord],
+    class_override: Option<OrganComponentClass>,
+) -> (Option<MaterialRecord>, Option<MaterialRecord>) {
+    if let Some(cls) = class_override {
+        let donor = materials
+            .iter()
+            .find(|m| material_has_any_texture(m))
+            .or_else(|| materials.first())
+            .copied();
+        return match cls {
+            OrganComponentClass::WoodyStem => (donor, None),
+            OrganComponentClass::FoliarCard => (None, donor),
+        };
+    }
+
+    let mut stem = None;
+    let mut foliar = None;
+    for m in materials {
+        if !material_has_any_texture(m) {
+            continue;
+        }
+        if is_foliar_material(m) {
+            if foliar.is_none() {
+                foliar = Some(*m);
+            }
+        } else if stem.is_none() {
+            stem = Some(*m);
+        } else if foliar.is_none() {
+            // Second textured opaque material in a dual-submesh tree is the leaf atlas
+            foliar = Some(*m);
+        }
+    }
+    // Single-material textured flora (e.g. root <species>.10d binding foliage-{albedo,normal,orm})
+    // must preserve its leaf texture digests on the foliar submesh rather than zeroing to [0; 32]!
+    if foliar.is_none() && materials.len() == 1 && stem.is_some() {
+        foliar = stem;
+    }
+    (stem, foliar)
+}
+
+fn extract_assembly_material_donors(
+    assembly: &OrganInstanceAssembly,
+) -> (Option<MaterialRecord>, Option<MaterialRecord>) {
+    let mut stem = None;
+    let mut foliar = None;
+    for arch in &assembly.archetypes {
+        let (s, f) = extract_flora_material_donors(&arch.materials, arch.component_override);
+        if stem.is_none() {
+            stem = s;
+        }
+        if foliar.is_none() {
+            foliar = f;
+        }
+    }
+    (stem, foliar)
+}
+
+fn copy_donor_texture_slots(src: &MaterialRecord, dst: &mut MaterialRecord) {
+    if src.base_color_texture != [0u8; 32] {
+        dst.base_color_texture = src.base_color_texture;
+    }
+    if src.normal_texture != [0u8; 32] {
+        dst.normal_texture = src.normal_texture;
+        dst.normal_scale = src.normal_scale;
+    }
+    if src.metallic_roughness_texture != [0u8; 32] {
+        dst.metallic_roughness_texture = src.metallic_roughness_texture;
+    }
+    if src.occlusion_texture != [0u8; 32] {
+        dst.occlusion_texture = src.occlusion_texture;
+        dst.occlusion_strength = src.occlusion_strength;
+    }
+    if src.emissive_texture != [0u8; 32] {
+        dst.emissive_texture = src.emissive_texture;
+    }
+}
+
+fn synthesize_orthogonal_tangents(normals: &[[f32; 3]]) -> Vec<[f32; 4]> {
+    normals
+        .iter()
+        .map(|&n| {
+            let ref_axis = if n[0].abs() < 0.85 {
+                [1.0f32, 0.0, 0.0]
+            } else {
+                [0.0f32, 0.0, 1.0]
+            };
+            let dot = n[0] * ref_axis[0] + n[1] * ref_axis[1] + n[2] * ref_axis[2];
+            let tx = ref_axis[0] - dot * n[0];
+            let ty = ref_axis[1] - dot * n[1];
+            let tz = ref_axis[2] - dot * n[2];
+            let t = normalize3([tx, ty, tz]);
+            [t[0], t[1], t[2], 1.0]
+        })
+        .collect()
+}
+
+#[allow(dead_code)]
 pub fn seal_foliage_lod_10d(
     lod_mesh: &FoliageLodMesh,
     lod_index: u8,
     cell_size_m: f32,
     entity_iri: &str,
     limit: usize,
+) -> Result<Vec<u8>, String> {
+    seal_foliage_lod_10d_with_donors(lod_mesh, lod_index, cell_size_m, entity_iri, limit, None, None)
+}
+
+pub fn seal_foliage_lod_10d_with_donors(
+    lod_mesh: &FoliageLodMesh,
+    lod_index: u8,
+    cell_size_m: f32,
+    entity_iri: &str,
+    limit: usize,
+    stem_donor: Option<&MaterialRecord>,
+    foliar_donor: Option<&MaterialRecord>,
 ) -> Result<Vec<u8>, String> {
     if lod_mesh.positions.len() < 3 || lod_mesh.triangles.is_empty() {
         return Err("Cannot seal empty foliage LOD mesh".into());
@@ -2638,6 +2766,11 @@ pub fn seal_foliage_lod_10d(
         max: ordered_mesh.max,
     };
     let normals_unit: Vec<[f32; 3]> = ordered_mesh.normals.iter().map(|&n| normalize3(n)).collect();
+    let (materials, ranges) =
+        build_foliage_materials_and_ranges_with_donors(ordered_mesh, stem_donor, foliar_donor);
+    let needs_tangents = materials.iter().any(|m| m.normal_texture != [0u8; 32]);
+    let tangents_opt = needs_tangents.then(|| synthesize_orthogonal_tangents(&normals_unit));
+
     let base_bytes = compile_mesh_to_10d_with_extras_and_frames(
         &mesh,
         &[],
@@ -2645,14 +2778,13 @@ pub fn seal_foliage_lod_10d(
         Compile10dExtras::default(),
         Some(&ordered_mesh.colors),
         Some(&normals_unit),
-        None,
+        tangents_opt.as_deref(),
     )
     .map_err(|e| format!("Foliage LOD10d base encode: {e:?}"))?;
 
     let uv_bytes = ten::attach_texture_coordinate_section(&base_bytes, &ordered_mesh.uv0)
         .map_err(|e| format!("Foliage LOD10d UV01 attach: {e:?}"))?;
 
-    let (materials, ranges) = build_foliage_materials_and_ranges(ordered_mesh);
     let mat_bytes = ten::attach_material_section(
         &uv_bytes,
         &materials,
@@ -2682,8 +2814,10 @@ pub fn seal_foliage_lod_10d(
     )
 }
 
-fn build_foliage_materials_and_ranges(
+fn build_foliage_materials_and_ranges_with_donors(
     mesh: &FoliageLodMesh,
+    stem_donor: Option<&MaterialRecord>,
+    foliar_donor: Option<&MaterialRecord>,
 ) -> (Vec<MaterialRecord>, Vec<SubmeshRange>) {
     let mut id_stem = q_hash("urn:qualia:material:botanical:woody-stem");
     if id_stem == 0 {
@@ -2694,7 +2828,7 @@ fn build_foliage_materials_and_ranges(
         id_foliar = id_stem.wrapping_add(1).max(2);
     }
 
-    let stem_mat = MaterialRecord {
+    let mut stem_mat = MaterialRecord {
         id: id_stem,
         opacity_mode: OpacityMode::Opaque,
         double_sided: false,
@@ -2705,18 +2839,28 @@ fn build_foliage_materials_and_ranges(
         metallic: 0.0,
         ..MaterialRecord::legacy_default()
     };
-    let foliar_mat = MaterialRecord {
+    if let Some(src) = stem_donor {
+        copy_donor_texture_slots(src, &mut stem_mat);
+    }
+
+    let mut foliar_mat = MaterialRecord {
         id: id_foliar,
         opacity_mode: OpacityMode::Mask,
         double_sided: true,
         wind_animated: true,
         multiply_vertex_color: true,
-        alpha_cutoff: 0.45,
+        alpha_cutoff: foliar_donor
+            .filter(|d| d.opacity_mode == OpacityMode::Mask && d.alpha_cutoff > 0.01)
+            .map(|d| d.alpha_cutoff)
+            .unwrap_or(0.45),
         base_color: [1.0, 1.0, 1.0, 1.0],
         roughness: 0.58,
         metallic: 0.0,
         ..MaterialRecord::legacy_default()
     };
+    if let Some(src) = foliar_donor {
+        copy_donor_texture_slots(src, &mut foliar_mat);
+    }
 
     let stem_tris = mesh
         .triangle_classes

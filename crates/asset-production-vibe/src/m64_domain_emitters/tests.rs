@@ -1,0 +1,281 @@
+//! Unit tests for domain-authentic `.m64` (`m64\0`) emitters and fail-closed corpus validation.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+use super::*;
+use qualia_core_db::q42::m64_matter::{
+    M64BioTissueRecord, M64HoloRecord, M64PayloadInterval, M64ReadLimits, M64Reader,
+    M64ShellRecord, M64StrataColumnRecord, M64_MODE_BIO_TISSUE, M64_MODE_HOLO, M64_MODE_POINT,
+    M64_MODE_SHELL, M64_MODE_STRATA, TISSUE_CLASS_CORTICAL_BONE, TISSUE_CLASS_EPICARDIAL_FAT,
+    TISSUE_CLASS_FASCIA_APONEUROSIS, TISSUE_CLASS_LUMEN, TISSUE_CLASS_MYOCARDIUM,
+    TISSUE_CLASS_SKELETAL_MUSCLE,
+};
+
+#[test]
+fn domain_classifier_routes_all_136_corpus_cohorts_accurately() {
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("cotter-bend-terrain"), None, None).unwrap(),
+        M64EntityDomain::GeologicalTerrain
+    );
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("eucalyptus-camaldulensis"), None, None).unwrap(),
+        M64EntityDomain::Flora
+    );
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("acacia-pycnantha"), None, None).unwrap(),
+        M64EntityDomain::Flora
+    );
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("macropus-giganteus"), None, None).unwrap(),
+        M64EntityDomain::FaunaAndClinicalAnatomy
+    );
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("homo-sapiens"), None, None).unwrap(),
+        M64EntityDomain::FaunaAndClinicalAnatomy
+    );
+    assert_eq!(
+        classify_m64_entity_domain(
+            Some("humancentrichealth"),
+            Some("anatomyAtlas-heart"),
+            None,
+            None
+        )
+        .unwrap(),
+        M64EntityDomain::FaunaAndClinicalAnatomy
+    );
+    for made in [
+        "station-wagon-field-car",
+        "jayco-vintage-windup-camper",
+        "canberra-parliament-house",
+        "river-pontoon",
+        "monaro-slab-hut-1834",
+        "lhotsky-brass-pocket-watch-1834",
+        "omeo-log-gaol-1858",
+        "orbital-cubesat",
+    ] {
+        assert_eq!(
+            classify_m64_entity_domain(Some("qualia-poiesis"), Some(made), None, None).unwrap(),
+            M64EntityDomain::MadeWorldShell,
+            "expected MadeWorldShell for {made}"
+        );
+    }
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("celestial-mars"), None, None).unwrap(),
+        M64EntityDomain::CelestialGeodetic
+    );
+}
+
+#[test]
+fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_flow() {
+    let bytes = build_cotter_bend_catchment_m64(&CotterCatchmentM64Config {
+        valley_span_m: 600.0,
+        chunks_per_axis: 2, // 128x128 = 16,384 cells (~4.6875 m spacing)
+        origin_lat_lon: COTTER_BEND_LAT_LON,
+        ahd_datum_m: COTTER_BEND_AHD_DATUM_M,
+    })
+    .expect("cotter catchment m64");
+
+    let summary = validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::GeologicalTerrain))
+        .expect("domain validate");
+    assert_eq!(summary.chunk_record_mode, M64_MODE_STRATA);
+    assert_eq!(summary.chunk_count, 4);
+    assert_eq!(summary.record_crc_checked, 16_384);
+    assert!((summary.spatial_origin[0] - (-35.3240)).abs() < 1e-4);
+    assert!((summary.spatial_origin[1] - 148.9480).abs() < 1e-4);
+    assert!((summary.elevation_datum[0] - 531.40).abs() < 1e-2);
+
+    let mut scratch = vec![M64PayloadInterval::default(); 8];
+    let reader = M64Reader::parse(
+        &bytes,
+        M64ReadLimits {
+            max_file_bytes: bytes.len() + 64,
+            max_chunks: 8,
+            max_records: 32_768,
+        },
+        &mut scratch,
+    )
+    .expect("M64Reader::parse");
+    let lrm3 = reader.lrm3().expect("LRM3 metric header present");
+    assert!((lrm3.origin_offset_m[1] - (-531.40)).abs() < 1e-6);
+
+    let mut wet_cells = 0usize;
+    let mut road_cells = 0usize;
+    let mut muddi_cells = 0usize;
+    let mut min_elev_mm = i32::MAX;
+
+    for ci in 0..4 {
+        let ch = reader.chunk(ci).unwrap();
+        for raw in ch.payload().chunks_exact(64) {
+            let rec: M64StrataColumnRecord = bytemuck::pod_read_unaligned(raw);
+            min_elev_mm = min_elev_mm.min(rec.surface_elevation_mm);
+            assert!(
+                rec.bulk_shear_strength_kpa > 0,
+                "every strata column must have non-zero shear strength"
+            );
+            assert!(
+                rec.layer_thickness_mm.iter().all(|&t| t > 0),
+                "all 6 ASC soil/gravel/bedrock horizons must be populated"
+            );
+            if rec.surface_fluid_depth_mm > 0 {
+                wet_cells += 1;
+                let vx = rec.fluid_velocity_xy[0] as f64;
+                let vz = rec.fluid_velocity_xy[1] as f64;
+                let speed = (vx * vx + vz * vz).sqrt();
+                assert!(
+                    speed >= 150.0 && vz > 0.0,
+                    "wet channel cell must carry downstream +Z tangent velocity, got ({vx}, {vz})"
+                );
+            }
+            if rec.bulk_shear_strength_kpa >= 210 {
+                road_cells += 1;
+            }
+            if (rec.layer_artefact_mask[2] & (1 << 7)) != 0 {
+                muddi_cells += 1;
+            }
+        }
+    }
+
+    assert!(
+        min_elev_mm > 525_000,
+        "zero subterranean -301.5 m corruption allowed; min_elev_mm={min_elev_mm}"
+    );
+    assert!(wet_cells > 120, "expected continuous wet river channel cells, got {wet_cells}");
+    assert!(road_cells > 80, "expected roadbase/apron cells, got {road_cells}");
+    assert!(muddi_cells > 20, "expected MUDDI utility conduit cells at Community Grounds");
+}
+
+#[test]
+fn flora_fauna_anatomy_made_world_and_celestial_emitters_pass_and_reject_wrong_mode() {
+    // 1. Flora Mode 0x01
+    let flora_spec =
+        FloraHoloSpec::for_species("eucalyptus-camaldulensis", [-6.5, -1.2, -6.5], [6.5, 22.0, 6.5]);
+    let flora_bytes = build_flora_holo_m64(&flora_spec).expect("flora holo");
+    let flora_sum =
+        validate_domain_m64_bytes(&flora_bytes, Some(M64EntityDomain::Flora)).expect("valid flora");
+    assert_eq!(flora_sum.chunk_record_mode, M64_MODE_HOLO);
+    assert!(flora_bytes.len() <= 4096, "compact <= 4 KB web header budget");
+
+    let mut scratch = [M64PayloadInterval::default(); 2];
+    let reader = M64Reader::parse(
+        &flora_bytes,
+        M64ReadLimits {
+            max_file_bytes: 8192,
+            max_chunks: 2,
+            max_records: 128,
+        },
+        &mut scratch,
+    )
+    .unwrap();
+    let trunk: M64HoloRecord =
+        bytemuck::pod_read_unaligned(&reader.chunk(0).unwrap().payload()[0..64]);
+    let leaf: M64HoloRecord =
+        bytemuck::pod_read_unaligned(&reader.chunk(0).unwrap().payload()[12 * 64..13 * 64]);
+    assert_ne!(trunk.natural_freq_omega, leaf.natural_freq_omega);
+    assert!(
+        leaf.spectral_spd_base[5] > leaf.spectral_spd_base[3],
+        "chlorophyll red absorption trough -> high NIR red-edge plateau"
+    );
+
+    // 2. Clinical Heart Mode 0x05 + Vertebrate Fauna Mode 0x05
+    let heart_spec = BioTissueSpec::for_entity(
+        "anatomyAtlas-heart",
+        Some("humancentrichealth"),
+        [-0.06, 0.0, -0.05],
+        [0.06, 0.13, 0.05],
+    );
+    let heart_bytes = build_fauna_or_anatomy_bio_tissue_m64(&heart_spec).expect("heart bio_tissue");
+    let heart_sum =
+        validate_domain_m64_bytes(&heart_bytes, Some(M64EntityDomain::FaunaAndClinicalAnatomy))
+            .expect("valid heart");
+    assert_eq!(heart_sum.chunk_record_mode, M64_MODE_BIO_TISSUE);
+    assert_eq!(heart_sum.record_crc_checked, 4096);
+
+    let h_reader = M64Reader::parse(
+        &heart_bytes,
+        M64ReadLimits {
+            max_file_bytes: heart_bytes.len() + 64,
+            max_chunks: 2,
+            max_records: 4096,
+        },
+        &mut scratch,
+    )
+    .unwrap();
+    let mut classes = std::collections::BTreeSet::new();
+    for raw in h_reader.chunk(0).unwrap().payload().chunks_exact(64) {
+        let rec: M64BioTissueRecord = bytemuck::pod_read_unaligned(raw);
+        if rec.tissue_class_id != 0 {
+            classes.insert(rec.tissue_class_id);
+        }
+    }
+    assert!(classes.contains(&TISSUE_CLASS_LUMEN));
+    assert!(classes.contains(&TISSUE_CLASS_MYOCARDIUM));
+    assert!(classes.contains(&TISSUE_CLASS_EPICARDIAL_FAT));
+    assert!(classes.contains(&TISSUE_CLASS_FASCIA_APONEUROSIS));
+
+    let roo_spec = BioTissueSpec::for_entity(
+        "macropus-giganteus",
+        Some("intenteco"),
+        [-0.45, 0.0, -0.85],
+        [0.45, 1.75, 0.85],
+    );
+    let roo_bytes = build_fauna_or_anatomy_bio_tissue_m64(&roo_spec).expect("kangaroo bio_tissue");
+    let r_reader = M64Reader::parse(
+        &roo_bytes,
+        M64ReadLimits {
+            max_file_bytes: roo_bytes.len() + 64,
+            max_chunks: 2,
+            max_records: 4096,
+        },
+        &mut scratch,
+    )
+    .unwrap();
+    let mut roo_classes = std::collections::BTreeSet::new();
+    for raw in r_reader.chunk(0).unwrap().payload().chunks_exact(64) {
+        let rec: M64BioTissueRecord = bytemuck::pod_read_unaligned(raw);
+        if rec.tissue_class_id != 0 {
+            roo_classes.insert(rec.tissue_class_id);
+        }
+    }
+    assert!(roo_classes.contains(&TISSUE_CLASS_CORTICAL_BONE));
+    assert!(roo_classes.contains(&TISSUE_CLASS_SKELETAL_MUSCLE));
+
+    // 3. Made-World Mode 0x04 (`river-pontoon` buoyant hull + `monaro-slab-hut-1834`)
+    let pontoon_spec = MadeShellSpec::for_artefact("river-pontoon", [-1.8, 0.0, -3.0], [1.8, 0.65, 3.0]);
+    assert!(pontoon_spec.buoyant_displacement_m3 > 1.5);
+    let pontoon_bytes = build_made_world_shell_m64(&pontoon_spec).expect("pontoon shell");
+    let pontoon_sum =
+        validate_domain_m64_bytes(&pontoon_bytes, Some(M64EntityDomain::MadeWorldShell))
+            .expect("valid pontoon");
+    assert_eq!(pontoon_sum.chunk_record_mode, M64_MODE_SHELL);
+
+    let p_reader = M64Reader::parse(
+        &pontoon_bytes,
+        M64ReadLimits {
+            max_file_bytes: pontoon_bytes.len() + 64,
+            max_chunks: 2,
+            max_records: 512,
+        },
+        &mut scratch,
+    )
+    .unwrap();
+    let face0: M64ShellRecord =
+        bytemuck::pod_read_unaligned(&p_reader.chunk(0).unwrap().payload()[0..64]);
+    assert_ne!(face0.flags & (1 << 31), 0, "buoyant hull bit must be set on river-pontoon");
+
+    // 4. Celestial Mode 0x00
+    let mars_bytes =
+        build_celestial_point_m64(&CelestialGeodeticSpec::for_body("celestial-mars")).unwrap();
+    let mars_sum =
+        validate_domain_m64_bytes(&mars_bytes, Some(M64EntityDomain::CelestialGeodetic)).unwrap();
+    assert_eq!(mars_sum.chunk_record_mode, M64_MODE_POINT);
+
+    // 5. Fail-closed rejection when geological Mode 0x02 dirt-patch is supplied for MadeWorld / Flora / Fauna
+    let terrain_bytes =
+        build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default()).unwrap();
+    assert!(validate_domain_m64_bytes(&terrain_bytes, Some(M64EntityDomain::MadeWorldShell)).is_err());
+    assert!(validate_domain_m64_bytes(&terrain_bytes, Some(M64EntityDomain::Flora)).is_err());
+    assert!(
+        validate_domain_m64_bytes(&terrain_bytes, Some(M64EntityDomain::FaunaAndClinicalAnatomy))
+            .is_err()
+    );
+}

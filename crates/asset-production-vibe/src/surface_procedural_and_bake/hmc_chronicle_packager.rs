@@ -98,19 +98,33 @@ pub fn package_canonical_chronicle_hmc(
                 parcel.entry_key
             ));
         }
+        let meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+            None,
+            parcel.entry_key.as_str(),
+            parcel.kind.as_str(),
+            &parcel.bytes,
+            None,
+        )?;
         writer
             .add_file(
                 parcel.entry_key.as_str(),
                 parcel.kind.as_str(),
                 parcel.bytes.clone(),
-                None,
+                meta,
             )
             .map_err(|e| format!("Failed adding tier parcel '{}': {e}", parcel.entry_key))?;
     }
 
     for (key, kind, bytes) in &req.extra_parcels {
+        let meta = crate::hmc_toc_metadata::encode_enriched_hmc_entry_meta(
+            None,
+            key.as_str(),
+            kind.as_str(),
+            bytes,
+            None,
+        )?;
         writer
-            .add_file(key.as_str(), kind.as_str(), bytes.clone(), None)
+            .add_file(key.as_str(), kind.as_str(), bytes.clone(), meta)
             .map_err(|e| format!("Failed adding extra parcel '{key}': {e}"))?;
     }
 
