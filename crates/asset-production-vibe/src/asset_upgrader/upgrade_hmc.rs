@@ -116,6 +116,10 @@ fn is_lod_10d_key(lower_key: &str) -> bool {
         || lower_key.ends_with("-lod2.10d")
 }
 
+fn is_aboveground_flora_lod_key(lower_key: &str) -> bool {
+    is_lod_10d_key(lower_key) && !lower_key.contains("rhizosphere")
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct UpgradedHmcResult {
     pub source_format: HmcInputFormat,
@@ -330,6 +334,22 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         .map(|(k, _, b, _)| (k.clone(), b.clone()))
         .collect();
 
+    let org_effective = opts.org_hint.as_deref().unwrap_or(match opts.subject_domain {
+        ManifestSubjectDomain::LivingTaxon => "intenteco",
+        ManifestSubjectDomain::ManufacturedProperty => "qualia-poiesis",
+    });
+    let hmc_entity_domain = crate::m64_domain_emitters::classify_m64_entity_domain(
+        Some(org_effective),
+        opts.repo_slug.as_deref(),
+        None,
+        None,
+    )
+    .ok();
+    let is_flora_hmc =
+        hmc_entity_domain == Some(crate::m64_domain_emitters::M64EntityDomain::Flora);
+    let strip_static_skeleton =
+        hmc_entity_domain == Some(crate::m64_domain_emitters::M64EntityDomain::GeologicalTerrain);
+
     // Pre-scan primary embedded .10d parcels for donor flora textures & mesh AABB bounds.
     let mut hmc_flora_donor = crate::flora_lod_textures::FloraPbrTextureDigests::default();
     let mut aabb_min = [-0.6f32, 0.0, -0.6];
@@ -345,7 +365,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                     have_aabb = true;
                 }
             }
-            if !is_lod_10d_key(&lk) {
+            if is_flora_hmc && !is_lod_10d_key(&lk) {
                 if let Some(donors) = crate::flora_lod_textures::extract_flora_textures_from_10d(b) {
                     hmc_flora_donor.merge_missing_from(&donors);
                 }
@@ -371,8 +391,8 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         if key == ONTOLOGICAL_INDEX_ENTRY_KEY || key == UPGRADE_PROVENANCE_ENTRY_KEY { continue; }
         let lower = key.to_ascii_lowercase();
         if kind == "10d" || lower.ends_with(".10d") {
-            let donor_for_lod = (opts.subject_domain == ManifestSubjectDomain::LivingTaxon
-                && is_lod_10d_key(&lower)
+            let donor_for_lod = (is_flora_hmc
+                && is_aboveground_flora_lod_key(&lower)
                 && hmc_flora_donor.has_any())
             .then_some(hmc_flora_donor);
             let res = upgrade_10d_bytes(&bytes, &Upgrade10dOptions {
@@ -384,6 +404,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 attach_uncalibrated_mm64_sidecar: opts.attach_uncalibrated_mm64_sidecar,
                 donor_flora_textures: donor_for_lod,
                 seal_txvr_hints: true,
+                strip_skeletal_animation: strip_static_skeleton,
             })?;
             if !res.audit.was_already_canonical { up_10d += 1; }
             crate::asset_upgrader::ktx2_hmc_cooker::collect_10d_material_texture_semantics(
@@ -460,10 +481,6 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
     }
 
     // Upgrade any embedded .m64 parcel that fails domain-authentic M64Reader validation.
-    let org_effective = opts.org_hint.as_deref().unwrap_or(match opts.subject_domain {
-        ManifestSubjectDomain::LivingTaxon => "intenteco",
-        ManifestSubjectDomain::ManufacturedProperty => "qualia-poiesis",
-    });
     for m64_key in m64_keys_pending {
         if let Some((_, m64_bytes, _)) = staged.get_mut(&m64_key) {
             let slug_guess = infer_m64_slug_from_key(&m64_key, opts.repo_slug.as_deref());

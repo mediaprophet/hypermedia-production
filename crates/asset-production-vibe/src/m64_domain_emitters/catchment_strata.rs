@@ -257,6 +257,40 @@ impl Default for CotterCatchmentM64Config {
     }
 }
 
+impl CotterCatchmentM64Config {
+    /// Resolve region-accurate GDA2020 `[lat_deg, lon_deg]` and positive AHD vertical datum (metres)
+    /// for Australian catchment, river, coastal, and marine-terrace terrain repositories.
+    pub fn for_terrain_slug(slug: &str) -> Self {
+        let norm = slug.trim().to_ascii_lowercase();
+        let (origin_lat_lon, ahd_datum_m) = match norm.as_str() {
+            "canberra-basin-terrain" => ([-35.2809, 149.1300], 578.0),
+            "lake-burley-griffin-water" => ([-35.2910, 149.1290], 556.0),
+            "alpine-boulder-river"
+            | "snowy-high-country-terrain"
+            | "snowy-catchment"
+            | "talbingo-catchment"
+            | "livingstone-creek" => ([-36.4550, 148.2630], 1480.0),
+            "fnq-daintree-coral-terrain" => ([-16.2500, 145.4180], 42.0),
+            "coral-sea-lagoon-estuary" => ([-16.4800, 145.4600], 8.5),
+            "northern-rivers-caldera-terrain" => ([-28.3960, 153.2650], 185.0),
+            "wilsons-brunswick-river" => ([-28.5390, 153.5510], 14.0),
+            "nullarbor-bunda-karri-terrain" => ([-31.6500, 129.1000], 75.0),
+            "sandstone-harbour-coast-terrain" => ([-33.8568, 151.2153], 28.0),
+            "harbour-tasman-swell" => ([-33.8300, 151.2800], 6.5),
+            "seq-noosa-wallum-terrain" => ([-26.3880, 153.0920], 18.0),
+            "subtropical-tidal-estuary" => ([-26.3900, 153.0600], 5.5),
+            "southern-ocean-cliff-surf" => ([-38.6600, 143.1000], 24.0),
+            _ => (COTTER_BEND_LAT_LON, COTTER_BEND_AHD_DATUM_M),
+        };
+        Self {
+            valley_span_m: 600.0,
+            chunks_per_axis: 1,
+            origin_lat_lon,
+            ahd_datum_m,
+        }
+    }
+}
+
 fn build_cotter_strata_cell(x: f64, z: f64, ahd_datum_m: f64) -> M64StrataColumnRecord {
     let scene_y = cotter_terrain_height(x, z);
     let ahd_elev_m = ahd_datum_m + scene_y;
@@ -371,8 +405,8 @@ pub fn build_cotter_bend_catchment_m64(cfg: &CotterCatchmentM64Config) -> Result
     if !(10.0..=50_000.0).contains(&cfg.valley_span_m) {
         return Err("valley_span_m must be in 10..=50000".into());
     }
-    if !(0.0..=9000.0).contains(&cfg.ahd_datum_m) {
-        return Err("ahd_datum_m must be positive AHD elevation in 0..=9000 m".into());
+    if !(0.5..=9000.0).contains(&cfg.ahd_datum_m) {
+        return Err("ahd_datum_m must be positive AHD elevation in 0.5..=9000 m".into());
     }
 
     let cpa = cfg.chunks_per_axis;
@@ -392,7 +426,18 @@ pub fn build_cotter_bend_catchment_m64(cfg: &CotterCatchmentM64Config) -> Result
     let mut lrm3 = M64LocalMetricHeader::default();
     lrm3.scale_tier = 4;
     lrm3.coord_frame_kind = COORD_FRAME_CARTESIAN_MICROMETER;
-    lrm3.anchor_did_hash = qualia_core_db::q_hash("https://ecopunk.org/entity/catchment/cotter-bend-600m");
+    let is_cotter_default = (cfg.origin_lat_lon[0] - COTTER_BEND_LAT_LON[0]).abs() < 1e-6
+        && (cfg.origin_lat_lon[1] - COTTER_BEND_LAT_LON[1]).abs() < 1e-6
+        && (cfg.ahd_datum_m - COTTER_BEND_AHD_DATUM_M).abs() < 1e-3;
+    let anchor_uri = if is_cotter_default {
+        "https://ecopunk.org/entity/catchment/cotter-bend-600m".to_string()
+    } else {
+        format!(
+            "https://ecopunk.org/entity/catchment/gda2020/{:.4}_{:.4}_{:.2}m",
+            cfg.origin_lat_lon[0], cfg.origin_lat_lon[1], cfg.ahd_datum_m
+        )
+    };
+    lrm3.anchor_did_hash = qualia_core_db::q_hash(&anchor_uri);
     lrm3.origin_offset_m = [-half_span, -cfg.ahd_datum_m, -half_span];
     lrm3.anisotropic_scale_um = [
         (cell_spacing_m * 1_000_000.0) as f32,

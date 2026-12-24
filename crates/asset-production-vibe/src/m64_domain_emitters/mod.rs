@@ -89,16 +89,30 @@ const KNOWN_FLORA_PREFIXES: &[&str] = &[
     "adicton-",
     "allocasuarina-",
     "angiopteris-",
+    "angophora-",
+    "anigozanthos-",
     "araucaria-",
+    "archontophoenix-",
     "asplenium-",
+    "atriplex-",
+    "austrostipa-",
     "banksia-",
     "blechnum-",
     "brachychiton-",
+    "brassica-",
+    "bulbine-",
+    "bursaria-",
     "callistemon-",
     "callitris-",
+    "camelina-",
     "casuarina-",
+    "chrysocephalum-",
+    "citrus-",
     "corymbia-",
+    "cotter-woodland-foliage-",
     "cyathea-",
+    "daucus-",
+    "dichondra-",
     "dicksonia-",
     "doryanthes-",
     "epacris-",
@@ -107,22 +121,43 @@ const KNOWN_FLORA_PREFIXES: &[&str] = &[
     "grevillea-",
     "hakea-",
     "hardened-",
+    "helianthus-",
+    "hypochaeris-",
+    "jatropha-",
     "leptospermum-",
+    "licuala-",
     "livistona-",
+    "lolium-",
     "lomandra-",
     "macrozamia-",
+    "malus-",
     "melaleuca-",
+    "microlaena-",
     "microseris-",
+    "millettia-",
+    "mycena-",
     "nothofagus-",
+    "nuytsia-",
+    "omphalotus-",
     "pandanus-",
     "persoonia-",
     "philotheca-",
+    "phragmites-",
+    "plantago-",
     "poa-",
     "polystichum-",
     "pteridium-",
+    "pterostylis-",
     "rhizophora-",
+    "rytidosperma-",
+    "solanum-",
+    "swainsona-",
+    "taraxacum-",
+    "telopea-",
     "themeda-",
+    "trifolium-",
     "tristaniopsis-",
+    "wahlenbergia-",
     "wollemia-",
     "xanthorrhoea-",
 ];
@@ -130,10 +165,24 @@ const KNOWN_FLORA_PREFIXES: &[&str] = &[
 const KNOWN_TERRAIN_SLUGS: &[&str] = &[
     "cotter-bend-terrain",
     "cotter-bend-river",
+    "cotter-river-riparian-substrate",
     "catchment-600m",
     "talbingo-catchment",
     "snowy-catchment",
     "livingstone-creek",
+    "geomorphic-terrain-base-tiles",
+];
+
+const KNOWN_TERRAIN_SUFFIXES: &[&str] = &[
+    "-terrain",
+    "-river",
+    "-substrate",
+    "-catchment",
+    "-estuary",
+    "-swell",
+    "-surf",
+    "-water",
+    "-base-tiles",
 ];
 
 /// Deterministically classify any Webizen asset repository or authoring request into its
@@ -166,16 +215,32 @@ pub fn classify_m64_entity_domain(
     let slug_norm = slug.unwrap_or("").trim().to_ascii_lowercase();
     let cls = asset_class.unwrap_or("").trim().to_ascii_lowercase();
 
-    if slug_norm.starts_with("celestial-") || cls.contains("celestial") || cls.contains("planet") {
+    if slug_norm.starts_with("celestial-")
+        || slug_norm == "earth-magnetosphere"
+        || slug_norm == "heliospheric-catchment-light-field"
+        || cls.contains("celestial")
+        || cls.contains("planet")
+    {
         return Ok(M64EntityDomain::CelestialGeodetic);
     }
 
-    if KNOWN_TERRAIN_SLUGS.iter().any(|t| slug_norm == *t || slug_norm.starts_with(t))
-        || cls == "terrain"
-        || cls == "terrain_zone"
-        || cls == "catchment"
-        || cls == "hydrology"
-        || org == "hydrology"
+    let is_poiesis_org =
+        org.contains("poiesis") || org == "made_world" || org == "manufactured-property";
+    let is_biosphere_org = org.contains("intenteco")
+        || org.contains("eco-intent")
+        || org == "biosphere"
+        || org == "living-taxon";
+
+    if !is_poiesis_org
+        && (KNOWN_TERRAIN_SLUGS
+            .iter()
+            .any(|t| slug_norm == *t || slug_norm.starts_with(t))
+            || KNOWN_TERRAIN_SUFFIXES.iter().any(|s| slug_norm.ends_with(s))
+            || cls == "terrain"
+            || cls == "terrain_zone"
+            || cls == "catchment"
+            || cls == "hydrology"
+            || org == "hydrology")
     {
         return Ok(M64EntityDomain::GeologicalTerrain);
     }
@@ -183,6 +248,8 @@ pub fn classify_m64_entity_domain(
     if org.contains("humancentrichealth")
         || slug_norm.starts_with("anatomyatlas-")
         || slug_norm == "homo-sapiens"
+        || slug_norm.starts_with("bos-taurus-")
+        || slug_norm.starts_with("equus-caballus-")
         || slug_norm.contains("adult-male")
         || slug_norm.contains("adult-female")
         || cls.contains("anatomy")
@@ -194,9 +261,7 @@ pub fn classify_m64_entity_domain(
         return Ok(M64EntityDomain::FaunaAndClinicalAnatomy);
     }
 
-    if org.contains("poiesis")
-        || org == "made_world"
-        || org == "manufactured-property"
+    if is_poiesis_org
         || cls.contains("vehicle")
         || cls.contains("camper")
         || cls.contains("building")
@@ -205,19 +270,22 @@ pub fn classify_m64_entity_domain(
         || cls.contains("heritage")
         || cls.contains("artefact")
         || cls.contains("manufactured")
-        || slug_norm.contains("1834")
-        || slug_norm.contains("1842")
-        || slug_norm.contains("1858")
-        || slug_norm.contains("pontoon")
-        || slug_norm.contains("camper")
-        || slug_norm.contains("cubesat")
-        || slug_norm.contains("wagon")
-        || slug_norm.contains("parliament")
+        || (!is_biosphere_org
+            && (slug_norm.contains("1834")
+                || slug_norm.contains("1842")
+                || slug_norm.contains("1858")
+                || slug_norm.contains("pontoon")
+                || slug_norm.contains("camper")
+                || slug_norm.contains("cubesat")
+                || slug_norm.contains("wagon")
+                || slug_norm.contains("parliament")))
     {
         return Ok(M64EntityDomain::MadeWorldShell);
     }
 
     if KNOWN_FLORA_PREFIXES.iter().any(|p| slug_norm.starts_with(p))
+        || slug_norm == "australian-bush-soundscapes"
+        || slug_norm.ends_with("-soundscapes")
         || cls.contains("flora")
         || cls.contains("plant")
         || cls.contains("tree")
@@ -317,30 +385,42 @@ pub fn validate_domain_m64_bytes(
         }
         match domain {
             M64EntityDomain::GeologicalTerrain => {
-                if reader.header().elevation_datum[0] < -150.0 {
+                if reader.header().elevation_datum[0] <= 0.0 {
                     return Err(format!(
-                        "Subterranean elevation_datum corruption detected: {} m",
+                        "Subterranean or non-positive elevation_datum corruption detected: {} m",
                         reader.header().elevation_datum[0]
                     ));
                 }
-                if reader.georaster().is_none() {
-                    let mut any_shear = false;
-                    let mut any_layers = false;
-                    for raw in first_chunk.payload().chunks_exact(64) {
-                        let rec: M64StrataColumnRecord = bytemuck::pod_read_unaligned(raw);
-                        if rec.bulk_shear_strength_kpa > 0 {
-                            any_shear = true;
-                        }
-                        if rec.layer_thickness_mm.iter().any(|&t| t > 0) {
-                            any_layers = true;
-                        }
+                if bytes.len() == 16_512 || ver.total_records <= 256 {
+                    return Err(format!(
+                        "Legacy 16,512 B / <=256-record Mode 0x02 dirt-stamp boilerplate detected (bytes={}, records={})",
+                        bytes.len(),
+                        ver.total_records
+                    ));
+                }
+                let mut any_shear = false;
+                let mut any_layers = false;
+                let mut min_elev_mm = i32::MAX;
+                for raw in first_chunk.payload().chunks_exact(64) {
+                    let rec: M64StrataColumnRecord = bytemuck::pod_read_unaligned(raw);
+                    min_elev_mm = min_elev_mm.min(rec.surface_elevation_mm);
+                    if rec.bulk_shear_strength_kpa > 0 {
+                        any_shear = true;
                     }
-                    if !any_shear || !any_layers {
-                        return Err(
-                            "Geological Mode 0x02 strata chunk has zero layer_thickness_mm or zero bulk_shear_strength_kpa"
-                                .into(),
-                        );
+                    if rec.layer_thickness_mm.iter().any(|&t| t > 0) {
+                        any_layers = true;
                     }
+                }
+                if !any_shear || !any_layers {
+                    return Err(
+                        "Geological Mode 0x02 strata chunk has zero layer_thickness_mm or zero bulk_shear_strength_kpa"
+                            .into(),
+                    );
+                }
+                if min_elev_mm <= 0 {
+                    return Err(format!(
+                        "Geological Mode 0x02 strata chunk has non-positive surface_elevation_mm: {min_elev_mm} mm"
+                    ));
                 }
             }
             M64EntityDomain::Flora => {
@@ -421,7 +501,7 @@ pub fn regenerate_domain_m64_bytes(
 ) -> Result<Vec<u8>, String> {
     match domain {
         M64EntityDomain::GeologicalTerrain => {
-            build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default())
+            build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::for_terrain_slug(slug))
         }
         M64EntityDomain::Flora => {
             let spec = FloraHoloSpec::for_species(slug, aabb_min, aabb_max);

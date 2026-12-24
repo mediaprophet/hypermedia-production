@@ -49,6 +49,8 @@ pub struct Upgrade10dOptions {
     pub donor_flora_textures: Option<crate::flora_lod_textures::FloraPbrTextureDigests>,
     /// Seal `.10d` `TXVR` (`0x0412`, `32 B/slot`) UV texel density and alpha-coverage hints when textured.
     pub seal_txvr_hints: bool,
+    /// Strip spurious `SKL1`/`SKL2` (`SectionType::SkeletalAnimation`) sections from static terrain/water `.10d` meshes (`RIV-08`).
+    pub strip_skeletal_animation: bool,
 }
 
 impl Default for Upgrade10dOptions {
@@ -62,6 +64,7 @@ impl Default for Upgrade10dOptions {
             attach_uncalibrated_mm64_sidecar: false,
             donor_flora_textures: None,
             seal_txvr_hints: false,
+            strip_skeletal_animation: false,
         }
     }
 }
@@ -83,6 +86,7 @@ struct ContainerInspection {
     has_provenance: bool,
     has_materials: bool,
     materials_is_mat5: bool,
+    has_skeletal_animation: bool,
     mesh_index_count: u32,
     material_ids: Vec<u64>,
 }
@@ -108,6 +112,7 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
     let mut has_provenance = false;
     let mut has_materials = false;
     let mut materials_is_mat5 = false;
+    let mut has_skeletal_animation = false;
     let mut mesh_index_count = 0u32;
     let mut mat_slice: Option<&[u8]> = None;
 
@@ -135,6 +140,7 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
             }
             Some(SectionType::ProceduralSynthesis) => has_proc = true,
             Some(SectionType::ProvenanceSidecar) => has_provenance = true,
+            Some(SectionType::SkeletalAnimation) => has_skeletal_animation = true,
             Some(SectionType::ManifoldIdentityV2) => {
                 let mut fields = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
                 let (_, count) = decode_manifold_identity_v2(slice, &[], &mut fields)
@@ -178,9 +184,49 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
         has_provenance,
         has_materials,
         materials_is_mat5,
+        has_skeletal_animation,
         mesh_index_count,
         material_ids,
     })
+}
+
+fn strip_skeletal_animation_section(container: &[u8]) -> Result<Vec<u8>, AssetUpgradeError> {
+    let header = Container10dHeader::parse(container)
+        .map_err(|e| AssetUpgradeError::Container10dError(format!("header: {e:?}")))?;
+    let descriptors = parse_section_table(container, &header)
+        .map_err(|e| AssetUpgradeError::Container10dError(format!("section table: {e:?}")))?;
+    let mut inputs: Vec<SectionInput<'_>> = Vec::with_capacity(descriptors.len());
+    for desc in descriptors {
+        let st = desc
+            .typ()
+            .ok_or_else(|| AssetUpgradeError::CorruptContainer("undefined section type".into()))?;
+        if st == SectionType::SkeletalAnimation {
+            continue;
+        }
+        let tier = desc
+            .tier()
+            .ok_or_else(|| AssetUpgradeError::CorruptContainer("undefined alignment tier".into()))?;
+        let s = desc.byte_offset as usize;
+        let e = s + desc.byte_length as usize;
+        inputs.push(SectionInput {
+            section_type: st,
+            alignment_tier: tier,
+            stride: desc.stride,
+            element_count: desc.element_count,
+            payload: &container[s..e],
+        });
+    }
+    let needed = match encode_container(&header, &inputs, &mut []) {
+        Err(SectionTableError::OutputBufferTooSmall { needed, .. }) => needed,
+        Ok(size) => size,
+        Err(e) => return Err(AssetUpgradeError::Container10dError(format!("size probe: {e:?}"))),
+    };
+    let mut out = vec![0u8; needed];
+    let total = encode_container(&header, &inputs, &mut out)
+        .map_err(|e| AssetUpgradeError::Container10dError(format!("encode container: {e:?}")))?;
+    out.truncate(total);
+    seal_whole_file_crc32c(&mut out);
+    Ok(out)
 }
 
 /// Upgrade a legacy `MAT1`–`MAT4` section inside a validated `.10d` to canonical `MAT5`
@@ -324,6 +370,19 @@ pub fn upgrade_10d_bytes(
     let mut working = input.to_vec();
     let mut transforms = Vec::new();
     let mut upgraded_any = false;
+
+    let info = if opts.strip_skeletal_animation && info.has_skeletal_animation {
+        working = strip_skeletal_animation_section(&working)?;
+        upgraded_any = true;
+        transforms.push(UpgradeTransformation {
+            rule_id: "10D-STATIC-WATER-STRIP-SKELETON".into(),
+            description: "Removed spurious SKL1/SKL2 skeletal animation section from static water/terrain container".into(),
+            count: 1,
+        });
+        validate_container_and_inspect(&working)?
+    } else {
+        info
+    };
 
     let needs_holo = !(info.has_holo_v2 && info.has_proc && info.has_provenance);
     if needs_holo {

@@ -431,9 +431,19 @@ pub fn preserve_flora_lod_textures_10d(
         .map_err(|e| format!("Flora LOD MAT5 encode: {e:?}"))?;
     mat5_buf.truncate(written);
 
-    // Replace or append SectionType::Materials as canonical MAT5
-    let hdr = Container10dHeader::parse(&with_uv).map_err(|e| format!("{e:?}"))?;
-    let descs = parse_section_table(&with_uv, &hdr).map_err(|e| format!("{e:?}"))?;
+    let c = ordered_mesh.centroid();
+    let holo_base = upgrade_legacy_10d_to_holographic_v2(
+        &with_uv,
+        entity_iri,
+        1,
+        [0.0, 3.0, 2.0, c[0], c[1], c[2], 0.0, 1.0, 1.0, 0.5],
+    )
+    .map_err(|e| format!("Flora LOD HOLO v2 seal: {e:?}"))?;
+
+    // Replace or append SectionType::Materials AFTER HOLO v2 upgrade so MAT5 is always preserved
+    // even when foliar_count == 0 (single-submesh stem/root LODs).
+    let hdr = Container10dHeader::parse(&holo_base).map_err(|e| format!("{e:?}"))?;
+    let descs = parse_section_table(&holo_base, &hdr).map_err(|e| format!("{e:?}"))?;
     let mut inputs: Vec<SectionInput<'_>> = Vec::with_capacity(descs.len() + 1);
     for d in descs {
         let st = d.typ().ok_or("unknown section type")?;
@@ -448,7 +458,7 @@ pub fn preserve_flora_lod_textures_10d(
             alignment_tier: tier,
             stride: d.stride,
             element_count: d.element_count,
-            payload: &with_uv[s..e],
+            payload: &holo_base[s..e],
         });
     }
     inputs.push(SectionInput {
@@ -458,22 +468,13 @@ pub fn preserve_flora_lod_textures_10d(
         element_count: 0,
         payload: &mat5_buf,
     });
-    let mut out_10d = vec![0u8; with_uv.len() + mat5_buf.len() + 4096];
+    let mut out_10d = vec![0u8; holo_base.len() + mat5_buf.len() + 4096];
     let out_len = qualia_core_db::container_10d::encode_container(&hdr, &inputs, &mut out_10d)
         .map_err(|e| format!("Flora LOD container encode: {e:?}"))?;
     out_10d.truncate(out_len);
     qualia_core_db::container_10d::seal_whole_file_crc32c(&mut out_10d);
 
-    let c = ordered_mesh.centroid();
-    let holo_v2 = upgrade_legacy_10d_to_holographic_v2(
-        &out_10d,
-        entity_iri,
-        1,
-        [0.0, 3.0, 2.0, c[0], c[1], c[2], 0.0, 1.0, 1.0, 0.5],
-    )
-    .map_err(|e| format!("Flora LOD HOLO v2 seal: {e:?}"))?;
-
-    let (with_txvr, _) = crate::hmc_toc_metadata::seal_10d_txvr_hints(&holo_v2, 2048)?;
+    let (with_txvr, _) = crate::hmc_toc_metadata::seal_10d_txvr_hints(&out_10d, 2048)?;
     Ok(with_txvr)
 }
 

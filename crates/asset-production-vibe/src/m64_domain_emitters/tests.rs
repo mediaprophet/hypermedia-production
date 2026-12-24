@@ -279,3 +279,68 @@ fn flora_fauna_anatomy_made_world_and_celestial_emitters_pass_and_reject_wrong_m
             .is_err()
     );
 }
+
+#[test]
+fn regional_terrain_slugs_and_bush_soundscapes_regenerate_positive_ahd_strata_and_holo() {
+    assert_eq!(
+        classify_m64_entity_domain(
+            Some("intenteco"),
+            Some("australian-bush-soundscapes"),
+            None,
+            None
+        )
+        .unwrap(),
+        M64EntityDomain::Flora
+    );
+    let soundscape_bytes = regenerate_domain_m64_bytes(
+        M64EntityDomain::Flora,
+        "australian-bush-soundscapes",
+        Some("intenteco"),
+        [-12.0, 0.0, -12.0],
+        [12.0, 18.0, 12.0],
+    )
+    .expect("bush soundscapes holo m64");
+    let soundscape_sum =
+        validate_domain_m64_bytes(&soundscape_bytes, Some(M64EntityDomain::Flora)).unwrap();
+    assert_eq!(soundscape_sum.chunk_record_mode, M64_MODE_HOLO);
+
+    for slug in [
+        "canberra-basin-terrain",
+        "lake-burley-griffin-water",
+        "alpine-boulder-river",
+        "snowy-high-country-terrain",
+        "fnq-daintree-coral-terrain",
+        "coral-sea-lagoon-estuary",
+        "northern-rivers-caldera-terrain",
+        "wilsons-brunswick-river",
+        "nullarbor-bunda-karri-terrain",
+        "sandstone-harbour-coast-terrain",
+        "harbour-tasman-swell",
+        "seq-noosa-wallum-terrain",
+        "subtropical-tidal-estuary",
+        "southern-ocean-cliff-surf",
+        "cotter-river-riparian-substrate",
+        "geomorphic-terrain-base-tiles",
+    ] {
+        assert_eq!(
+            classify_m64_entity_domain(Some("intenteco"), Some(slug), None, None).unwrap(),
+            M64EntityDomain::GeologicalTerrain,
+            "expected GeologicalTerrain for {slug}"
+        );
+        let bytes = regenerate_domain_m64_bytes(
+            M64EntityDomain::GeologicalTerrain,
+            slug,
+            Some("intenteco"),
+            [-300.0, -5.0, -300.0],
+            [300.0, 80.0, 300.0],
+        )
+        .unwrap_or_else(|e| panic!("failed building regional terrain m64 for {slug}: {e}"));
+        assert_eq!(bytes.len(), 262_400);
+        let summary =
+            validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::GeologicalTerrain))
+                .unwrap_or_else(|e| panic!("regional terrain {slug} failed validation: {e}"));
+        assert_eq!(summary.chunk_record_mode, M64_MODE_STRATA);
+        assert_eq!(summary.total_records, 4096);
+        assert!(summary.elevation_datum[0] > 0.0, "{slug} datum must be > 0");
+    }
+}
