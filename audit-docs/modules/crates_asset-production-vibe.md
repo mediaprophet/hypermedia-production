@@ -274,6 +274,77 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::synthesize_sigml_sign_language_avatar` | 2 | `crates/asset-production-vibe/src/anatomy_and_botany_mechanics/sigml_sign_language_avatar.rs:12` | - |  |
 | `impl AssetHost<'_>::validate_topological_body` | 2 | `crates/asset-production-vibe/src/anatomy_and_botany_mechanics/topological_body_validation.rs:9` | graph |  |
 | `impl AssetHost<'_>::bind_enthesis_and_retinaculum` | 2 | `crates/asset-production-vibe/src/anatomy_and_botany_mechanics/topological_body_validation.rs:172` | - |  |
+| `impl Ktx2CookSemantic::vk_format` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:36` | - |  |
+| `impl Ktx2CookSemantic::as_tag` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:43` | - |  |
+| `cooked_ktx2_hmc_key` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:55` | - | Canonical HMC entry key for a cooked KTX2 mip pyramid grouped by logical texture SHA-256 |
+| `is_canonical_hmc_ktx2_key` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:60` | - | Return `true` if `key` is a canonical `.hmc` KTX2 texture entry key (`textures/svt/...` or `textures/ktx2/...`). |
+| `is_cookable_raster_entry` | 4 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:65` | - | Return `true` if `key` / `kind` is an embedded raster PNG/JPEG candidate (excluding unreferenced showcase screenshots). |
+| `collect_10d_material_texture_semantics` | 2 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:109` | 3d | Inspect `.10d` `MAT4`/`MAT5` material records to map referenced texture SHA-256 digests to their [`Ktx2CookSemantic`]. |
+| `infer_cook_semantic` | 3 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:180` | semantics | Infer [`Ktx2CookSemantic`] from entry key and decoded RGBA8 alpha statistics when unreferenced. |
+| `srgb_to_linear` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:209` | numerics |  |
+| `linear_to_srgb_u8` | 1 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:219` | numerics |  |
+| `downsample_one_mip` | 9 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:229` | semantics |  |
+| `encode_rgba8_ktx2_mip_pyramid` | 5 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:367` | semantics |  |
+| `cook_png_or_jpeg_to_ktx2_pyramid` | 6 | `crates/asset-production-vibe/src/asset_upgrader/ktx2_hmc_cooker.rs:463` | semantics | Decode a PNG or JPEG byte buffer, generate its full RGBA8 mip chain (preserving alpha-cutoff |
+| `impl Default for EpistemicUpgradePolicy::default` | 0 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:50` | - |  |
+| `impl EpistemicUpgradePolicy::honest_m0_provisional` | 0 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:54` | - |  |
+| `impl EpistemicUpgradePolicy::honest_m1_provisional` | 0 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:63` | - |  |
+| `impl EpistemicUpgradePolicy::validate` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:73` | - | Fail-closed check forbidding fabrication of `M2`/`M3` without verified citations & stewardship. |
+| `impl UpgradeAuditReport::to_json_value` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:110` | - |  |
+| `impl fmt::Display for AssetUpgradeError::fmt` | 2 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:148` | - |  |
+| `sha256_bytes` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:152` | - |  |
+| `encode_hex` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:154` | - |  |
+| `sha256_hex` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:164` | - |  |
+| `is_safe_relative_entry_key` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:167` | - | Fail-closed path-traversal guard for embedded archive/bundle entry keys. |
+| `resolve_deepest_ancestor` | 1 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:176` | - |  |
+| `ensure_distinct_paths` | 2 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:206` | - |  |
+| `write_atomic_distinct` | 3 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:214` | - | Write `bytes` atomically via PID + monotonic `.upgrade.tmp` + rename while protecting `protected` paths. |
+| `write_qar_cold_archive_backup` | 3 | `crates/asset-production-vibe/src/asset_upgrader/mod.rs:234` | - | Preserve exact pre-upgrade original bytes inside a `.qar`-compatible cold-archive envelope. |
+| `impl TempTestDir::new` | 1 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:37` | - |  |
+| `impl TempTestDir::join` | 2 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:47` | - |  |
+| `impl Drop for TempTestDir::drop` | 1 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:53` | - |  |
+| `build_legacy_mat4_10d` | 0 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:58` | 3d |  |
+| `build_store_zip` | 1 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:85` | - | Build a minimal valid Store-method ZIP (`PK\x03\x04`) in memory for test fixtures. |
+| `verify_qar_backup_preserves_original` | 2 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:141` | - |  |
+| `asset_upgrader_roundtrip_and_provenance_probe` | 0 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:152` | - |  |
+| `asset_upgrader_fail_closed_adversarial_probes` | 0 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:305` | - |  |
+| `wp49_hmc_cooks_png_ktx2_upgrades_m64_and_rebinds_flora_lod_txvr` | 0 | `crates/asset-production-vibe/src/asset_upgrader/tests.rs:401` | - |  |
+| `impl Default for Upgrade10dOptions::default` | 0 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:57` | - |  |
+| `validate_container_and_inspect` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:94` | - |  |
+| `strip_skeletal_animation_section` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:193` | - |  |
+| `upgrade_materials_section_to_mat5` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:234` | computational geometry, 3d | Upgrade a legacy `MAT1`–`MAT4` section inside a validated `.10d` to canonical `MAT5` |
+| `validate_existing_mm64_sidecar` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:319` | - |  |
+| `build_provisional_uncalibrated_mm64` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:334` | - |  |
+| `upgrade_10d_bytes` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:354` | - | Upgrade legacy `.10d` bytes deterministically and fail-closed. |
+| `upgrade_10d_file` | 4 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_10d.rs:515` | - | Upgrade a `.10d` file on disk atomically with optional `.qar`-compatible cold-archive backup. |
+| `impl HmcInputFormat::as_tag` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:52` | - |  |
+| `impl Default for UpgradeHmcOptions::default` | 0 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:76` | - |  |
+| `infer_m64_slug_from_key` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:91` | - |  |
+| `is_lod_10d_key` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:110` | - |  |
+| `is_aboveground_flora_lod_key` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:119` | - |  |
+| `detect_hmc_input_format` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:133` | - |  |
+| `read_u16_le` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:151` | - |  |
+| `read_u32_le` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:156` | - |  |
+| `ieee_crc32` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:161` | - |  |
+| `checked_zip_add` | 3 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:170` | - |  |
+| `extract_legacy_zip_bounded` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:175` | - |  |
+| `infer_entry_kind` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:278` | - |  |
+| `strip_10d_suffix_ci` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:289` | - |  |
+| `extract_qbdl_entries` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:297` | - |  |
+| `upgrade_hmc_bytes` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:313` | - |  |
+| `upgrade_hmc_file` | 4 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_hmc.rs:650` | - |  |
+| `impl ManifestFormat::from_path` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:46` | - |  |
+| `impl ManifestFormat::as_tag` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:57` | - |  |
+| `impl ManifestSubjectDomain::ontological_entity_kind` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:75` | - |  |
+| `impl Default for ManifestUpgradeOptions::default` | 0 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:94` | - |  |
+| `validate_subject_iri` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:114` | semantics |  |
+| `escape_quoted_literal` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:129` | - |  |
+| `contains_natural_person_marker` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:145` | - |  |
+| `check_natural_person_ontology_guard` | 1 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:153` | semantics |  |
+| `replace_all_counted` | 3 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:169` | - |  |
+| `replace_case_insensitive_phrase` | 3 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:177` | - |  |
+| `upgrade_manifest_text` | 2 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:199` | - | Deterministically upgrade a `.q42.yaml` or `.n3` manifest string fail-closed. |
+| `upgrade_manifest_file` | 4 | `crates/asset-production-vibe/src/asset_upgrader/upgrade_manifest.rs:366` | - | Upgrade a `.q42.yaml` or `.n3` manifest file on disk atomically with optional `.qar` cold-archive backup. |
 | `impl AssetHost<'_>::solve_adjoint_inverse_morphism` | 2 | `crates/asset-production-vibe/src/autodiff_inverse_fitting.rs:52` | numerics |  |
 | `parse_parameter` | 1 | `crates/asset-production-vibe/src/autodiff_inverse_fitting.rs:155` | - |  |
 | `parse_expression` | 2 | `crates/asset-production-vibe/src/autodiff_inverse_fitting.rs:167` | - |  |
@@ -391,20 +462,27 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `compute_vertex_normals` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2250` | computational geometry, 3d |  |
 | `synthesize_planar_uv0` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2272` | computational geometry |  |
 | `cluster_foliage_aggregate_lods_impl` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2286` | - |  |
-| `seal_foliage_lod_10d` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2611` | computational geometry, semantics |  |
-| `build_foliage_materials_and_ranges` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2685` | computational geometry |  |
-| `append_cdag_and_cover_field` | 8 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2752` | computational geometry |  |
-| `build_foliage_cdag_nodes` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2900` | computational geometry |  |
-| `encode_mesh_bin_streams` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2995` | computational geometry |  |
-| `decode_assembly_from_10d_and_args` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3027` | - |  |
-| `decode_assembly_from_args` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3154` | - |  |
-| `decode_archetype_list` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3243` | - |  |
-| `make_foliage_leaf_archetype` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3379` | - |  |
-| `make_stem_archetype` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3446` | - |  |
-| `build_instanced_crown` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3512` | - |  |
-| `aref_inst_crown_over_500k_effective_tris_reduces_to_lod5_within_2_percent_silhouette` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3558` | - |  |
-| `disconnected_canopy_mesh_classifies_stems_vs_cards_and_preserves_uv_quadrants` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3613` | computational geometry |  |
-| `host_op_seals_10d_holo_from_aref_inst_tensor_population` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3675` | - |  |
+| `material_has_any_texture` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2617` | - |  |
+| `is_foliar_material` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2625` | - |  |
+| `extract_flora_material_donors` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2629` | - |  |
+| `extract_assembly_material_donors` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2670` | - |  |
+| `copy_donor_texture_slots` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2687` | - |  |
+| `synthesize_orthogonal_tangents` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2707` | - |  |
+| `seal_foliage_lod_10d` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2727` | computational geometry, semantics |  |
+| `seal_foliage_lod_10d_with_donors` | 7 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2737` | computational geometry, semantics |  |
+| `build_foliage_materials_and_ranges_with_donors` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2817` | computational geometry |  |
+| `append_cdag_and_cover_field` | 8 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:2896` | computational geometry |  |
+| `build_foliage_cdag_nodes` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3044` | computational geometry |  |
+| `encode_mesh_bin_streams` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3139` | computational geometry |  |
+| `decode_assembly_from_10d_and_args` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3171` | - |  |
+| `decode_assembly_from_args` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3298` | - |  |
+| `decode_archetype_list` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3387` | - |  |
+| `make_foliage_leaf_archetype` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3523` | - |  |
+| `make_stem_archetype` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3590` | - |  |
+| `build_instanced_crown` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3656` | - |  |
+| `aref_inst_crown_over_500k_effective_tris_reduces_to_lod5_within_2_percent_silhouette` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3702` | - |  |
+| `disconnected_canopy_mesh_classifies_stems_vs_cards_and_preserves_uv_quadrants` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3757` | computational geometry |  |
+| `host_op_seals_10d_holo_from_aref_inst_tensor_population` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/foliage_aggregate.rs:3819` | - |  |
 | `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:241` | 3d | Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism |
 | `validate_impostor_rayquery_wgsl` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:266` | - |  |
 | `impl TextureRgba8::sample_bilinear` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:331` | - |  |
@@ -427,62 +505,62 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `bake_two_level_emf_impostor_v2` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:1505` | 3d | Core 6-plane (`G0`, `G1`, `G2`, `E0`, `E1`, `E2`) orthographic BVH ray-traced baker |
 | `evaluate_holdout_silhouette_and_psnr` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:1998` | - | Evaluate off-grid holdout angles from a sealed `IMPO` v2 `.10d` against ground-truth `bvh`. |
 | `impl AssetHost<'_>::bake_raytraced_emf_impostor_10d` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2192` | - | Bake a Two-Level BLAS/TLAS multi-band EMF orthographic `IMPO` v2 section, |
-| `impl AssetHost<'_>::verify_impostor_silhouette_psnr` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2282` | - | Verify off-grid holdout silhouette IoU and decoded `G0` depth/coverage PSNR on a baked `.10d`. |
-| `impl AssetHost<'_>::bake_and_inject_impostor_on_bytes` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2384` | - | Helper invoked directly by `leaf_assembly_sealer.rs` and `bake_raytraced_emf_impostor_10d`. |
-| `impl AssetHost<'_>::bake_and_attach_emf_impostor_for_assembly` | 8 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2406` | - | Private-module-safe wrapper invoked by `leaf_assembly_sealer.rs` when `bake_emf_impostor` is enabled. |
-| `baked_metrics_record` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2432` | - |  |
-| `hex_encode_lower` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2481` | - |  |
-| `read_10d_bytes_arg` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2490` | - |  |
-| `build_bvh_from_10d_container` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2507` | computational geometry | Extract a [`TwoLevelOrganBvh`] from either a monolithic `.10d` mesh OR an `AREF`/`INST`/`IOVR` assembly. |
-| `decode_single_archetype_blas` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2650` | - |  |
-| `convert_iovr_phys_to_leaf_8b` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2710` | - |  |
-| `decompose_pga_motor` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2721` | - | Convert `[s, e23, e31, e12, e01, e02, e03, e0123]` into normalized `[qx, qy, qz, qw]` and `[tx, ty, tz]`. |
-| `mat3_to_quat` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2751` | - |  |
-| `build_compact_bvh` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2788` | - |  |
-| `build_bvh_rec` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2798` | - |  |
-| `safe_recip` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2877` | - |  |
-| `intersect_aabb` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2890` | computational geometry |  |
-| `moller_trumbore` | 7 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2914` | - |  |
-| `quat_rotate` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2949` | - |  |
-| `quat_rotate_conj` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2963` | - |  |
-| `transform_aabb` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2968` | computational geometry |  |
-| `evaluate_material_alpha` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3009` | - |  |
-| `sample_material_albedo` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3027` | - |  |
-| `evaluate_hit_spectrum` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3050` | - |  |
-| `dot3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3075` | - |  |
-| `cross3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3080` | - |  |
-| `mul3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3089` | - |  |
-| `length3` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3094` | - |  |
-| `normalize3` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3099` | - |  |
-| `compute_tight_crop_dimensions` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3108` | - |  |
-| `view_frame_from_oct_uv` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3156` | - |  |
-| `frame_from_dir` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3168` | - |  |
-| `build_visibility_cones` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3193` | - |  |
-| `aa_pattern` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3215` | - |  |
-| `dilate_depth_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3238` | - |  |
-| `dilate_vec2_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3277` | 2d |  |
-| `dilate_vec4_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3317` | - |  |
-| `dilate_e0_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3358` | - |  |
-| `unorm8` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3409` | - |  |
-| `unorm11` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3414` | - |  |
-| `encode_rg_plane` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3418` | - |  |
-| `encode_rg_pairs_plane` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3453` | - |  |
-| `encode_g2_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3465` | - |  |
-| `encode_e0_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3470` | - |  |
-| `encode_e1_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3480` | - |  |
-| `encode_rgba_plane` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3489` | - |  |
-| `pack_plane_payload` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3517` | - |  |
-| `pack_plane_payload` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3527` | - |  |
-| `unpack_plane_payload` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3531` | - |  |
-| `decode_g0_to_float` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3555` | - |  |
-| `sample_parallax_impostor_g0` | 13 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3601` | 3d |  |
-| `bilinear_tile` | 9 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3689` | - |  |
-| `build_companion_emf_v4` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3724` | - |  |
-| `leaf_card_archetype_mesh` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3848` | computational geometry |  |
-| `phyllotactic_instances` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3873` | - |  |
-| `two_level_bvh_supports_250k_instances_2m_tris_under_50_mib_and_bakes_500k_crown` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3911` | - |  |
-| `lifts_legacy_material_limits_and_distinguishes_epistemic_srgb_uplift` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4026` | - |  |
-| `wgsl_rayquery_impostor_baker_validates_with_prism` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4146` | - |  |
+| `impl AssetHost<'_>::verify_impostor_silhouette_psnr` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2283` | - | Verify off-grid holdout silhouette IoU and decoded `G0` depth/coverage PSNR on a baked `.10d`. |
+| `impl AssetHost<'_>::bake_and_inject_impostor_on_bytes` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2385` | - | Helper invoked directly by `leaf_assembly_sealer.rs` and `bake_raytraced_emf_impostor_10d`. |
+| `impl AssetHost<'_>::bake_and_attach_emf_impostor_for_assembly` | 8 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2407` | - | Private-module-safe wrapper invoked by `leaf_assembly_sealer.rs` when `bake_emf_impostor` is enabled. |
+| `baked_metrics_record` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2433` | - |  |
+| `hex_encode_lower` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2482` | - |  |
+| `read_10d_bytes_arg` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2491` | - |  |
+| `build_bvh_from_10d_container` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2508` | computational geometry | Extract a [`TwoLevelOrganBvh`] from either a monolithic `.10d` mesh OR an `AREF`/`INST`/`IOVR` assembly. |
+| `decode_single_archetype_blas` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2651` | - |  |
+| `convert_iovr_phys_to_leaf_8b` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2711` | - |  |
+| `decompose_pga_motor` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2722` | - | Convert `[s, e23, e31, e12, e01, e02, e03, e0123]` into normalized `[qx, qy, qz, qw]` and `[tx, ty, tz]`. |
+| `mat3_to_quat` | 3 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2752` | - |  |
+| `build_compact_bvh` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2789` | - |  |
+| `build_bvh_rec` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2799` | - |  |
+| `safe_recip` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2878` | - |  |
+| `intersect_aabb` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2891` | computational geometry |  |
+| `moller_trumbore` | 7 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2915` | - |  |
+| `quat_rotate` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2950` | - |  |
+| `quat_rotate_conj` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2964` | - |  |
+| `transform_aabb` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:2969` | computational geometry |  |
+| `evaluate_material_alpha` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3010` | - |  |
+| `sample_material_albedo` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3028` | - |  |
+| `evaluate_hit_spectrum` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3051` | - |  |
+| `dot3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3076` | - |  |
+| `cross3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3081` | - |  |
+| `mul3` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3090` | - |  |
+| `length3` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3095` | - |  |
+| `normalize3` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3100` | - |  |
+| `compute_tight_crop_dimensions` | 6 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3109` | - |  |
+| `view_frame_from_oct_uv` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3157` | - |  |
+| `frame_from_dir` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3169` | - |  |
+| `build_visibility_cones` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3194` | - |  |
+| `aa_pattern` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3216` | - |  |
+| `dilate_depth_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3239` | - |  |
+| `dilate_vec2_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3278` | 2d |  |
+| `dilate_vec4_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3318` | - |  |
+| `dilate_e0_margin` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3359` | - |  |
+| `unorm8` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3410` | - |  |
+| `unorm11` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3415` | - |  |
+| `encode_rg_plane` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3419` | - |  |
+| `encode_rg_pairs_plane` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3454` | - |  |
+| `encode_g2_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3466` | - |  |
+| `encode_e0_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3471` | - |  |
+| `encode_e1_texel` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3481` | - |  |
+| `encode_rgba_plane` | 5 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3490` | - |  |
+| `pack_plane_payload` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3518` | - |  |
+| `pack_plane_payload` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3528` | - |  |
+| `unpack_plane_payload` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3532` | - |  |
+| `decode_g0_to_float` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3556` | - |  |
+| `sample_parallax_impostor_g0` | 13 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3602` | 3d |  |
+| `bilinear_tile` | 9 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3690` | - |  |
+| `build_companion_emf_v4` | 4 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3725` | - |  |
+| `leaf_card_archetype_mesh` | 1 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3849` | computational geometry |  |
+| `phyllotactic_instances` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3874` | - |  |
+| `two_level_bvh_supports_250k_instances_2m_tris_under_50_mib_and_bakes_500k_crown` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:3912` | - |  |
+| `lifts_legacy_material_limits_and_distinguishes_epistemic_srgb_uplift` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4027` | - |  |
+| `wgsl_rayquery_impostor_baker_validates_with_prism` | 0 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/cluster/impostor.rs:4147` | - |  |
 | `impl AssetHost<'_>::export_step_ap242_brep` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:26` | - |  |
 | `impl AssetHost<'_>::step_cad_brep` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:100` | - |  |
 | `read_step_handle_mesh` | 2 | `crates/asset-production-vibe/src/cad_brep_and_sculpting/faceted_step.rs:170` | computational geometry |  |
@@ -791,6 +869,12 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `current` | 3 | `crates/asset-production-vibe/src/cosmos_planetary_physics/tdgl.rs:466` | - |  |
 | `lane` | 5 | `crates/asset-production-vibe/src/cosmos_planetary_physics/tdgl.rs:471` | - |  |
 | `admit_film_lattice` | 3 | `crates/asset-production-vibe/src/cosmos_planetary_physics/tdgl.rs:498` | - |  |
+| `impl Default for CotterRiverRibbonConfig::default` | 0 | `crates/asset-production-vibe/src/cotter_watercourse.rs:79` | - |  |
+| `impl CotterRiverRibbonConfig::mobile_lod1` | 0 | `crates/asset-production-vibe/src/cotter_watercourse.rs:93` | - | Compact `1,200`-triangle `LOD1` ribbon configuration for `TierC`/`TierD` mobile devices. |
+| `find_wet_bank_x` | 4 | `crates/asset-production-vibe/src/cotter_watercourse.rs:114` | - | Locate the exact left (`side = -1.0`) or right (`side = +1.0`) wet/dry shoreline X coordinate |
+| `generate_cotter_river_spline_ribbon` | 2 | `crates/asset-production-vibe/src/cotter_watercourse.rs:152` | computational geometry, semantics | Deterministically generate the `610 m` (`z = -305..+305 m`) channel-conforming Cotter River |
+| `build_cotter_river_water_hmc` | 2 | `crates/asset-production-vibe/src/cotter_watercourse.rs:365` | semantics | Package a canonical 4 KB-aligned `QBDL` `.hmc` water bundle (`lush-woodland-water.hmc`) |
+| `cotter_river_610m_spline_ribbon_has_tucked_skirts_tangent_flow_and_inline_toc_optics` | 0 | `crates/asset-production-vibe/src/cotter_watercourse.rs:488` | - |  |
 | `opt_str` | 3 | `crates/asset-production-vibe/src/discourse_chronicle_fiduciary.rs:5` | - |  |
 | `impl AssetHost<'_>::audit_tex_pdf_ua_matlang` | 2 | `crates/asset-production-vibe/src/discourse_chronicle_fiduciary.rs:15` | - | 142: `hypermedia.discourse.audit_tex_pdf_ua_matlang` |
 | `impl AssetHost<'_>::recalculate_tabular_fiduciary_archive` | 2 | `crates/asset-production-vibe/src/discourse_chronicle_fiduciary.rs:190` | - | 143: `hypermedia.chronicle.recalculate_tabular_fiduciary_archive` |
@@ -1028,19 +1112,19 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::pack_plane_split_blocks` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1105` | - | 10. `hypermedia.surface.pack_plane_split_blocks` |
 | `impl AssetHost<'_>::compile_two_tier_forest_assembly` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1167` | - | 11. `hypermedia.manifold.compile_two_tier_forest_assembly` |
 | `impl AssetHost<'_>::upgrade_legacy_rgba_10d_to_emf` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1318` | - | 12. `hypermedia.manifold.upgrade_legacy_rgba_10d_to_emf` |
-| `impl AssetHost<'_>::pack_bayer_horizon_tiles` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1380` | - | 13. `hypermedia.geodesy.pack_bayer_horizon_tiles` |
-| `impl AssetHost<'_>::build_canopy_shadow_pyramid` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1499` | - | 14. `hypermedia.geodesy.build_canopy_shadow_pyramid` |
-| `impl AssetHost<'_>::couple_ecophysiology_to_emf_override` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1624` | - | 15. `qualia.biosphere.couple_ecophysiology_to_emf_override` |
-| `impl AssetHost<'_>::simulate_lidar_waveform_from_emf` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1721` | physics | 16. `qualia.biosphere.simulate_lidar_waveform_from_emf` |
-| `impl AssetHost<'_>::audit_stand_biodiversity_allometry` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1816` | - | 17. `qualia.biosphere.audit_stand_biodiversity_allometry` |
-| `impl AssetHost<'_>::verify_multi_backend_shader_bundle` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1941` | 3d | 18. `hypermedia.radiance.verify_multi_backend_shader_bundle` |
-| `impl AssetHost<'_>::seal_multi_tier_hmc_embodiment` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2103` | - | 19. `qualia.container.seal_multi_tier_hmc_embodiment` |
-| `impl AssetHost<'_>::render_multimodal_standpoint_sheet` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2212` | - | 20. `hypermedia.radiance.render_multimodal_standpoint_sheet` |
-| `impl AssetHost<'_>::audit_zero_heap_sentinel_budget` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2326` | - | 21. `qualia.container.audit_zero_heap_sentinel_budget` |
-| `test_host` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2407` | - |  |
-| `vis_only_rejects_non_visible_standpoints_fail_closed` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2418` | - |  |
-| `transcode_standpoint_compressed_atlas_achieves_high_psnr` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2456` | - |  |
-| `end_to_end_wave3b_morphisms_invoke_cleanly` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2483` | - |  |
+| `impl AssetHost<'_>::pack_bayer_horizon_tiles` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1383` | - | 13. `hypermedia.geodesy.pack_bayer_horizon_tiles` |
+| `impl AssetHost<'_>::build_canopy_shadow_pyramid` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1502` | - | 14. `hypermedia.geodesy.build_canopy_shadow_pyramid` |
+| `impl AssetHost<'_>::couple_ecophysiology_to_emf_override` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1627` | - | 15. `qualia.biosphere.couple_ecophysiology_to_emf_override` |
+| `impl AssetHost<'_>::simulate_lidar_waveform_from_emf` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1724` | physics | 16. `qualia.biosphere.simulate_lidar_waveform_from_emf` |
+| `impl AssetHost<'_>::audit_stand_biodiversity_allometry` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1819` | - | 17. `qualia.biosphere.audit_stand_biodiversity_allometry` |
+| `impl AssetHost<'_>::verify_multi_backend_shader_bundle` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:1944` | 3d | 18. `hypermedia.radiance.verify_multi_backend_shader_bundle` |
+| `impl AssetHost<'_>::seal_multi_tier_hmc_embodiment` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2106` | - | 19. `qualia.container.seal_multi_tier_hmc_embodiment` |
+| `impl AssetHost<'_>::render_multimodal_standpoint_sheet` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2215` | - | 20. `hypermedia.radiance.render_multimodal_standpoint_sheet` |
+| `impl AssetHost<'_>::audit_zero_heap_sentinel_budget` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2329` | - | 21. `qualia.container.audit_zero_heap_sentinel_budget` |
+| `test_host` | 2 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2410` | - |  |
+| `vis_only_rejects_non_visible_standpoints_fail_closed` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2421` | - |  |
+| `transcode_standpoint_compressed_atlas_achieves_high_psnr` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2459` | - |  |
+| `end_to_end_wave3b_morphisms_invoke_cleanly` | 0 | `crates/asset-production-vibe/src/emf_multibackend_ops.rs:2486` | - |  |
 | `produce_vertebrate_emf_qac_vibe_bundle` | 4 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge.rs:70` | - | Produce, round-trip verify, and admit a vertebrate EMF v4 + QAC v1 bundle into `AssetHost`, |
 | `produce_botanical_emf_qac_vibe_bundle` | 4 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge.rs:125` | - | Produce, round-trip verify, and admit a botanical FSPM metamer EMF v4 + QAC v1 bundle into |
 | `f` | 2 | `crates/asset-production-vibe/src/emf_qac_anatomy_bridge/emf_v4_envelope.rs:19` | - |  |
@@ -1186,6 +1270,14 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `geo_keys` | 2 | `crates/asset-production-vibe/src/fiduciary_instruments_and_sealing/shared_services.rs:375` | - |  |
 | `raster_layout` | 1 | `crates/asset-production-vibe/src/fiduciary_instruments_and_sealing/shared_services.rs:406` | - |  |
 | `geotiff_to_field` | 2 | `crates/asset-production-vibe/src/fiduciary_instruments_and_sealing/shared_services.rs:490` | - |  |
+| `impl FloraPbrTextureDigests::has_any` | 1 | `crates/asset-production-vibe/src/flora_lod_textures.rs:38` | - |  |
+| `impl FloraPbrTextureDigests::merge_missing_from` | 2 | `crates/asset-production-vibe/src/flora_lod_textures.rs:48` | - | Merge non-zero slots from `fallback` into `self` wherever `self` has `[0; 32]`. |
+| `extract_flora_textures_from_10d` | 1 | `crates/asset-production-vibe/src/flora_lod_textures.rs:64` | - | Extract bark and foliage texture SHA-256 digests from a reference `<species>.10d` or `<species>-pbr.10d`. |
+| `read_vertex_colors` | 2 | `crates/asset-production-vibe/src/flora_lod_textures.rs:127` | 3d |  |
+| `classify_foliar_triangle` | 5 | `crates/asset-production-vibe/src/flora_lod_textures.rs:143` | - |  |
+| `preserve_flora_lod_textures_10d` | 3 | `crates/asset-production-vibe/src/flora_lod_textures.rs:180` | 3d, semantics | Re-bind `bark-{albedo,normal,orm}` (`Submesh 0`) and `foliage-{albedo,normal,orm}` (`Submesh 1`) |
+| `container_10d_missing_material_textures` | 1 | `crates/asset-production-vibe/src/flora_lod_textures.rs:483` | - | Return `true` if `bytes_10d` lacks a `Materials` section or every `MaterialRecord` has |
+| `untextured_flora_lod_rebinds_dual_submesh_bark_and_foliage_digests` | 0 | `crates/asset-production-vibe/src/flora_lod_textures.rs:525` | - |  |
 | `budget` | 2 | `crates/asset-production-vibe/src/formal_kernels_and_biophysics.rs:20` | - |  |
 | `count_value` | 1 | `crates/asset-production-vibe/src/formal_kernels_and_biophysics.rs:32` | - |  |
 | `impl Rule::parse` | 2 | `crates/asset-production-vibe/src/formal_kernels_and_biophysics/boolean_attractors.rs:46` | - |  |
@@ -1303,19 +1395,20 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::geodesy_op` | 3 | `crates/asset-production-vibe/src/geodesy_ops.rs:335` | - |  |
 | `impl AssetHost<'_>::sculpt_terrain` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:358` | - |  |
 | `impl AssetHost<'_>::compile_m64` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:476` | - |  |
-| `impl AssetHost<'_>::compile_heightfield_m64` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:536` | - | Seal the retained field via QualiaDB's checked georaster profile. Samples |
-| `impl AssetHost<'_>::compile_m64_strata` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:563` | - |  |
-| `impl AssetHost<'_>::compile_m64_occupancy` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:622` | - |  |
-| `impl AssetHost<'_>::verify_m64` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:712` | - |  |
-| `make_test_host` | 3 | `crates/asset-production-vibe/src/geodesy_ops.rs:790` | - |  |
-| `encoded_bytes` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:804` | - |  |
-| `parse_m64` | 1 | `crates/asset-production-vibe/src/geodesy_ops.rs:814` | - |  |
-| `sculpt_erosion_and_m64_share_physical_samples` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:825` | - |  |
-| `compile_m64_strata_default_and_e64_magic_alias_round_trip` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:864` | - |  |
-| `compile_m64_holo_occupancy_omits_record_crc` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:917` | - |  |
-| `geodesy_strata_holo_kriging_e64_objects` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:996` | - |  |
-| `compile_m64_point_occupancy_omits_record_crc` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1165` | - |  |
-| `strip_occupancy_bao_keep_dir_crc` | 1 | `crates/asset-production-vibe/src/geodesy_ops.rs:1216` | - |  |
+| `impl AssetHost<'_>::compile_domain_authentic_m64` | 7 | `crates/asset-production-vibe/src/geodesy_ops.rs:630` | - |  |
+| `impl AssetHost<'_>::compile_heightfield_m64` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:755` | - | Seal the retained field via QualiaDB's checked georaster profile. Samples |
+| `impl AssetHost<'_>::compile_m64_strata` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:782` | - |  |
+| `impl AssetHost<'_>::compile_m64_occupancy` | 6 | `crates/asset-production-vibe/src/geodesy_ops.rs:841` | - |  |
+| `impl AssetHost<'_>::verify_m64` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:931` | - |  |
+| `make_test_host` | 3 | `crates/asset-production-vibe/src/geodesy_ops.rs:1027` | - |  |
+| `encoded_bytes` | 2 | `crates/asset-production-vibe/src/geodesy_ops.rs:1041` | - |  |
+| `parse_m64` | 1 | `crates/asset-production-vibe/src/geodesy_ops.rs:1051` | - |  |
+| `sculpt_erosion_and_m64_share_physical_samples` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1062` | - |  |
+| `compile_m64_strata_default_and_e64_magic_alias_round_trip` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1101` | - |  |
+| `compile_m64_holo_occupancy_omits_record_crc` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1154` | - |  |
+| `geodesy_strata_holo_kriging_e64_objects` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1233` | - |  |
+| `compile_m64_point_occupancy_omits_record_crc` | 0 | `crates/asset-production-vibe/src/geodesy_ops.rs:1402` | - |  |
+| `strip_occupancy_bao_keep_dir_crc` | 1 | `crates/asset-production-vibe/src/geodesy_ops.rs:1453` | - |  |
 | `impl Grid::cell_index` | 4 | `crates/asset-production-vibe/src/geodesy_volumetric_cloud.rs:27` | - |  |
 | `impl Grid::sample` | 3 | `crates/asset-production-vibe/src/geodesy_volumetric_cloud.rs:31` | - |  |
 | `impl AssetHost<'_>::synthesize_volumetric_cloud` | 2 | `crates/asset-production-vibe/src/geodesy_volumetric_cloud.rs:85` | - |  |
@@ -1516,12 +1609,82 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::pack_sprite_sheet` | 2 | `crates/asset-production-vibe/src/graphics_pack.rs:149` | 2d |  |
 | `impl AssetHost<'_>::pack_nine_slice` | 2 | `crates/asset-production-vibe/src/graphics_pack.rs:377` | - |  |
 | `impl AssetHost<'_>::pack_pbr_set` | 2 | `crates/asset-production-vibe/src/graphics_pack.rs:483` | - |  |
+| `impl HeroMaterialCatalog::get` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:228` | - |  |
+| `scan_prohibited_vocabulary` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:234` | - | Scan UTF-8 text against v1.9 anti-dissociative, human-rights & non-weaponized vocabulary rules. |
+| `req_obj` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:261` | - |  |
+| `req_str` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:265` | - |  |
+| `req_bool` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:272` | - |  |
+| `req_f64` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:278` | - |  |
+| `req_f32` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:289` | - |  |
+| `req_u32` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:298` | - |  |
+| `req_f32_arr` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:306` | - |  |
+| `parse_maturity_tier` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:335` | - |  |
+| `parse_odrl` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:345` | - |  |
+| `validate_odrl` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:366` | - |  |
+| `parse_maturity_block` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:388` | - |  |
+| `validate_maturity` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:426` | - |  |
+| `parse_adapted_dag_recipe` | 3 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:456` | numerics | Convert an Ecopunk `procedural_dag_recipe` JSON object into a validated canonical |
+| `parse_dag_qac_catalog` | 1 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:586` | - |  |
+| `parse_vertical_slice` | 1 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:689` | - |  |
+| `validate_mat5` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:897` | - | Fail-closed physical validation of [`Mat5LayerParams`] surface optical layer fields. |
+| `validate_hero_material` | 1 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:979` | - | Fail-closed validation of a single [`HeroMaterialEntry`]. |
+| `validate_vertical_slice` | 2 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:1124` | - | Fail-closed validation of the Phase 3 Reference Vertical Slice against the hero catalog. |
+| `validate_catalog` | 1 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:1202` | - | Fail-closed validation of the entire [`HeroMaterialCatalog`]. |
+| `load_ecopunk_hero_catalog` | 1 | `crates/asset-production-vibe/src/hero_materials/catalog.rs:1225` | - | Load and fail-closed validate the full 32-material Ecopunk Hero Library & Phase 3 Vertical Slice. |
+| `impl From<&VerticalSliceCohort> for FrozenCohortDescriptor::from` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:60` | - |  |
+| `impl HeroCompileOptions::fast_for_tier` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:89` | - | Fast bounded-tile preset for unit/CI tests while preserving target virtual dimensions. |
+| `impl HeroCompileOptions::production_for_tier` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:102` | - | Production tile-pyramid preset (`256`-px tiles) capped cleanly to resident KTX2 bounds. |
+| `sha256_bytes` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:155` | - |  |
+| `sha256_hex` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:162` | - |  |
+| `build_lookdev_swatch_mesh` | 0 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:166` | computational geometry |  |
+| `build_mat5_and_mm64_binding` | 4 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:188` | 3d, numerics | Convert a [`HeroMaterialEntry`] into a canonical `MAT5` [`MaterialRecord`] + validated |
+| `encode_mm64_checked` | 1 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:245` | - |  |
+| `compile_hero_material_to_hmc` | 2 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:266` | - | Compile a single validated [`HeroMaterialEntry`] into tiled KTX2 SVT pyramids, optional |
+| `compile_hero_material_batch` | 3 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:526` | - | Batch-compile selected material IDs (or all 32 when `material_ids` is `None`) and emit |
+| `compile_phase3_vertical_slice_hmc` | 2 | `crates/asset-production-vibe/src/hero_materials/compiler.rs:604` | - | Compile the Phase 3 Reference Vertical Slice into a 4 KB-aligned `QBDL` v1 `.hmc` Chronicle |
+| `impl TempDirGuard::new` | 1 | `crates/asset-production-vibe/src/hero_materials/tests.rs:39` | - |  |
+| `impl TempDirGuard::path` | 1 | `crates/asset-production-vibe/src/hero_materials/tests.rs:54` | - |  |
+| `impl Drop for TempDirGuard::drop` | 1 | `crates/asset-production-vibe/src/hero_materials/tests.rs:60` | - |  |
+| `ecopunk_root` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:65` | - |  |
+| `loads_and_validates_all_32_ecopunk_hero_materials_and_exact_family_counts` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:81` | - |  |
+| `batch_compiles_all_7_families_and_full_32_manifest_with_immutable_master_and_range_read` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:118` | - |  |
+| `compiles_and_validates_phase3_reference_vertical_slice_cohorts_qac_and_thermal_mm64` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:242` | - |  |
+| `adversarial_negative_gates_fail_closed_on_physics_maturity_odrl_mat5_qac_and_vocab` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:309` | physics |  |
+| `fail_closed_yaml_lite_f32_overflow_and_maturity_citation_parsing` | 0 | `crates/asset-production-vibe/src/hero_materials/tests.rs:414` | - |  |
+| `strip_comment` | 1 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:20` | - | Strip unquoted `# ...` trailing comments cleanly. |
+| `find_colon` | 1 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:55` | - | Find the key/value separator `:` outside quotes and brackets. |
+| `unquote_key` | 1 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:94` | - |  |
+| `split_inline_items` | 1 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:105` | - |  |
+| `parse_scalar` | 2 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:149` | - |  |
+| `parse_block` | 3 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:234` | - |  |
+| `parse_sequence` | 3 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:246` | - |  |
+| `parse_mapping` | 3 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:310` | - |  |
+| `parse_q42_yaml` | 1 | `crates/asset-production-vibe/src/hero_materials/yaml_lite.rs:366` | - | Parse a single-document `.q42.yaml` UTF-8 text into a canonical `serde_json::Value`. |
 | `impl AssetHost<'_>::pack_and_diff_hmc` | 2 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:12` | - |  |
 | `resource_asset` | 1 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:141` | - |  |
 | `verified_bundle` | 2 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:148` | - |  |
 | `sealed_assets` | 1 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:158` | - |  |
 | `encoded_resource` | 2 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:168` | - |  |
 | `hmc_bytes` | 2 | `crates/asset-production-vibe/src/hmc_pack_and_diff.rs:176` | - |  |
+| `vk_format_to_codec_family` | 2 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:91` | - |  |
+| `compute_ktx2_mip_prefixes` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:120` | - | Inspect a KTX2 container (`80 B` header + `24 B * L` level index) and compute exact contiguous |
+| `estimate_10d_uv_texels_per_meter` | 2 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:202` | - | Compute 90th-percentile world-space UV texel density (`px / metre` at `base_tex_dim`) |
+| `build_txvr_records_for_materials` | 4 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:263` | - | Build `TXVR` (`0x0412`) 32-byte slot hint records for all bound textures across `materials`. |
+| `encode_texture_variant_hints` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:316` | - | Serialize `TextureVariantHintRecord` slice into compact `32 * N` little-endian `TXVR` bytes. |
+| `decode_texture_variant_hints` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:321` | - | Decode `TXVR` bytes into `TextureVariantHintRecord` entries. |
+| `inspect_field_sidecar_txve` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:339` | - |  |
+| `read_10d_txvr_records` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:381` | - | Read sealed `TXVR` (`0x0412`) `TextureVariantHintRecord` entries from a `.10d` container. |
+| `has_10d_txvr_hints` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:396` | - | Return `true` when `bytes_10d` carries at least one verified `TXVR` (`0x0412`) record. |
+| `seal_10d_txvr_hints` | 2 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:403` | - | Deterministically compute and seal `TXVR` (`0x0412`, `32 B/slot`) UV texel density and |
+| `extract_or_default_emf_inline_envelope` | 2 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:545` | - | Build the inline `.emf` scalar optical envelope for an `.hmc` TOC entry (`WP-06`, `WP-13`). |
+| `f64_map_to_cbor` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:582` | - |  |
+| `encode_enriched_hmc_entry_meta` | 5 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:593` | semantics | Enrich an existing (or empty) `BundleEntry.meta` CBOR map with adaptive KTX2 mip-prefix metadata, |
+| `cbor_to_f64_map` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:752` | - |  |
+| `cbor_to_u32` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:773` | - |  |
+| `decode_hmc_entry_meta` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:781` | - | Decode typed [`HmcTocEntryMeta`] from a `BundleEntry.meta` CBOR (or JSON) slice. |
+| `decode_json_hmc_entry_meta` | 1 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:862` | - |  |
+| `make_synthetic_ktx2_pyramid` | 2 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:932` | - |  |
+| `ktx2_mip_prefixes_and_emf_inline_envelope_roundtrip_in_qbdl_hmc_toc` | 0 | `crates/asset-production-vibe/src/hmc_toc_metadata.rs:977` | - |  |
 | `impl AssetHost<'_>::compile_bim_ifc_mep` | 2 | `crates/asset-production-vibe/src/industrial_and_scene_interchange/bim.rs:15` | - |  |
 | `canonical_record_ids` | 1 | `crates/asset-production-vibe/src/industrial_and_scene_interchange/bim.rs:172` | - |  |
 | `canonical_statement` | 1 | `crates/asset-production-vibe/src/industrial_and_scene_interchange/bim.rs:215` | - |  |
@@ -1836,20 +1999,20 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `tri_area_2d` | 3 | `crates/asset-production-vibe/src/kinetics_sim/nav_nla_zones.rs:398` | - |  |
 | `evaluate_tween` | 2 | `crates/asset-production-vibe/src/kinetics_sim/nav_nla_zones.rs:402` | - |  |
 | `impl AssetHost<'_>::compile_skl2_rig` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:31` | - |  |
-| `joint_iri` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:115` | semantics |  |
-| `seal_skl2_semantics` | 6 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:119` | - |  |
-| `unsigned` | 3 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:236` | - |  |
-| `scalar` | 3 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:245` | - |  |
-| `identity` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:250` | - |  |
-| `joint` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:260` | - |  |
-| `closure` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:285` | - |  |
-| `ssm_basis` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:309` | - |  |
-| `joint_hierarchy_depth` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:344` | - |  |
-| `normalize_quat_wxyz` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:358` | - |  |
-| `evaluate_skl2_ragdoll_and_pulleys` | 7 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:370` | physics | Evaluates an articulated `SKL2` rig under mass-normalized `SwingTwistConeLimits` PD ragdoll |
-| `evaluate_skl2_ragdoll_pd_from_args` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:470` | - |  |
-| `evaluate_skl2_pulleys_from_args` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:513` | - |  |
-| `skl2_pd_ragdoll_and_retinacular_pulley_integration` | 0 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:606` | - |  |
+| `joint_iri` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:117` | semantics |  |
+| `seal_skl2_semantics` | 6 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:121` | - |  |
+| `unsigned` | 3 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:238` | - |  |
+| `scalar` | 3 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:247` | - |  |
+| `identity` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:252` | - |  |
+| `joint` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:262` | - |  |
+| `closure` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:287` | - |  |
+| `ssm_basis` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:311` | - |  |
+| `joint_hierarchy_depth` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:346` | - |  |
+| `normalize_quat_wxyz` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:360` | - |  |
+| `evaluate_skl2_ragdoll_and_pulleys` | 7 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:372` | physics | Evaluates an articulated `SKL2` rig under mass-normalized `SwingTwistConeLimits` PD ragdoll |
+| `evaluate_skl2_ragdoll_pd_from_args` | 2 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:472` | - |  |
+| `evaluate_skl2_pulleys_from_args` | 1 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:515` | - |  |
+| `skl2_pd_ragdoll_and_retinacular_pulley_integration` | 0 | `crates/asset-production-vibe/src/kinetics_skeletal_skl2.rs:608` | - |  |
 | `opt_str` | 3 | `crates/asset-production-vibe/src/layout_autolayout_foliation_nodegraph.rs:6` | - |  |
 | `xml_escape` | 1 | `crates/asset-production-vibe/src/layout_autolayout_foliation_nodegraph.rs:13` | - |  |
 | `impl AssetHost<'_>::solve_flexbox_grid_constraints` | 2 | `crates/asset-production-vibe/src/layout_autolayout_foliation_nodegraph.rs:30` | numerics | 132: `hypermedia.layout.solve_flexbox_grid_constraints` (`layout-box-autolayout`) |
@@ -1891,51 +2054,54 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::parse_render_inputs` | 3 | `crates/asset-production-vibe/src/layout_ops/sheet_render.rs:360` | - |  |
 | `impl AssetHost<'_>::store_layout_rgba` | 4 | `crates/asset-production-vibe/src/layout_ops/sheet_render.rs:436` | - |  |
 | `exported_state_artwork_does_not_apply_a_second_visual_effect` | 0 | `crates/asset-production-vibe/src/layout_ops/sheet_render.rs:458` | - |  |
-| `impl Default for ToolLimits::default` | 0 | `crates/asset-production-vibe/src/lib.rs:176` | - |  |
-| `catalogue` | 0 | `crates/asset-production-vibe/src/lib.rs:195` | - |  |
-| `arguments` | 1 | `crates/asset-production-vibe/src/lib.rs:207` | - |  |
-| `asset_entity_iri` | 2 | `crates/asset-production-vibe/src/lib.rs:211` | semantics |  |
-| `impl Artifact::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:237` | - |  |
-| `impl Artifact::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:248` | - |  |
-| `impl AttributedMesh::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:323` | - |  |
-| `impl TenDFields::as_10d_bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:361` | - |  |
-| `impl TenDFields::parse` | 1 | `crates/asset-production-vibe/src/lib.rs:365` | - |  |
-| `impl TenDFields::fields` | 2 | `crates/asset-production-vibe/src/lib.rs:400` | - |  |
-| `impl TenDFields::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:407` | - |  |
-| `impl SceneGraph10d::from_fields` | 1 | `crates/asset-production-vibe/src/lib.rs:418` | - |  |
-| `impl SceneGraph10d::fields` | 1 | `crates/asset-production-vibe/src/lib.rs:427` | - |  |
-| `impl RadianceLattice::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:495` | - |  |
-| `impl HmcWorkspaceView::reader` | 1 | `crates/asset-production-vibe/src/lib.rs:550` | - |  |
-| `impl io::Write for CountBytes::write` | 2 | `crates/asset-production-vibe/src/lib.rs:576` | - |  |
-| `impl io::Write for CountBytes::flush` | 1 | `crates/asset-production-vibe/src/lib.rs:585` | - |  |
-| `impl Artifact::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:591` | - |  |
-| `impl Artifact::bytes` | 2 | `crates/asset-production-vibe/src/lib.rs:612` | - |  |
-| `impl WorkspaceEntry::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:692` | - |  |
-| `impl AssetWorkspace::encoded` | 2 | `crates/asset-production-vibe/src/lib.rs:709` | - |  |
-| `impl AssetWorkspace::get` | 2 | `crates/asset-production-vibe/src/lib.rs:715` | - |  |
-| `impl AssetWorkspace::typed` | 2 | `crates/asset-production-vibe/src/lib.rs:721` | - |  |
-| `impl AssetWorkspace::get_entry` | 2 | `crates/asset-production-vibe/src/lib.rs:727` | - |  |
-| `impl AssetWorkspace::insert` | 3 | `crates/asset-production-vibe/src/lib.rs:736` | - |  |
-| `impl AssetWorkspace::insert_entry` | 4 | `crates/asset-production-vibe/src/lib.rs:740` | - |  |
-| `typed_revisions_share_payloads_and_enforce_byte_budgets` | 0 | `crates/asset-production-vibe/src/lib.rs:773` | - |  |
-| `impl AssetHost<'_>::admit_artifact` | 2 | `crates/asset-production-vibe/src/lib.rs:832` | - | Admit a typed payload using the same handle and workspace limits as encoded resources. |
-| `impl AssetHost<'_>::charge` | 3 | `crates/asset-production-vibe/src/lib.rs:839` | - |  |
-| `impl AssetHost<'_>::encode` | 3 | `crates/asset-production-vibe/src/lib.rs:853` | - |  |
-| `impl AssetHost<'_>::admit_encoded` | 3 | `crates/asset-production-vibe/src/lib.rs:858` | - | Admit bytes the production host already holds. The files producer accepts the handle. |
-| `impl AssetHost<'_>::invoke` | 3 | `crates/asset-production-vibe/src/lib.rs:868` | - |  |
-| `impl AssetHost<'_>::invoke_inner` | 3 | `crates/asset-production-vibe/src/lib.rs:878` | - |  |
-| `impl AssetHost<'_>::consume_unwrap_uv01` | 3 | `crates/asset-production-vibe/src/lib.rs:2193` | - | When unwrap sealed UV01 into `.10d`, public compile_10d_pbr consumes it. |
-| `record` | 1 | `crates/asset-production-vibe/src/lib.rs:2246` | - |  |
-| `required` | 2 | `crates/asset-production-vibe/src/lib.rs:2253` | - |  |
-| `text` | 1 | `crates/asset-production-vibe/src/lib.rs:2256` | - |  |
-| `num` | 1 | `crates/asset-production-vibe/src/lib.rs:2263` | - |  |
-| `integer` | 2 | `crates/asset-production-vibe/src/lib.rs:2276` | - |  |
-| `number` | 3 | `crates/asset-production-vibe/src/lib.rs:2283` | - |  |
-| `count` | 4 | `crates/asset-production-vibe/src/lib.rs:2286` | - |  |
-| `list` | 1 | `crates/asset-production-vibe/src/lib.rs:2294` | - |  |
-| `boolean` | 3 | `crates/asset-production-vibe/src/lib.rs:2301` | - |  |
-| `fields` | 2 | `crates/asset-production-vibe/src/lib.rs:2308` | - |  |
-| `vector` | 1 | `crates/asset-production-vibe/src/lib.rs:2315` | - |  |
+| `impl Default for ToolLimits::default` | 0 | `crates/asset-production-vibe/src/lib.rs:185` | - |  |
+| `catalogue` | 0 | `crates/asset-production-vibe/src/lib.rs:204` | - |  |
+| `arguments` | 1 | `crates/asset-production-vibe/src/lib.rs:216` | - |  |
+| `asset_entity_iri` | 2 | `crates/asset-production-vibe/src/lib.rs:220` | semantics |  |
+| `impl Artifact::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:246` | - |  |
+| `impl Artifact::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:257` | - |  |
+| `impl AttributedMesh::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:332` | - |  |
+| `impl TenDFields::as_10d_bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:370` | - |  |
+| `impl TenDFields::parse` | 1 | `crates/asset-production-vibe/src/lib.rs:374` | - |  |
+| `impl TenDFields::fields` | 2 | `crates/asset-production-vibe/src/lib.rs:409` | - |  |
+| `impl TenDFields::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:416` | - |  |
+| `impl SceneGraph10d::from_fields` | 1 | `crates/asset-production-vibe/src/lib.rs:427` | - |  |
+| `impl SceneGraph10d::fields` | 1 | `crates/asset-production-vibe/src/lib.rs:436` | - |  |
+| `impl RadianceLattice::bytes` | 1 | `crates/asset-production-vibe/src/lib.rs:504` | - |  |
+| `impl HmcWorkspaceView::reader` | 1 | `crates/asset-production-vibe/src/lib.rs:559` | - |  |
+| `impl io::Write for CountBytes::write` | 2 | `crates/asset-production-vibe/src/lib.rs:585` | - |  |
+| `impl io::Write for CountBytes::flush` | 1 | `crates/asset-production-vibe/src/lib.rs:594` | - |  |
+| `impl Artifact::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:600` | - |  |
+| `impl Artifact::bytes` | 2 | `crates/asset-production-vibe/src/lib.rs:621` | - |  |
+| `impl WorkspaceEntry::kind` | 1 | `crates/asset-production-vibe/src/lib.rs:701` | - |  |
+| `impl AssetWorkspace::encoded` | 2 | `crates/asset-production-vibe/src/lib.rs:718` | - |  |
+| `impl AssetWorkspace::get` | 2 | `crates/asset-production-vibe/src/lib.rs:724` | - |  |
+| `impl AssetWorkspace::typed` | 2 | `crates/asset-production-vibe/src/lib.rs:730` | - |  |
+| `impl AssetWorkspace::get_entry` | 2 | `crates/asset-production-vibe/src/lib.rs:736` | - |  |
+| `impl AssetWorkspace::insert` | 3 | `crates/asset-production-vibe/src/lib.rs:745` | - |  |
+| `impl AssetWorkspace::insert_entry` | 4 | `crates/asset-production-vibe/src/lib.rs:749` | - |  |
+| `typed_revisions_share_payloads_and_enforce_byte_budgets` | 0 | `crates/asset-production-vibe/src/lib.rs:782` | - |  |
+| `impl AssetHost<'_>::admit_artifact` | 2 | `crates/asset-production-vibe/src/lib.rs:841` | - | Admit a typed payload using the same handle and workspace limits as encoded resources. |
+| `impl AssetHost<'_>::charge` | 3 | `crates/asset-production-vibe/src/lib.rs:848` | - |  |
+| `impl AssetHost<'_>::encode` | 3 | `crates/asset-production-vibe/src/lib.rs:862` | - |  |
+| `impl AssetHost<'_>::admit_encoded` | 3 | `crates/asset-production-vibe/src/lib.rs:867` | - | Admit bytes the production host already holds. The files producer accepts the handle. |
+| `impl AssetHost<'_>::invoke` | 3 | `crates/asset-production-vibe/src/lib.rs:877` | - |  |
+| `impl AssetHost<'_>::invoke_inner` | 3 | `crates/asset-production-vibe/src/lib.rs:887` | - |  |
+| `impl AssetHost<'_>::consume_unwrap_uv01` | 3 | `crates/asset-production-vibe/src/lib.rs:2202` | - | When unwrap sealed UV01 into `.10d`, public compile_10d_pbr consumes it. |
+| `extract_textures` | 1 | `crates/asset-production-vibe/src/lib.rs:2251` | - |  |
+| `extract_dependencies` | 1 | `crates/asset-production-vibe/src/lib.rs:2268` | - |  |
+| `propagate_textures` | 2 | `crates/asset-production-vibe/src/lib.rs:2285` | - |  |
+| `record` | 1 | `crates/asset-production-vibe/src/lib.rs:2321` | - |  |
+| `required` | 2 | `crates/asset-production-vibe/src/lib.rs:2328` | - |  |
+| `text` | 1 | `crates/asset-production-vibe/src/lib.rs:2331` | - |  |
+| `num` | 1 | `crates/asset-production-vibe/src/lib.rs:2338` | - |  |
+| `integer` | 2 | `crates/asset-production-vibe/src/lib.rs:2351` | - |  |
+| `number` | 3 | `crates/asset-production-vibe/src/lib.rs:2358` | - |  |
+| `count` | 4 | `crates/asset-production-vibe/src/lib.rs:2361` | - |  |
+| `list` | 1 | `crates/asset-production-vibe/src/lib.rs:2369` | - |  |
+| `boolean` | 3 | `crates/asset-production-vibe/src/lib.rs:2376` | - |  |
+| `fields` | 2 | `crates/asset-production-vibe/src/lib.rs:2383` | - |  |
+| `vector` | 1 | `crates/asset-production-vibe/src/lib.rs:2390` | - |  |
 | `motor_axis_angle` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/behavioral_hooks.rs:36` | - |  |
 | `impl BehaviorMacro::from_str_name` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/behavioral_hooks.rs:74` | - |  |
 | `impl BehaviorMacro::as_str` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/behavioral_hooks.rs:89` | - |  |
@@ -2021,19 +2187,19 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::compose_assembly_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:110` | - | Compose referenced archetypes from bytes admitted by the host. |
 | `impl AssetHost<'_>::seal_leaf_assembly_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:203` | - | Seal an assembly around an authored HOLO/MSTR/CBLD root frame. The HMC |
 | `impl AssetHost<'_>::admit_leaf_assembly` | 4 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:261` | - |  |
-| `parse_hex` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:320` | - |  |
-| `parse_leaf` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:334` | - |  |
-| `parse_placement` | 6 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:347` | semantics |  |
-| `append_field` | 4 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:405` | - |  |
-| `required_payload` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:420` | - |  |
-| `preserve_frame_field` | 4 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:430` | - |  |
-| `leaf_capacity` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:441` | - |  |
-| `lexical` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:446` | semantics |  |
-| `seal_assembly` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:459` | - |  |
-| `blob` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:610` | - |  |
-| `frame` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:619` | - |  |
-| `preserves_authored_order_and_lexical_identity_without_leaf_geometry` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:664` | - |  |
-| `compose_assembly_with_optional_emf_impostor_seals_impo_v2_and_companion_emf` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:698` | - |  |
+| `parse_hex` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:322` | - |  |
+| `parse_leaf` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:336` | - |  |
+| `parse_placement` | 6 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:349` | semantics |  |
+| `append_field` | 4 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:407` | - |  |
+| `required_payload` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:422` | - |  |
+| `preserve_frame_field` | 4 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:432` | - |  |
+| `leaf_capacity` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:443` | - |  |
+| `lexical` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:448` | semantics |  |
+| `seal_assembly` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:461` | - |  |
+| `blob` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:612` | - |  |
+| `frame` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:621` | - |  |
+| `preserves_authored_order_and_lexical_identity_without_leaf_geometry` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:666` | - |  |
+| `compose_assembly_with_optional_emf_impostor_seals_impo_v2_and_companion_emf` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/leaf_assembly_sealer.rs:700` | - |  |
 | `opt_string` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/mod.rs:48` | - |  |
 | `opt_point3` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/mod.rs:55` | - |  |
 | `run_sector_physics_verification_step` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/mod.rs:75` | physics | Runs a deterministic 3D XPBD + analytical SDF + 2-way continuum bridge + 4-wheel rover suspension |
@@ -2058,11 +2224,11 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `parse_rgba_raw` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/portable_scaffold.rs:511` | - |  |
 | `resolve_color` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/portable_scaffold.rs:527` | - |  |
 | `impl AssetHost<'_>::rig_biomechanical_archetype` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:28` | - | Constructs and steps the 18-joint PGA `Motor` fauna skeletal rig (`FaunaSkeletalRig10d`), |
-| `impl AssetHost<'_>::resolve_bound_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:283` | - |  |
-| `impl AssetHost<'_>::query_anatomical_ontology_pin` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:300` | 3d, semantics | Queries the closest canonical anatomical ontology pin (`CANONICAL_ANATOMICAL_PINS`, `32` pins) |
-| `impl AssetHost<'_>::step_sector_continuum_3d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:370` | - | Runs the 3D XPBD + analytical SDF + 2-way continuum bridge + 4-wheel rover suspension |
-| `impl AssetHost<'_>::synchronize_companion_frustum` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:408` | 3d | Generates a multi-projector conical dome frustum cluster (`rows * cols` `ConicalDomeWedge`s) |
-| `test_rig_biomechanical_archetype_emits_emf_qac_bundle` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:493` | - |  |
+| `impl AssetHost<'_>::resolve_bound_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:279` | - |  |
+| `impl AssetHost<'_>::query_anatomical_ontology_pin` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:296` | 3d, semantics | Queries the closest canonical anatomical ontology pin (`CANONICAL_ANATOMICAL_PINS`, `32` pins) |
+| `impl AssetHost<'_>::step_sector_continuum_3d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:366` | - | Runs the 3D XPBD + analytical SDF + 2-way continuum bridge + 4-wheel rover suspension |
+| `impl AssetHost<'_>::synchronize_companion_frustum` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:404` | 3d | Generates a multi-projector conical dome frustum cluster (`rows * cols` `ConicalDomeWedge`s) |
+| `test_rig_biomechanical_archetype_emits_emf_qac_bundle` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/rig_ontology_continuum_frustum.rs:489` | - |  |
 | `impl RuleKind::parse` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/rule_pack.rs:38` | - |  |
 | `impl RuleKind::opcode` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/rule_pack.rs:48` | - |  |
 | `impl RuleKind::header_slot` | 1 | `crates/asset-production-vibe/src/living_world_anatomy/rule_pack.rs:57` | - |  |
@@ -2168,7 +2334,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `cubic_bezier` | 5 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_canopy.rs:211` | - | Evaluates a 4-point cubic Bezier curve at parameter `t` in `[0, 1]`. |
 | `lerp_rgba` | 3 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_canopy.rs:224` | - |  |
 | `build_whitegum_whole_organism_10d` | 2 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_canopy.rs:238` | - | Builds a high-craft Scale-1 Whole-Organism Whitegum / Ghost Gum (`Corymbia aparrerinja`) |
-| `seal_whitegum_organ_10d` | 8 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_canopy.rs:821` | - |  |
+| `seal_whitegum_organ_10d` | 8 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_canopy.rs:836` | - |  |
 | `impl WhitegumMeshBuilder::add_foliage_lobe` | 8 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_foliage.rs:6` | - |  |
 | `deformed_foliage_has_outward_faces_finite_normals_and_no_pole_or_wrap_cracks` | 0 | `crates/asset-production-vibe/src/living_world_anatomy/whitegum_foliage.rs:119` | - |  |
 | `dist2` | 2 | `crates/asset-production-vibe/src/locus_generative/fillet_resample_trim.rs:10` | - |  |
@@ -2230,20 +2396,60 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `locus_sketch_svg_path_roundtrip_bit_stable` | 0 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:719` | - |  |
 | `locus_warp_print_density_svg_path_roundtrip` | 0 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:748` | - |  |
 | `locus_warp_live_corners_90deg_setback_not_l_vs_c` | 0 | `crates/asset-production-vibe/src/locus_sketch_warp_geospatial.rs:813` | - |  |
+| `clamp` | 3 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:26` | - |  |
+| `smoothstep` | 3 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:31` | - |  |
+| `cotter_river_x` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:38` | - | Authoritative S-meandering Cotter River thalweg X-centreline `river_x(z)` for `z in [-310, +310] m`. |
+| `cotter_channel_tangent_xz` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:49` | - | Analytical derivative `d(river_x)/dz` and normalized downstream 2D channel-tangent vector `(tx, tz)`. |
+| `cotter_channel_half_width` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:58` | - | Local half-width of the active Cotter River wet channel at longitudinal station `z`. |
+| `core_noise` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:64` | - |  |
+| `core_height` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:72` | - |  |
+| `outer_height` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:86` | - |  |
+| `natural_height` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:137` | - |  |
+| `cotter_terrain_height` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:151` | - | Exact scene-local elevation `y` (metres relative to `531.40 m AHD`) matching `site/world/terrain.js`. |
+| `cotter_water_surface_y` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:166` | - | Monotonically non-increasing downstream hydraulic grade `y_water(z)` (metres in scene-local frame) |
+| `point_to_segment_dist` | 6 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:178` | - |  |
+| `classify_road_and_community_grounds` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:200` | - | Classify whether `(x, z)` lies on the sealed Cotter Road corridor or Community Grounds |
+| `impl Default for CotterCatchmentM64Config::default` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:250` | - |  |
+| `impl CotterCatchmentM64Config::for_terrain_slug` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:263` | - | Resolve region-accurate GDA2020 `[lat_deg, lon_deg]` and positive AHD vertical datum (metres) |
+| `build_cotter_strata_cell` | 3 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:294` | - |  |
+| `build_cotter_bend_catchment_m64` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/catchment_strata.rs:401` | - | Compile the authoritative Cotter Bend `catchment-600m.m64` (`Mode 0x02`) container. |
+| `f16_bits` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:27` | - |  |
+| `is_fungal_slug` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:79` | - |  |
+| `impl FloraHoloSpec::for_species` | 3 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:88` | computational geometry | Derive realistic Australian and global biosphere parameters from species slug & bounding dimensions. |
+| `build_flora_holo_m64` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:180` | graph | Build a compact hierarchical `Mode 0x01` (`M64HoloRecord`) botanical container (`<= 4 KB`, 32 segments) |
+| `impl BioTissueSpec::for_entity` | 4 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:423` | computational geometry |  |
+| `build_fauna_or_anatomy_bio_tissue_m64` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:465` | - | Build a `16×16×16` `LRM3` Hilbert brick of `Mode 0x05` (`M64BioTissueRecord`) parameterized by |
+| `impl MadeShellSpec::for_artefact` | 3 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:807` | computational geometry |  |
+| `closed_structural_hull_mesh` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:846` | computational geometry |  |
+| `pack_shell_structural_flags` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:917` | - | Pack structural physical traits into `M64ShellRecord.flags`: |
+| `build_made_world_shell_m64` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:932` | - | Build a `Mode 0x04` (`M64ShellRecord`) B-Rep structural shell container verified with per-record `CRC-32C`. |
+| `impl CelestialGeodeticSpec::for_body` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:1096` | - |  |
+| `build_celestial_point_m64` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/domain_modes.rs:1116` | - | Build a spherical Fibonacci-lattice geodetic `Mode 0x00` (`M64PointRecord`) container (`64` anchor points). |
+| `impl M64EntityDomain::expected_record_mode` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:53` | - | Canonical `.m64` `chunk_record_mode` byte for this entity domain. |
+| `impl M64EntityDomain::mode_tag` | 1 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:64` | - | Canonical VibeScript `record_mode` token. |
+| `impl M64EntityDomain::canonical_filename` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:75` | - | Canonical output filename `<slug>-<suffix>.m64` per `04-M64-CORPUS-AND-WORLD-CONTINUITY-PLAN.md` §3.1. |
+| `classify_m64_entity_domain` | 4 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:287` | - | Deterministically classify any Webizen asset repository or authoring request into its |
+| `validate_domain_m64_bytes` | 2 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:453` | - | Fail-closed structural, cryptographic, and domain-authenticity validator for `.m64` files. |
+| `regenerate_domain_m64_bytes` | 5 | `crates/asset-production-vibe/src/m64_domain_emitters/mod.rs:617` | computational geometry | Deterministically regenerate a domain-authentic `.m64` container for `(domain, slug, org_hint)` |
+| `domain_classifier_routes_all_136_corpus_cohorts_accurately` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/tests.rs:15` | - |  |
+| `cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_flow` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/tests.rs:69` | - |  |
+| `flora_fauna_anatomy_made_world_and_celestial_emitters_pass_and_reject_wrong_mode` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/tests.rs:148` | - |  |
+| `regional_terrain_slugs_and_bush_soundscapes_regenerate_positive_ahd_strata_and_holo` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/tests.rs:284` | - |  |
+| `multi_kingdom_fungi_lichen_bryophyte_kelp_and_groundcover_emit_holo_m64` | 0 | `crates/asset-production-vibe/src/m64_domain_emitters/tests.rs:349` | - |  |
 | `opt_str` | 3 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:6` | - |  |
 | `impl AssetHost<'_>::sweep_assembly_profile` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:16` | - | 123: `hypermedia.manifold.sweep_assembly_profile` |
-| `impl AssetHost<'_>::compile_bim_ifc4` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:390` | - | 124: `hypermedia.manifold.compile_bim_ifc4` |
-| `impl AssetHost<'_>::erode_geomorphic_heightfield` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:527` | - | 125: `hypermedia.manifold.erode_geomorphic_heightfield` |
-| `catmull_rom_axis` | 5 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:671` | - |  |
-| `densify_axis_cubic` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:685` | - |  |
-| `step_real` | 1 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:723` | - |  |
-| `ifc4_roundtrip_wall` | 1 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:731` | - |  |
-| `make_test_host` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:767` | - |  |
-| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:780` | 3d |  |
-| `assembly_smooth_shading_retains_shared_vertex_normals` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:785` | 3d |  |
-| `test_manifold_sweep_assembly_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:806` | numerics |  |
-| `test_manifold_sweep_cubic_densify_caps_at_4096` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:860` | - |  |
-| `test_manifold_compile_bim_ifc4_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:906` | - |  |
+| `impl AssetHost<'_>::compile_bim_ifc4` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:403` | - | 124: `hypermedia.manifold.compile_bim_ifc4` |
+| `impl AssetHost<'_>::erode_geomorphic_heightfield` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:540` | - | 125: `hypermedia.manifold.erode_geomorphic_heightfield` |
+| `catmull_rom_axis` | 5 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:684` | - |  |
+| `densify_axis_cubic` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:698` | - |  |
+| `step_real` | 1 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:736` | - |  |
+| `ifc4_roundtrip_wall` | 1 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:744` | - |  |
+| `make_test_host` | 2 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:780` | - |  |
+| `vec3` | 3 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:793` | 3d |  |
+| `assembly_smooth_shading_retains_shared_vertex_normals` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:798` | 3d |  |
+| `test_manifold_sweep_assembly_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:819` | numerics |  |
+| `test_manifold_sweep_cubic_densify_caps_at_4096` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:873` | - |  |
+| `test_manifold_compile_bim_ifc4_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_assembly_bim_erosion.rs:919` | - |  |
 | `impl AssetHost<'_>::manifold_evaluate_field` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:12` | - |  |
 | `impl AssetHost<'_>::manifold_instance_on_points` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:422` | - |  |
 | `impl AssetHost<'_>::manifold_realize_instances` | 2 | `crates/asset-production-vibe/src/manifold_fields_sdf/fields_instances.rs:553` | - |  |
@@ -2302,49 +2508,77 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `standalone` | 2 | `crates/asset-production-vibe/src/manifold_interactive_cutaway.rs:135` | - |  |
 | `assembly` | 5 | `crates/asset-production-vibe/src/manifold_interactive_cutaway.rs:160` | - |  |
 | `impl AssetHost<'_>::bake_gaussian_surfels_10d` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:65` | - |  |
-| `impl AssetHost<'_>::consolidate_anisotropic_surfels_10d` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:143` | - | Consolidate anisotropic 2DGS surfels (`SURF1`) via 2x2 tangent-plane covariance, |
-| `impl AssetHost<'_>::audit_deadload_structural_equilibrium` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:345` | computational geometry, economics | Deterministic 3D dead-load structural equilibrium audit evaluating multi-part rigid / |
-| `extract_mesh_from_arg` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:515` | computational geometry |  |
-| `parse_explicit_surfel_records` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:525` | - |  |
-| `auto_generate_surfels_from_mesh` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:583` | computational geometry |  |
-| `gravity_axes` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:622` | - |  |
-| `decompose_mesh_into_parts` | 3 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:649` | computational geometry |  |
-| `decode_pga_motor_to_f64` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:821` | - |  |
-| `extract_parts_from_10d` | 3 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:835` | - |  |
-| `source_10d` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1000` | - |  |
-| `require_holographic_leaf` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1012` | - |  |
-| `bake_clusters` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1039` | computational geometry |  |
-| `surfel_header` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1099` | - |  |
-| `section` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1129` | - |  |
-| `check_impostor_alignment` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1135` | - |  |
-| `attach_surf` | 6 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1145` | - |  |
-| `subtract` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1221` | - |  |
-| `dot` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1225` | - |  |
-| `cross` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1229` | - |  |
-| `turntable` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1233` | - |  |
-| `paint_splat` | 7 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1283` | - |  |
-| `make_host` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1321` | - |  |
-| `consolidate_anisotropic_surfels_prunes_floater_and_seals_surf1_holo` | 0 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1332` | - |  |
-| `deadload_equilibrium_accepts_stable_table_and_flags_tipping_or_floating_parts` | 0 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1416` | economics |  |
+| `impl AssetHost<'_>::consolidate_anisotropic_surfels_10d` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:144` | - | Consolidate anisotropic 2DGS surfels (`SURF1`) via 2x2 tangent-plane covariance, |
+| `impl AssetHost<'_>::audit_deadload_structural_equilibrium` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:349` | computational geometry, economics | Deterministic 3D dead-load structural equilibrium audit evaluating multi-part rigid / |
+| `extract_mesh_from_arg` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:519` | computational geometry |  |
+| `parse_explicit_surfel_records` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:529` | - |  |
+| `auto_generate_surfels_from_mesh` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:587` | computational geometry |  |
+| `gravity_axes` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:626` | - |  |
+| `decompose_mesh_into_parts` | 3 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:653` | computational geometry |  |
+| `decode_pga_motor_to_f64` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:825` | - |  |
+| `extract_parts_from_10d` | 3 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:839` | - |  |
+| `source_10d` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1004` | - |  |
+| `require_holographic_leaf` | 1 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1016` | - |  |
+| `bake_clusters` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1043` | computational geometry |  |
+| `surfel_header` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1103` | - |  |
+| `section` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1133` | - |  |
+| `check_impostor_alignment` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1139` | - |  |
+| `attach_surf` | 6 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1149` | - |  |
+| `subtract` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1225` | - |  |
+| `dot` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1229` | - |  |
+| `cross` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1233` | - |  |
+| `turntable` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1237` | - |  |
+| `paint_splat` | 7 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1287` | - |  |
+| `make_host` | 2 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1325` | - |  |
+| `consolidate_anisotropic_surfels_prunes_floater_and_seals_surf1_holo` | 0 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1336` | - |  |
+| `deadload_equilibrium_accepts_stable_table_and_flags_tipping_or_floating_parts` | 0 | `crates/asset-production-vibe/src/manifold_lod_sections.rs:1420` | economics |  |
 | `impl AssetHost<'_>::manifold_boolean_3d` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:13` | - |  |
 | `impl AssetHost<'_>::manifold_simplify` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:103` | - |  |
-| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:152` | computational geometry |  |
-| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:165` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_optimize_tessellation` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:209` | semantics | Runtime tessellation for `mode=optimize` after admitted search finds no |
-| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:370` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:414` | - |  |
-| `impl AssetHost<'_>::manifold_simplify_semantic` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:448` | semantics |  |
-| `impl AssetHost<'_>::semantic_domain_tags` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:485` | 3d, semantics |  |
-| `impl AssetHost<'_>::semantic_locks` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:498` | 3d, semantics |  |
-| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:512` | - |  |
-| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:552` | 3d |  |
-| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:592` | graph |  |
-| `make_box_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:620` | computational geometry |  |
-| `boolean_3d_union_difference_intersection_with_bvh_gwn` | 0 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:656` | computational geometry |  |
+| `impl AssetHost<'_>::simplify_mesh_imported` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:152` | computational geometry |  |
+| `impl AssetHost<'_>::store_mesh_with_submeshes` | 6 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:161` | computational geometry |  |
+| `impl AssetHost<'_>::simplify_multipart_decimate_like` | 8 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:205` | - |  |
+| `impl AssetHost<'_>::simplify_mesh_buffers` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:328` | computational geometry |  |
+| `impl AssetHost<'_>::manifold_simplify_decimate` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:341` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_optimize_tessellation` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:399` | semantics | Runtime tessellation for `mode=optimize` after admitted search finds no |
+| `impl AssetHost<'_>::manifold_simplify_remesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:584` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_anisotropic` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:701` | - |  |
+| `impl AssetHost<'_>::manifold_simplify_semantic` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:815` | semantics |  |
+| `impl AssetHost<'_>::semantic_domain_tags` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:865` | 3d, semantics |  |
+| `impl AssetHost<'_>::semantic_locks` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:878` | 3d, semantics |  |
+| `anisotropy_field_from_args` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:892` | - |  |
+| `per_vertex_isotropic_metrics` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:932` | 3d |  |
+| `mean_triangle_edge_length` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:972` | graph |  |
+| `extract_valid_submesh_ranges` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:993` | - |  |
+| `distribute_submesh_targets` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1021` | - |  |
+| `mark_shared_submesh_vertices` | 3 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1069` | 3d |  |
+| `extract_local_submesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1095` | - |  |
+| `transfer_submesh_nearest_uvs` | 4 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1120` | - |  |
+| `compute_simplified_mesh_tangents` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1147` | computational geometry |  |
+| `make_box_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1204` | computational geometry |  |
+| `boolean_3d_union_difference_intersection_with_bvh_gwn` | 0 | `crates/asset-production-vibe/src/manifold_ops/boolean_and_simplify.rs:1240` | computational geometry |  |
 | `impl AssetHost<'_>::manifold_compile_10d_pbr` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:17` | - |  |
-| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:438` | - |  |
-| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:452` | 3d |  |
-| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:470` | 3d |  |
+| `impl AssetHost<'_>::apply_bsdf_graph` | 3 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:552` | graph |  |
+| `impl AssetHost<'_>::bind_png_texture_handle` | 3 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:589` | - |  |
+| `impl AssetHost<'_>::apply_material_entry_fields` | 5 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:633` | 3d |  |
+| `impl AssetHost<'_>::parse_explicit_materials` | 4 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:710` | - |  |
+| `read_source_10d_materials` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:958` | computational geometry |  |
+| `read_uv01_atlas` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:994` | - |  |
+| `decode_source_10d_vertex_colors` | 1 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:1008` | 3d |  |
+| `transfer_nearest_vertex_colors` | 3 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr.rs:1026` | 3d |  |
+| `parse_json_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:41` | graph |  |
+| `parse_json_vec3` | 5 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:65` | 3d, graph |  |
+| `apply_bsdf_graph_mat5_fields` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:98` | graph | Apply all optional `MAT5` optical parameters from a `cycles.bsdf.closure/v2` JSON graph onto `mat`. |
+| `parse_arg_scalar` | 5 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:256` | - |  |
+| `parse_arg_vec3` | 5 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:275` | 3d |  |
+| `apply_material_entry_mat5_fields` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:297` | - | Apply optional direct `MAT5` optical parameters from an explicit `materials` record onto `mat`. |
+| `finalize_height_source_flag` | 1 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:452` | 3d | Set `normal_alpha_height` when `height_scale > 0`, a normal map is bound, and no explicit |
+| `copy_mat5_fields` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:463` | - | Copy all `MAT5` optical parameters from `src` onto `dst`. |
+| `bind_wave_matter_preset_to_mat5` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:492` | numerics | Bind a calibrated `.m64` + `.emf` [`qualia_core_db::container_10d::WaveMatterPreset`] onto a |
+| `bind_wave_matter_preset_roundtrips_mm64_and_preserves_mat5_backward_compat` | 0 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_mat5.rs:518` | - |  |
+| `maybe_attach_mshl_v2_dag` | 3 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_meshlet.rs:12` | computational geometry | Builds and attaches a watertight 64–128 tri `MSHL` v2 `SectionType::ClusterDag` into a sealed |
+| `sample_grid_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_meshlet.rs:82` | computational geometry |  |
+| `compile_10d_pbr_attaches_mshl_v2_with_cohorts_mat5_and_holo_losslessly` | 0 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_meshlet.rs:120` | - |  |
+| `compile_10d_pbr_meshlet_rejects_out_of_range_cohort_id_fail_closed` | 0 | `crates/asset-production-vibe/src/manifold_ops/compile_10d_pbr_meshlet.rs:186` | - |  |
 | `impl AssetHost<'_>::manifold_import_mesh` | 2 | `crates/asset-production-vibe/src/manifold_ops/dxf_and_mesh_import.rs:27` | computational geometry |  |
 | `impl AssetHost<'_>::manifold_project_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/dxf_and_mesh_import.rs:95` | - |  |
 | `impl AssetHost<'_>::manifold_parse_dxf` | 2 | `crates/asset-production-vibe/src/manifold_ops/dxf_and_mesh_import.rs:205` | - |  |
@@ -2379,8 +2613,8 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `catmull_rom_point3` | 5 | `crates/asset-production-vibe/src/manifold_ops/loft_and_densify.rs:134` | - |  |
 | `densify_loft_rings_cubic` | 2 | `crates/asset-production-vibe/src/manifold_ops/loft_and_densify.rs:143` | numerics | Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after. |
 | `densify_loft_rings_nurbs` | 2 | `crates/asset-production-vibe/src/manifold_ops/loft_and_densify.rs:177` | - | NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights). |
-| `is_production_handle` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:17` | - |  |
-| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:22` | - |  |
+| `is_production_handle` | 1 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:19` | - |  |
+| `impl AssetHost<'_>::manifold_ext` | 3 | `crates/asset-production-vibe/src/manifold_ops/mod.rs:24` | - |  |
 | `make_test_host` | 3 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:10` | - |  |
 | `vec3` | 3 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:24` | 3d |  |
 | `loft_caps_close_with_opposite_edge_winding_for_linear_and_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:29` | graph, numerics |  |
@@ -2388,26 +2622,30 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `static_import_refuses_unpreserved_extensions_and_duplicate_documents` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:84` | - |  |
 | `glb` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:85` | - |  |
 | `authored_graph_and_maps_bind_to_material_and_dependencies` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:121` | graph |  |
-| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:146` | computational geometry |  |
-| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:178` | - |  |
-| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:210` | - |  |
-| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:220` | numerics |  |
-| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:295` | - |  |
-| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:347` | computational geometry |  |
-| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:395` | computational geometry |  |
-| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:421` | computational geometry |  |
-| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:445` | - |  |
-| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:481` | computational geometry |  |
-| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:536` | graph |  |
-| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:587` | - |  |
-| `test_manifold_simplify_semantic_argument_validation` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:617` | semantics |  |
-| `test_manifold_simplify_semantic_budget_exhaustion_is_error` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:682` | semantics |  |
-| `test_manifold_simplify_optimize_keeps_source_closed_solid` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:705` | - |  |
-| `test_manifold_revolve_caps_closed_solid_unions` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:754` | - |  |
-| `test_manifold_optimize_lathe_falls_back_to_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:805` | - |  |
-| `test_manifold_capped_revolve_unions_overlapping_extrude` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:867` | - |  |
-| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:966` | - |  |
-| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1027` | numerics |  |
+| `authored_mat5_bsdf_graph_admits_all_extended_optical_layers` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:147` | graph |  |
+| `unit_cube_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:277` | computational geometry |  |
+| `translated_cube` | 4 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:309` | - |  |
+| `square_ring` | 2 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:341` | - |  |
+| `test_manifold_loft_linear_remains_ruled_cubic_bends` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:351` | numerics |  |
+| `test_manifold_boolean_3d_production_union_difference` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:426` | - |  |
+| `test_manifold_project_dxf_mesh_roundtrip` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:478` | computational geometry |  |
+| `unit_icosphere_mesh` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:526` | computational geometry |  |
+| `mesh_golden_checksum` | 2 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:552` | computational geometry |  |
+| `test_manifold_simplify_decimate_default_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:576` | - |  |
+| `test_manifold_simplify_remesh_and_anisotropic_small_mesh` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:612` | computational geometry |  |
+| `test_manifold_simplify_anisotropic_target_edge_differs` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:667` | graph |  |
+| `test_manifold_simplify_anisotropic_indefinite_metric_errors` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:718` | - |  |
+| `test_manifold_simplify_semantic_argument_validation` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:748` | semantics |  |
+| `test_manifold_simplify_semantic_budget_exhaustion_is_error` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:813` | semantics |  |
+| `test_manifold_simplify_optimize_keeps_source_closed_solid` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:836` | - |  |
+| `test_manifold_revolve_caps_closed_solid_unions` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:885` | - |  |
+| `test_manifold_optimize_lathe_falls_back_to_qem` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:936` | - |  |
+| `test_manifold_capped_revolve_unions_overlapping_extrude` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:998` | - |  |
+| `test_manifold_boolean_3d_union_volume_and_independent_replay` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1097` | - |  |
+| `test_manifold_loft_nurbs_optional_keeps_linear_cubic` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1158` | numerics |  |
+| `test_png_rgba` | 1 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1186` | - |  |
+| `multipart_sweep_simplify_unwrap_compile_10d_pbr_preserves_distinct_materials` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1200` | - |  |
+| `chained_skl2_skin_and_ssm1_eont_propagate_textures` | 0 | `crates/asset-production-vibe/src/manifold_ops/tests.rs:1395` | - |  |
 | `v_add` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:17` | - |  |
 | `v_sub` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:22` | - |  |
 | `v_scale` | 2 | `crates/asset-production-vibe/src/manifold_topology/mod.rs:27` | - |  |
@@ -2619,28 +2857,28 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `mxf_timeline` | 1 | `crates/asset-production-vibe/src/media_and_clinical_codecs/video.rs:384` | - |  |
 | `edits_geometry` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:7` | - |  |
 | `impl AssetHost<'_>::prepare_geometry_edit` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:27` | - |  |
-| `impl AssetHost<'_>::geometry_only_copy` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:97` | - |  |
-| `s_sub` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:187` | - |  |
-| `s_dot` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:192` | - |  |
-| `s_cross` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:197` | - |  |
-| `s_normalize` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:206` | - |  |
-| `edge_signed_dihedral_rad` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:218` | graph | Signed dihedral angle in `[-PI, PI]`: positive = convex outward fold, negative = concave groove. |
-| `edge_is_non_coplanar_feature` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:244` | graph |  |
-| `impl GeomSelector::eval_edges` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:261` | - |  |
-| `impl GeomSelector::eval_faces` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:370` | - |  |
-| `parse_geom_selector` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:493` | - |  |
-| `parse_geom_selector_depth` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:497` | - |  |
-| `tokenize_selector` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:638` | - |  |
-| `impl SelParser<'_>::peek` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:729` | - |  |
-| `impl SelParser<'_>::next` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:732` | - |  |
-| `impl SelParser<'_>::parse_or` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:739` | - |  |
-| `impl SelParser<'_>::parse_and` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:751` | - |  |
-| `impl SelParser<'_>::parse_unary` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:760` | - |  |
-| `impl SelParser<'_>::parse_call_args` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:779` | - |  |
-| `impl SelParser<'_>::parse_atom` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:820` | - |  |
-| `parse_selector_expr` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:950` | - |  |
-| `attributed_edit_requires_explicit_new_geometry_revision` | 0 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:970` | - |  |
-| `geometric_selector_algebra_evaluates_rims_verticals_and_dihedral_signs` | 0 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:1026` | - |  |
+| `impl AssetHost<'_>::geometry_only_copy` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:101` | - |  |
+| `s_sub` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:191` | - |  |
+| `s_dot` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:196` | - |  |
+| `s_cross` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:201` | - |  |
+| `s_normalize` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:210` | - |  |
+| `edge_signed_dihedral_rad` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:222` | graph | Signed dihedral angle in `[-PI, PI]`: positive = convex outward fold, negative = concave groove. |
+| `edge_is_non_coplanar_feature` | 3 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:248` | graph |  |
+| `impl GeomSelector::eval_edges` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:265` | - |  |
+| `impl GeomSelector::eval_faces` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:374` | - |  |
+| `parse_geom_selector` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:497` | - |  |
+| `parse_geom_selector_depth` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:501` | - |  |
+| `tokenize_selector` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:642` | - |  |
+| `impl SelParser<'_>::peek` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:733` | - |  |
+| `impl SelParser<'_>::next` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:736` | - |  |
+| `impl SelParser<'_>::parse_or` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:743` | - |  |
+| `impl SelParser<'_>::parse_and` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:755` | - |  |
+| `impl SelParser<'_>::parse_unary` | 2 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:764` | - |  |
+| `impl SelParser<'_>::parse_call_args` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:783` | - |  |
+| `impl SelParser<'_>::parse_atom` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:824` | - |  |
+| `parse_selector_expr` | 1 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:954` | - |  |
+| `attributed_edit_requires_explicit_new_geometry_revision` | 0 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:974` | - |  |
+| `geometric_selector_algebra_evaluates_rims_verticals_and_dihedral_signs` | 0 | `crates/asset-production-vibe/src/mesh_edit_policy.rs:1030` | - |  |
 | `impl CooperativeWorkScope10d::rdf_class_iri` | 1 | `crates/asset-production-vibe/src/my_agents_10d_provenance.rs:68` | semantics |  |
 | `impl DualLicensingRegime10d::profile_iri` | 1 | `crates/asset-production-vibe/src/my_agents_10d_provenance.rs:85` | semantics |  |
 | `impl DualLicensingRegime10d::validate` | 1 | `crates/asset-production-vibe/src/my_agents_10d_provenance.rs:92` | - |  |
@@ -2914,27 +3152,61 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `read_hex` | 2 | `crates/asset-production-vibe/src/native_poet_event_grant.rs:826` | - |  |
 | `hex` | 1 | `crates/asset-production-vibe/src/native_poet_event_grant.rs:846` | - |  |
 | `sha256` | 1 | `crates/asset-production-vibe/src/native_poet_event_grant.rs:856` | - |  |
-| `impl AssetHost<'_>::embed_physical_print_stego` | 2 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:59` | - |  |
-| `impl Coupon::new` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:202` | - |  |
-| `impl Coupon::profile` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:305` | - |  |
-| `impl Coupon::recover` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:334` | - |  |
-| `impl Coupon::receipt` | 6 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:389` | semantics |  |
-| `classify` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:449` | - |  |
-| `coupon_mesh` | 0 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:472` | computational geometry |  |
-| `check_unloaded_face` | 2 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:520` | computational geometry |  |
-| `digest_iri` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:553` | semantics |  |
-| `hex` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:557` | - |  |
-| `impl AssetHost<'_>::embed_digital_mesh_stego` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:58` | computational geometry |  |
-| `impl Fixture::new` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:192` | - |  |
-| `impl Fixture::mark` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:252` | - |  |
-| `impl Fixture::seal` | 4 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:266` | - |  |
-| `impl Fixture::recover` | 4 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:304` | - |  |
-| `verify_zero_surface_cells` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:387` | - |  |
-| `baseline_sample` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:422` | - |  |
-| `exterior_sample_is_clear` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:428` | - |  |
-| `attribution_receipt` | 6 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:449` | - |  |
-| `profile_iri` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:492` | semantics |  |
-| `hex` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:496` | - |  |
+| `impl AssetHost<'_>::embed_physical_print_stego` | 2 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:66` | - |  |
+| `impl Coupon::new` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:248` | - |  |
+| `impl Coupon::profile` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:351` | - |  |
+| `impl Coupon::recover` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:380` | - |  |
+| `impl Coupon::receipt` | 6 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:402` | semantics |  |
+| `classify` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:462` | - |  |
+| `coupon_mesh` | 0 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:485` | computational geometry |  |
+| `check_unloaded_face` | 2 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:533` | computational geometry |  |
+| `digest_iri` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:566` | semantics |  |
+| `hex` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:570` | - |  |
+| `decode_observations_packet` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:579` | - |  |
+| `impl CallerPrintSpec::from_args` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:629` | - |  |
+| `impl CallerPrintSpec::layout_json` | 4 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:708` | semantics |  |
+| `impl CallerPrintSpec::encode_profile` | 7 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:746` | semantics |  |
+| `impl CallerPrintSpec::verify_profile` | 6 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:776` | semantics |  |
+| `impl AssetHost<'_>::caller_print_attribution` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:874` | - |  |
+| `validate_3mf_archive` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1059` | - |  |
+| `caller_print_receipt` | 9 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1190` | semantics |  |
+| `test_host` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1265` | - |  |
+| `build_caller_print_inputs` | 3 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1279` | computational geometry, semantics |  |
+| `fixture_public_print_round_trip_remains_backward_compatible` | 0 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1339` | - |  |
+| `caller_print_round_trips_non_fixture_cylinder_and_box_respecting_protected_and_stress_gates` | 0 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1433` | - |  |
+| `caller_print_rejects_mutated_protected_layers_yield_gate_and_insufficient_slots` | 0 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1616` | - |  |
+| `box_asset_err_check` | 1 | `crates/asset-production-vibe/src/native_public_print_attribution.rs:1813` | - |  |
+| `impl AssetHost<'_>::embed_digital_mesh_stego` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:70` | computational geometry |  |
+| `impl Fixture::new` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:231` | - |  |
+| `impl Fixture::mark` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:291` | - |  |
+| `impl Fixture::seal` | 4 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:305` | - |  |
+| `impl Fixture::recover` | 4 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:343` | - |  |
+| `verify_zero_surface_cells` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:426` | - |  |
+| `baseline_sample` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:461` | - |  |
+| `exterior_sample_is_clear` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:467` | - |  |
+| `attribution_receipt` | 6 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:488` | - |  |
+| `profile_iri` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:531` | semantics |  |
+| `hex` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:535` | - |  |
+| `impl AssetHost<'_>::caller_sdfb_attribution` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:549` | - |  |
+| `decode_i16_sample` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:723` | - |  |
+| `extract_sdfb_records` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:740` | - |  |
+| `parse_protected_bricks` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:780` | - |  |
+| `build_brick_map` | 1 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:799` | - |  |
+| `sample_code_and_occ` | 2 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:807` | - |  |
+| `neighbor_bricks_3x3x3` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:813` | - |  |
+| `collect_eligible_exterior_slots` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:839` | - |  |
+| `mark_caller_records` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:925` | - |  |
+| `encode_caller_sdfb` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:943` | - |  |
+| `replace_sdfb_section` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:962` | - |  |
+| `recover_caller_sdfb` | 9 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:981` | - |  |
+| `verify_caller_zero_surface_cells` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1090` | - |  |
+| `caller_attribution_receipt` | 8 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1151` | semantics |  |
+| `test_host` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1211` | - |  |
+| `seal_creation_binding` | 3 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1225` | semantics |  |
+| `build_caller_cylinder_openvdb_10d` | 6 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1262` | semantics |  |
+| `fixture_public_sdfb_round_trip_remains_backward_compatible` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1358` | - |  |
+| `caller_sdfb_round_trips_non_fixture_box_and_openvdb_cylinder` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1427` | - |  |
+| `caller_sdfb_rejects_mutated_protected_brick_zero_cell_and_insufficient_slots` | 0 | `crates/asset-production-vibe/src/native_public_sdfb_attribution.rs:1579` | - |  |
 | `impl AssetHost<'_>::compute_scopes_and_icc` | 2 | `crates/asset-production-vibe/src/native_radiance_scopes.rs:15` | - |  |
 | `camera_log` | 1 | `crates/asset-production-vibe/src/native_radiance_scopes.rs:170` | 3d |  |
 | `linear_camera_profile` | 1 | `crates/asset-production-vibe/src/native_radiance_scopes.rs:181` | 3d, numerics |  |
@@ -2978,19 +3250,19 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `render_mesh` | 4 | `crates/asset-production-vibe/src/native_sewn_garment.rs:423` | computational geometry |  |
 | `impl AssetHost<'_>::shape_opentype_sfnt` | 2 | `crates/asset-production-vibe/src/native_sfnt.rs:18` | - |  |
 | `impl AssetHost<'_>::bind_skin_and_morphs` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:43` | - |  |
-| `iri_hash` | 1 | `crates/asset-production-vibe/src/native_skin_bind.rs:150` | semantics |  |
-| `read_bind` | 3 | `crates/asset-production-vibe/src/native_skin_bind.rs:156` | 3d |  |
-| `optional_clip` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:175` | - |  |
-| `encode_skin` | 6 | `crates/asset-production-vibe/src/native_skin_bind.rs:184` | - |  |
-| `project_weights` | 7 | `crates/asset-production-vibe/src/native_skin_bind.rs:201` | 3d |  |
-| `components` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:261` | - |  |
-| `root` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:262` | - |  |
-| `distance_squared` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:281` | - |  |
-| `segment_distance` | 3 | `crates/asset-production-vibe/src/native_skin_bind.rs:285` | - |  |
-| `morph_delta_count` | 1 | `crates/asset-production-vibe/src/native_skin_bind.rs:298` | - |  |
-| `parse_morph_targets` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:310` | - |  |
-| `skin_semantics` | 5 | `crates/asset-production-vibe/src/native_skin_bind.rs:363` | - |  |
-| `reseal` | 8 | `crates/asset-production-vibe/src/native_skin_bind.rs:402` | - |  |
+| `iri_hash` | 1 | `crates/asset-production-vibe/src/native_skin_bind.rs:151` | semantics |  |
+| `read_bind` | 3 | `crates/asset-production-vibe/src/native_skin_bind.rs:157` | 3d |  |
+| `optional_clip` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:176` | - |  |
+| `encode_skin` | 6 | `crates/asset-production-vibe/src/native_skin_bind.rs:185` | - |  |
+| `project_weights` | 7 | `crates/asset-production-vibe/src/native_skin_bind.rs:202` | 3d |  |
+| `components` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:262` | - |  |
+| `root` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:263` | - |  |
+| `distance_squared` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:282` | - |  |
+| `segment_distance` | 3 | `crates/asset-production-vibe/src/native_skin_bind.rs:286` | - |  |
+| `morph_delta_count` | 1 | `crates/asset-production-vibe/src/native_skin_bind.rs:299` | - |  |
+| `parse_morph_targets` | 2 | `crates/asset-production-vibe/src/native_skin_bind.rs:311` | - |  |
+| `skin_semantics` | 5 | `crates/asset-production-vibe/src/native_skin_bind.rs:364` | - |  |
+| `reseal` | 8 | `crates/asset-production-vibe/src/native_skin_bind.rs:403` | - |  |
 | `impl AssetHost<'_>::analyze_spatiotemporal_semiotics` | 2 | `crates/asset-production-vibe/src/native_spatiotemporal_semiotics.rs:46` | - |  |
 | `valid_year` | 1 | `crates/asset-production-vibe/src/native_spatiotemporal_semiotics.rs:156` | - |  |
 | `bounded_iri` | 1 | `crates/asset-production-vibe/src/native_spatiotemporal_semiotics.rs:160` | semantics |  |
@@ -3002,20 +3274,20 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl HistoricalGraph<'a>::add` | 5 | `crates/asset-production-vibe/src/native_spatiotemporal_semiotics.rs:221` | - |  |
 | `impl HistoricalGraph<'a>::seal` | 2 | `crates/asset-production-vibe/src/native_spatiotemporal_semiotics.rs:248` | - |  |
 | `impl AssetHost<'_>::compile_ssm1_and_eont_affordances` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:48` | - |  |
-| `vector_value` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:275` | - |  |
-| `envelope` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:284` | - |  |
-| `admitted_mass` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:311` | physics |  |
-| `phenotype_pca` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:322` | - |  |
-| `iri` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:417` | semantics |  |
-| `read_action` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:429` | graph |  |
-| `keyframes` | 3 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:488` | graph |  |
-| `impl Graph::new` | 0 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:564` | - |  |
-| `impl Graph::term` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:570` | - |  |
-| `impl Graph::add` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:582` | - |  |
-| `impl Graph::fact` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:588` | - |  |
-| `impl Graph::number` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:592` | - |  |
-| `impl Graph::encode` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:597` | - |  |
-| `reseal` | 6 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:619` | - |  |
+| `vector_value` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:276` | - |  |
+| `envelope` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:285` | - |  |
+| `admitted_mass` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:312` | physics |  |
+| `phenotype_pca` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:323` | - |  |
+| `iri` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:418` | semantics |  |
+| `read_action` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:430` | graph |  |
+| `keyframes` | 3 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:489` | graph |  |
+| `impl Graph::new` | 0 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:565` | - |  |
+| `impl Graph::term` | 2 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:571` | - |  |
+| `impl Graph::add` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:583` | - |  |
+| `impl Graph::fact` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:589` | - |  |
+| `impl Graph::number` | 4 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:593` | - |  |
+| `impl Graph::encode` | 1 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:598` | - |  |
+| `reseal` | 6 | `crates/asset-production-vibe/src/native_ssm1_affordances.rs:620` | - |  |
 | `impl AssetHost<'_>::solve_structural_fea_multiphysics` | 2 | `crates/asset-production-vibe/src/native_structural_fea.rs:14` | numerics |  |
 | `positions` | 1 | `crates/asset-production-vibe/src/native_structural_fea.rs:190` | - |  |
 | `connectivity` | 2 | `crates/asset-production-vibe/src/native_structural_fea.rs:201` | - |  |
@@ -3079,20 +3351,20 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `formula_work` | 1 | `crates/asset-production-vibe/src/native_workbook_cube.rs:155` | - |  |
 | `add_pivot` | 2 | `crates/asset-production-vibe/src/native_workbook_cube.rs:200` | - |  |
 | `workbook_observations` | 2 | `crates/asset-production-vibe/src/native_workbook_cube.rs:278` | - |  |
-| `concat_morphisms` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:957` | - |  |
-| `resolve_morphism` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:1011` | - | Resolves any canonical categorical ID or historical `hypermedia.*`/`synth.*` alias |
-| `canonical_morphism_id` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:1018` | - | Resolves any operation identifier to its canonical categorical ID (`hypermedia.<category>.<morphism>`). |
-| `morphism_param_qudt_bounds` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:1024` | - | Physical units and bounds for named morphism arguments, including fields of |
-| `effect_names` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2692` | - |  |
-| `hex_bytes` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2719` | - |  |
-| `categories_json` | 0 | `crates/asset-production-vibe/src/ontology/mod.rs:2729` | semantics | Serializes the category-theoretic ontology taxonomy for agentic discovery (`synth.ontology.categories`). |
-| `morphism_to_json` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2752` | - | Serializes a single `AgenticMorphismSpec` including its `OntologicalContract` and `NQuin48` parity hashes. |
-| `catalog_json_reports_custom_abi_metadata` | 0 | `crates/asset-production-vibe/src/ontology/mod.rs:2846` | - |  |
-| `morphisms_json` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2897` | semantics | Serializes morphisms filtered by optional `category` (`synth.ontology.morphisms`). |
+| `concat_morphisms` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:942` | - |  |
+| `resolve_morphism` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:996` | - | Resolves any canonical categorical ID or historical `hypermedia.*`/`synth.*` alias |
+| `canonical_morphism_id` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:1003` | - | Resolves any operation identifier to its canonical categorical ID (`hypermedia.<category>.<morphism>`). |
+| `morphism_param_qudt_bounds` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:1009` | - | Physical units and bounds for named morphism arguments, including fields of |
+| `effect_names` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2677` | - |  |
+| `hex_bytes` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2704` | - |  |
+| `categories_json` | 0 | `crates/asset-production-vibe/src/ontology/mod.rs:2714` | semantics | Serializes the category-theoretic ontology taxonomy for agentic discovery (`synth.ontology.categories`). |
+| `morphism_to_json` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2737` | - | Serializes a single `AgenticMorphismSpec` including its `OntologicalContract` and `NQuin48` parity hashes. |
+| `catalog_json_reports_custom_abi_metadata` | 0 | `crates/asset-production-vibe/src/ontology/mod.rs:2831` | - |  |
+| `morphisms_json` | 1 | `crates/asset-production-vibe/src/ontology/mod.rs:2882` | semantics | Serializes morphisms filtered by optional `category` (`synth.ontology.morphisms`). |
 | `lookup_vol2_vol3_vol4_bounds` | 1 | `crates/asset-production-vibe/src/ontology/qudt_bounds_vol2_vol3.rs:2985` | - |  |
 | `all_ontology_nquins_verify_five_field_parity_and_spans` | 0 | `crates/asset-production-vibe/src/ontology/tests.rs:5` | semantics |  |
 | `zero_craft_names_in_canonical_categories_or_morphism_ids` | 0 | `crates/asset-production-vibe/src/ontology/tests.rs:30` | - |  |
-| `wp50_wp51_all_726_new_morphisms_have_explicit_params_and_all_1186_have_valid_qudt_bounds` | 0 | `crates/asset-production-vibe/src/ontology/tests.rs:48` | - |  |
+| `wp50_wp51_all_1186_morphisms_have_explicit_params_and_valid_qudt_bounds` | 0 | `crates/asset-production-vibe/src/ontology/tests.rs:48` | - |  |
 | `function_count` | 1 | `crates/asset-production-vibe/src/ontology/vibe_descriptors.rs:12` | - |  |
 | `functions_in` | 1 | `crates/asset-production-vibe/src/ontology/vibe_descriptors.rs:24` | - |  |
 | `every_catalog_morphism_has_exactly_one_metadata_descriptor` | 0 | `crates/asset-production-vibe/src/ontology/vibe_descriptors.rs:483` | - |  |
@@ -3577,14 +3849,14 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `conflict_value` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:278` | - |  |
 | `preamble` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:287` | - |  |
 | `require_unique_merge_items` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:293` | - |  |
-| `merge_ast` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:321` | - |  |
-| `integer` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:368` | - |  |
-| `unsigned` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:376` | - |  |
-| `u32_value` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:384` | - |  |
-| `orbital` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:388` | - |  |
-| `valid_compressed_block` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:426` | - |  |
-| `transcode_ktx2` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:444` | - |  |
-| `plan_texture_mip` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:494` | - |  |
+| `merge_ast` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:324` | - |  |
+| `integer` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:371` | - |  |
+| `unsigned` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:379` | - |  |
+| `u32_value` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:387` | - |  |
+| `orbital` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:391` | - |  |
+| `valid_compressed_block` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:429` | - |  |
+| `transcode_ktx2` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:447` | - |  |
+| `plan_texture_mip` | 2 | `crates/asset-production-vibe/src/qualia_domain_bridges/vibe_tools.rs:497` | - |  |
 | `evaluate` | 3 | `crates/asset-production-vibe/src/qualia_domain_bridges/vision.rs:25` | - |  |
 | `retained` | 4 | `crates/asset-production-vibe/src/qualia_domain_bridges/vision.rs:35` | - |  |
 | `dimensions` | 1 | `crates/asset-production-vibe/src/qualia_domain_bridges/vision.rs:50` | - |  |
@@ -4170,11 +4442,13 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `auto_segment_chart_seams` | 3 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:214` | computational geometry | Automatically partitions an orientable manifold mesh into dihedral/visibility disk charts |
 | `refine_chart_lscm_slim` | 7 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:387` | - | Refines a single packed atlas chart in-place with conformal LSCM alignment + |
 | `impl AssetHost<'_>::unwrap_slim` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:617` | - |  |
-| `impl AssetHost<'_>::unwrap_slim_parameterize` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:642` | - |  |
-| `impl AssetHost<'_>::unwrap_atlas_parameterize` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:984` | - |  |
-| `impl AssetHost<'_>::compute_mikktspace` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1286` | - |  |
-| `make_host` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1422` | - |  |
-| `sub_metre_bevel_box_auto_seams_to_4096_atlas_without_degenerate_uvs` | 0 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1433` | - |  |
+| `impl AssetHost<'_>::unwrap_slim_parameterize` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:645` | - |  |
+| `impl AssetHost<'_>::unwrap_atlas_parameterize` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:987` | - |  |
+| `impl AssetHost<'_>::unwrap_box_parameterize` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1293` | 3d | World-scale 6-plane box-planar UV projection (`mode = "box"`). |
+| `impl AssetHost<'_>::compute_mikktspace` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1530` | - |  |
+| `make_host` | 2 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1666` | - |  |
+| `sub_metre_bevel_box_auto_seams_to_4096_atlas_without_degenerate_uvs` | 0 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1677` | - |  |
+| `test_unwrap_box_world_scale_uniform_density_and_zero_flips` | 0 | `crates/asset-production-vibe/src/surface_bsdf_uv/slim_mikktspace.rs:1754` | - |  |
 | `opt_str` | 3 | `crates/asset-production-vibe/src/surface_pbr_brush.rs:5` | - |  |
 | `impl AssetHost<'_>::bake_pbr_materialx` | 2 | `crates/asset-production-vibe/src/surface_pbr_brush.rs:15` | - | 126: `hypermedia.surface.bake_pbr_materialx` |
 | `impl AssetHost<'_>::expand_procedural_brush` | 2 | `crates/asset-production-vibe/src/surface_pbr_brush.rs:186` | - | 127: `hypermedia.surface.expand_procedural_brush` |
@@ -4183,6 +4457,12 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::bake_mesh_maps_cage` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/cage_bake_and_pad.rs:72` | computational geometry | #286: `hypermedia.surface.bake_mesh_maps_cage` |
 | `impl AssetHost<'_>::pad_uv_seams` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/cage_bake_and_pad.rs:230` | - | #287: `hypermedia.surface.pad_uv_seams` |
 | `impl AssetHost<'_>::height_to_normal` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/cage_bake_and_pad.rs:351` | 3d | #290: `hypermedia.surface.height_to_normal` |
+| `sha256_hex` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:58` | - |  |
+| `bytes_to_hex` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:62` | - |  |
+| `package_canonical_chronicle_hmc` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:74` | - | Package a canonical 4 KB-aligned `QBDL` v1 `.hmc` Chronicle whose |
+| `build_reference_multiscale_chronicle_request` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:197` | - | Build a canonical multi-scale (`10^2 m -> 10^-3 m -> 10^-6 m`), 5-tier (`Tier-0..4`), |
+| `packager_emits_zero_drift_4096_chronicle_readable_via_small_range_fetches` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:338` | - |  |
+| `packager_fails_closed_on_m2_or_m3_maturity_violations` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/hmc_chronicle_packager.rs:365` | - |  |
 | `eval_3d_procedural` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/masks_and_projection.rs:11` | - |  |
 | `impl AssetHost<'_>::generate_mesh_mask` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/masks_and_projection.rs:68` | computational geometry | #288: `hypermedia.surface.generate_mesh_mask` |
 | `impl AssetHost<'_>::project_3d_pattern` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/masks_and_projection.rs:235` | - | #289: `hypermedia.surface.project_3d_pattern` |
@@ -4195,35 +4475,88 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `visit` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:77` | - |  |
 | `eval_material_node` | 9 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:107` | graph |  |
 | `impl AssetHost<'_>::cook_material_graph` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:376` | graph | #283: `hypermedia.surface.cook_material_graph` |
-| `impl AssetHost<'_>::eval_fx_pattern` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:528` | - | #284: `hypermedia.surface.eval_fx_pattern` |
-| `impl AssetHost<'_>::transcode_sbs_mcmat` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:655` | - | #285: `hypermedia.surface.transcode_sbs_mcmat` |
-| `clamp01` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:23` | - |  |
-| `u8_from_unit` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:32` | - |  |
-| `unit_from_u8` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:37` | - |  |
-| `srgb_to_linear` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:42` | numerics |  |
-| `linear_to_srgb` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:52` | numerics |  |
-| `luma_linear` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:62` | numerics |  |
-| `hash_u32` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:67` | - |  |
-| `hash_3i` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:77` | - |  |
-| `smoothstep` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:89` | - |  |
-| `periodic_value_noise_2d` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:99` | - | Seamless periodic 2D value noise on a toroidal `[0, period)^2` integer lattice. |
-| `periodic_fbm_2d` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:124` | - | Seamless multi-octave toroidal fBm in `[0, 1]`. |
-| `periodic_voronoi_2d` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:139` | computational geometry | Seamless toroidal Worley/Voronoi F1 distance in `[0, 1]`. |
-| `value_noise_3d` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:165` | - | 3D value noise for seamless world-space procedural projections and smart masks. |
-| `fbm_3d` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:194` | - |  |
-| `sample_toroidal_rgba` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:212` | - |  |
-| `encode_rgba8_png` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:233` | - |  |
-| `encode_rgba16_png` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:250` | - |  |
-| `opt_str` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:272` | - |  |
-| `opt_bool` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:279` | - |  |
-| `opt_u32` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:287` | - |  |
-| `val_f32` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:300` | - |  |
-| `store_encoded_resource` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:309` | - |  |
-| `record_from_map` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:325` | - |  |
-| `uplift_rgb_to_jakob_spectral` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:331` | numerics | Smooth Jakob-Hanika (2019) style visible-spectrum quadratic sigmoid uplift `[c0, c1, c2]` |
-| `eval_jakob_reflectance` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:347` | - | Evaluate uplifted spectral reflectance `R(lambda)` at wavelength `lambda_nm` in `[380, 780]`. |
-| `build_emf_surface_binding` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:358` | numerics | Validate EMF Schema 134 `epistemic_class` and `emf_standpoint` fail-closed. |
-| `mean_linear_rgb_from_rgba8` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:409` | numerics |  |
+| `impl AssetHost<'_>::eval_fx_pattern` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:706` | - | #284: `hypermedia.surface.eval_fx_pattern` |
+| `impl AssetHost<'_>::transcode_sbs_mcmat` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/material_dag.rs:833` | - | #285: `hypermedia.surface.transcode_sbs_mcmat` |
+| `clamp01` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:35` | - |  |
+| `u8_from_unit` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:44` | - |  |
+| `unit_from_u8` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:49` | - |  |
+| `srgb_to_linear` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:54` | numerics |  |
+| `linear_to_srgb` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:64` | numerics |  |
+| `luma_linear` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:74` | numerics |  |
+| `hash_u32` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:79` | - |  |
+| `hash_3i` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:89` | - |  |
+| `smoothstep` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:101` | - |  |
+| `periodic_value_noise_2d` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:111` | - | Seamless periodic 2D value noise on a toroidal `[0, period)^2` integer lattice. |
+| `periodic_fbm_2d` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:136` | - | Seamless multi-octave toroidal fBm in `[0, 1]`. |
+| `periodic_voronoi_2d` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:151` | computational geometry | Seamless toroidal Worley/Voronoi F1 distance in `[0, 1]`. |
+| `value_noise_3d` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:177` | - | 3D value noise for seamless world-space procedural projections and smart masks. |
+| `fbm_3d` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:206` | - |  |
+| `sample_toroidal_rgba` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:224` | - |  |
+| `encode_rgba8_png` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:245` | - |  |
+| `encode_rgba16_png` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:262` | - |  |
+| `opt_str` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:284` | - |  |
+| `opt_bool` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:291` | - |  |
+| `opt_u32` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:299` | - |  |
+| `val_f32` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:312` | - |  |
+| `store_encoded_resource` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:321` | - |  |
+| `record_from_map` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:337` | - |  |
+| `uplift_rgb_to_jakob_spectral` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:343` | numerics | Smooth Jakob-Hanika (2019) style visible-spectrum quadratic sigmoid uplift `[c0, c1, c2]` |
+| `eval_jakob_reflectance` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:359` | - | Evaluate uplifted spectral reflectance `R(lambda)` at wavelength `lambda_nm` in `[380, 780]`. |
+| `build_emf_surface_binding` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:370` | numerics | Validate EMF Schema 134 `epistemic_class` and `emf_standpoint` fail-closed. |
+| `mean_linear_rgb_from_rgba8` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/mod.rs:421` | numerics |  |
+| `impl SvtTileRequest::for_tier` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook.rs:35` | - |  |
+| `impl SvtPbrChannel::as_str` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook.rs:83` | - |  |
+| `impl SvtPbrChannel::vk_format` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook.rs:91` | - |  |
+| `impl ApronBuffer::get` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook.rs:109` | - |  |
+| `cook_dag_tile` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook.rs:122` | - | Evaluate a single bounded SVT tile `(mip, tile_x, tile_y, tile_size)` from a canonical |
+| `push_exr_attr_raw` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_negative_tests.rs:16` | - |  |
+| `build_valid_ktx2_64` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_negative_tests.rs:25` | - |  |
+| `exr_rejects_version_flags_oom_overflows_duplicate_channels_and_bad_scanlines` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_negative_tests.rs:50` | - |  |
+| `ktx2_rejects_bad_format_supercompression_mismatched_dims_bad_tile_and_kvd_tampering` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_negative_tests.rs:148` | - |  |
+| `dag_recipe_rejects_dangling_inputs_node_overflow_and_wrong_json_types` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_negative_tests.rs:233` | graph |  |
+| `sample_granite_recipe` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:21` | - |  |
+| `svt_ktx2_roundtrip_and_fail_closed_validation` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:94` | - |  |
+| `openexr2_rgba16f_roundtrip_and_fail_closed_validation` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:139` | - |  |
+| `material_dag_recipe_canonical_determinism_and_cycle_rejection` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:166` | - |  |
+| `zero_seam_tile_continuity_across_512_to_16384_and_udim` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:195` | - |  |
+| `vibe_cook_material_graph_emits_master_dag_svt_ktx2_exr_and_16k_tile` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_cook_tests.rs:323` | graph |  |
+| `json_f32` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:11` | - |  |
+| `json_str` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:30` | - |  |
+| `json_color4` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:34` | - |  |
+| `svt_value_noise_2d` | 6 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:49` | - | Seamless toroidal value noise across `[0, udim_cols) x [0, udim_rows)` with zero seam errors. |
+| `svt_fbm_2d` | 9 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:82` | - | Nyquist-aware multi-octave seamless fBm supporting up to `16384^2` micro-detail without aliasing. |
+| `svt_voronoi_2d` | 6 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:125` | computational geometry |  |
+| `impl EvalCtx<'a>::uv_for` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:170` | - |  |
+| `impl EvalCtx<'a>::eval_point` | 5 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:176` | graph |  |
+| `impl EvalCtx<'a>::eval_op` | 7 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_eval.rs:194` | graph |  |
+| `impl HardwareDensityTier::parse` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:31` | - |  |
+| `impl HardwareDensityTier::as_str` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:39` | - |  |
+| `impl HardwareDensityTier::target_resolution` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:45` | - |  |
+| `impl HardwareDensityTier::default_tile_size` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:51` | - |  |
+| `impl HardwareDensityTier::tier_profile` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:52` | - |  |
+| `vibe_value_to_json` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:85` | - | Convert a VibeScript `Value` into a deterministic canonical `serde_json::Value`. |
+| `canonicalize_json` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:121` | - |  |
+| `parse_opt_u32_strict` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:139` | - |  |
+| `impl MaterialDagRecipe::from_vibe_graph` | 7 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:151` | 3d, graph | Construct a canonical recipe from VibeScript `cook_material_graph` parameters. |
+| `impl MaterialDagRecipe::validate` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:197` | graph | Fail-closed validation: schema, graph bounds, unique node IDs, supported ops, |
+| `visit` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:262` | - |  |
+| `impl MaterialDagRecipe::to_canonical_json_bytes` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:294` | - | Deterministically serialize this recipe into canonical UTF-8 JSON bytes. |
+| `impl MaterialDagRecipe::sha256_hex` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:341` | - | Compute the deterministic lowercase 64-hex SHA-256 content address of this Master recipe. |
+| `impl MaterialDagRecipe::hmc_entry_key` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:347` | - | Canonical `.hmc` bundle entry path: `materials/dag/<sha256>.json`. |
+| `impl MaterialDagRecipe::from_canonical_json_bytes` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_dag_recipe.rs:353` | - | Fail-closed parser and validator for `materials/dag/<sha256>.json`. |
+| `f32_to_f16_bits` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_exr.rs:26` | - | Pure-Rust IEEE 754 single-precision (`f32`) to half-precision (`f16` / `u16`) conversion |
+| `f16_bits_to_f32` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_exr.rs:71` | - | Pure-Rust IEEE 754 half-precision (`f16` / `u16`) to single-precision (`f32`) conversion. |
+| `push_exr_attr` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_exr.rs:97` | - |  |
+| `encode_openexr2_rgba16f` | 3 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_exr.rs:107` | - | Encode a lossless 16-bit half-float (`HALF` / `RGBA16F`) scanline OpenEXR 2.0 image. |
+| `decode_openexr2_rgba16f` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_exr.rs:183` | - | Fail-closed decoder and validator for lossless 16-bit half-float (`RGBA16F`) scanline OpenEXR 2.0. |
+| `is_valid_svt_tile_size` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_ktx2.rs:35` | - | Strict tile size invariant matching `etalon-render::texture_codec::svt_pyramid`. |
+| `validate_svt_metadata` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_ktx2.rs:76` | - |  |
+| `mip_chain_dimensions` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_ktx2.rs:115` | - | Compute expected mip chain dimensions from `(width, height)` down to `1x1`. |
+| `encode_svt_ktx2` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_ktx2.rs:131` | - | Encode a standard Khronos KTX2 v2.0 mip pyramid (`level 0` base down to `1x1`) |
+| `decode_and_validate_svt_ktx2` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_ktx2.rs:280` | - | Fail-closed validator and header parser for Qualia SVT KTX2 v2.0 pyramids. |
+| `downsample_rgba8_2x` | 4 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_pyramid_cook.rs:14` | 3d |  |
+| `cook_svt_ktx2_pyramid` | 7 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_pyramid_cook.rs:66` | - | Cook a resident KTX2 v2.0 SVT mip pyramid (`base_res` down to `1x1`) in bounded tiles. |
+| `cook_exr_16bit_layer` | 6 | `crates/asset-production-vibe/src/surface_procedural_and_bake/svt_pyramid_cook.rs:162` | numerics | Cook a lossless 16-bit half-float (`RGBA16F`) OpenEXR 2.0 master layer (`RGB = linear albedo`, |
 | `test_host` | 2 | `crates/asset-production-vibe/src/surface_procedural_and_bake/tests.rs:6` | - |  |
 | `unit_quad_mesh` | 1 | `crates/asset-production-vibe/src/surface_procedural_and_bake/tests.rs:16` | computational geometry |  |
 | `wave3c_material_dag_fx_pattern_and_sbs_roundtrip` | 0 | `crates/asset-production-vibe/src/surface_procedural_and_bake/tests.rs:45` | - |  |
@@ -4639,46 +4972,46 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::v2_1073_unreal_unity_10d` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/rig_and_game_engine.rs:797` | - |  |
 | `impl AssetHost<'_>::v2_1074_cook_pak_pso` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/rig_and_game_engine.rs:820` | - |  |
 | `vol2_wave13_all_78_morphisms_deterministic_and_fail_closed` | 0 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/tests.rs:92` | - |  |
-| `vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified` | 0 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/tests.rs:125` | - |  |
+| `vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified` | 0 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/tests.rs:139` | - |  |
 | `impl AssetHost<'_>::try_invoke_w13_part2` | 3 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:21` | - |  |
-| `impl AssetHost<'_>::v2_1075_camera_matchmove` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:69` | 3d |  |
-| `impl AssetHost<'_>::v2_1076_chroma_ibk_key` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:87` | - |  |
-| `impl AssetHost<'_>::v2_1077_planar_roto` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:110` | - |  |
-| `impl AssetHost<'_>::v2_1078_stabilize_rolling` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:127` | - |  |
-| `impl AssetHost<'_>::v2_1079_stmap_warp` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:145` | - |  |
-| `impl AssetHost<'_>::v2_1080_cleanplate_rig` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:162` | - |  |
-| `impl AssetHost<'_>::v2_1081_deep_exr_comp` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:178` | - |  |
-| `impl AssetHost<'_>::v2_1082_relight_25d` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:200` | - |  |
-| `impl AssetHost<'_>::v2_1083_zdepth_bokeh` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:217` | - |  |
-| `impl AssetHost<'_>::v2_1084_sensor_grain_match` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:236` | - |  |
-| `impl AssetHost<'_>::v2_1085_smart_vector_paint` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:253` | - |  |
-| `impl AssetHost<'_>::v2_1086_channel_shuffle` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:270` | - |  |
-| `impl AssetHost<'_>::v2_1087_project_360` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:288` | - |  |
-| `impl AssetHost<'_>::v2_1088_stereo_disparity` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:305` | - |  |
-| `impl AssetHost<'_>::v2_1089_anamorphic_flare` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:323` | - |  |
-| `impl AssetHost<'_>::v2_1090_atmo_overlays` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:342` | - |  |
-| `impl AssetHost<'_>::v2_1091_animatic_compile` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:360` | - |  |
-| `impl AssetHost<'_>::v2_1092_cinema_raw_aces` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:375` | - |  |
-| `impl AssetHost<'_>::v2_1093_nle_trim_ops` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:393` | - |  |
-| `impl AssetHost<'_>::v2_1094_multicam_sync` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:412` | - |  |
-| `impl AssetHost<'_>::v2_1095_scene_cut_detect` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:431` | - |  |
-| `impl AssetHost<'_>::v2_1096_speed_ramp_flow` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:446` | - |  |
-| `impl AssetHost<'_>::v2_1097_editorial_transition` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:460` | - |  |
-| `impl AssetHost<'_>::v2_1098_secondary_hsl_grade` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:478` | - |  |
-| `impl AssetHost<'_>::v2_1099_dolby_pq_trim` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:495` | - |  |
-| `impl AssetHost<'_>::v2_1100_mograph_cloner` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:513` | - |  |
-| `impl AssetHost<'_>::v2_1101_kinetic_typography` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:528` | - |  |
-| `impl AssetHost<'_>::v2_1102_mogrt_capsule` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:543` | - |  |
-| `impl AssetHost<'_>::v2_1103_broadcast_bumper` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:557` | - |  |
-| `impl AssetHost<'_>::v2_1104_dailies_otio` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:570` | - |  |
-| `impl AssetHost<'_>::v2_1105_auto_reframe` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:585` | - |  |
-| `impl AssetHost<'_>::v2_1106_paper_cut_edit` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:605` | - |  |
-| `impl AssetHost<'_>::v2_1107_av1_hevc_vp9` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:622` | - |  |
-| `impl AssetHost<'_>::v2_1108_hls_dash_cmaf` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:637` | - |  |
-| `impl AssetHost<'_>::v2_1109_proxy_smart_cache` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:654` | - |  |
-| `impl AssetHost<'_>::v2_1110_multiview_pip` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:668` | - |  |
-| `impl AssetHost<'_>::v2_1111_broadcast_qc` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:687` | - |  |
-| `impl AssetHost<'_>::v2_1112_chapter_menus` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:708` | - |  |
+| `impl AssetHost<'_>::v2_1075_camera_matchmove` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:143` | 3d |  |
+| `impl AssetHost<'_>::v2_1076_chroma_ibk_key` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:168` | - |  |
+| `impl AssetHost<'_>::v2_1077_planar_roto` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:204` | - |  |
+| `impl AssetHost<'_>::v2_1078_stabilize_rolling` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:228` | - |  |
+| `impl AssetHost<'_>::v2_1079_stmap_warp` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:253` | - |  |
+| `impl AssetHost<'_>::v2_1080_cleanplate_rig` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:274` | - |  |
+| `impl AssetHost<'_>::v2_1081_deep_exr_comp` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:294` | - |  |
+| `impl AssetHost<'_>::v2_1082_relight_25d` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:328` | - |  |
+| `impl AssetHost<'_>::v2_1083_zdepth_bokeh` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:349` | - |  |
+| `impl AssetHost<'_>::v2_1084_sensor_grain_match` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:375` | - |  |
+| `impl AssetHost<'_>::v2_1085_smart_vector_paint` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:399` | - |  |
+| `impl AssetHost<'_>::v2_1086_channel_shuffle` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:423` | - |  |
+| `impl AssetHost<'_>::v2_1087_project_360` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:445` | - |  |
+| `impl AssetHost<'_>::v2_1088_stereo_disparity` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:466` | - |  |
+| `impl AssetHost<'_>::v2_1089_anamorphic_flare` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:491` | - |  |
+| `impl AssetHost<'_>::v2_1090_atmo_overlays` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:517` | - |  |
+| `impl AssetHost<'_>::v2_1091_animatic_compile` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:539` | - |  |
+| `impl AssetHost<'_>::v2_1092_cinema_raw_aces` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:578` | - |  |
+| `impl AssetHost<'_>::v2_1093_nle_trim_ops` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:600` | - |  |
+| `impl AssetHost<'_>::v2_1094_multicam_sync` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:627` | - |  |
+| `impl AssetHost<'_>::v2_1095_scene_cut_detect` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:657` | - |  |
+| `impl AssetHost<'_>::v2_1096_speed_ramp_flow` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:676` | - |  |
+| `impl AssetHost<'_>::v2_1097_editorial_transition` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:694` | - |  |
+| `impl AssetHost<'_>::v2_1098_secondary_hsl_grade` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:716` | - |  |
+| `impl AssetHost<'_>::v2_1099_dolby_pq_trim` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:740` | - |  |
+| `impl AssetHost<'_>::v2_1100_mograph_cloner` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:765` | - |  |
+| `impl AssetHost<'_>::v2_1101_kinetic_typography` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:787` | - |  |
+| `impl AssetHost<'_>::v2_1102_mogrt_capsule` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:806` | - |  |
+| `impl AssetHost<'_>::v2_1103_broadcast_bumper` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:831` | - |  |
+| `impl AssetHost<'_>::v2_1104_dailies_otio` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:848` | - |  |
+| `impl AssetHost<'_>::v2_1105_auto_reframe` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:868` | - |  |
+| `impl AssetHost<'_>::v2_1106_paper_cut_edit` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:901` | - |  |
+| `impl AssetHost<'_>::v2_1107_av1_hevc_vp9` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:923` | - |  |
+| `impl AssetHost<'_>::v2_1108_hls_dash_cmaf` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:942` | - |  |
+| `impl AssetHost<'_>::v2_1109_proxy_smart_cache` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:967` | - |  |
+| `impl AssetHost<'_>::v2_1110_multiview_pip` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:985` | - |  |
+| `impl AssetHost<'_>::v2_1111_broadcast_qc` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:1008` | - |  |
+| `impl AssetHost<'_>::v2_1112_chapter_menus` | 2 | `crates/asset-production-vibe/src/vol2_pillars5_to_8_rig_game_vfx_nle/vfx_and_cinema_nle.rs:1129` | - |  |
 | `impl AssetHost<'_>::try_invoke_w14_part1` | 3 | `crates/asset-production-vibe/src/vol2_pillars9_to_12_audio_dtp_cad_hypermedia/audio_and_dtp.rs:22` | - |  |
 | `impl AssetHost<'_>::v2_1113_compressor_gate` | 2 | `crates/asset-production-vibe/src/vol2_pillars9_to_12_audio_dtp_cad_hypermedia/audio_and_dtp.rs:78` | - |  |
 | `impl AssetHost<'_>::v2_1114_multiband_eq` | 2 | `crates/asset-production-vibe/src/vol2_pillars9_to_12_audio_dtp_cad_hypermedia/audio_and_dtp.rs:99` | - |  |
@@ -5177,7 +5510,12 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 | `impl AssetHost<'_>::render_gpu_hybrid` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:13` | - |  |
 | `render` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:19` | - |  |
 | `render` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:27` | - |  |
-| `require_standalone` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:248` | - |  |
+| `require_standalone` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:261` | - |  |
+| `collect_required_material_texture_digests` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:284` | - |  |
+| `decode_hybrid_texture` | 4 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:306` | - |  |
+| `resolve_hybrid_textures` | 4 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:369` | - |  |
+| `solid_png_2x2` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:451` | - |  |
+| `hybrid_resolves_textured_standalone_and_hmc_materials_and_fails_closed_on_missing` | 0 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/hybrid.rs:465` | - |  |
 | `impl AssetHost<'_>::raytrace_multi_element_optical_lens` | 2 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/lens.rs:28` | - |  |
 | `parse_surface` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/lens.rs:216` | - |  |
 | `impl Surface::sag` | 1 | `crates/asset-production-vibe/src/wave_optics_and_npr_render/lens.rs:281` | - |  |

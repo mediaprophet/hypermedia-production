@@ -38,26 +38,26 @@ _Caption formats (SRT, WebVTT, CEA-608, CEA-708, and MacCaption MCC)._
 | `write_srt` | 1 | `crates/chronicle-timeline-interchange/src/captions/srt.rs:72` | - |  |
 | `parse_vtt` | 1 | `crates/chronicle-timeline-interchange/src/captions/vtt.rs:10` | - |  |
 | `parse_vtt_timing_line` | 1 | `crates/chronicle-timeline-interchange/src/captions/vtt.rs:81` | - |  |
-| `write_vtt` | 1 | `crates/chronicle-timeline-interchange/src/captions/vtt.rs:93` | - |  |
+| `write_vtt` | 1 | `crates/chronicle-timeline-interchange/src/captions/vtt.rs:94` | - |  |
 | `impl std::fmt::Debug for MobId::fmt` | 2 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:15` | - |  |
 | `impl Default for Segment::default` | 0 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:76` | - |  |
 | `impl AafDocument::from_sequence` | 1 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:121` | - | Convert a TimelineSequence into an AAF Document model. |
 | `impl AafDocument::to_sequence` | 1 | `crates/chronicle-timeline-interchange/src/interchange/aaf.rs:158` | - | Convert this AAF Document model into a TimelineSequence. |
 | `parse_edl` | 2 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:11` | - | Parse a CMX 3600 EDL document into a TimelineSequence. |
-| `write_edl` | 1 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:140` | - | Serialize a TimelineSequence to CMX 3600 EDL text format. |
+| `write_edl` | 1 | `crates/chronicle-timeline-interchange/src/interchange/edl.rs:149` | - | Serialize a TimelineSequence to CMX 3600 EDL text format. |
 | `parse_fcp7_xml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:10` | - | Parse FCP7 XML text into a TimelineSequence. |
-| `parse_clipitem` | 2 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:112` | graph |  |
-| `write_fcp7_xml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:144` | - | Serialize a TimelineSequence to FCP7 XML (`xmeml`) string. |
-| `write_clipitem` | 3 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:200` | - |  |
+| `parse_clipitem` | 2 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:115` | graph |  |
+| `write_fcp7_xml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:150` | - | Serialize a TimelineSequence to FCP7 XML (`xmeml`) string. |
+| `write_clipitem` | 3 | `crates/chronicle-timeline-interchange/src/interchange/fcp7.rs:206` | - |  |
 | `parse_fcpxml_time` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcpxml.rs:10` | - | Parse an FCPXML time string (`"1001/24000s"`, `"5s"`, `"0s"`, `"3.5s"`) into a `Tick`. |
 | `format_fcpxml_time` | 2 | `crates/chronicle-timeline-interchange/src/interchange/fcpxml.rs:31` | - | Format a `Tick` as an FCPXML rational time string. |
 | `parse_fcpxml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcpxml.rs:43` | - | Parse an FCPXML document string into a TimelineSequence. |
 | `write_fcpxml` | 1 | `crates/chronicle-timeline-interchange/src/interchange/fcpxml.rs:155` | - | Serialize a TimelineSequence to an FCPXML document string. |
 | `parse_otio` | 1 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:11` | - | Parse an OpenTimelineIO JSON string into a TimelineSequence. |
-| `read_rational_time` | 1 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:117` | - |  |
-| `write_rational_time` | 2 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:126` | - |  |
-| `write_time_range` | 3 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:135` | - |  |
-| `write_otio` | 1 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:144` | - | Serialize a TimelineSequence to OpenTimelineIO JSON format. |
+| `read_rational_time` | 1 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:130` | - |  |
+| `write_rational_time` | 2 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:139` | - |  |
+| `write_time_range` | 3 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:148` | - |  |
+| `write_otio` | 1 | `crates/chronicle-timeline-interchange/src/interchange/otio.rs:157` | - | Serialize a TimelineSequence to OpenTimelineIO JSON format. |
 | `test_edl_parsing_and_writing` | 0 | `crates/chronicle-timeline-interchange/src/lib.rs:61` | - |  |
 | `test_otio_json_roundtrip` | 0 | `crates/chronicle-timeline-interchange/src/lib.rs:79` | - |  |
 | `test_fcp7_xml_roundtrip` | 0 | `crates/chronicle-timeline-interchange/src/lib.rs:107` | - |  |
@@ -68,24 +68,24 @@ _Caption formats (SRT, WebVTT, CEA-608, CEA-708, and MacCaption MCC)._
 | `test_caption_align_and_overlap_resolution` | 0 | `crates/chronicle-timeline-interchange/src/lib.rs:201` | - |  |
 | `impl Default for TimelineSequence::default` | 0 | `crates/chronicle-timeline-interchange/src/model.rs:32` | - |  |
 | `impl TimelineTrack::new` | 2 | `crates/chronicle-timeline-interchange/src/model.rs:67` | - |  |
-| `impl Tick::from_rational` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:17` | - |  |
-| `impl Tick::to_rational` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:25` | - |  |
-| `impl Tick::from_seconds` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:34` | - |  |
-| `impl Tick::as_seconds` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:38` | - |  |
-| `impl Tick::from_millis` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:42` | - |  |
-| `impl Tick::as_millis` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:46` | - |  |
-| `impl std::ops::Add for Tick::add` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:53` | - |  |
-| `impl std::ops::Sub for Tick::sub` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:60` | - |  |
-| `impl Default for FrameRate::default` | 0 | `crates/chronicle-timeline-interchange/src/time.rs:72` | - |  |
-| `impl FrameRate::as_f64` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:87` | - |  |
-| `impl FrameRate::frame_at` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:91` | - |  |
-| `impl FrameRate::tick_of` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:96` | - |  |
-| `impl FrameRate::is_drop_frame_compatible` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:100` | - |  |
-| `format_timecode` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:106` | - | Convert frame count to SMPTE timecode (HH:MM:SS:FF or HH:MM:SS;FF). |
-| `parse_timecode` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:142` | - | Parse a timecode string (`HH:MM:SS:FF` or `HH:MM:SS;FF`) into frame count. |
-| `parse_clock` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:167` | - | Parse clock format: `HH:MM:SS.mmm` or `HH:MM:SS,mmm` into `Tick`. |
-| `format_clock` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:200` | - | Format `Tick` as SRT/WebVTT clock (`HH:MM:SS,mmm` or `HH:MM:SS.mmm`). |
-| `frame_at_inverts_tick_of` | 0 | `crates/chronicle-timeline-interchange/src/time.rs:216` | - |  |
+| `impl Tick::from_rational` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:19` | - |  |
+| `impl Tick::to_rational` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:27` | - |  |
+| `impl Tick::from_seconds` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:36` | - |  |
+| `impl Tick::as_seconds` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:40` | - |  |
+| `impl Tick::from_millis` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:44` | - |  |
+| `impl Tick::as_millis` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:48` | - |  |
+| `impl std::ops::Add for Tick::add` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:55` | - |  |
+| `impl std::ops::Sub for Tick::sub` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:62` | - |  |
+| `impl Default for FrameRate::default` | 0 | `crates/chronicle-timeline-interchange/src/time.rs:74` | - |  |
+| `impl FrameRate::as_f64` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:98` | - |  |
+| `impl FrameRate::frame_at` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:102` | - |  |
+| `impl FrameRate::tick_of` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:107` | - |  |
+| `impl FrameRate::is_drop_frame_compatible` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:111` | - |  |
+| `format_timecode` | 3 | `crates/chronicle-timeline-interchange/src/time.rs:117` | - | Convert frame count to SMPTE timecode (HH:MM:SS:FF or HH:MM:SS;FF). |
+| `parse_timecode` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:153` | - | Parse a timecode string (`HH:MM:SS:FF` or `HH:MM:SS;FF`) into frame count. |
+| `parse_clock` | 1 | `crates/chronicle-timeline-interchange/src/time.rs:183` | - | Parse clock format: `HH:MM:SS.mmm` or `HH:MM:SS,mmm` into `Tick`. |
+| `format_clock` | 2 | `crates/chronicle-timeline-interchange/src/time.rs:220` | - | Format `Tick` as SRT/WebVTT clock (`HH:MM:SS,mmm` or `HH:MM:SS.mmm`). |
+| `frame_at_inverts_tick_of` | 0 | `crates/chronicle-timeline-interchange/src/time.rs:236` | - |  |
 | `escape_xml` | 1 | `crates/chronicle-timeline-interchange/src/xml.rs:8` | - |  |
 | `unescape_xml` | 1 | `crates/chronicle-timeline-interchange/src/xml.rs:23` | - |  |
 | `impl XmlWriter::new` | 1 | `crates/chronicle-timeline-interchange/src/xml.rs:74` | - |  |

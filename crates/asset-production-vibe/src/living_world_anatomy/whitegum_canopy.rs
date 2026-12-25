@@ -704,15 +704,16 @@ pub fn build_whitegum_whole_organism_10d(
         };
         let col_bottom = [64, 96, 68, 255]; // Shaded deep sclerophyll green underside
 
-        // Main billowing eucalyptus crown sub-volume
+        // Open, airy Australian sclerophyll crown sub-volume (smaller than European dome canopy
+        // so chalk-white Ghost Gum scaffold limbs stay clearly visible through sky gaps).
         b.add_foliage_lobe(
             [anchor[0], anchor[1] + cluster_r * 0.12, anchor[2]],
-            [cluster_r * 1.15, cluster_r * 0.68, cluster_r * 1.12],
+            [cluster_r * 0.86, cluster_r * 0.50, cluster_r * 0.84],
             5,
             8,
             col_top,
             col_bottom,
-            0.32,
+            0.34,
         );
 
         if is_outer {
@@ -724,67 +725,81 @@ pub fn build_whitegum_whole_organism_10d(
                     anchor[1] - cluster_r * 0.36,
                     anchor[2] + sin_a * cluster_r * 0.42,
                 ],
-                [cluster_r * 0.78, cluster_r * 0.62, cluster_r * 0.78],
+                [cluster_r * 0.60, cluster_r * 0.48, cluster_r * 0.60],
                 4,
                 7,
                 [106, 138, 104, 255],
                 [56, 86, 60, 255],
-                0.45,
+                0.48,
             );
 
-            // Individual pendulous falcate-lanceolate leaf sprays hanging from the lower edge
-            let leaf_len = (cluster_r * 0.58).clamp(0.18, 0.85);
-            let leaf_w = leaf_len * 0.22;
+            // Individual pendulous falcate-lanceolate leaf sprays (5-station sickle-curved
+            // V-cambered blades with spherical-blended cluster normals, replacing flat 2-tri diamonds).
+            let leaf_len = (cluster_r * 0.64).clamp(0.20, 0.92);
+            let leaf_max_w = leaf_len * 0.14;
+            let cluster_center = [anchor[0], anchor[1] + cluster_r * 0.05, anchor[2]];
             for l in 0..5 {
                 let l_angle = azim + (l as f32) * GOLDEN_ANGLE;
                 let (sin_l, cos_l) = l_angle.sin_cos();
-                let rad_off = cluster_r * (0.28 + 0.12 * (l as f32));
+                let rad_off = cluster_r * (0.28 + 0.11 * (l as f32));
                 let lx = anchor[0] + cos_l * rad_off;
                 let lz = anchor[2] + sin_l * rad_off;
-                let ly = anchor[1] - cluster_r * 0.18;
+                let ly = anchor[1] - cluster_r * 0.14;
+                let side_x = -sin_l;
+                let side_z = cos_l;
+                let curve_sign = if l % 2 == 0 { 1.0_f32 } else { -1.0_f32 };
 
-                let v0 = b.add_vertex(
-                    [lx, ly, lz],
-                    [cos_l, 0.2, sin_l],
-                    [0.5, 0.0],
-                    [118, 150, 112, 255],
-                );
-                let v1 = b.add_vertex(
-                    [
-                        lx - sin_l * leaf_w + cos_l * leaf_w * 0.3,
-                        ly - leaf_len * 0.48,
-                        lz + cos_l * leaf_w + sin_l * leaf_w * 0.3,
-                    ],
-                    [cos_l, 0.0, sin_l],
-                    [0.0, 0.5],
-                    [88, 124, 92, 255],
-                );
-                let v2 = b.add_vertex(
-                    [
-                        lx + sin_l * leaf_w + cos_l * leaf_w * 0.3,
-                        ly - leaf_len * 0.48,
-                        lz - cos_l * leaf_w + sin_l * leaf_w * 0.3,
-                    ],
-                    [cos_l, 0.0, sin_l],
-                    [1.0, 0.5],
-                    [88, 124, 92, 255],
-                );
-                let v3 = b.add_vertex(
-                    [
-                        lx + cos_l * leaf_w * 0.85,
-                        ly - leaf_len,
-                        lz + sin_l * leaf_w * 0.85,
-                    ],
-                    [cos_l, -0.2, sin_l],
-                    [0.5, 1.0],
-                    if is_young_flush && l == 0 {
+                let stations: [(f32, f32, f32); 5] = [
+                    (0.00, 0.12, 0.00),
+                    (0.24, 0.92, 0.14),
+                    (0.52, 1.00, 0.34),
+                    (0.78, 0.56, 0.58),
+                    (1.00, 0.05, 0.88),
+                ];
+                let mut rows: Vec<(u32, u32, u32)> = Vec::with_capacity(stations.len());
+                for (st_i, &(t, w_fac, sweep_fac)) in stations.iter().enumerate() {
+                    let droop_y = ly - t * leaf_len;
+                    // Falcate (sickle-shaped) lateral sweep + gentle radial flare
+                    let sweep = curve_sign * leaf_max_w * 2.1 * sweep_fac;
+                    let flare = leaf_max_w * 0.75 * t;
+                    let cx = lx + side_x * sweep + cos_l * flare;
+                    let cz = lz + side_z * sweep + sin_l * flare;
+                    let hw = leaf_max_w * w_fac;
+                    let camber = hw * 0.28;
+
+                    let blend_normal = |px: f32, py: f32, pz: f32, fnx: f32, fny: f32, fnz: f32| {
+                        let sx = px - cluster_center[0];
+                        let sy = py - cluster_center[1];
+                        let sz = pz - cluster_center[2];
+                        let sl = (sx * sx + sy * sy + sz * sz).sqrt().max(1e-4);
+                        let nx = 0.70 * (sx / sl) + 0.30 * fnx;
+                        let ny = 0.70 * (sy / sl) + 0.30 * fny;
+                        let nz = 0.70 * (sz / sl) + 0.30 * fnz;
+                        let nl = (nx * nx + ny * ny + nz * nz).sqrt().max(1e-4);
+                        [nx / nl, ny / nl, nz / nl]
+                    };
+
+                    let col = if is_young_flush && l == 0 && st_i >= 3 {
                         [158, 98, 68, 255]
                     } else {
-                        [72, 106, 78, 255]
-                    },
-                );
-                b.add_triangle(v0, v1, v2);
-                b.add_triangle(v1, v3, v2);
+                        lerp_rgba([122, 152, 118, 255], [70, 102, 78, 255], t)
+                    };
+
+                    let p_left = [cx - side_x * hw - cos_l * camber, droop_y, cz - side_z * hw - sin_l * camber];
+                    let p_mid = [cx + cos_l * camber * 0.4, droop_y, cz + sin_l * camber * 0.4];
+                    let p_right = [cx + side_x * hw - cos_l * camber, droop_y, cz + side_z * hw - sin_l * camber];
+
+                    let v_left = b.add_vertex(p_left, blend_normal(p_left[0], p_left[1], p_left[2], cos_l * 0.8 - side_x * 0.4, 0.1 - t * 0.2, sin_l * 0.8 - side_z * 0.4), [0.0, t], col);
+                    let v_mid = b.add_vertex(p_mid, blend_normal(p_mid[0], p_mid[1], p_mid[2], cos_l, 0.15 - t * 0.25, sin_l), [0.5, t], col);
+                    let v_right = b.add_vertex(p_right, blend_normal(p_right[0], p_right[1], p_right[2], cos_l * 0.8 + side_x * 0.4, 0.1 - t * 0.2, sin_l * 0.8 + side_z * 0.4), [1.0, t], col);
+                    rows.push((v_left, v_mid, v_right));
+                }
+                for st_i in 0..rows.len() - 1 {
+                    let (l0, m0, r0) = rows[st_i];
+                    let (l1, m1, r1) = rows[st_i + 1];
+                    b.add_quad(l0, m0, m1, l1);
+                    b.add_quad(m0, r0, r1, m1);
+                }
             }
         }
     }
@@ -903,8 +918,20 @@ fn seal_whitegum_organ_10d(
         mat.multiply_vertex_color = true;
         mat.wind_animated = matches!(slice.layer, HistologicalTissueLayer::WaxyCuticle);
         mat.base_color = base_col;
-        // A crown volume averages many leaf orientations; it is not a waxy solid.
-        mat.roughness = if slice.layer == HistologicalTissueLayer::WaxyCuticle { 0.68 } else { roughness };
+        // Glaucous Australian sclerophyll leaf clusters: matte epicuticular wax,
+        // isobilateral chlorophyll translucency, and silvery-sage SGGX velvet rim (MAT5).
+        if slice.layer == HistologicalTissueLayer::WaxyCuticle {
+            mat.roughness = 0.72;
+            mat.thin_walled = true;
+            mat.subsurface_weight = 0.45;
+            mat.subsurface_radius_rgb = [0.36, 0.88, 0.24];
+            mat.sheen_color = [0.20, 0.26, 0.22];
+            mat.sheen_roughness = 0.58;
+            mat.detail_scale_m = 0.08;
+            mat.detail_normal_strength = 0.25;
+        } else {
+            mat.roughness = roughness;
+        }
         mat.metallic = metallic;
         mat.specular = 0.5;
         materials.push(mat);
@@ -923,6 +950,15 @@ fn seal_whitegum_organ_10d(
 
     bytes = attach_texture_coordinate_section(&bytes, uvs)
         .map_err(|e| format!("attach_texture_coordinate_section error: {e:?}"))?;
+
+    if let Ok(upgraded) = qualia_core_db::render::compile_10d::upgrade_legacy_10d_to_holographic_v2(
+        &bytes,
+        recipe_urn,
+        1,
+        [0.0; 10],
+    ) {
+        bytes = upgraded;
+    }
 
     Ok(bytes)
 }

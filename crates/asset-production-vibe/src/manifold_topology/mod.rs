@@ -59,7 +59,7 @@ pub(super) fn v_normalize(a: [f32; 3]) -> [f32; 3] {
 }
 
 /// Compute area-weighted smooth unit vertex normals for a triangle mesh.
-pub(crate) fn compute_smooth_normals(
+pub fn compute_smooth_normals(
     positions: &[[f32; 3]],
     triangles: &[[u32; 3]],
 ) -> Vec<[f32; 3]> {

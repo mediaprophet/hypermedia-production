@@ -48,12 +48,12 @@ _Explicit dynamics: central-difference time integration, hourglass control, and 
 | `shape_quad8` | 2 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:89` | graph | Serendipity 8-node quadrilateral (Quad8) shape functions in [-1, 1]^2. |
 | `shape_tet4` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:107` | graph, numerics | Linear 4-node tetrahedron (Tet4) shape functions in volume coordinates (xi, eta, zeta). |
 | `shape_deriv_tet4` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:113` | - | Tet4 derivatives: [[d/dxi, d/deta, d/dzeta]; 4]. |
-| `shape_hex8` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:118` | graph | Trilinear 8-node hexahedron (Hex8) shape functions in [-1, 1]^3. |
-| `shape_deriv_hex8` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:132` | - | Hex8 derivatives: [[d/dxi, d/deta, d/dzeta]; 8]. |
-| `gauss_quad_2x2` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:185` | - | 2x2 Gauss-Legendre quadrature points for quadrilaterals in [-1, 1]^2. |
-| `gauss_hex_2x2x2` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:196` | - | 2x2x2 Gauss-Legendre quadrature points for hexahedra in [-1, 1]^3. |
-| `gauss_tet_1pt` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:211` | numerics | 1-point quadrature for linear tetrahedron. |
-| `partition_of_unity` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:223` | - |  |
+| `shape_hex8` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:123` | graph | Trilinear 8-node hexahedron (Hex8) shape functions in [-1, 1]^3. |
+| `shape_deriv_hex8` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:137` | - | Hex8 derivatives: [[d/dxi, d/deta, d/dzeta]; 8]. |
+| `gauss_quad_2x2` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:190` | - | 2x2 Gauss-Legendre quadrature points for quadrilaterals in [-1, 1]^2. |
+| `gauss_hex_2x2x2` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:213` | - | 2x2x2 Gauss-Legendre quadrature points for hexahedra in [-1, 1]^3. |
+| `gauss_tet_1pt` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:252` | numerics | 1-point quadrature for linear tetrahedron. |
+| `partition_of_unity` | 0 | `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:264` | - |  |
 | `timoshenko_beam_3d` | 6 | `crates/kinetics-continuum-multiphysics/src/fem/structural.rs:9` | graph, numerics | 3D Timoshenko beam element stiffness matrix (12x12 for 2 nodes with 6 DOFs per node). |
 | `mitc4_shear_strains` | 5 | `crates/kinetics-continuum-multiphysics/src/fem/structural.rs:88` | graph | MITC4 (Mixed Interpolation of Tensorial Components) 4-node shell element. |
 | `thermal_conduction_quad4` | 3 | `crates/kinetics-continuum-multiphysics/src/fem/structural.rs:106` | graph, numerics | 4-node 2D thermal conduction element conductivity matrix (4x4). |
@@ -64,36 +64,36 @@ _Explicit dynamics: central-difference time integration, hourglass control, and 
 | `export_gmsh_22` | 2 | `crates/kinetics-continuum-multiphysics/src/interchange/gmsh.rs:8` | computational geometry | Export mesh to Gmsh MSH 2.2 ASCII format. |
 | `gmsh_format_headers` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/gmsh.rs:45` | - |  |
 | `export_lsdyna_k` | 5 | `crates/kinetics-continuum-multiphysics/src/interchange/lsdyna.rs:8` | - | Export to LS-DYNA `.k` format. |
-| `lsdyna_deck_structure` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/lsdyna.rs:55` | - |  |
+| `lsdyna_deck_structure` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/lsdyna.rs:61` | - |  |
 | `export_nastran_bdf` | 5 | `crates/kinetics-continuum-multiphysics/src/interchange/nastran.rs:8` | - | Export to 8-field small-field Nastran BDF format. |
 | `nastran_deck_contains_bulk_and_grid` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/nastran.rs:58` | - |  |
 | `export_vtu_hex` | 3 | `crates/kinetics-continuum-multiphysics/src/interchange/vtk.rs:12` | computational geometry | Export hexahedral mesh to VTK XML UnstructuredGrid (.vtu) format with nodal displacements. |
-| `vtu_xml_structure_test` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/vtk.rs:82` | - |  |
-| `equilibrium_d3q19` | 2 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:45` | economics | Equilibrium distribution for incompressible Navier-Stokes. |
-| `impl LbmGrid3D::new` | 4 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:73` | - |  |
-| `impl LbmGrid3D::idx` | 4 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:94` | - |  |
-| `impl LbmGrid3D::collide` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:99` | - | Two-relaxation-time (TRT) collision operator with magic parameter Lambda = 1/4. |
-| `impl LbmGrid3D::stream` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:151` | - | Stream step with half-way bounce-back on solid boundaries. |
-| `impl LbmGrid3D::step` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:181` | - | Step simulation forward one time increment. |
-| `lbm_mass_conservation` | 0 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:192` | physics |  |
+| `vtu_xml_structure_test` | 0 | `crates/kinetics-continuum-multiphysics/src/interchange/vtk.rs:86` | - |  |
+| `equilibrium_d3q19` | 2 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:59` | economics | Equilibrium distribution for incompressible Navier-Stokes. |
+| `impl LbmGrid3D::new` | 4 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:87` | - |  |
+| `impl LbmGrid3D::idx` | 4 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:108` | - |  |
+| `impl LbmGrid3D::collide` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:113` | - | Two-relaxation-time (TRT) collision operator with magic parameter Lambda = 1/4. |
+| `impl LbmGrid3D::stream` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:166` | - | Stream step with half-way bounce-back on solid boundaries. |
+| `impl LbmGrid3D::step` | 1 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:196` | - | Step simulation forward one time increment. |
+| `lbm_mass_conservation` | 0 | `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:207` | physics |  |
 | `full_continuum_multiphysics_smoke` | 0 | `crates/kinetics-continuum-multiphysics/src/lib.rs:51` | - |  |
 | `impl Point2D::new` | 2 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:15` | - |  |
 | `impl Point2D::dist_sq` | 2 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:18` | - |  |
 | `orient2d` | 3 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:32` | - | Orientation test: positive if p0 -> p1 -> p2 is counter-clockwise. |
 | `in_circle` | 4 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:37` | - | In-circle test: positive if p is inside the circumcircle of counter-clockwise (p0, p1, p2). |
 | `triangulate_2d` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:51` | computational geometry | Compute 2D Delaunay triangulation via incremental point insertion. |
-| `triangulate_four_points` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:147` | computational geometry |  |
+| `triangulate_four_points` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:151` | computational geometry |  |
 | `generate_box_hex_mesh` | 5 | `crates/kinetics-continuum-multiphysics/src/mesh/hex.rs:22` | computational geometry | Generate regular mapped hexahedral grid of nx x ny x nz cells. |
-| `hex_mesh_node_and_element_counts` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/hex.rs:79` | computational geometry, graph |  |
+| `hex_mesh_node_and_element_counts` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/hex.rs:77` | computational geometry, graph |  |
 | `hex_scaled_jacobian` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:8` | - | Scaled Jacobian metric for a hexahedral element: in [-1, 1], where 1 is an ideal cube. |
-| `laplacian_smooth_step` | 4 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:51` | graph | Laplacian smoothing step for interior node positions given neighbor adjacency. |
-| `vec_sub` | 2 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:80` | - |  |
-| `vec_len` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:84` | - |  |
-| `perfect_cube_scaled_jacobian_is_one` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:93` | - |  |
+| `laplacian_smooth_step` | 4 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:50` | graph | Laplacian smoothing step for interior node positions given neighbor adjacency. |
+| `vec_sub` | 2 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:79` | - |  |
+| `vec_len` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:83` | - |  |
+| `perfect_cube_scaled_jacobian_is_one` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/quality.rs:92` | - |  |
 | `impl Point3D::new` | 3 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:16` | - |  |
 | `tet_volume` | 4 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:28` | - | Signed volume of a tetrahedron (positive if nodes satisfy right-hand rule). |
-| `hex_to_tets` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:41` | computational geometry | Generate 5 or 6 tetrahedra from a hexahedral bounding box. |
-| `tet_volume_unit_cube_subdivision` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:56` | - |  |
+| `hex_to_tets` | 1 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:40` | computational geometry | Generate 5 or 6 tetrahedra from a hexahedral bounding box. |
+| `tet_volume_unit_cube_subdivision` | 0 | `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:65` | - |  |
 | `impl CholeskyFactor::factorize` | 2 | `crates/kinetics-continuum-multiphysics/src/solver/cholesky.rs:14` | numerics | Factorize symmetric positive-definite n x n matrix in row-major slice. |
 | `impl CholeskyFactor::solve` | 2 | `crates/kinetics-continuum-multiphysics/src/solver/cholesky.rs:45` | numerics | Solve A * x = b via forward substitution (L * y = b) and backward substitution (L^T * x = y). |
 | `cholesky_factorize_and_solve_2x2` | 0 | `crates/kinetics-continuum-multiphysics/src/solver/cholesky.rs:78` | numerics |  |
@@ -107,5 +107,5 @@ _Explicit dynamics: central-difference time integration, hourglass control, and 
 | `newton_raphson_linear_spring_convergence` | 0 | `crates/kinetics-continuum-multiphysics/src/solver/nonlinear.rs:75` | numerics |  |
 | `impl CsrMatrix::new` | 2 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:18` | - |  |
 | `impl CsrMatrix::from_triplets` | 3 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:29` | numerics | Construct CSR matrix from triplets (row, col, value). |
-| `impl CsrMatrix::matvec` | 2 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:70` | numerics | Matrix-vector multiplication y = A * x. |
-| `csr_matvec_matches_dense` | 0 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:91` | - |  |
+| `impl CsrMatrix::matvec` | 2 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:74` | numerics | Matrix-vector multiplication y = A * x. |
+| `csr_matvec_matches_dense` | 0 | `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:95` | - |  |

@@ -58,29 +58,29 @@ as it enables you to do hot reloading of shaders.
 | `read_transform` | 2 | `crates/vector-compute-shaders/shader/draw_leaf.wgsl:37` | - |  |
 | `main` | 2 | `crates/vector-compute-shaders/shader/draw_leaf.wgsl:52` | 3d |  |
 | `main` | 2 | `crates/vector-compute-shaders/shader/draw_reduce.wgsl:22` | 3d |  |
-| `span` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:113` | - |  |
-| `fill_path_ms` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:146` | 2d |  |
-| `fill_path_ms_evenodd` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:511` | 2d |  |
-| `erf7` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:715` | - |  |
-| `hypot` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:724` | - |  |
-| `read_fill` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:728` | - |  |
-| `read_color` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:735` | - |  |
-| `read_blur_rect` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:740` | 2d |  |
-| `read_lin_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:758` | - |  |
-| `read_rad_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:769` | - |  |
-| `read_sweep_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:788` | - |  |
-| `read_image` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:804` | - |  |
-| `read_end_clip` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:829` | - |  |
-| `pixel_format` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:838` | 2d |  |
-| `maybe_premul_alpha` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:853` | 2d |  |
-| `extend_mode_normalized` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:867` | - |  |
-| `extend_mode` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:881` | - |  |
-| `cubic_weights` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:925` | - |  |
-| `single_weight` | 5 | `crates/vector-compute-shaders/shader/fine.wgsl:936` | - |  |
-| `bicubic_sample` | 4 | `crates/vector-compute-shaders/shader/fine.wgsl:950` | 2d |  |
-| `fill_path` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:1005` | 2d |  |
-| `main` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:1064` | 3d |  |
-| `premul_alpha` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:1400` | - |  |
+| `span` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:118` | - |  |
+| `fill_path_ms` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:151` | 2d |  |
+| `fill_path_ms_evenodd` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:516` | 2d |  |
+| `erf7` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:720` | - |  |
+| `hypot` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:729` | - |  |
+| `read_fill` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:733` | - |  |
+| `read_color` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:740` | - |  |
+| `read_blur_rect` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:745` | 2d |  |
+| `read_lin_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:763` | - |  |
+| `read_rad_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:774` | - |  |
+| `read_sweep_grad` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:793` | - |  |
+| `read_image` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:809` | - |  |
+| `read_end_clip` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:834` | - |  |
+| `pixel_format` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:843` | 2d |  |
+| `maybe_premul_alpha` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:858` | 2d |  |
+| `extend_mode_normalized` | 2 | `crates/vector-compute-shaders/shader/fine.wgsl:872` | - |  |
+| `extend_mode` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:886` | - |  |
+| `cubic_weights` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:930` | - |  |
+| `single_weight` | 5 | `crates/vector-compute-shaders/shader/fine.wgsl:941` | - |  |
+| `bicubic_sample` | 4 | `crates/vector-compute-shaders/shader/fine.wgsl:955` | 2d |  |
+| `fill_path` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:1010` | 2d |  |
+| `main` | 3 | `crates/vector-compute-shaders/shader/fine.wgsl:1069` | 3d |  |
+| `premul_alpha` | 1 | `crates/vector-compute-shaders/shader/fine.wgsl:1405` | - |  |
 | `approx_parabola_integral` | 1 | `crates/vector-compute-shaders/shader/flatten.wgsl:47` | - |  |
 | `approx_parabola_inv_integral` | 1 | `crates/vector-compute-shaders/shader/flatten.wgsl:52` | - |  |
 | `cubic_from_points_derivs` | 5 | `crates/vector-compute-shaders/shader/flatten.wgsl:94` | - | Compute cubic parameters from endpoints and derivatives. |
@@ -154,6 +154,15 @@ as it enables you to do hot reloading of shaders.
 | `transform_inverse` | 1 | `crates/vector-compute-shaders/shader/shared/transform.wgsl:15` | - |  |
 | `transform_mul` | 2 | `crates/vector-compute-shaders/shader/shared/transform.wgsl:22` | - |  |
 | `read_draw_tag_from_scene` | 1 | `crates/vector-compute-shaders/shader/shared/util.wgsl:15` | - |  |
+| `linear_srgb_to_oklab_chart` | 1 | `crates/vector-compute-shaders/shader/story_data_charts.wgsl:26` | 3d, numerics |  |
+| `oklab_to_linear_srgb_chart` | 1 | `crates/vector-compute-shaders/shader/story_data_charts.wgsl:39` | 3d, numerics |  |
+| `main` | 1 | `crates/vector-compute-shaders/shader/story_data_charts.wgsl:54` | 3d |  |
+| `main` | 1 | `crates/vector-compute-shaders/shader/story_hdr_overlay.wgsl:28` | 3d |  |
+| `median3_f32` | 3 | `crates/vector-compute-shaders/shader/story_otio_cmyk_proof.wgsl:29` | - |  |
+| `kubelka_munk_reflectance` | 1 | `crates/vector-compute-shaders/shader/story_otio_cmyk_proof.wgsl:33` | 3d |  |
+| `softproof_cmyk_tac` | 2 | `crates/vector-compute-shaders/shader/story_otio_cmyk_proof.wgsl:38` | 3d, numerics |  |
+| `halftone_dot` | 4 | `crates/vector-compute-shaders/shader/story_otio_cmyk_proof.wgsl:51` | 2d |  |
+| `main` | 1 | `crates/vector-compute-shaders/shader/story_otio_cmyk_proof.wgsl:60` | 3d |  |
 | `main` | 2 | `crates/vector-compute-shaders/shader/tile_alloc.wgsl:35` | 3d |  |
 | `impl fmt::Display for ErrorVec::fmt` | 2 | `crates/vector-compute-shaders/src/compile/mod.rs:48` | - |  |
 | `impl Error::new` | 3 | `crates/vector-compute-shaders/src/compile/mod.rs:57` | - |  |
@@ -285,5 +294,6 @@ as it enables you to do hot reloading of shaders.
 | `impl Mul for Transform::mul` | 2 | `crates/vector-compute-shaders/src/cpu/util.rs:184` | - |  |
 | `span` | 2 | `crates/vector-compute-shaders/src/cpu/util.rs:196` | - |  |
 | `read_draw_tag_from_scene` | 3 | `crates/vector-compute-shaders/src/cpu/util.rs:206` | - | Read draw tag, guarded by number of draw objects. |
+| `hdr16f_fine_permutations_and_story_hdr_overlay_compile_cleanly` | 0 | `crates/vector-compute-shaders/src/lib.rs:148` | - |  |
 | `impl BindType::is_mutable` | 1 | `crates/vector-compute-shaders/src/types.rs:23` | - |  |
 | `impl fmt::Debug for BindingIndex::fmt` | 2 | `crates/vector-compute-shaders/src/types.rs:53` | - |  |

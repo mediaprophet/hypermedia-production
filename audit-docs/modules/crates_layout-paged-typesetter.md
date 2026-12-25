@@ -15,34 +15,34 @@ _Citation and bibliography engine._
 | function | arity | location | domains | doc |
 |---|---|---|---|---|
 | `impl Citation::format` | 3 | `crates/layout-paged-typesetter/src/citations/csl.rs:39` | - |  |
-| `format_full_entry` | 1 | `crates/layout-paged-typesetter/src/citations/csl.rs:73` | - |  |
-| `impl Bibliography::generate` | 2 | `crates/layout-paged-typesetter/src/citations/csl.rs:106` | - |  |
+| `format_full_entry` | 1 | `crates/layout-paged-typesetter/src/citations/csl.rs:76` | - |  |
+| `impl Bibliography::generate` | 2 | `crates/layout-paged-typesetter/src/citations/csl.rs:112` | - |  |
 | `zotero_code` | 1 | `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:13` | - |  |
-| `stored_code` | 1 | `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:19` | - |  |
-| `format_csl_citation_field` | 1 | `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:23` | - |  |
+| `stored_code` | 1 | `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:20` | - |  |
+| `format_csl_citation_field` | 1 | `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:24` | - |  |
 | `impl Math::new` | 1 | `crates/layout-paged-typesetter/src/equation/ast.rs:17` | - |  |
 | `impl Math::is_empty` | 1 | `crates/layout-paged-typesetter/src/equation/ast.rs:25` | - |  |
 | `impl MRun::new` | 1 | `crates/layout-paged-typesetter/src/equation/ast.rs:70` | - |  |
 | `impl MRun::italic` | 1 | `crates/layout-paged-typesetter/src/equation/ast.rs:77` | - |  |
 | `parse_latex` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:5` | - |  |
 | `to_latex` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:13` | - |  |
-| `impl Parser::peek` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:132` | - |  |
-| `impl Parser::next` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:136` | - |  |
-| `impl Parser::skip_whitespace` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:142` | - |  |
-| `impl Parser::parse_arg` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:152` | - |  |
-| `impl Parser::parse_command` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:265` | - |  |
-| `impl Parser::parse_group` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:278` | - |  |
-| `impl Parser::parse_script_target` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:294` | - |  |
-| `impl Parser::parse_until` | 2 | `crates/layout-paged-typesetter/src/equation/latex.rs:298` | - |  |
-| `impl Parser::parse_until_right` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:310` | - |  |
-| `impl Parser::parse_nary` | 2 | `crates/layout-paged-typesetter/src/equation/latex.rs:322` | - |  |
+| `impl Parser::peek` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:139` | - |  |
+| `impl Parser::next` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:143` | - |  |
+| `impl Parser::skip_whitespace` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:149` | - |  |
+| `impl Parser::parse_arg` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:159` | - |  |
+| `impl Parser::parse_command` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:279` | - |  |
+| `impl Parser::parse_group` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:292` | - |  |
+| `impl Parser::parse_script_target` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:308` | - |  |
+| `impl Parser::parse_until` | 2 | `crates/layout-paged-typesetter/src/equation/latex.rs:312` | - |  |
+| `impl Parser::parse_until_right` | 1 | `crates/layout-paged-typesetter/src/equation/latex.rs:324` | - |  |
+| `impl Parser::parse_nary` | 2 | `crates/layout-paged-typesetter/src/equation/latex.rs:336` | - |  |
 | `impl MathLayout::height` | 1 | `crates/layout-paged-typesetter/src/equation/layout.rs:37` | - |  |
 | `impl MathLayout::shift` | 3 | `crates/layout-paged-typesetter/src/equation/layout.rs:41` | - |  |
 | `layout_equation` | 2 | `crates/layout-paged-typesetter/src/equation/layout.rs:63` | - |  |
 | `parse_linear` | 1 | `crates/layout-paged-typesetter/src/equation/linear.rs:5` | numerics |  |
-| `to_linear` | 1 | `crates/layout-paged-typesetter/src/equation/linear.rs:92` | numerics |  |
-| `is_east_asian` | 1 | `crates/layout-paged-typesetter/src/hyphenation/kinsoku.rs:15` | - | Determines if character `c` is East Asian text (CJK ideographs, kana, bopomofo, CJK punctuation). |
-| `line_break_opportunities` | 2 | `crates/layout-paged-typesetter/src/hyphenation/kinsoku.rs:33` | - | Computes valid line-break opportunities (byte offsets) in `text` respecting Kinsoku rules. |
+| `to_linear` | 1 | `crates/layout-paged-typesetter/src/equation/linear.rs:104` | numerics |  |
+| `is_east_asian` | 1 | `crates/layout-paged-typesetter/src/hyphenation/kinsoku.rs:16` | - | Determines if character `c` is East Asian text (CJK ideographs, kana, bopomofo, CJK punctuation). |
+| `line_break_opportunities` | 2 | `crates/layout-paged-typesetter/src/hyphenation/kinsoku.rs:34` | - | Computes valid line-break opportunities (byte offsets) in `text` respecting Kinsoku rules. |
 | `impl Patterns::new` | 0 | `crates/layout-paged-typesetter/src/hyphenation/liang.rs:15` | - |  |
 | `impl Patterns::parse` | 1 | `crates/layout-paged-typesetter/src/hyphenation/liang.rs:20` | - | Parse TeX-style patterns, whitespace-separated (e.g. `hy3ph he2n hena4`). |
 | `impl Patterns::english_standard` | 0 | `crates/layout-paged-typesetter/src/hyphenation/liang.rs:56` | - | Standard English patterns compiled for common typography. |
@@ -73,5 +73,5 @@ _Citation and bibliography engine._
 | `test_equation_latex_and_unicode_math` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:4` | - |  |
 | `test_liang_hyphenation` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:24` | - |  |
 | `test_kinsoku_line_breaking` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:34` | - |  |
-| `test_table_autofit` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:45` | - |  |
-| `test_pagination_widow_orphan` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:60` | - |  |
+| `test_table_autofit` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:48` | - |  |
+| `test_pagination_widow_orphan` | 0 | `crates/layout-paged-typesetter/tests/typesetter_tests.rs:66` | - |  |

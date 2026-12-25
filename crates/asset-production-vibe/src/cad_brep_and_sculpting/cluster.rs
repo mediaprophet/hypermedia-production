@@ -28,7 +28,7 @@ use super::*;
 use crate::hmc_pack_and_diff::encoded_resource;
 
 pub(crate) mod foliage_aggregate;
-mod impostor;
+pub(crate) mod impostor;
 
 const MAX_SOURCE_TRIANGLES: usize = 20_000;
 const MAX_SOURCE_VERTICES: usize = 60_000;

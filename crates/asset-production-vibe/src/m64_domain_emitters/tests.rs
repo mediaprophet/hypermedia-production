@@ -344,3 +344,58 @@ fn regional_terrain_slugs_and_bush_soundscapes_regenerate_positive_ahd_strata_an
         assert!(summary.elevation_datum[0] > 0.0, "{slug} datum must be > 0");
     }
 }
+
+#[test]
+fn multi_kingdom_fungi_lichen_bryophyte_kelp_and_groundcover_emit_holo_m64() {
+    for slug in [
+        "omphalotus-nidiformis",
+        "amanita-muscaria",
+        "trametes-versicolor",
+        "usnea-barbata",
+        "sphagnum-cristatum",
+        "macrocystis-pyrifera",
+        "groundcover-pipeline",
+    ] {
+        assert_eq!(
+            classify_m64_entity_domain(Some("intenteco"), Some(slug), None, None).unwrap(),
+            M64EntityDomain::Flora,
+            "expected Flora/Holonomic M64 domain for {slug}"
+        );
+    }
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("custom-specimen"), Some("mycelium"), None).unwrap(),
+        M64EntityDomain::Flora
+    );
+    assert_eq!(
+        classify_m64_entity_domain(Some("intenteco"), Some("custom-specimen"), Some("lichen"), None).unwrap(),
+        M64EntityDomain::Flora
+    );
+
+    let mut scratch = [M64PayloadInterval::default(); 2];
+    for fungus in ["omphalotus-nidiformis", "amanita-muscaria", "trametes-versicolor"] {
+        let spec = FloraHoloSpec::for_species(fungus, [-0.12, -0.05, -0.12], [0.12, 0.22, 0.12]);
+        assert_eq!(spec.chlorophyll_ug_cm2, 0.0, "{fungus} must have zero chlorophyll");
+        let bytes = build_flora_holo_m64(&spec).expect("fungal holo m64");
+        validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::Flora)).expect("valid fungal holo");
+        let reader = M64Reader::parse(
+            &bytes,
+            M64ReadLimits {
+                max_file_bytes: 8192,
+                max_chunks: 2,
+                max_records: 128,
+            },
+            &mut scratch,
+        )
+        .unwrap();
+        let cap: M64HoloRecord =
+            bytemuck::pod_read_unaligned(&reader.chunk(0).unwrap().payload()[12 * 64..13 * 64]);
+        let h_bytes = cap.hamiltonian_potential.to_le_bytes();
+        assert_eq!(h_bytes[2], 0, "{fungus} chl_q8 must be 0");
+    }
+
+    for slug in ["usnea-barbata", "sphagnum-cristatum", "macrocystis-pyrifera"] {
+        let spec = FloraHoloSpec::for_species(slug, [-0.3, -0.1, -0.3], [0.3, 1.2, 0.3]);
+        let bytes = build_flora_holo_m64(&spec).expect("biosphere holo m64");
+        validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::Flora)).expect("valid biosphere holo");
+    }
+}

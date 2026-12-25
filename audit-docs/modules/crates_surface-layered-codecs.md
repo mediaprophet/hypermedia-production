@@ -27,21 +27,21 @@ All execution and provenance guarantees are grounded in international human righ
 |---|---|---|---|---|
 | `read_affinity_header` | 1 | `crates/surface-layered-codecs/src/affinity.rs:72` | - | Reads and validates the 72-byte Affinity container header. |
 | `parse_affinity_archive` | 1 | `crates/surface-layered-codecs/src/affinity.rs:118` | - | Parses an Affinity archive, indexing its FAT entries and preview metadata. |
-| `extract_affinity_preview` | 2 | `crates/surface-layered-codecs/src/affinity.rs:228` | - | Inspects the embedded preview thumbnail record without full image decode. |
+| `extract_affinity_preview` | 2 | `crates/surface-layered-codecs/src/affinity.rs:225` | - | Inspects the embedded preview thumbnail record without full image decode. |
 | `test_packbits_rle_round_trip` | 0 | `crates/surface-layered-codecs/src/lib.rs:43` | - |  |
-| `test_psd_encode_decode_round_trip` | 0 | `crates/surface-layered-codecs/src/lib.rs:59` | - |  |
-| `test_psb_64bit_encode_decode` | 0 | `crates/surface-layered-codecs/src/lib.rs:110` | - |  |
-| `test_abr_computed_and_sampled_parsing` | 0 | `crates/surface-layered-codecs/src/lib.rs:142` | - |  |
-| `test_affinity_container_header_inspection` | 0 | `crates/surface-layered-codecs/src/lib.rs:171` | - |  |
-| `test_xcf_parsing_synthetic` | 0 | `crates/surface-layered-codecs/src/lib.rs:191` | - |  |
-| `test_open_raster_parsing_synthetic` | 0 | `crates/surface-layered-codecs/src/lib.rs:209` | - |  |
-| `test_ontology_contracts` | 0 | `crates/surface-layered-codecs/src/lib.rs:247` | semantics |  |
+| `test_psd_encode_decode_round_trip` | 0 | `crates/surface-layered-codecs/src/lib.rs:63` | - |  |
+| `test_psb_64bit_encode_decode` | 0 | `crates/surface-layered-codecs/src/lib.rs:117` | - |  |
+| `test_abr_computed_and_sampled_parsing` | 0 | `crates/surface-layered-codecs/src/lib.rs:149` | - |  |
+| `test_affinity_container_header_inspection` | 0 | `crates/surface-layered-codecs/src/lib.rs:180` | - |  |
+| `test_xcf_parsing_synthetic` | 0 | `crates/surface-layered-codecs/src/lib.rs:200` | - |  |
+| `test_open_raster_parsing_synthetic` | 0 | `crates/surface-layered-codecs/src/lib.rs:218` | - |  |
+| `test_ontology_contracts` | 0 | `crates/surface-layered-codecs/src/lib.rs:256` | semantics |  |
 | `impl NQuin48::new` | 5 | `crates/surface-layered-codecs/src/ontology.rs:27` | - |  |
-| `impl NQuin48::verify_parity` | 1 | `crates/surface-layered-codecs/src/ontology.rs:39` | - |  |
-| `q_hash` | 1 | `crates/surface-layered-codecs/src/ontology.rs:44` | - |  |
-| `impl OntologicalContract::new` | 4 | `crates/surface-layered-codecs/src/ontology.rs:66` | semantics |  |
-| `get_morphism_specs` | 0 | `crates/surface-layered-codecs/src/ontology.rs:93` | - |  |
-| `get_descriptors` | 0 | `crates/surface-layered-codecs/src/ontology.rs:135` | - |  |
+| `impl NQuin48::verify_parity` | 1 | `crates/surface-layered-codecs/src/ontology.rs:45` | - |  |
+| `q_hash` | 1 | `crates/surface-layered-codecs/src/ontology.rs:50` | - |  |
+| `impl OntologicalContract::new` | 4 | `crates/surface-layered-codecs/src/ontology.rs:72` | semantics |  |
+| `get_morphism_specs` | 0 | `crates/surface-layered-codecs/src/ontology.rs:107` | - |  |
+| `get_descriptors` | 0 | `crates/surface-layered-codecs/src/ontology.rs:149` | - |  |
 | `read_u16` | 2 | `crates/surface-layered-codecs/src/psd/codec.rs:10` | - |  |
 | `read_i16` | 2 | `crates/surface-layered-codecs/src/psd/codec.rs:15` | - |  |
 | `read_u32` | 2 | `crates/surface-layered-codecs/src/psd/codec.rs:20` | - |  |
@@ -71,7 +71,7 @@ All execution and provenance guarantees are grounded in international human righ
 | `test_layer_rgba8_conversion` | 0 | `crates/surface-layered-codecs/src/psd/tests.rs:36` | - |  |
 | `impl XcfColorType::from_u32` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:30` | - |  |
 | `parse_xcf` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:67` | - | Decodes an XCF image file from bytes. |
-| `parse_ora` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:329` | - | Decodes an OpenRaster package (.ora) from raw ZIP archive bytes. |
-| `read_zip_entries` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:361` | - | Minimal pure-Rust ZIP local file record parser for stored (uncompressed) or raw members. |
-| `parse_stack_xml` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:410` | - | Parses dimensions and layers from `stack.xml`. |
-| `extract_attribute` | 2 | `crates/surface-layered-codecs/src/xcf_ora.rs:471` | - | Helper to extract XML attribute value. |
+| `parse_ora` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:327` | - | Decodes an OpenRaster package (.ora) from raw ZIP archive bytes. |
+| `read_zip_entries` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:359` | - | Minimal pure-Rust ZIP local file record parser for stored (uncompressed) or raw members. |
+| `parse_stack_xml` | 1 | `crates/surface-layered-codecs/src/xcf_ora.rs:408` | - | Parses dimensions and layers from `stack.xml`. |
+| `extract_attribute` | 2 | `crates/surface-layered-codecs/src/xcf_ora.rs:469` | - | Helper to extract XML attribute value. |

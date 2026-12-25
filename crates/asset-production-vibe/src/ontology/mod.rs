@@ -6,9 +6,9 @@
 //! legacy desktop-application "craft" namespace.
 
 use serde_json::{json, Value};
-use vibescript_abi::{
-    EffectSet, FuncDescriptor, ParamQudtBoundsSpec, ParamSpec, PrimitiveKind, ResourceEnvelope,
-};
+#[cfg(test)]
+use vibescript_abi::{ParamSpec, PrimitiveKind};
+use vibescript_abi::{EffectSet, FuncDescriptor, ParamQudtBoundsSpec, ResourceEnvelope};
 
 /// Top-level mathematical/physical categories of the Hypermedia & QualiaDB asset ontology.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

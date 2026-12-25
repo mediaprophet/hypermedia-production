@@ -13,9 +13,9 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 
 | module | functions | documented | coverage | undocumented | undocumented public |
 |---|---|---|---|---|---|
-| `crates/asset-production-vibe` | 5238 | 924 | 18% | 4314 | 824 |
+| `crates/asset-production-vibe` | 5576 | 1024 | 18% | 4552 | 867 |
 | `crates/chronicle-tabular-engine` | 274 | 17 | 6% | 257 | 195 |
-| `crates/vector-compute-shaders` | 259 | 7 | 3% | 252 | 172 |
+| `crates/vector-compute-shaders` | 269 | 7 | 3% | 262 | 181 |
 | `crates/color-transforms` | 287 | 91 | 32% | 196 | 123 |
 | `crates/drafting-geometry` | 264 | 62 | 23% | 202 | 122 |
 | `crates/vector-hybrid-renderer` | 804 | 209 | 26% | 595 | 120 |
@@ -64,6 +64,7 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 | `crates/profile-authoring` | 48 | 2 | 4% | 46 | 14 |
 | `crates/electromagnetics-rf-sensing` | 41 | 16 | 39% | 25 | 13 |
 | `crates/kinetics-continuum-multiphysics` | 95 | 55 | 58% | 40 | 13 |
+| `crates/provenance-stego-physical` | 207 | 98 | 47% | 109 | 12 |
 | `crates/radiance-camera-raw` | 35 | 14 | 40% | 21 | 12 |
 | `crates/vector-gpu-render-adapter` | 44 | 2 | 5% | 42 | 12 |
 | `crates/video-h264-preview` | 99 | 21 | 21% | 78 | 12 |
@@ -79,20 +80,19 @@ A `///`/`/**`/docstring attached to a function counts as documented. Test functi
 | `crates/media-test-support` | 52 | 28 | 54% | 24 | 5 |
 | `crates/raster-spatial-operators` | 62 | 24 | 39% | 38 | 5 |
 | `crates/media-ogg` | 43 | 12 | 28% | 31 | 2 |
-| `crates/provenance-stego-physical` | 12 | 2 | 17% | 10 | 2 |
 | `crates/raster-selection-morphology` | 46 | 20 | 43% | 26 | 1 |
 | `crates/vector-hybrid-shaders` | 51 | 19 | 37% | 32 | 1 |
 | `checks/consumer-smoke` | 1 | 0 | 0% | 1 | 0 |
 | `crates/terrain-erosion-solvers` | 50 | 18 | 36% | 32 | 0 |
-| **total** | **13582** | **3187** | **23%** | **10395** | **3227** |
+| **total** | **14125** | **3383** | **24%** | **10742** | **3289** |
 
-**Public-surface coverage: 2505/5732 (44%)** — the KPI worth tracking.
+**Public-surface coverage: 2689/5978 (45%)** — the KPI worth tracking.
 
 ## Undocumented-public worklist
 
 Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
-### `crates/asset-production-vibe` (824 undocumented public)
+### `crates/asset-production-vibe` (867 undocumented public)
 
 - `impl AssetHost<'_>::solve_continuum_wave_3d` — `crates/asset-production-vibe/src/acoustics_continuum_wave.rs:160`
 - `impl AssetHost<'_>::route_bus_dag` — `crates/asset-production-vibe/src/acoustics_discourse_chronicle_ext/acoustics_bus_spatial.rs:10`
@@ -119,38 +119,38 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl AssetHost<'_>::slice_and_toolpath` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/slice.rs:53`
 - `impl AssetHost<'_>::solve_m64_thermochem_electro` — `crates/asset-production-vibe/src/additive_and_cam_fabrication/thermal.rs:20`
 - `impl AssetHost<'_>::step_fspm_vascular_and_leaf` — `crates/asset-production-vibe/src/anatomy_and_botany_mechanics/fspm_vascular_and_phyllotaxis.rs:21`
-- _…799 more in `modules/crates_asset-production-vibe.md`_
+- _…842 more in `modules/crates_asset-production-vibe.md`_
 
 ### `crates/chronicle-tabular-engine` (195 undocumented public)
 
-- `impl Evaluator<'h>::new` — `crates/chronicle-tabular-engine/src/calc/eval.rs:59`
-- `impl Evaluator<'h>::eval` — `crates/chronicle-tabular-engine/src/calc/eval.rs:69`
-- `impl Evaluator<'h>::to_value` — `crates/chronicle-tabular-engine/src/calc/eval.rs:153`
-- `precedents` — `crates/chronicle-tabular-engine/src/calc/eval.rs:382`
+- `impl Evaluator<'h>::new` — `crates/chronicle-tabular-engine/src/calc/eval.rs:63`
+- `impl Evaluator<'h>::eval` — `crates/chronicle-tabular-engine/src/calc/eval.rs:73`
+- `impl Evaluator<'h>::to_value` — `crates/chronicle-tabular-engine/src/calc/eval.rs:175`
+- `precedents` — `crates/chronicle-tabular-engine/src/calc/eval.rs:424`
 - `impl Formula::new` — `crates/chronicle-tabular-engine/src/calc/model.rs:55`
 - `impl Formula::expr` — `crates/chronicle-tabular-engine/src/calc/model.rs:69`
-- `impl Sheet::new` — `crates/chronicle-tabular-engine/src/calc/model.rs:90`
-- `impl Sheet::value` — `crates/chronicle-tabular-engine/src/calc/model.rs:100`
-- `impl Sheet::set_value` — `crates/chronicle-tabular-engine/src/calc/model.rs:107`
-- `impl Sheet::set_formula` — `crates/chronicle-tabular-engine/src/calc/model.rs:111`
-- `impl Sheet::used_range` — `crates/chronicle-tabular-engine/src/calc/model.rs:116`
-- `impl Workbook::new` — `crates/chronicle-tabular-engine/src/calc/model.rs:159`
-- `impl Workbook::sheet` — `crates/chronicle-tabular-engine/src/calc/model.rs:163`
-- `impl Workbook::sheet_mut` — `crates/chronicle-tabular-engine/src/calc/model.rs:167`
-- `impl Workbook::add_sheet` — `crates/chronicle-tabular-engine/src/calc/model.rs:172`
+- `impl Sheet::new` — `crates/chronicle-tabular-engine/src/calc/model.rs:93`
+- `impl Sheet::value` — `crates/chronicle-tabular-engine/src/calc/model.rs:103`
+- `impl Sheet::set_value` — `crates/chronicle-tabular-engine/src/calc/model.rs:113`
+- `impl Sheet::set_formula` — `crates/chronicle-tabular-engine/src/calc/model.rs:117`
+- `impl Sheet::used_range` — `crates/chronicle-tabular-engine/src/calc/model.rs:122`
+- `impl Workbook::new` — `crates/chronicle-tabular-engine/src/calc/model.rs:168`
+- `impl Workbook::sheet` — `crates/chronicle-tabular-engine/src/calc/model.rs:172`
+- `impl Workbook::sheet_mut` — `crates/chronicle-tabular-engine/src/calc/model.rs:176`
+- `impl Workbook::add_sheet` — `crates/chronicle-tabular-engine/src/calc/model.rs:181`
 - `impl Graph::new` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:47`
 - `impl Graph::insert` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:51`
 - `impl Graph::dependents` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:60`
 - `impl Calc::new` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:82`
 - `impl Calc::rebuild` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:86`
 - `impl Calc::recalc_all` — `crates/chronicle-tabular-engine/src/calc/recalc.rs:100`
-- `impl CellRef::new` — `crates/chronicle-tabular-engine/src/core/addr.rs:20`
-- `impl CellRef::is_valid` — `crates/chronicle-tabular-engine/src/core/addr.rs:29`
-- `impl RangeRef::new` — `crates/chronicle-tabular-engine/src/core/addr.rs:140`
-- `impl RangeRef::cell` — `crates/chronicle-tabular-engine/src/core/addr.rs:147`
+- `impl CellRef::new` — `crates/chronicle-tabular-engine/src/core/addr.rs:22`
+- `impl CellRef::is_valid` — `crates/chronicle-tabular-engine/src/core/addr.rs:31`
+- `impl RangeRef::new` — `crates/chronicle-tabular-engine/src/core/addr.rs:142`
+- `impl RangeRef::cell` — `crates/chronicle-tabular-engine/src/core/addr.rs:149`
 - _…170 more in `modules/crates_chronicle-tabular-engine.md`_
 
-### `crates/vector-compute-shaders` (172 undocumented public)
+### `crates/vector-compute-shaders` (181 undocumented public)
 
 - `main` — `crates/vector-compute-shaders/shader/backdrop.wgsl:24`
 - `main` — `crates/vector-compute-shaders/shader/backdrop_dyn.wgsl:28`
@@ -172,16 +172,16 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `read_transform` — `crates/vector-compute-shaders/shader/draw_leaf.wgsl:37`
 - `main` — `crates/vector-compute-shaders/shader/draw_leaf.wgsl:52`
 - `main` — `crates/vector-compute-shaders/shader/draw_reduce.wgsl:22`
-- `span` — `crates/vector-compute-shaders/shader/fine.wgsl:113`
-- `fill_path_ms` — `crates/vector-compute-shaders/shader/fine.wgsl:146`
-- `fill_path_ms_evenodd` — `crates/vector-compute-shaders/shader/fine.wgsl:511`
-- `erf7` — `crates/vector-compute-shaders/shader/fine.wgsl:715`
-- `hypot` — `crates/vector-compute-shaders/shader/fine.wgsl:724`
-- _…147 more in `modules/crates_vector-compute-shaders.md`_
+- `span` — `crates/vector-compute-shaders/shader/fine.wgsl:118`
+- `fill_path_ms` — `crates/vector-compute-shaders/shader/fine.wgsl:151`
+- `fill_path_ms_evenodd` — `crates/vector-compute-shaders/shader/fine.wgsl:516`
+- `erf7` — `crates/vector-compute-shaders/shader/fine.wgsl:720`
+- `hypot` — `crates/vector-compute-shaders/shader/fine.wgsl:729`
+- _…156 more in `modules/crates_vector-compute-shaders.md`_
 
 ### `crates/color-transforms` (123 undocumented public)
 
-- `impl GradeSpace::is_hdr` — `crates/color-transforms/src/grade.rs:50`
+- `impl GradeSpace::is_hdr` — `crates/color-transforms/src/grade.rs:59`
 - `impl Builtin::id` — `crates/color-transforms/src/icc/builtin.rs:47`
 - `impl Builtin::description` — `crates/color-transforms/src/icc/builtin.rs:62`
 - `impl Builtin::profile` — `crates/color-transforms/src/icc/builtin.rs:77`
@@ -191,50 +191,50 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `prophoto_rgb` — `crates/color-transforms/src/icc/builtin.rs:95`
 - `rec2020` — `crates/color-transforms/src/icc/builtin.rs:99`
 - `generic_cmyk` — `crates/color-transforms/src/icc/builtin.rs:103`
-- `impl Curve::param_count` — `crates/color-transforms/src/icc/curve.rs:31`
-- `impl Curve::is_identity` — `crates/color-transforms/src/icc/curve.rs:41`
+- `impl Curve::param_count` — `crates/color-transforms/src/icc/curve.rs:39`
+- `impl Curve::is_identity` — `crates/color-transforms/src/icc/curve.rs:49`
 - `impl GamutCheck::new` — `crates/color-transforms/src/icc/gamut.rs:19`
-- `impl GamutCheck::inputs` — `crates/color-transforms/src/icc/gamut.rs:53`
-- `impl GamutCheck::delta_e` — `crates/color-transforms/src/icc/gamut.rs:57`
-- `impl GamutCheck::out_of_gamut` — `crates/color-transforms/src/icc/gamut.rs:81`
+- `impl GamutCheck::inputs` — `crates/color-transforms/src/icc/gamut.rs:61`
+- `impl GamutCheck::delta_e` — `crates/color-transforms/src/icc/gamut.rs:65`
+- `impl GamutCheck::out_of_gamut` — `crates/color-transforms/src/icc/gamut.rs:89`
 - `mul` — `crates/color-transforms/src/icc/math.rs:18`
 - `apply` — `crates/color-transforms/src/icc/math.rs:28`
 - `det` — `crates/color-transforms/src/icc/math.rs:36`
 - `impl Stage::outputs` — `crates/color-transforms/src/icc/pipeline.rs:36`
 - `impl Stage::matrix3` — `crates/color-transforms/src/icc/pipeline.rs:44`
 - `impl Stage::eval` — `crates/color-transforms/src/icc/pipeline.rs:53`
-- `impl Pipeline::new` — `crates/color-transforms/src/icc/pipeline.rs:137`
-- `impl Pipeline::eval` — `crates/color-transforms/src/icc/pipeline.rs:145`
-- `impl Pipeline::optimize` — `crates/color-transforms/src/icc/pipeline.rs:170`
+- `impl Pipeline::new` — `crates/color-transforms/src/icc/pipeline.rs:142`
+- `impl Pipeline::eval` — `crates/color-transforms/src/icc/pipeline.rs:154`
+- `impl Pipeline::optimize` — `crates/color-transforms/src/icc/pipeline.rs:179`
 - _…98 more in `modules/crates_color-transforms.md`_
 
 ### `crates/drafting-geometry` (122 undocumented public)
 
-- `impl Bounds2::new` — `crates/drafting-geometry/src/bounds.rs:21`
-- `impl Bounds2::from_points` — `crates/drafting-geometry/src/bounds.rs:24`
-- `impl Bounds2::is_empty` — `crates/drafting-geometry/src/bounds.rs:31`
-- `impl Bounds2::add` — `crates/drafting-geometry/src/bounds.rs:34`
-- `impl Bounds2::union` — `crates/drafting-geometry/src/bounds.rs:40`
-- `impl Bounds2::width` — `crates/drafting-geometry/src/bounds.rs:49`
-- `impl Bounds2::height` — `crates/drafting-geometry/src/bounds.rs:52`
-- `impl Bounds2::center` — `crates/drafting-geometry/src/bounds.rs:55`
-- `impl Bounds2::contains` — `crates/drafting-geometry/src/bounds.rs:66`
-- `impl Bounds2::intersects` — `crates/drafting-geometry/src/bounds.rs:73`
-- `impl Bounds2::expand` — `crates/drafting-geometry/src/bounds.rs:76`
-- `impl Bounds2::corners` — `crates/drafting-geometry/src/bounds.rs:82`
+- `impl Bounds2::new` — `crates/drafting-geometry/src/bounds.rs:30`
+- `impl Bounds2::from_points` — `crates/drafting-geometry/src/bounds.rs:36`
+- `impl Bounds2::is_empty` — `crates/drafting-geometry/src/bounds.rs:43`
+- `impl Bounds2::add` — `crates/drafting-geometry/src/bounds.rs:46`
+- `impl Bounds2::union` — `crates/drafting-geometry/src/bounds.rs:52`
+- `impl Bounds2::width` — `crates/drafting-geometry/src/bounds.rs:64`
+- `impl Bounds2::height` — `crates/drafting-geometry/src/bounds.rs:71`
+- `impl Bounds2::center` — `crates/drafting-geometry/src/bounds.rs:78`
+- `impl Bounds2::contains` — `crates/drafting-geometry/src/bounds.rs:93`
+- `impl Bounds2::intersects` — `crates/drafting-geometry/src/bounds.rs:100`
+- `impl Bounds2::expand` — `crates/drafting-geometry/src/bounds.rs:108`
+- `impl Bounds2::corners` — `crates/drafting-geometry/src/bounds.rs:117`
 - `impl Line::new` — `crates/drafting-geometry/src/curve.rs:13`
 - `impl Line::len` — `crates/drafting-geometry/src/curve.rs:16`
 - `impl Line::dir` — `crates/drafting-geometry/src/curve.rs:19`
 - `impl Line::mid` — `crates/drafting-geometry/src/curve.rs:22`
-- `impl Line::at` — `crates/drafting-geometry/src/curve.rs:31`
-- `impl Line::dist` — `crates/drafting-geometry/src/curve.rs:42`
-- `impl Line::offset` — `crates/drafting-geometry/src/curve.rs:49`
-- `impl Arc::new` — `crates/drafting-geometry/src/curve.rs:65`
-- `impl Arc::sweep` — `crates/drafting-geometry/src/curve.rs:68`
-- `impl Arc::start_point` — `crates/drafting-geometry/src/curve.rs:71`
-- `impl Arc::end_point` — `crates/drafting-geometry/src/curve.rs:74`
-- `impl Arc::mid_point` — `crates/drafting-geometry/src/curve.rs:77`
-- `impl Arc::len` — `crates/drafting-geometry/src/curve.rs:80`
+- `impl Line::at` — `crates/drafting-geometry/src/curve.rs:35`
+- `impl Line::dist` — `crates/drafting-geometry/src/curve.rs:46`
+- `impl Line::offset` — `crates/drafting-geometry/src/curve.rs:53`
+- `impl Arc::new` — `crates/drafting-geometry/src/curve.rs:69`
+- `impl Arc::sweep` — `crates/drafting-geometry/src/curve.rs:77`
+- `impl Arc::start_point` — `crates/drafting-geometry/src/curve.rs:80`
+- `impl Arc::end_point` — `crates/drafting-geometry/src/curve.rs:83`
+- `impl Arc::mid_point` — `crates/drafting-geometry/src/curve.rs:86`
+- `impl Arc::len` — `crates/drafting-geometry/src/curve.rs:89`
 - _…97 more in `modules/crates_drafting-geometry.md`_
 
 ### `crates/vector-hybrid-renderer` (120 undocumented public)
@@ -305,12 +305,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Writer::new` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:97`
 - `impl Writer::write` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:102`
 - `impl Writer::flush` — `crates/chronicle-broadcast-containers/src/dnx/bits.rs:116`
-- `impl Frame::new` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:29`
-- `impl Frame::chroma_width` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:63`
-- `impl Frame::chroma_height` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:70`
-- `probe` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:83`
-- `decode_frame` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:87`
-- `decode_frame_with` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:91`
+- `impl Frame::new` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:27`
+- `impl Frame::chroma_width` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:61`
+- `impl Frame::chroma_height` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:68`
+- `probe` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:81`
+- `decode_frame` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:85`
+- `decode_frame_with` — `crates/chronicle-broadcast-containers/src/dnx/decode.rs:89`
 - `impl FrameHeader::rgb_planes` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:56`
 - `impl FrameHeader::mb_width` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:60`
 - `impl FrameHeader::coding_unit_size` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:64`
@@ -319,7 +319,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `write_frame_header` — `crates/chronicle-broadcast-containers/src/dnx/header.rs:214`
 - `cid_info` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:120`
 - `ri_frame_size` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:124`
-- `vlc` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:260`
+- `vlc` — `crates/chronicle-broadcast-containers/src/dnx/tables.rs:256`
 - `demux_matroska` — `crates/chronicle-broadcast-containers/src/matroska/demux.rs:35`
 - `vint_len` — `crates/chronicle-broadcast-containers/src/matroska/ebml.rs:4`
 - _…56 more in `modules/crates_chronicle-broadcast-containers.md`_
@@ -361,25 +361,25 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Cur<'a>::remaining` — `crates/media-isobmff/src/bytes.rs:74`
 - `impl Cur<'a>::rest` — `crates/media-isobmff/src/bytes.rs:77`
 - `impl Cur<'a>::bytes` — `crates/media-isobmff/src/bytes.rs:80`
-- `impl Cur<'a>::skip` — `crates/media-isobmff/src/bytes.rs:86`
-- `impl Cur<'a>::array` — `crates/media-isobmff/src/bytes.rs:89`
-- `impl Cur<'a>::u8` — `crates/media-isobmff/src/bytes.rs:95`
-- `impl Cur<'a>::u16` — `crates/media-isobmff/src/bytes.rs:98`
-- `impl Cur<'a>::i16` — `crates/media-isobmff/src/bytes.rs:101`
-- `impl Cur<'a>::u24` — `crates/media-isobmff/src/bytes.rs:104`
-- `impl Cur<'a>::u32` — `crates/media-isobmff/src/bytes.rs:108`
-- `impl Cur<'a>::i32` — `crates/media-isobmff/src/bytes.rs:111`
-- `impl Cur<'a>::u64` — `crates/media-isobmff/src/bytes.rs:114`
-- `impl Cur<'a>::i64` — `crates/media-isobmff/src/bytes.rs:117`
-- `impl Cur<'a>::f64` — `crates/media-isobmff/src/bytes.rs:120`
-- `impl Cur<'a>::fourcc` — `crates/media-isobmff/src/bytes.rs:123`
-- `impl Cur<'a>::check_count` — `crates/media-isobmff/src/bytes.rs:137`
-- `boxes` — `crates/media-isobmff/src/bytes.rs:199`
-- `impl BoxBuf::new` — `crates/media-isobmff/src/bytes.rs:253`
-- `impl BoxBuf::start_full` — `crates/media-isobmff/src/bytes.rs:263`
-- `impl BoxBuf::end` — `crates/media-isobmff/src/bytes.rs:268`
-- `impl BoxBuf::u8` — `crates/media-isobmff/src/bytes.rs:278`
-- `impl BoxBuf::u16` — `crates/media-isobmff/src/bytes.rs:281`
+- `impl Cur<'a>::skip` — `crates/media-isobmff/src/bytes.rs:89`
+- `impl Cur<'a>::array` — `crates/media-isobmff/src/bytes.rs:92`
+- `impl Cur<'a>::u8` — `crates/media-isobmff/src/bytes.rs:98`
+- `impl Cur<'a>::u16` — `crates/media-isobmff/src/bytes.rs:101`
+- `impl Cur<'a>::i16` — `crates/media-isobmff/src/bytes.rs:104`
+- `impl Cur<'a>::u24` — `crates/media-isobmff/src/bytes.rs:107`
+- `impl Cur<'a>::u32` — `crates/media-isobmff/src/bytes.rs:111`
+- `impl Cur<'a>::i32` — `crates/media-isobmff/src/bytes.rs:114`
+- `impl Cur<'a>::u64` — `crates/media-isobmff/src/bytes.rs:117`
+- `impl Cur<'a>::i64` — `crates/media-isobmff/src/bytes.rs:120`
+- `impl Cur<'a>::f64` — `crates/media-isobmff/src/bytes.rs:123`
+- `impl Cur<'a>::fourcc` — `crates/media-isobmff/src/bytes.rs:126`
+- `impl Cur<'a>::check_count` — `crates/media-isobmff/src/bytes.rs:140`
+- `boxes` — `crates/media-isobmff/src/bytes.rs:209`
+- `impl BoxBuf::new` — `crates/media-isobmff/src/bytes.rs:278`
+- `impl BoxBuf::start_full` — `crates/media-isobmff/src/bytes.rs:288`
+- `impl BoxBuf::end` — `crates/media-isobmff/src/bytes.rs:293`
+- `impl BoxBuf::u8` — `crates/media-isobmff/src/bytes.rs:303`
+- `impl BoxBuf::u16` — `crates/media-isobmff/src/bytes.rs:306`
 - _…44 more in `modules/crates_media-isobmff.md`_
 
 ### `crates/kinetics-block-simulation` (65 undocumented public)
@@ -389,26 +389,26 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Param::as_str` — `crates/kinetics-block-simulation/src/block.rs:38`
 - `impl Param::as_bool` — `crates/kinetics-block-simulation/src/block.rs:45`
 - `impl Integrator::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:15`
-- `impl Derivative::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:81`
-- `impl PidController::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:141`
-- `impl TransferFcn::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:217`
-- `impl TransportDelay::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:311`
+- `impl Derivative::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:98`
+- `impl PidController::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:164`
+- `impl TransferFcn::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:256`
+- `impl TransportDelay::new` — `crates/kinetics-block-simulation/src/blocks/continuous.rs:362`
 - `impl UnitDelay::new` — `crates/kinetics-block-simulation/src/blocks/discrete.rs:16`
-- `impl ZeroOrderHold::new` — `crates/kinetics-block-simulation/src/blocks/discrete.rs:74`
+- `impl ZeroOrderHold::new` — `crates/kinetics-block-simulation/src/blocks/discrete.rs:85`
 - `impl Gain::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:15`
-- `impl Sum::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:60`
-- `impl Product::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:122`
-- `impl Saturation::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:185`
-- `impl DeadZone::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:231`
-- `impl Switch::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:282`
-- `impl Relational::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:332`
-- `impl LogicalOperator::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:386`
-- `impl Abs::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:452`
+- `impl Sum::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:66`
+- `impl Product::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:141`
+- `impl Saturation::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:217`
+- `impl DeadZone::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:269`
+- `impl Switch::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:326`
+- `impl Relational::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:385`
+- `impl LogicalOperator::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:450`
+- `impl Abs::new` — `crates/kinetics-block-simulation/src/blocks/math.rs:527`
 - `check_keys` — `crates/kinetics-block-simulation/src/blocks/params.rs:6`
 - `num` — `crates/kinetics-block-simulation/src/blocks/params.rs:15`
 - `vec` — `crates/kinetics-block-simulation/src/blocks/params.rs:25`
-- `req_vec` — `crates/kinetics-block-simulation/src/blocks/params.rs:35`
-- `string` — `crates/kinetics-block-simulation/src/blocks/params.rs:45`
+- `req_vec` — `crates/kinetics-block-simulation/src/blocks/params.rs:37`
+- `string` — `crates/kinetics-block-simulation/src/blocks/params.rs:49`
 - _…40 more in `modules/crates_kinetics-block-simulation.md`_
 
 ### `crates/kinetics-schedule-cpm` (61 undocumented public)
@@ -417,39 +417,39 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl SyncRole::parse` — `crates/kinetics-schedule-cpm/src/change_dag.rs:45`
 - `impl SyncRole::can_read` — `crates/kinetics-schedule-cpm/src/change_dag.rs:55`
 - `impl SyncRole::can_comment` — `crates/kinetics-schedule-cpm/src/change_dag.rs:59`
-- `impl SyncRole::can_write_tasks` — `crates/kinetics-schedule-cpm/src/change_dag.rs:63`
-- `impl SyncRole::can_manage_roles` — `crates/kinetics-schedule-cpm/src/change_dag.rs:67`
-- `impl SyncRole::allows_command` — `crates/kinetics-schedule-cpm/src/change_dag.rs:71`
-- `impl ChangeEnvelope::new` — `crates/kinetics-schedule-cpm/src/change_dag.rs:150`
-- `impl ChangeDag::new` — `crates/kinetics-schedule-cpm/src/change_dag.rs:188`
-- `impl ChangeDag::record_command` — `crates/kinetics-schedule-cpm/src/change_dag.rs:192`
-- `impl ChangeDag::add_comment` — `crates/kinetics-schedule-cpm/src/change_dag.rs:216`
-- `impl ChangeDag::merge_remote` — `crates/kinetics-schedule-cpm/src/change_dag.rs:250`
-- `impl ChangeDag::inspect_post_merge_conflicts` — `crates/kinetics-schedule-cpm/src/change_dag.rs:269`
+- `impl SyncRole::can_write_tasks` — `crates/kinetics-schedule-cpm/src/change_dag.rs:66`
+- `impl SyncRole::can_manage_roles` — `crates/kinetics-schedule-cpm/src/change_dag.rs:70`
+- `impl SyncRole::allows_command` — `crates/kinetics-schedule-cpm/src/change_dag.rs:74`
+- `impl ChangeEnvelope::new` — `crates/kinetics-schedule-cpm/src/change_dag.rs:156`
+- `impl ChangeDag::new` — `crates/kinetics-schedule-cpm/src/change_dag.rs:194`
+- `impl ChangeDag::record_command` — `crates/kinetics-schedule-cpm/src/change_dag.rs:198`
+- `impl ChangeDag::add_comment` — `crates/kinetics-schedule-cpm/src/change_dag.rs:229`
+- `impl ChangeDag::merge_remote` — `crates/kinetics-schedule-cpm/src/change_dag.rs:263`
+- `impl ChangeDag::inspect_post_merge_conflicts` — `crates/kinetics-schedule-cpm/src/change_dag.rs:282`
 - `to_json` — `crates/kinetics-schedule-cpm/src/format.rs:47`
 - `from_json` — `crates/kinetics-schedule-cpm/src/format.rs:51`
-- `to_csv` — `crates/kinetics-schedule-cpm/src/format.rs:62`
-- `from_csv` — `crates/kinetics-schedule-cpm/src/format.rs:106`
-- `to_jira_json` — `crates/kinetics-schedule-cpm/src/format.rs:242`
-- `to_mspdi_xml` — `crates/kinetics-schedule-cpm/src/format.rs:292`
-- `from_mspdi_xml` — `crates/kinetics-schedule-cpm/src/format.rs:356`
-- `to_primavera_xer` — `crates/kinetics-schedule-cpm/src/format.rs:491`
-- `from_primavera_xer` — `crates/kinetics-schedule-cpm/src/format.rs:556`
-- `render_gantt_svg` — `crates/kinetics-schedule-cpm/src/format.rs:672`
+- `to_csv` — `crates/kinetics-schedule-cpm/src/format.rs:65`
+- `from_csv` — `crates/kinetics-schedule-cpm/src/format.rs:109`
+- `to_jira_json` — `crates/kinetics-schedule-cpm/src/format.rs:260`
+- `to_mspdi_xml` — `crates/kinetics-schedule-cpm/src/format.rs:310`
+- `from_mspdi_xml` — `crates/kinetics-schedule-cpm/src/format.rs:389`
+- `to_primavera_xer` — `crates/kinetics-schedule-cpm/src/format.rs:561`
+- `from_primavera_xer` — `crates/kinetics-schedule-cpm/src/format.rs:662`
+- `render_gantt_svg` — `crates/kinetics-schedule-cpm/src/format.rs:821`
 - `impl ItemKind::as_str` — `crates/kinetics-schedule-cpm/src/model.rs:43`
 - `impl ItemKind::parse` — `crates/kinetics-schedule-cpm/src/model.rs:54`
 - _…36 more in `modules/crates_kinetics-schedule-cpm.md`_
 
 ### `crates/surface-pbr-studio` (60 undocumented public)
 
-- `impl SurfaceAttributes::build` — `crates/surface-pbr-studio/src/bake.rs:277`
+- `impl SurfaceAttributes::build` — `crates/surface-pbr-studio/src/bake.rs:271`
 - `impl Bvh::bounds` — `crates/surface-pbr-studio/src/bvh.rs:50`
 - `impl Bvh::node_count` — `crates/surface-pbr-studio/src/bvh.rs:54`
 - `impl Bvh::is_empty` — `crates/surface-pbr-studio/src/bvh.rs:58`
 - `impl BlendMode::blend` — `crates/surface-pbr-studio/src/compose.rs:21`
 - `impl PbrLayer::new_fill` — `crates/surface-pbr-studio/src/compose.rs:58`
-- `impl PbrLayerStack::new` — `crates/surface-pbr-studio/src/compose.rs:84`
-- `impl PbrLayerStack::add_layer` — `crates/surface-pbr-studio/src/compose.rs:88`
+- `impl PbrLayerStack::new` — `crates/surface-pbr-studio/src/compose.rs:90`
+- `impl PbrLayerStack::add_layer` — `crates/surface-pbr-studio/src/compose.rs:94`
 - `impl PbrChannel::id` — `crates/surface-pbr-studio/src/material.rs:33`
 - `impl PbrChannel::label` — `crates/surface-pbr-studio/src/material.rs:47`
 - `impl PbrChannel::default_value` — `crates/surface-pbr-studio/src/material.rs:61`
@@ -466,7 +466,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Vec2::length` — `crates/surface-pbr-studio/src/math.rs:34`
 - `impl Vec2::distance` — `crates/surface-pbr-studio/src/math.rs:39`
 - `impl Vec2::lerp` — `crates/surface-pbr-studio/src/math.rs:44`
-- `impl Vec3::new` — `crates/surface-pbr-studio/src/math.rs:100`
+- `impl Vec3::new` — `crates/surface-pbr-studio/src/math.rs:120`
 - _…35 more in `modules/crates_surface-pbr-studio.md`_
 
 ### `crates/terrain-brushes` (49 undocumented public)
@@ -487,15 +487,15 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl CowTerrainTileGrid::replay_stroke_journal` — `crates/terrain-brushes/adaptation/grid-impl.rs:250`
 - `impl CowTerrainTileGrid::sample_height` — `crates/terrain-brushes/adaptation/grid-impl.rs:265`
 - `impl CowTerrainTileGrid::tile_arc` — `crates/terrain-brushes/adaptation/grid-impl.rs:270`
-- `impl BrushFalloff::from_code` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:49`
-- `impl BrushFalloff::compute_weight` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:59`
-- `impl BrushOperation::from_sample` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:93`
-- `impl CowTerrainTileGrid::new` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:158`
-- `impl CowTerrainTileGrid::ensure_tile` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:170`
-- `impl CowTerrainTileGrid::begin_stroke` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:182`
-- `impl CowTerrainTileGrid::apply_stroke_sample` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:190`
-- `impl CowTerrainTileGrid::commit_stroke` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:245`
-- `impl CowTerrainTileGrid::undo` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:274`
+- `impl BrushFalloff::from_code` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:55`
+- `impl BrushFalloff::compute_weight` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:65`
+- `impl BrushOperation::from_sample` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:101`
+- `impl CowTerrainTileGrid::new` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:170`
+- `impl CowTerrainTileGrid::ensure_tile` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:204`
+- `impl CowTerrainTileGrid::begin_stroke` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:226`
+- `impl CowTerrainTileGrid::apply_stroke_sample` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:236`
+- `impl CowTerrainTileGrid::commit_stroke` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:332`
+- `impl CowTerrainTileGrid::undo` — `crates/terrain-brushes/provenance/original-cow_delta_undo.rs:377`
 - _…24 more in `modules/crates_terrain-brushes.md`_
 
 ### `crates/acoustics-daw-session` (45 undocumented public)
@@ -503,28 +503,28 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl AudioBuffer::new` — `crates/acoustics-daw-session/src/codecs/mod.rs:13`
 - `impl AudioBuffer::num_channels` — `crates/acoustics-daw-session/src/codecs/mod.rs:20`
 - `impl AudioBuffer::num_frames` — `crates/acoustics-daw-session/src/codecs/mod.rs:24`
-- `impl PeakFile::build` — `crates/acoustics-daw-session/src/codecs/mod.rs:260`
-- `impl BiquadFilter::new` — `crates/acoustics-daw-session/src/dsp/biquad.rs:152`
-- `impl BiquadFilter::reset` — `crates/acoustics-daw-session/src/dsp/biquad.rs:160`
-- `impl BiquadFilter::process_sample` — `crates/acoustics-daw-session/src/dsp/biquad.rs:166`
-- `impl BiquadFilter::process_buffer` — `crates/acoustics-daw-session/src/dsp/biquad.rs:180`
-- `impl KWeightingChannel::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:30`
-- `impl KWeightingChannel::filter_sample` — `crates/acoustics-daw-session/src/dsp/meter.rs:38`
-- `impl EbuR128Meter::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:57`
-- `impl TruePeakMeter::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:145`
-- `impl TruePeakMeter::true_peak_db` — `crates/acoustics-daw-session/src/dsp/meter.rs:168`
+- `impl PeakFile::build` — `crates/acoustics-daw-session/src/codecs/mod.rs:266`
+- `impl BiquadFilter::new` — `crates/acoustics-daw-session/src/dsp/biquad.rs:138`
+- `impl BiquadFilter::reset` — `crates/acoustics-daw-session/src/dsp/biquad.rs:146`
+- `impl BiquadFilter::process_sample` — `crates/acoustics-daw-session/src/dsp/biquad.rs:152`
+- `impl BiquadFilter::process_buffer` — `crates/acoustics-daw-session/src/dsp/biquad.rs:166`
+- `impl KWeightingChannel::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:36`
+- `impl KWeightingChannel::filter_sample` — `crates/acoustics-daw-session/src/dsp/meter.rs:44`
+- `impl EbuR128Meter::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:63`
+- `impl TruePeakMeter::new` — `crates/acoustics-daw-session/src/dsp/meter.rs:152`
+- `impl TruePeakMeter::true_peak_db` — `crates/acoustics-daw-session/src/dsp/meter.rs:175`
 - `impl Oscillator::new` — `crates/acoustics-daw-session/src/dsp/osc.rs:32`
 - `impl Oscillator::set_frequency` — `crates/acoustics-daw-session/src/dsp/osc.rs:42`
 - `impl SpeakerPosition::new` — `crates/acoustics-daw-session/src/dsp/pan.rs:45`
-- `impl VbapPanner<'a>::new` — `crates/acoustics-daw-session/src/dsp/pan.rs:90`
+- `impl VbapPanner<'a>::new` — `crates/acoustics-daw-session/src/dsp/pan.rs:95`
 - `impl Eq7::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:14`
-- `impl Eq7::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:28`
-- `impl Compressor::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:49`
-- `impl Compressor::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:62`
-- `impl ExpanderGate::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:99`
-- `impl ExpanderGate::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:111`
-- `impl Maximizer::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:148`
-- `impl Maximizer::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:162`
+- `impl Eq7::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:52`
+- `impl Compressor::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:73`
+- `impl Compressor::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:93`
+- `impl ExpanderGate::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:134`
+- `impl ExpanderGate::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:152`
+- `impl Maximizer::new` — `crates/acoustics-daw-session/src/dsp/plugins.rs:195`
+- `impl Maximizer::process_sample` — `crates/acoustics-daw-session/src/dsp/plugins.rs:209`
 - _…20 more in `modules/crates_acoustics-daw-session.md`_
 
 ### `crates/multimodal-synthesis-schema` (45 undocumented public)
@@ -535,83 +535,83 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl ModelInfo::batch_options` — `crates/multimodal-synthesis-schema/src/catalog.rs:139`
 - `impl ModelInfo::valid_batch` — `crates/multimodal-synthesis-schema/src/catalog.rs:147`
 - `impl ModelInfo::resolve` — `crates/multimodal-synthesis-schema/src/catalog.rs:158`
-- `impl ModelInfo::supports_reference_mode` — `crates/multimodal-synthesis-schema/src/catalog.rs:168`
-- `impl ModelInfo::duration_range` — `crates/multimodal-synthesis-schema/src/catalog.rs:172`
-- `impl ModelInfo::resolve_duration` — `crates/multimodal-synthesis-schema/src/catalog.rs:188`
-- `impl Catalog::set_image` — `crates/multimodal-synthesis-schema/src/catalog.rs:233`
-- `impl Catalog::set_video` — `crates/multimodal-synthesis-schema/src/catalog.rs:238`
-- `impl Catalog::set_audio` — `crates/multimodal-synthesis-schema/src/catalog.rs:243`
-- `impl Catalog::find` — `crates/multimodal-synthesis-schema/src/catalog.rs:248`
-- `impl Catalog::display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:256`
-- `impl Catalog::creator` — `crates/multimodal-synthesis-schema/src/catalog.rs:261`
-- `display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:267`
-- `default_prompt_max` — `crates/multimodal-synthesis-schema/src/catalog.rs:318`
-- `description` — `crates/multimodal-synthesis-schema/src/catalog.rs:342`
-- `expected_secs` — `crates/multimodal-synthesis-schema/src/catalog.rs:370`
-- `creator_for` — `crates/multimodal-synthesis-schema/src/catalog.rs:386`
-- `family` — `crates/multimodal-synthesis-schema/src/catalog.rs:413`
-- `family_rank` — `crates/multimodal-synthesis-schema/src/catalog.rs:445`
-- `grouped` — `crates/multimodal-synthesis-schema/src/catalog.rs:477`
-- `aspect_label` — `crates/multimodal-synthesis-schema/src/catalog.rs:516`
-- `aspect_proportion` — `crates/multimodal-synthesis-schema/src/catalog.rs:541`
+- `impl ModelInfo::supports_reference_mode` — `crates/multimodal-synthesis-schema/src/catalog.rs:172`
+- `impl ModelInfo::duration_range` — `crates/multimodal-synthesis-schema/src/catalog.rs:176`
+- `impl ModelInfo::resolve_duration` — `crates/multimodal-synthesis-schema/src/catalog.rs:192`
+- `impl Catalog::set_image` — `crates/multimodal-synthesis-schema/src/catalog.rs:237`
+- `impl Catalog::set_video` — `crates/multimodal-synthesis-schema/src/catalog.rs:242`
+- `impl Catalog::set_audio` — `crates/multimodal-synthesis-schema/src/catalog.rs:247`
+- `impl Catalog::find` — `crates/multimodal-synthesis-schema/src/catalog.rs:252`
+- `impl Catalog::display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:260`
+- `impl Catalog::creator` — `crates/multimodal-synthesis-schema/src/catalog.rs:265`
+- `display_name` — `crates/multimodal-synthesis-schema/src/catalog.rs:271`
+- `default_prompt_max` — `crates/multimodal-synthesis-schema/src/catalog.rs:322`
+- `description` — `crates/multimodal-synthesis-schema/src/catalog.rs:346`
+- `expected_secs` — `crates/multimodal-synthesis-schema/src/catalog.rs:376`
+- `creator_for` — `crates/multimodal-synthesis-schema/src/catalog.rs:398`
+- `family` — `crates/multimodal-synthesis-schema/src/catalog.rs:425`
+- `family_rank` — `crates/multimodal-synthesis-schema/src/catalog.rs:457`
+- `grouped` — `crates/multimodal-synthesis-schema/src/catalog.rs:489`
+- `aspect_label` — `crates/multimodal-synthesis-schema/src/catalog.rs:528`
+- `aspect_proportion` — `crates/multimodal-synthesis-schema/src/catalog.rs:553`
 - _…20 more in `modules/crates_multimodal-synthesis-schema.md`_
 
 ### `crates/video-h264-codec` (44 undocumented public)
 
-- `impl Cabac<'a>::init_contexts` — `crates/video-h264-codec/src/cabac.rs:88`
-- `impl Cabac<'a>::data` — `crates/video-h264-codec/src/cabac.rs:138`
-- `impl Cabac<'a>::decode_bypass` — `crates/video-h264-codec/src/cabac.rs:179`
-- `impl Cabac<'a>::decode_terminate` — `crates/video-h264-codec/src/cabac.rs:190`
+- `impl Cabac<'a>::init_contexts` — `crates/video-h264-codec/src/cabac.rs:95`
+- `impl Cabac<'a>::data` — `crates/video-h264-codec/src/cabac.rs:152`
+- `impl Cabac<'a>::decode_bypass` — `crates/video-h264-codec/src/cabac.rs:193`
+- `impl Cabac<'a>::decode_terminate` — `crates/video-h264-codec/src/cabac.rs:204`
 - `impl VlcTable::build` — `crates/video-h264-codec/src/cavlc.rs:15`
-- `impl VlcTable::decode` — `crates/video-h264-codec/src/cavlc.rs:46`
-- `impl Decoder::draft` — `crates/video-h264-codec/src/decoder.rs:178`
+- `impl VlcTable::decode` — `crates/video-h264-codec/src/cavlc.rs:48`
+- `impl Decoder::draft` — `crates/video-h264-codec/src/decoder.rs:185`
 - `impl Dpb<F>::new` — `crates/video-h264-codec/src/dpb.rs:61`
 - `invalid` — `crates/video-h264-codec/src/error.rs:22`
 - `unsupported` — `crates/video-h264-codec/src/error.rs:26`
 - `impl Part::num_parts` — `crates/video-h264-codec/src/mbtypes.rs:20`
 - `impl SubPart::num_parts` — `crates/video-h264-codec/src/mbtypes.rs:49`
-- `p_sub_mb_type` — `crates/video-h264-codec/src/mbtypes.rs:159`
-- `b_sub_mb_type` — `crates/video-h264-codec/src/mbtypes.rs:170`
-- `impl ScalingMatrices::flat` — `crates/video-h264-codec/src/params.rs:22`
-- `impl ScalingMatrices::is_flat` — `crates/video-h264-codec/src/params.rs:25`
-- `impl Sps::parse` — `crates/video-h264-codec/src/params.rs:341`
-- `impl Sps::frame_height_in_mbs` — `crates/video-h264-codec/src/params.rs:450`
-- `impl Sps::height` — `crates/video-h264-codec/src/params.rs:457`
-- `impl Sps::max_frame_num` — `crates/video-h264-codec/src/params.rs:460`
-- `impl Sps::check_supported` — `crates/video-h264-codec/src/params.rs:527`
+- `p_sub_mb_type` — `crates/video-h264-codec/src/mbtypes.rs:170`
+- `b_sub_mb_type` — `crates/video-h264-codec/src/mbtypes.rs:185`
+- `impl ScalingMatrices::flat` — `crates/video-h264-codec/src/params.rs:23`
+- `impl ScalingMatrices::is_flat` — `crates/video-h264-codec/src/params.rs:29`
+- `impl Sps::parse` — `crates/video-h264-codec/src/params.rs:366`
+- `impl Sps::frame_height_in_mbs` — `crates/video-h264-codec/src/params.rs:514`
+- `impl Sps::height` — `crates/video-h264-codec/src/params.rs:521`
+- `impl Sps::max_frame_num` — `crates/video-h264-codec/src/params.rs:524`
+- `impl Sps::check_supported` — `crates/video-h264-codec/src/params.rs:612`
 - `impl Planes::new` — `crates/video-h264-codec/src/picture.rs:17`
-- `impl Planes::gray` — `crates/video-h264-codec/src/picture.rs:21`
-- `impl MbKind::is_intra` — `crates/video-h264-codec/src/picture.rs:46`
-- `impl MbState::kind_is_skip` — `crates/video-h264-codec/src/picture.rs:85`
+- `impl Planes::gray` — `crates/video-h264-codec/src/picture.rs:28`
+- `impl MbKind::is_intra` — `crates/video-h264-codec/src/picture.rs:53`
+- `impl MbState::kind_is_skip` — `crates/video-h264-codec/src/picture.rs:95`
 - _…19 more in `modules/crates_video-h264-codec.md`_
 
 ### `crates/audio-opus-codec` (43 undocumented public)
 
 - `lcg_rand` — `crates/audio-opus-codec/src/celt/bands.rs:12`
-- `renormalise_vector` — `crates/audio-opus-codec/src/celt/bands.rs:126`
-- `impl BandCtx<'_, '_, '_>::quant_band` — `crates/audio-opus-codec/src/celt/bands.rs:469`
-- `impl BandCtx<'_, '_, '_>::quant_band_stereo` — `crates/audio-opus-codec/src/celt/bands.rs:551`
-- `unquant_fine_energy` — `crates/audio-opus-codec/src/celt/energy.rs:77`
-- `unquant_energy_finalise` — `crates/audio-opus-codec/src/celt/energy.rs:92`
-- `impl Fft::new` — `crates/audio-opus-codec/src/celt/mdct.rs:32`
-- `impl Fft::process` — `crates/audio-opus-codec/src/celt/mdct.rs:51`
-- `impl Imdct::new` — `crates/audio-opus-codec/src/celt/mdct.rs:96`
+- `renormalise_vector` — `crates/audio-opus-codec/src/celt/bands.rs:132`
+- `impl BandCtx<'_, '_, '_>::quant_band` — `crates/audio-opus-codec/src/celt/bands.rs:554`
+- `impl BandCtx<'_, '_, '_>::quant_band_stereo` — `crates/audio-opus-codec/src/celt/bands.rs:640`
+- `unquant_fine_energy` — `crates/audio-opus-codec/src/celt/energy.rs:89`
+- `unquant_energy_finalise` — `crates/audio-opus-codec/src/celt/energy.rs:111`
+- `impl Fft::new` — `crates/audio-opus-codec/src/celt/mdct.rs:38`
+- `impl Fft::process` — `crates/audio-opus-codec/src/celt/mdct.rs:64`
+- `impl Imdct::new` — `crates/audio-opus-codec/src/celt/mdct.rs:124`
 - `mode` — `crates/audio-opus-codec/src/celt/mod.rs:24`
-- `impl Mode::new` — `crates/audio-opus-codec/src/celt/rate.rs:90`
-- `impl Mode::cache` — `crates/audio-opus-codec/src/celt/rate.rs:114`
-- `impl Mode::bits2pulses` — `crates/audio-opus-codec/src/celt/rate.rs:119`
-- `impl Mode::pulses2bits` — `crates/audio-opus-codec/src/celt/rate.rs:136`
-- `impl StreamDecoder::sample_rate` — `crates/audio-opus-codec/src/decoder.rs:58`
-- `impl StreamDecoder::channels` — `crates/audio-opus-codec/src/decoder.rs:62`
-- `impl Decoder::head` — `crates/audio-opus-codec/src/multistream.rs:45`
-- `impl Decoder::sample_rate` — `crates/audio-opus-codec/src/multistream.rs:49`
-- `impl Decoder::channels` — `crates/audio-opus-codec/src/multistream.rs:53`
-- `impl Decoder::reset` — `crates/audio-opus-codec/src/multistream.rs:80`
+- `impl Mode::new` — `crates/audio-opus-codec/src/celt/rate.rs:94`
+- `impl Mode::cache` — `crates/audio-opus-codec/src/celt/rate.rs:123`
+- `impl Mode::bits2pulses` — `crates/audio-opus-codec/src/celt/rate.rs:128`
+- `impl Mode::pulses2bits` — `crates/audio-opus-codec/src/celt/rate.rs:153`
+- `impl StreamDecoder::sample_rate` — `crates/audio-opus-codec/src/decoder.rs:60`
+- `impl StreamDecoder::channels` — `crates/audio-opus-codec/src/decoder.rs:64`
+- `impl Decoder::head` — `crates/audio-opus-codec/src/multistream.rs:52`
+- `impl Decoder::sample_rate` — `crates/audio-opus-codec/src/multistream.rs:56`
+- `impl Decoder::channels` — `crates/audio-opus-codec/src/multistream.rs:60`
+- `impl Decoder::reset` — `crates/audio-opus-codec/src/multistream.rs:87`
 - `impl Toc::parse` — `crates/audio-opus-codec/src/packet.rs:52`
-- `impl Toc::channels` — `crates/audio-opus-codec/src/packet.rs:93`
+- `impl Toc::channels` — `crates/audio-opus-codec/src/packet.rs:99`
 - `impl RangeDecoder<'a>::new` — `crates/audio-opus-codec/src/range.rs:42`
 - `impl RangeDecoder<'a>::rng` — `crates/audio-opus-codec/src/range.rs:72`
-- `impl RangeEncoder::new` — `crates/audio-opus-codec/src/range.rs:282`
+- `impl RangeEncoder::new` — `crates/audio-opus-codec/src/range.rs:290`
 - _…18 more in `modules/crates_audio-opus-codec.md`_
 
 ### `crates/discourse-scientific-matlang` (42 undocumented public)
@@ -620,27 +620,27 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Value::as_num` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:26`
 - `impl Value::is_truthy` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:35`
 - `impl Workspace::new` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:57`
-- `impl Workspace::exec` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:67`
-- `impl Workspace::eval_expr` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:118`
+- `impl Workspace::exec` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:68`
+- `impl Workspace::eval_expr` — `crates/discourse-scientific-matlang/src/interpreter/eval.rs:127`
 - `lex` — `crates/discourse-scientific-matlang/src/interpreter/lexer.rs:54`
 - `eval_m_code` — `crates/discourse-scientific-matlang/src/interpreter/mod.rs:12`
 - `impl Parser::new` — `crates/discourse-scientific-matlang/src/interpreter/parser.rs:12`
 - `impl Parser::parse` — `crates/discourse-scientific-matlang/src/interpreter/parser.rs:36`
-- `impl Matrix::zeros` — `crates/discourse-scientific-matlang/src/matrix.rs:45`
-- `impl Matrix::ones` — `crates/discourse-scientific-matlang/src/matrix.rs:53`
-- `impl Matrix::eye` — `crates/discourse-scientific-matlang/src/matrix.rs:61`
-- `impl Matrix::scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:69`
-- `impl Matrix::row_vector` — `crates/discourse-scientific-matlang/src/matrix.rs:77`
-- `impl Matrix::col_vector` — `crates/discourse-scientific-matlang/src/matrix.rs:85`
-- `impl Matrix::from_col_major` — `crates/discourse-scientific-matlang/src/matrix.rs:94`
-- `impl Matrix::from_row_major` — `crates/discourse-scientific-matlang/src/matrix.rs:101`
-- `impl Matrix::get` — `crates/discourse-scientific-matlang/src/matrix.rs:115`
-- `impl Matrix::map` — `crates/discourse-scientific-matlang/src/matrix.rs:123`
-- `impl Matrix::set` — `crates/discourse-scientific-matlang/src/matrix.rs:132`
-- `impl Matrix::shape` — `crates/discourse-scientific-matlang/src/matrix.rs:141`
-- `impl Matrix::numel` — `crates/discourse-scientific-matlang/src/matrix.rs:145`
-- `impl Matrix::is_scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:149`
-- `impl Matrix::as_scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:153`
+- `impl Matrix::zeros` — `crates/discourse-scientific-matlang/src/matrix.rs:56`
+- `impl Matrix::ones` — `crates/discourse-scientific-matlang/src/matrix.rs:64`
+- `impl Matrix::eye` — `crates/discourse-scientific-matlang/src/matrix.rs:72`
+- `impl Matrix::scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:80`
+- `impl Matrix::row_vector` — `crates/discourse-scientific-matlang/src/matrix.rs:88`
+- `impl Matrix::col_vector` — `crates/discourse-scientific-matlang/src/matrix.rs:96`
+- `impl Matrix::from_col_major` — `crates/discourse-scientific-matlang/src/matrix.rs:105`
+- `impl Matrix::from_row_major` — `crates/discourse-scientific-matlang/src/matrix.rs:115`
+- `impl Matrix::get` — `crates/discourse-scientific-matlang/src/matrix.rs:132`
+- `impl Matrix::map` — `crates/discourse-scientific-matlang/src/matrix.rs:140`
+- `impl Matrix::set` — `crates/discourse-scientific-matlang/src/matrix.rs:149`
+- `impl Matrix::shape` — `crates/discourse-scientific-matlang/src/matrix.rs:163`
+- `impl Matrix::numel` — `crates/discourse-scientific-matlang/src/matrix.rs:167`
+- `impl Matrix::is_scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:171`
+- `impl Matrix::as_scalar` — `crates/discourse-scientific-matlang/src/matrix.rs:175`
 - _…17 more in `modules/crates_discourse-scientific-matlang.md`_
 
 ### `crates/manifold-bim-csg` (42 undocumented public)
@@ -651,18 +651,18 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `mul` — `crates/manifold-bim-csg/src/csg.rs:20`
 - `dot` — `crates/manifold-bim-csg/src/csg.rs:25`
 - `cross` — `crates/manifold-bim-csg/src/csg.rs:30`
-- `impl Meter::new` — `crates/manifold-bim-csg/src/csg.rs:64`
-- `impl Poly::of` — `crates/manifold-bim-csg/src/csg.rs:88`
-- `impl Poly::flip` — `crates/manifold-bim-csg/src/csg.rs:101`
-- `impl Poly::triangles` — `crates/manifold-bim-csg/src/csg.rs:107`
+- `impl Meter::new` — `crates/manifold-bim-csg/src/csg.rs:65`
+- `impl Poly::of` — `crates/manifold-bim-csg/src/csg.rs:89`
+- `impl Poly::flip` — `crates/manifold-bim-csg/src/csg.rs:102`
+- `impl Poly::triangles` — `crates/manifold-bim-csg/src/csg.rs:108`
 - `impl Bsp::of` — `crates/manifold-bim-csg/src/csg.rs:197`
 - `impl Bsp::build` — `crates/manifold-bim-csg/src/csg.rs:213`
 - `impl Bsp::clip` — `crates/manifold-bim-csg/src/csg.rs:268`
 - `impl Bsp::clip_to` — `crates/manifold-bim-csg/src/csg.rs:302`
 - `impl Bsp::invert` — `crates/manifold-bim-csg/src/csg.rs:309`
 - `impl Bsp::polygons` — `crates/manifold-bim-csg/src/csg.rs:318`
-- `bounds` — `crates/manifold-bim-csg/src/csg.rs:323`
-- `cuboid` — `crates/manifold-bim-csg/src/csg.rs:428`
+- `bounds` — `crates/manifold-bim-csg/src/csg.rs:326`
+- `cuboid` — `crates/manifold-bim-csg/src/csg.rs:439`
 - `impl IfcWriter::new` — `crates/manifold-bim-csg/src/ifc.rs:54`
 - `impl IfcWriter::next_id` — `crates/manifold-bim-csg/src/ifc.rs:61`
 - `impl IfcWriter::write_entity` — `crates/manifold-bim-csg/src/ifc.rs:67`
@@ -689,16 +689,16 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `parse_srt` — `crates/chronicle-timeline-interchange/src/captions/srt.rs:10`
 - `write_srt` — `crates/chronicle-timeline-interchange/src/captions/srt.rs:72`
 - `parse_vtt` — `crates/chronicle-timeline-interchange/src/captions/vtt.rs:10`
-- `write_vtt` — `crates/chronicle-timeline-interchange/src/captions/vtt.rs:93`
+- `write_vtt` — `crates/chronicle-timeline-interchange/src/captions/vtt.rs:94`
 - `impl TimelineTrack::new` — `crates/chronicle-timeline-interchange/src/model.rs:67`
-- `impl Tick::from_rational` — `crates/chronicle-timeline-interchange/src/time.rs:17`
-- `impl Tick::to_rational` — `crates/chronicle-timeline-interchange/src/time.rs:25`
-- `impl Tick::from_seconds` — `crates/chronicle-timeline-interchange/src/time.rs:34`
-- `impl Tick::as_seconds` — `crates/chronicle-timeline-interchange/src/time.rs:38`
-- `impl Tick::from_millis` — `crates/chronicle-timeline-interchange/src/time.rs:42`
-- `impl Tick::as_millis` — `crates/chronicle-timeline-interchange/src/time.rs:46`
-- `impl FrameRate::as_f64` — `crates/chronicle-timeline-interchange/src/time.rs:87`
-- `impl FrameRate::frame_at` — `crates/chronicle-timeline-interchange/src/time.rs:91`
+- `impl Tick::from_rational` — `crates/chronicle-timeline-interchange/src/time.rs:19`
+- `impl Tick::to_rational` — `crates/chronicle-timeline-interchange/src/time.rs:27`
+- `impl Tick::from_seconds` — `crates/chronicle-timeline-interchange/src/time.rs:36`
+- `impl Tick::as_seconds` — `crates/chronicle-timeline-interchange/src/time.rs:40`
+- `impl Tick::from_millis` — `crates/chronicle-timeline-interchange/src/time.rs:44`
+- `impl Tick::as_millis` — `crates/chronicle-timeline-interchange/src/time.rs:48`
+- `impl FrameRate::as_f64` — `crates/chronicle-timeline-interchange/src/time.rs:98`
+- `impl FrameRate::frame_at` — `crates/chronicle-timeline-interchange/src/time.rs:102`
 - _…15 more in `modules/crates_chronicle-timeline-interchange.md`_
 
 ### `crates/layout-presentation-deck` (38 undocumented public)
@@ -713,31 +713,31 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Ctx<'a>::for_layout` — `crates/layout-presentation-deck/src/model/resolve.rs:36`
 - `impl Ctx<'a>::for_master` — `crates/layout-presentation-deck/src/model/resolve.rs:46`
 - `compatible` — `crates/layout-presentation-deck/src/model/resolve.rs:57`
-- `find_ph` — `crates/layout-presentation-deck/src/model/resolve.rs:67`
-- `master_ph` — `crates/layout-presentation-deck/src/model/resolve.rs:84`
+- `find_ph` — `crates/layout-presentation-deck/src/model/resolve.rs:79`
+- `master_ph` — `crates/layout-presentation-deck/src/model/resolve.rs:110`
 - `impl Run::new` — `crates/layout-presentation-deck/src/model/shape.rs:30`
 - `impl Paragraph::new` — `crates/layout-presentation-deck/src/model/shape.rs:64`
 - `impl Paragraph::text` — `crates/layout-presentation-deck/src/model/shape.rs:71`
 - `impl TextBody::text` — `crates/layout-presentation-deck/src/model/shape.rs:83`
-- `impl Shape::new` — `crates/layout-presentation-deck/src/model/shape.rs:171`
-- `impl Shape::with_text` — `crates/layout-presentation-deck/src/model/shape.rs:185`
-- `impl Shape::text` — `crates/layout-presentation-deck/src/model/shape.rs:209`
-- `impl Shape::ph_type` — `crates/layout-presentation-deck/src/model/shape.rs:216`
-- `impl PhType::is_title` — `crates/layout-presentation-deck/src/model/types.rs:41`
-- `impl Xfrm::new` — `crates/layout-presentation-deck/src/model/types.rs:58`
-- `impl Rgba::new` — `crates/layout-presentation-deck/src/model/types.rs:94`
-- `impl ColorScheme::get` — `crates/layout-presentation-deck/src/model/types.rs:154`
-- `impl ColorRef::resolve` — `crates/layout-presentation-deck/src/model/types.rs:179`
+- `impl Shape::new` — `crates/layout-presentation-deck/src/model/shape.rs:175`
+- `impl Shape::with_text` — `crates/layout-presentation-deck/src/model/shape.rs:189`
+- `impl Shape::text` — `crates/layout-presentation-deck/src/model/shape.rs:213`
+- `impl Shape::ph_type` — `crates/layout-presentation-deck/src/model/shape.rs:220`
+- `impl PhType::is_title` — `crates/layout-presentation-deck/src/model/types.rs:49`
+- `impl Xfrm::new` — `crates/layout-presentation-deck/src/model/types.rs:66`
+- `impl Rgba::new` — `crates/layout-presentation-deck/src/model/types.rs:102`
+- `impl ColorScheme::get` — `crates/layout-presentation-deck/src/model/types.rs:162`
+- `impl ColorRef::resolve` — `crates/layout-presentation-deck/src/model/types.rs:187`
 - _…13 more in `modules/crates_layout-presentation-deck.md`_
 
 ### `crates/layout-paged-typesetter` (34 undocumented public)
 
 - `impl Citation::format` — `crates/layout-paged-typesetter/src/citations/csl.rs:39`
-- `format_full_entry` — `crates/layout-paged-typesetter/src/citations/csl.rs:73`
-- `impl Bibliography::generate` — `crates/layout-paged-typesetter/src/citations/csl.rs:106`
+- `format_full_entry` — `crates/layout-paged-typesetter/src/citations/csl.rs:76`
+- `impl Bibliography::generate` — `crates/layout-paged-typesetter/src/citations/csl.rs:112`
 - `zotero_code` — `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:13`
-- `stored_code` — `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:19`
-- `format_csl_citation_field` — `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:23`
+- `stored_code` — `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:20`
+- `format_csl_citation_field` — `crates/layout-paged-typesetter/src/citations/zotero_fields.rs:24`
 - `impl Math::new` — `crates/layout-paged-typesetter/src/equation/ast.rs:17`
 - `impl Math::is_empty` — `crates/layout-paged-typesetter/src/equation/ast.rs:25`
 - `impl MRun::new` — `crates/layout-paged-typesetter/src/equation/ast.rs:70`
@@ -748,7 +748,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl MathLayout::shift` — `crates/layout-paged-typesetter/src/equation/layout.rs:41`
 - `layout_equation` — `crates/layout-paged-typesetter/src/equation/layout.rs:63`
 - `parse_linear` — `crates/layout-paged-typesetter/src/equation/linear.rs:5`
-- `to_linear` — `crates/layout-paged-typesetter/src/equation/linear.rs:92`
+- `to_linear` — `crates/layout-paged-typesetter/src/equation/linear.rs:104`
 - `impl Patterns::new` — `crates/layout-paged-typesetter/src/hyphenation/liang.rs:15`
 - `impl OntologicalTriple::new` — `crates/layout-paged-typesetter/src/ontology.rs:20`
 - `impl OntologicalTriple::verify_parity` — `crates/layout-paged-typesetter/src/ontology.rs:31`
@@ -764,71 +764,71 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl ElementType::channels` — `crates/audio-aac-codec/src/config.rs:21`
 - `impl ProgramConfig::parse` — `crates/audio-aac-codec/src/config.rs:44`
 - `impl ProgramConfig::write` — `crates/audio-aac-codec/src/config.rs:90`
-- `impl AudioSpecificConfig::parse` — `crates/audio-aac-codec/src/config.rs:204`
-- `impl AudioSpecificConfig::channels` — `crates/audio-aac-codec/src/config.rs:272`
-- `impl AdtsHeader::parse` — `crates/audio-aac-codec/src/config.rs:293`
+- `impl AudioSpecificConfig::parse` — `crates/audio-aac-codec/src/config.rs:217`
+- `impl AudioSpecificConfig::channels` — `crates/audio-aac-codec/src/config.rs:299`
+- `impl AdtsHeader::parse` — `crates/audio-aac-codec/src/config.rs:320`
 - `impl Decoder::from_config` — `crates/audio-aac-codec/src/decoder.rs:68`
-- `impl Decoder::config` — `crates/audio-aac-codec/src/decoder.rs:93`
-- `impl Decoder::sample_rate` — `crates/audio-aac-codec/src/decoder.rs:96`
-- `impl Decoder::channels` — `crates/audio-aac-codec/src/decoder.rs:105`
+- `impl Decoder::config` — `crates/audio-aac-codec/src/decoder.rs:106`
+- `impl Decoder::sample_rate` — `crates/audio-aac-codec/src/decoder.rs:109`
+- `impl Decoder::channels` — `crates/audio-aac-codec/src/decoder.rs:118`
 - `impl EncoderConfig::cbr` — `crates/audio-aac-codec/src/encoder/mod.rs:60`
 - `impl EncoderConfig::vbr` — `crates/audio-aac-codec/src/encoder/mod.rs:72`
-- `impl Encoder::new` — `crates/audio-aac-codec/src/encoder/mod.rs:143`
-- `impl Encoder::config` — `crates/audio-aac-codec/src/encoder/mod.rs:236`
-- `impl Encoder::stats` — `crates/audio-aac-codec/src/encoder/mod.rs:256`
-- `impl BandModel::num_bands` — `crates/audio-aac-codec/src/encoder/psy.rs:77`
-- `impl Psy::new` — `crates/audio-aac-codec/src/encoder/psy.rs:98`
+- `impl Encoder::new` — `crates/audio-aac-codec/src/encoder/mod.rs:150`
+- `impl Encoder::config` — `crates/audio-aac-codec/src/encoder/mod.rs:262`
+- `impl Encoder::stats` — `crates/audio-aac-codec/src/encoder/mod.rs:282`
+- `impl BandModel::num_bands` — `crates/audio-aac-codec/src/encoder/psy.rs:88`
+- `impl Psy::new` — `crates/audio-aac-codec/src/encoder/psy.rs:109`
 - `impl WindowSequence::from_bits` — `crates/audio-aac-codec/src/ics.rs:20`
-- `impl IcsInfo::is_short` — `crates/audio-aac-codec/src/ics.rs:49`
-- `impl IcsInfo::num_windows` — `crates/audio-aac-codec/src/ics.rs:53`
-- `impl IcsInfo::parse` — `crates/audio-aac-codec/src/ics.rs:69`
-- `impl IcsInfo::write` — `crates/audio-aac-codec/src/ics.rs:101`
-- `impl Mdct::new` — `crates/audio-aac-codec/src/mdct.rs:69`
-- `mdct_short` — `crates/audio-aac-codec/src/mdct.rs:141`
-- `impl WindowShape::from_bit` — `crates/audio-aac-codec/src/mdct.rs:155`
+- `impl IcsInfo::is_short` — `crates/audio-aac-codec/src/ics.rs:55`
+- `impl IcsInfo::num_windows` — `crates/audio-aac-codec/src/ics.rs:59`
+- `impl IcsInfo::parse` — `crates/audio-aac-codec/src/ics.rs:79`
+- `impl IcsInfo::write` — `crates/audio-aac-codec/src/ics.rs:117`
+- `impl Mdct::new` — `crates/audio-aac-codec/src/mdct.rs:77`
+- `mdct_short` — `crates/audio-aac-codec/src/mdct.rs:154`
+- `impl WindowShape::from_bit` — `crates/audio-aac-codec/src/mdct.rs:168`
 - _…8 more in `modules/crates_audio-aac-codec.md`_
 
 ### `crates/geodesy-spatial-analysis` (33 undocumented public)
 
 - `impl RgbaColor::new` — `crates/geodesy-spatial-analysis/src/cartography.rs:30`
-- `impl PageSize::dimensions_mm` — `crates/geodesy-spatial-analysis/src/cartography.rs:274`
+- `impl PageSize::dimensions_mm` — `crates/geodesy-spatial-analysis/src/cartography.rs:285`
 - `impl CorridorWaypoint::new` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:23`
-- `impl CubicHermiteCorridorSpline::waypoints` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:191`
-- `impl CubicHermiteCorridorSpline::config` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:196`
+- `impl CubicHermiteCorridorSpline::waypoints` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:195`
+- `impl CubicHermiteCorridorSpline::config` — `crates/geodesy-spatial-analysis/src/cut_and_fill_corridor.rs:200`
 - `impl Coord::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:31`
 - `impl Coord::is_finite` — `crates/geodesy-spatial-analysis/src/geodesy.rs:35`
 - `impl Extent::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:70`
-- `impl Extent::from_points` — `crates/geodesy-spatial-analysis/src/geodesy.rs:74`
-- `impl Extent::contains` — `crates/geodesy-spatial-analysis/src/geodesy.rs:83`
-- `impl Extent::width` — `crates/geodesy-spatial-analysis/src/geodesy.rs:87`
-- `impl Extent::height` — `crates/geodesy-spatial-analysis/src/geodesy.rs:91`
-- `impl Body::find` — `crates/geodesy-spatial-analysis/src/geodesy.rs:128`
-- `impl Body::get` — `crates/geodesy-spatial-analysis/src/geodesy.rs:133`
-- `impl Body::is_earth` — `crates/geodesy-spatial-analysis/src/geodesy.rs:137`
-- `impl Body::b` — `crates/geodesy-spatial-analysis/src/geodesy.rs:141`
-- `impl Body::mean_radius_m` — `crates/geodesy-spatial-analysis/src/geodesy.rs:145`
-- `impl Body::ratio` — `crates/geodesy-spatial-analysis/src/geodesy.rs:149`
-- `impl Body::length` — `crates/geodesy-spatial-analysis/src/geodesy.rs:153`
-- `impl Body::area` — `crates/geodesy-spatial-analysis/src/geodesy.rs:157`
-- `impl Aeqd::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:373`
-- `impl Sinusoidal::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:411`
-- `impl Sinusoidal::wgs84` — `crates/geodesy-spatial-analysis/src/geodesy.rs:423`
+- `impl Extent::from_points` — `crates/geodesy-spatial-analysis/src/geodesy.rs:79`
+- `impl Extent::contains` — `crates/geodesy-spatial-analysis/src/geodesy.rs:88`
+- `impl Extent::width` — `crates/geodesy-spatial-analysis/src/geodesy.rs:92`
+- `impl Extent::height` — `crates/geodesy-spatial-analysis/src/geodesy.rs:100`
+- `impl Body::find` — `crates/geodesy-spatial-analysis/src/geodesy.rs:196`
+- `impl Body::get` — `crates/geodesy-spatial-analysis/src/geodesy.rs:203`
+- `impl Body::is_earth` — `crates/geodesy-spatial-analysis/src/geodesy.rs:207`
+- `impl Body::b` — `crates/geodesy-spatial-analysis/src/geodesy.rs:211`
+- `impl Body::mean_radius_m` — `crates/geodesy-spatial-analysis/src/geodesy.rs:219`
+- `impl Body::ratio` — `crates/geodesy-spatial-analysis/src/geodesy.rs:223`
+- `impl Body::length` — `crates/geodesy-spatial-analysis/src/geodesy.rs:231`
+- `impl Body::area` — `crates/geodesy-spatial-analysis/src/geodesy.rs:235`
+- `impl Aeqd::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:456`
+- `impl Sinusoidal::new` — `crates/geodesy-spatial-analysis/src/geodesy.rs:494`
+- `impl Sinusoidal::wgs84` — `crates/geodesy-spatial-analysis/src/geodesy.rs:508`
 - `impl VariogramParams::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:30`
-- `impl SamplePoint::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:74`
+- `impl SamplePoint::new` — `crates/geodesy-spatial-analysis/src/kriging.rs:70`
 - _…8 more in `modules/crates_geodesy-spatial-analysis.md`_
 
 ### `crates/chronicle-office-codecs` (32 undocumented public)
 
-- `escape_latex` — `crates/chronicle-office-codecs/src/document/latex.rs:153`
-- `impl FlowInline::plain_text` — `crates/chronicle-office-codecs/src/flow/model.rs:28`
-- `impl FlowInline::text_content` — `crates/chronicle-office-codecs/src/flow/model.rs:32`
-- `impl FlowPara::new` — `crates/chronicle-office-codecs/src/flow/model.rs:68`
-- `impl FlowPara::with_text` — `crates/chronicle-office-codecs/src/flow/model.rs:77`
-- `impl FlowPara::plain_text` — `crates/chronicle-office-codecs/src/flow/model.rs:83`
-- `impl FlowCell::with_text` — `crates/chronicle-office-codecs/src/flow/model.rs:96`
-- `impl FlowDoc::new` — `crates/chronicle-office-codecs/src/flow/model.rs:130`
-- `impl FlowDoc::push_para` — `crates/chronicle-office-codecs/src/flow/model.rs:134`
-- `impl FlowDoc::push_table` — `crates/chronicle-office-codecs/src/flow/model.rs:138`
+- `escape_latex` — `crates/chronicle-office-codecs/src/document/latex.rs:159`
+- `impl FlowInline::plain_text` — `crates/chronicle-office-codecs/src/flow/model.rs:36`
+- `impl FlowInline::text_content` — `crates/chronicle-office-codecs/src/flow/model.rs:40`
+- `impl FlowPara::new` — `crates/chronicle-office-codecs/src/flow/model.rs:76`
+- `impl FlowPara::with_text` — `crates/chronicle-office-codecs/src/flow/model.rs:85`
+- `impl FlowPara::plain_text` — `crates/chronicle-office-codecs/src/flow/model.rs:91`
+- `impl FlowCell::with_text` — `crates/chronicle-office-codecs/src/flow/model.rs:104`
+- `impl FlowDoc::new` — `crates/chronicle-office-codecs/src/flow/model.rs:138`
+- `impl FlowDoc::push_para` — `crates/chronicle-office-codecs/src/flow/model.rs:142`
+- `impl FlowDoc::push_table` — `crates/chronicle-office-codecs/src/flow/model.rs:146`
 - `impl NQuin48::new` — `crates/chronicle-office-codecs/src/ontology.rs:17`
 - `impl NQuin48::is_valid` — `crates/chronicle-office-codecs/src/ontology.rs:29`
 - `impl Delimiter::as_char` — `crates/chronicle-office-codecs/src/spreadsheet/csv.rs:12`
@@ -877,12 +877,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/kinetics-garment-draping` (29 undocumented public)
 
-- `impl Element::from_jet` — `crates/kinetics-garment-draping/src/energy.rs:103`
-- `membrane_element` — `crates/kinetics-garment-draping/src/energy.rs:116`
-- `bending_element` — `crates/kinetics-garment-draping/src/energy.rs:129`
+- `impl Element::from_jet` — `crates/kinetics-garment-draping/src/energy.rs:102`
+- `membrane_element` — `crates/kinetics-garment-draping/src/energy.rs:115`
+- `bending_element` — `crates/kinetics-garment-draping/src/energy.rs:128`
 - `impl FabricPreset::to_material` — `crates/kinetics-garment-draping/src/fabrics.rs:22`
-- `standard_fabrics` — `crates/kinetics-garment-draping/src/fabrics.rs:45`
-- `get_fabric_by_id` — `crates/kinetics-garment-draping/src/fabrics.rs:110`
+- `standard_fabrics` — `crates/kinetics-garment-draping/src/fabrics.rs:47`
+- `get_fabric_by_id` — `crates/kinetics-garment-draping/src/fabrics.rs:112`
 - `impl DVec2::new` — `crates/kinetics-garment-draping/src/math.rs:18`
 - `impl DVec2::dot` — `crates/kinetics-garment-draping/src/math.rs:23`
 - `impl DVec2::length_squared` — `crates/kinetics-garment-draping/src/math.rs:28`
@@ -890,12 +890,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl DVec2::distance` — `crates/kinetics-garment-draping/src/math.rs:38`
 - `impl DVec2::lerp` — `crates/kinetics-garment-draping/src/math.rs:43`
 - `impl DVec2::is_finite` — `crates/kinetics-garment-draping/src/math.rs:51`
-- `impl DVec3::new` — `crates/kinetics-garment-draping/src/math.rs:100`
-- `impl DVec3::dot` — `crates/kinetics-garment-draping/src/math.rs:105`
-- `impl DVec3::cross` — `crates/kinetics-garment-draping/src/math.rs:110`
-- `impl DVec3::length_squared` — `crates/kinetics-garment-draping/src/math.rs:119`
-- `impl DVec3::length` — `crates/kinetics-garment-draping/src/math.rs:124`
-- `impl DVec3::normalize` — `crates/kinetics-garment-draping/src/math.rs:129`
+- `impl DVec3::new` — `crates/kinetics-garment-draping/src/math.rs:104`
+- `impl DVec3::dot` — `crates/kinetics-garment-draping/src/math.rs:109`
+- `impl DVec3::cross` — `crates/kinetics-garment-draping/src/math.rs:114`
+- `impl DVec3::length_squared` — `crates/kinetics-garment-draping/src/math.rs:123`
+- `impl DVec3::length` — `crates/kinetics-garment-draping/src/math.rs:128`
+- `impl DVec3::normalize` — `crates/kinetics-garment-draping/src/math.rs:133`
 - `impl DVec3::is_finite` — `crates/kinetics-garment-draping/src/math.rs:139`
 - `impl DMat2::from_cols` — `crates/kinetics-garment-draping/src/math.rs:210`
 - `impl DMat2::determinant` — `crates/kinetics-garment-draping/src/math.rs:214`
@@ -907,29 +907,29 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 ### `crates/vector-locus-geometry` (29 undocumented public)
 
 - `impl ArcPath::new` — `crates/vector-locus-geometry/src/arc.rs:19`
-- `impl ArcPath::is_closed` — `crates/vector-locus-geometry/src/arc.rs:42`
-- `impl Anchor::with_handles` — `crates/vector-locus-geometry/src/path.rs:122`
-- `impl Anchor::has_in` — `crates/vector-locus-geometry/src/path.rs:127`
-- `impl Anchor::has_out` — `crates/vector-locus-geometry/src/path.rs:130`
-- `impl Anchor::transform` — `crates/vector-locus-geometry/src/path.rs:133`
-- `impl Anchor::translate` — `crates/vector-locus-geometry/src/path.rs:136`
-- `impl SubPath::new` — `crates/vector-locus-geometry/src/path.rs:188`
-- `impl SubPath::to_bezpath_into` — `crates/vector-locus-geometry/src/path.rs:220`
-- `impl SubPath::reverse` — `crates/vector-locus-geometry/src/path.rs:235`
-- `impl PathData::new` — `crates/vector-locus-geometry/src/path.rs:354`
-- `impl PathData::single` — `crates/vector-locus-geometry/src/path.rs:357`
-- `impl PathData::is_empty` — `crates/vector-locus-geometry/src/path.rs:360`
-- `impl PathData::anchor_count` — `crates/vector-locus-geometry/src/path.rs:363`
-- `impl PathData::to_bezpath` — `crates/vector-locus-geometry/src/path.rs:366`
-- `impl PathData::transform` — `crates/vector-locus-geometry/src/path.rs:453`
-- `impl PathData::transformed` — `crates/vector-locus-geometry/src/path.rs:460`
-- `impl PathData::is_closed` — `crates/vector-locus-geometry/src/path.rs:465`
-- `impl PathData::anchor_mut` — `crates/vector-locus-geometry/src/path.rs:488`
-- `impl PathData::reverse` — `crates/vector-locus-geometry/src/path.rs:491`
-- `impl Plane::parse` — `crates/vector-locus-geometry/src/perspective.rs:26`
-- `impl Plane::id` — `crates/vector-locus-geometry/src/perspective.rs:36`
-- `impl PerspectiveGrid::validate` — `crates/vector-locus-geometry/src/perspective.rs:165`
-- `impl Homography::det` — `crates/vector-locus-geometry/src/projective.rs:50`
+- `impl ArcPath::is_closed` — `crates/vector-locus-geometry/src/arc.rs:46`
+- `impl Anchor::with_handles` — `crates/vector-locus-geometry/src/path.rs:152`
+- `impl Anchor::has_in` — `crates/vector-locus-geometry/src/path.rs:166`
+- `impl Anchor::has_out` — `crates/vector-locus-geometry/src/path.rs:169`
+- `impl Anchor::transform` — `crates/vector-locus-geometry/src/path.rs:172`
+- `impl Anchor::translate` — `crates/vector-locus-geometry/src/path.rs:180`
+- `impl SubPath::new` — `crates/vector-locus-geometry/src/path.rs:241`
+- `impl SubPath::to_bezpath_into` — `crates/vector-locus-geometry/src/path.rs:276`
+- `impl SubPath::reverse` — `crates/vector-locus-geometry/src/path.rs:293`
+- `impl PathData::new` — `crates/vector-locus-geometry/src/path.rs:444`
+- `impl PathData::single` — `crates/vector-locus-geometry/src/path.rs:447`
+- `impl PathData::is_empty` — `crates/vector-locus-geometry/src/path.rs:450`
+- `impl PathData::anchor_count` — `crates/vector-locus-geometry/src/path.rs:453`
+- `impl PathData::to_bezpath` — `crates/vector-locus-geometry/src/path.rs:456`
+- `impl PathData::transform` — `crates/vector-locus-geometry/src/path.rs:556`
+- `impl PathData::transformed` — `crates/vector-locus-geometry/src/path.rs:563`
+- `impl PathData::is_closed` — `crates/vector-locus-geometry/src/path.rs:568`
+- `impl PathData::anchor_mut` — `crates/vector-locus-geometry/src/path.rs:594`
+- `impl PathData::reverse` — `crates/vector-locus-geometry/src/path.rs:597`
+- `impl Plane::parse` — `crates/vector-locus-geometry/src/perspective.rs:28`
+- `impl Plane::id` — `crates/vector-locus-geometry/src/perspective.rs:38`
+- `impl PerspectiveGrid::validate` — `crates/vector-locus-geometry/src/perspective.rs:175`
+- `impl Homography::det` — `crates/vector-locus-geometry/src/projective.rs:56`
 - `impl Unit::suffix` — `crates/vector-locus-geometry/src/units.rs:49`
 - _…4 more in `modules/crates_vector-locus-geometry.md`_
 
@@ -943,21 +943,21 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl MetalBackend::new` — `crates/vector-skia-render-adapter/src/metal.rs:27`
 - `impl OpenGLBackend::new` — `crates/vector-skia-render-adapter/src/opengl.rs:30`
 - `impl SkiaScenePainter<'_>::new` — `crates/vector-skia-render-adapter/src/scene.rs:82`
-- `shader_from_image_brush` — `crates/vector-skia-render-adapter/src/scene.rs:955`
-- `shader_from_gradient` — `crates/vector-skia-render-adapter/src/scene.rs:1005`
-- `path_fill_type_from_fill` — `crates/vector-skia-render-adapter/src/scene.rs:1147`
-- `color4f_from_alpha_color` — `crates/vector-skia-render-adapter/src/scene.rs:1154`
-- `color4f_from_dynamic_color` — `crates/vector-skia-render-adapter/src/scene.rs:1163`
-- `gradient_shader_cs_from_cs_tag` — `crates/vector-skia-render-adapter/src/scene.rs:1173`
-- `gradient_shader_hue_method_from_hue_direction` — `crates/vector-skia-render-adapter/src/scene.rs:1193`
-- `tile_mode_from_extend` — `crates/vector-skia-render-adapter/src/scene.rs:1205`
-- `blend_mode_from` — `crates/vector-skia-render-adapter/src/scene.rs:1213`
-- `rect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1265`
-- `rrect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1274`
-- `m44_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1289`
-- `matrix_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1318`
-- `pt_from` — `crates/vector-skia-render-adapter/src/scene.rs:1340`
-- `path_from_shape` — `crates/vector-skia-render-adapter/src/scene.rs:1344`
+- `shader_from_image_brush` — `crates/vector-skia-render-adapter/src/scene.rs:952`
+- `shader_from_gradient` — `crates/vector-skia-render-adapter/src/scene.rs:1002`
+- `path_fill_type_from_fill` — `crates/vector-skia-render-adapter/src/scene.rs:1144`
+- `color4f_from_alpha_color` — `crates/vector-skia-render-adapter/src/scene.rs:1151`
+- `color4f_from_dynamic_color` — `crates/vector-skia-render-adapter/src/scene.rs:1160`
+- `gradient_shader_cs_from_cs_tag` — `crates/vector-skia-render-adapter/src/scene.rs:1170`
+- `gradient_shader_hue_method_from_hue_direction` — `crates/vector-skia-render-adapter/src/scene.rs:1190`
+- `tile_mode_from_extend` — `crates/vector-skia-render-adapter/src/scene.rs:1202`
+- `blend_mode_from` — `crates/vector-skia-render-adapter/src/scene.rs:1210`
+- `rect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1262`
+- `rrect_from` — `crates/vector-skia-render-adapter/src/scene.rs:1271`
+- `m44_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1286`
+- `matrix_from_affine` — `crates/vector-skia-render-adapter/src/scene.rs:1315`
+- `pt_from` — `crates/vector-skia-render-adapter/src/scene.rs:1337`
+- `path_from_shape` — `crates/vector-skia-render-adapter/src/scene.rs:1341`
 - `impl VulkanBackend::new` — `crates/vector-skia-render-adapter/src/vulkan.rs:79`
 - `impl SkiaRendererOptions::new` — `crates/vector-skia-render-adapter/src/window_renderer.rs:44`
 - _…4 more in `modules/crates_vector-skia-render-adapter.md`_
@@ -969,52 +969,52 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl SampleRate::new` — `crates/audio-timebase/src/rate.rs:48`
 - `impl SampleRate::hz` — `crates/audio-timebase/src/rate.rs:56`
 - `impl SampleRate::as_f64` — `crates/audio-timebase/src/rate.rs:60`
-- `impl SampleRange::new` — `crates/audio-timebase/src/rate.rs:89`
-- `impl SampleRange::point` — `crates/audio-timebase/src/rate.rs:96`
-- `impl SampleRange::len` — `crates/audio-timebase/src/rate.rs:99`
-- `impl SampleRange::is_empty` — `crates/audio-timebase/src/rate.rs:102`
-- `impl SampleRange::contains` — `crates/audio-timebase/src/rate.rs:105`
-- `impl SampleRange::overlaps` — `crates/audio-timebase/src/rate.rs:108`
-- `impl SampleRange::intersect` — `crates/audio-timebase/src/rate.rs:111`
-- `impl SampleRange::shifted` — `crates/audio-timebase/src/rate.rs:116`
-- `impl TimeSig::new` — `crates/audio-timebase/src/tempo.rs:21`
-- `impl MeterPoint::new` — `crates/audio-timebase/src/tempo.rs:64`
-- `impl MeterPoint::numerator` — `crates/audio-timebase/src/tempo.rs:71`
-- `impl MeterPoint::denominator` — `crates/audio-timebase/src/tempo.rs:75`
-- `impl MeterPoint::ticks_per_beat` — `crates/audio-timebase/src/tempo.rs:79`
-- `impl MeterPoint::ticks_per_bar` — `crates/audio-timebase/src/tempo.rs:83`
-- `impl BarBeat::new` — `crates/audio-timebase/src/tempo.rs:97`
-- `impl TempoMap::new` — `crates/audio-timebase/src/tempo.rs:127`
-- `impl TempoMap::tempos` — `crates/audio-timebase/src/tempo.rs:134`
-- `impl TempoMap::meters` — `crates/audio-timebase/src/tempo.rs:138`
-- `impl Timecode::new` — `crates/audio-timebase/src/timecode.rs:139`
-- `impl FeetFrames::new` — `crates/audio-timebase/src/timecode.rs:255`
+- `impl SampleRange::new` — `crates/audio-timebase/src/rate.rs:91`
+- `impl SampleRange::point` — `crates/audio-timebase/src/rate.rs:98`
+- `impl SampleRange::len` — `crates/audio-timebase/src/rate.rs:101`
+- `impl SampleRange::is_empty` — `crates/audio-timebase/src/rate.rs:104`
+- `impl SampleRange::contains` — `crates/audio-timebase/src/rate.rs:107`
+- `impl SampleRange::overlaps` — `crates/audio-timebase/src/rate.rs:110`
+- `impl SampleRange::intersect` — `crates/audio-timebase/src/rate.rs:113`
+- `impl SampleRange::shifted` — `crates/audio-timebase/src/rate.rs:118`
+- `impl TimeSig::new` — `crates/audio-timebase/src/tempo.rs:30`
+- `impl MeterPoint::new` — `crates/audio-timebase/src/tempo.rs:77`
+- `impl MeterPoint::numerator` — `crates/audio-timebase/src/tempo.rs:84`
+- `impl MeterPoint::denominator` — `crates/audio-timebase/src/tempo.rs:88`
+- `impl MeterPoint::ticks_per_beat` — `crates/audio-timebase/src/tempo.rs:92`
+- `impl MeterPoint::ticks_per_bar` — `crates/audio-timebase/src/tempo.rs:96`
+- `impl BarBeat::new` — `crates/audio-timebase/src/tempo.rs:110`
+- `impl TempoMap::new` — `crates/audio-timebase/src/tempo.rs:146`
+- `impl TempoMap::tempos` — `crates/audio-timebase/src/tempo.rs:153`
+- `impl TempoMap::meters` — `crates/audio-timebase/src/tempo.rs:157`
+- `impl Timecode::new` — `crates/audio-timebase/src/timecode.rs:145`
+- `impl FeetFrames::new` — `crates/audio-timebase/src/timecode.rs:263`
 - _…3 more in `modules/crates_audio-timebase.md`_
 
 ### `crates/locus-parametric-solver` (26 undocumented public)
 
-- `infer` — `crates/locus-parametric-solver/src/solver/auto.rs:106`
+- `infer` — `crates/locus-parametric-solver/src/solver/auto.rs:110`
 - `valid_name` — `crates/locus-parametric-solver/src/solver/expr.rs:46`
-- `parse` — `crates/locus-parametric-solver/src/solver/expr.rs:155`
-- `impl Env::new` — `crates/locus-parametric-solver/src/solver/expr.rs:178`
-- `impl Env::insert` — `crates/locus-parametric-solver/src/solver/expr.rs:181`
-- `impl Env::eval` — `crates/locus-parametric-solver/src/solver/expr.rs:184`
+- `parse` — `crates/locus-parametric-solver/src/solver/expr.rs:171`
+- `impl Env::new` — `crates/locus-parametric-solver/src/solver/expr.rs:198`
+- `impl Env::insert` — `crates/locus-parametric-solver/src/solver/expr.rs:201`
+- `impl Env::eval` — `crates/locus-parametric-solver/src/solver/expr.rs:204`
 - `max_abs` — `crates/locus-parametric-solver/src/solver/lm.rs:18`
-- `norm2` — `crates/locus-parametric-solver/src/solver/lm.rs:22`
-- `impl Handle::new` — `crates/locus-parametric-solver/src/solver/model.rs:22`
-- `impl Sub::parse` — `crates/locus-parametric-solver/src/solver/model.rs:41`
-- `impl GeomRef::new` — `crates/locus-parametric-solver/src/solver/model.rs:69`
-- `impl GeomRef::whole` — `crates/locus-parametric-solver/src/solver/model.rs:72`
-- `impl Model::build` — `crates/locus-parametric-solver/src/solver/model.rs:146`
-- `impl Model::slot` — `crates/locus-parametric-solver/src/solver/model.rs:191`
-- `impl Model::point` — `crates/locus-parametric-solver/src/solver/model.rs:195`
-- `impl Model::line` — `crates/locus-parametric-solver/src/solver/model.rs:244`
-- `impl Model::circle` — `crates/locus-parametric-solver/src/solver/model.rs:262`
-- `impl Model::arc` — `crates/locus-parametric-solver/src/solver/model.rs:270`
+- `norm2` — `crates/locus-parametric-solver/src/solver/lm.rs:28`
+- `impl Handle::new` — `crates/locus-parametric-solver/src/solver/model.rs:24`
+- `impl Sub::parse` — `crates/locus-parametric-solver/src/solver/model.rs:43`
+- `impl GeomRef::new` — `crates/locus-parametric-solver/src/solver/model.rs:80`
+- `impl GeomRef::whole` — `crates/locus-parametric-solver/src/solver/model.rs:83`
+- `impl Model::build` — `crates/locus-parametric-solver/src/solver/model.rs:160`
+- `impl Model::slot` — `crates/locus-parametric-solver/src/solver/model.rs:219`
+- `impl Model::point` — `crates/locus-parametric-solver/src/solver/model.rs:223`
+- `impl Model::line` — `crates/locus-parametric-solver/src/solver/model.rs:274`
+- `impl Model::circle` — `crates/locus-parametric-solver/src/solver/model.rs:292`
+- `impl Model::arc` — `crates/locus-parametric-solver/src/solver/model.rs:300`
 - `impl ConstraintKind::is_dimensional` — `crates/locus-parametric-solver/src/solver/residual.rs:39`
-- `impl ConstraintKind::name` — `crates/locus-parametric-solver/src/solver/residual.rs:42`
-- `impl Built::new` — `crates/locus-parametric-solver/src/solver/residual.rs:126`
-- `impl Built::eval` — `crates/locus-parametric-solver/src/solver/residual.rs:317`
+- `impl ConstraintKind::name` — `crates/locus-parametric-solver/src/solver/residual.rs:48`
+- `impl Built::new` — `crates/locus-parametric-solver/src/solver/residual.rs:132`
+- `impl Built::eval` — `crates/locus-parametric-solver/src/solver/residual.rs:352`
 - `glyph` — `crates/locus-parametric-solver/src/typography/stroke.rs:14`
 - `char_advance` — `crates/locus-parametric-solver/src/typography/stroke.rs:119`
 - `decode_stroke` — `crates/locus-parametric-solver/src/typography/stroke.rs:127`
@@ -1023,11 +1023,11 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 ### `crates/surface-layered-codecs` (23 undocumented public)
 
 - `impl NQuin48::new` — `crates/surface-layered-codecs/src/ontology.rs:27`
-- `impl NQuin48::verify_parity` — `crates/surface-layered-codecs/src/ontology.rs:39`
-- `q_hash` — `crates/surface-layered-codecs/src/ontology.rs:44`
-- `impl OntologicalContract::new` — `crates/surface-layered-codecs/src/ontology.rs:66`
-- `get_morphism_specs` — `crates/surface-layered-codecs/src/ontology.rs:93`
-- `get_descriptors` — `crates/surface-layered-codecs/src/ontology.rs:135`
+- `impl NQuin48::verify_parity` — `crates/surface-layered-codecs/src/ontology.rs:45`
+- `q_hash` — `crates/surface-layered-codecs/src/ontology.rs:50`
+- `impl OntologicalContract::new` — `crates/surface-layered-codecs/src/ontology.rs:72`
+- `get_morphism_specs` — `crates/surface-layered-codecs/src/ontology.rs:107`
+- `get_descriptors` — `crates/surface-layered-codecs/src/ontology.rs:149`
 - `read_u16` — `crates/surface-layered-codecs/src/psd/codec.rs:10`
 - `read_i16` — `crates/surface-layered-codecs/src/psd/codec.rs:15`
 - `read_u32` — `crates/surface-layered-codecs/src/psd/codec.rs:20`
@@ -1060,21 +1060,21 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl AcroFormField::is_required` — `crates/discourse-pdf-compliance/src/forms/model.rs:79`
 - `impl AcroForm::field` — `crates/discourse-pdf-compliance/src/forms/model.rs:92`
 - `impl AcroForm::field_mut` — `crates/discourse-pdf-compliance/src/forms/model.rs:96`
-- `format_field` — `crates/discourse-pdf-compliance/src/forms/validation.rs:42`
-- `validate_field` — `crates/discourse-pdf-compliance/src/forms/validation.rs:86`
-- `execute_calculation` — `crates/discourse-pdf-compliance/src/forms/validation.rs:106`
+- `format_field` — `crates/discourse-pdf-compliance/src/forms/validation.rs:53`
+- `validate_field` — `crates/discourse-pdf-compliance/src/forms/validation.rs:100`
+- `execute_calculation` — `crates/discourse-pdf-compliance/src/forms/validation.rs:123`
 - `impl StandardProfile::label` — `crates/discourse-pdf-compliance/src/preflight/evaluator.rs:18`
 - `evaluate_preflight` — `crates/discourse-pdf-compliance/src/preflight/evaluator.rs:64`
 - `impl HiddenCategory::label` — `crates/discourse-pdf-compliance/src/redact/sanitizer.rs:33`
-- `hex_encode` — `crates/discourse-pdf-compliance/src/sign/digest.rs:118`
+- `hex_encode` — `crates/discourse-pdf-compliance/src/sign/digest.rs:125`
 - `impl ByteRange::new` — `crates/discourse-pdf-compliance/src/sign/pades.rs:19`
-- `impl ByteRange::to_pdf_string` — `crates/discourse-pdf-compliance/src/sign/pades.rs:50`
+- `impl ByteRange::to_pdf_string` — `crates/discourse-pdf-compliance/src/sign/pades.rs:55`
 - `verify_rfc3161_timestamp` — `crates/discourse-pdf-compliance/src/sign/timestamp.rs:25`
 
 ### `crates/layout-box-autolayout` (22 undocumented public)
 
 - `main_offsets` — `crates/layout-box-autolayout/src/flex.rs:23`
-- `solve_flex` — `crates/layout-box-autolayout/src/flex.rs:67`
+- `solve_flex` — `crates/layout-box-autolayout/src/flex.rs:86`
 - `impl LayoutNode::new` — `crates/layout-box-autolayout/src/frame.rs:39`
 - `impl LayoutNode::with_sizing` — `crates/layout-box-autolayout/src/frame.rs:63`
 - `impl LayoutNode::with_constraints` — `crates/layout-box-autolayout/src/frame.rs:69`
@@ -1084,56 +1084,56 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl AutoLayoutFrame::with_wrap` — `crates/layout-box-autolayout/src/frame.rs:140`
 - `impl AutoLayoutFrame::add_child` — `crates/layout-box-autolayout/src/frame.rs:145`
 - `grid_place` — `crates/layout-box-autolayout/src/grid.rs:20`
-- `solve_grid` — `crates/layout-box-autolayout/src/grid.rs:168`
+- `solve_grid` — `crates/layout-box-autolayout/src/grid.rs:185`
 - `impl MainAlign::is_auto_gap` — `crates/layout-box-autolayout/src/types.rs:35`
-- `impl Rect::new` — `crates/layout-box-autolayout/src/types.rs:110`
-- `impl Rect::right` — `crates/layout-box-autolayout/src/types.rs:113`
-- `impl Rect::bottom` — `crates/layout-box-autolayout/src/types.rs:116`
-- `impl Padding::new` — `crates/layout-box-autolayout/src/types.rs:130`
-- `impl Padding::uniform` — `crates/layout-box-autolayout/src/types.rs:133`
-- `impl Padding::symmetric` — `crates/layout-box-autolayout/src/types.rs:136`
-- `impl Padding::horizontal` — `crates/layout-box-autolayout/src/types.rs:139`
-- `impl Padding::vertical` — `crates/layout-box-autolayout/src/types.rs:142`
-- `clamp_size` — `crates/layout-box-autolayout/src/types.rs:147`
+- `impl Rect::new` — `crates/layout-box-autolayout/src/types.rs:113`
+- `impl Rect::right` — `crates/layout-box-autolayout/src/types.rs:121`
+- `impl Rect::bottom` — `crates/layout-box-autolayout/src/types.rs:124`
+- `impl Padding::new` — `crates/layout-box-autolayout/src/types.rs:138`
+- `impl Padding::uniform` — `crates/layout-box-autolayout/src/types.rs:146`
+- `impl Padding::symmetric` — `crates/layout-box-autolayout/src/types.rs:154`
+- `impl Padding::horizontal` — `crates/layout-box-autolayout/src/types.rs:162`
+- `impl Padding::vertical` — `crates/layout-box-autolayout/src/types.rs:165`
+- `clamp_size` — `crates/layout-box-autolayout/src/types.rs:170`
 
 ### `crates/bitstream-codec` (21 undocumented public)
 
-- `impl BitReader<'a>::new` — `crates/bitstream-codec/src/lib.rs:41`
-- `impl BitReader<'a>::data` — `crates/bitstream-codec/src/lib.rs:44`
-- `impl BitReader<'a>::bits_left` — `crates/bitstream-codec/src/lib.rs:51`
-- `impl BitReader<'a>::is_byte_aligned` — `crates/bitstream-codec/src/lib.rs:54`
-- `impl BitReader<'a>::byte_align` — `crates/bitstream-codec/src/lib.rs:57`
-- `impl BitReader<'a>::seek_bits` — `crates/bitstream-codec/src/lib.rs:64`
-- `impl BitReader<'a>::read_bits` — `crates/bitstream-codec/src/lib.rs:86`
-- `impl BitReader<'a>::read_bits_u64` — `crates/bitstream-codec/src/lib.rs:95`
-- `impl BitReader<'a>::read_bit` — `crates/bitstream-codec/src/lib.rs:105`
-- `impl BitReader<'a>::read_flag` — `crates/bitstream-codec/src/lib.rs:108`
-- `impl BitReader<'a>::skip` — `crates/bitstream-codec/src/lib.rs:112`
-- `impl BitWriter::new` — `crates/bitstream-codec/src/lib.rs:178`
-- `impl BitWriter::write_bits` — `crates/bitstream-codec/src/lib.rs:181`
-- `impl BitWriter::write_bit` — `crates/bitstream-codec/src/lib.rs:195`
-- `impl BitWriter::write_ue` — `crates/bitstream-codec/src/lib.rs:198`
-- `impl BitWriter::write_se` — `crates/bitstream-codec/src/lib.rs:212`
-- `impl BitWriter::bit_len` — `crates/bitstream-codec/src/lib.rs:216`
-- `impl BitWriter::is_byte_aligned` — `crates/bitstream-codec/src/lib.rs:219`
-- `impl BitWriter::write_bytes` — `crates/bitstream-codec/src/lib.rs:233`
-- `impl BitWriter::finish` — `crates/bitstream-codec/src/lib.rs:242`
-- `impl BitWriter::bytes` — `crates/bitstream-codec/src/lib.rs:246`
+- `impl BitReader<'a>::new` — `crates/bitstream-codec/src/lib.rs:51`
+- `impl BitReader<'a>::data` — `crates/bitstream-codec/src/lib.rs:54`
+- `impl BitReader<'a>::bits_left` — `crates/bitstream-codec/src/lib.rs:61`
+- `impl BitReader<'a>::is_byte_aligned` — `crates/bitstream-codec/src/lib.rs:64`
+- `impl BitReader<'a>::byte_align` — `crates/bitstream-codec/src/lib.rs:67`
+- `impl BitReader<'a>::seek_bits` — `crates/bitstream-codec/src/lib.rs:74`
+- `impl BitReader<'a>::read_bits` — `crates/bitstream-codec/src/lib.rs:96`
+- `impl BitReader<'a>::read_bits_u64` — `crates/bitstream-codec/src/lib.rs:105`
+- `impl BitReader<'a>::read_bit` — `crates/bitstream-codec/src/lib.rs:115`
+- `impl BitReader<'a>::read_flag` — `crates/bitstream-codec/src/lib.rs:118`
+- `impl BitReader<'a>::skip` — `crates/bitstream-codec/src/lib.rs:122`
+- `impl BitWriter::new` — `crates/bitstream-codec/src/lib.rs:196`
+- `impl BitWriter::write_bits` — `crates/bitstream-codec/src/lib.rs:199`
+- `impl BitWriter::write_bit` — `crates/bitstream-codec/src/lib.rs:213`
+- `impl BitWriter::write_ue` — `crates/bitstream-codec/src/lib.rs:216`
+- `impl BitWriter::write_se` — `crates/bitstream-codec/src/lib.rs:230`
+- `impl BitWriter::bit_len` — `crates/bitstream-codec/src/lib.rs:238`
+- `impl BitWriter::is_byte_aligned` — `crates/bitstream-codec/src/lib.rs:241`
+- `impl BitWriter::write_bytes` — `crates/bitstream-codec/src/lib.rs:255`
+- `impl BitWriter::finish` — `crates/bitstream-codec/src/lib.rs:264`
+- `impl BitWriter::bytes` — `crates/bitstream-codec/src/lib.rs:268`
 
 ### `crates/layout-nodegraph-compiler` (21 undocumented public)
 
 - `flatten_network` — `crates/layout-nodegraph-compiler/src/compiler/flatten.rs:9`
-- `impl NodeId::new` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:12`
-- `impl NodeNetwork::new` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:69`
-- `impl NodeNetwork::add_node` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:73`
-- `impl NodeNetwork::output_node_id` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:77`
+- `impl NodeId::new` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:14`
+- `impl NodeNetwork::new` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:71`
+- `impl NodeNetwork::add_node` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:75`
+- `impl NodeNetwork::output_node_id` — `crates/layout-nodegraph-compiler/src/compiler/node.rs:79`
 - `impl CompilerOptions::all_optimizations` — `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:20`
 - `impl NodeGraphCompiler::new` — `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:42`
 - `impl NodeGraphCompiler::compile` — `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:46`
 - `impl ProtoNetwork::new` — `crates/layout-nodegraph-compiler/src/compiler/proto.rs:29`
 - `impl ProtoNetwork::add_node` — `crates/layout-nodegraph-compiler/src/compiler/proto.rs:37`
 - `impl ProtoNetwork::node` — `crates/layout-nodegraph-compiler/src/compiler/proto.rs:41`
-- `impl ProtoNetwork::node_mut` — `crates/layout-nodegraph-compiler/src/compiler/proto.rs:45`
+- `impl ProtoNetwork::node_mut` — `crates/layout-nodegraph-compiler/src/compiler/proto.rs:48`
 - `impl Unit::parse` — `crates/layout-nodegraph-compiler/src/math_parser/ast.rs:23`
 - `impl MathContext::new` — `crates/layout-nodegraph-compiler/src/math_parser/eval.rs:15`
 - `impl MathContext::set_var` — `crates/layout-nodegraph-compiler/src/math_parser/eval.rs:24`
@@ -1142,7 +1142,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `tokenize` — `crates/layout-nodegraph-compiler/src/math_parser/lexer.rs:20`
 - `impl Parser<'a>::new` — `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:14`
 - `impl Parser<'a>::parse_expression` — `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:30`
-- `parse` — `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:139`
+- `parse` — `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:142`
 
 ### `crates/chronicle-fiduciary-ledger` (20 undocumented public)
 
@@ -1152,12 +1152,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl ChartOfAccounts::get` — `crates/chronicle-fiduciary-ledger/src/accounts.rs:72`
 - `impl ChartOfAccounts::get_by_code` — `crates/chronicle-fiduciary-ledger/src/accounts.rs:76`
 - `impl ChartOfAccounts::get_by_name` — `crates/chronicle-fiduciary-ledger/src/accounts.rs:80`
-- `impl ChartOfAccounts::all` — `crates/chronicle-fiduciary-ledger/src/accounts.rs:84`
+- `impl ChartOfAccounts::all` — `crates/chronicle-fiduciary-ledger/src/accounts.rs:86`
 - `impl FiduciaryAuditEntry::compute_hash` — `crates/chronicle-fiduciary-ledger/src/audit.rs:34`
 - `impl FiduciaryAuditTrail::new` — `crates/chronicle-fiduciary-ledger/src/audit.rs:59`
 - `impl FiduciaryAuditTrail::filter_by_entity` — `crates/chronicle-fiduciary-ledger/src/audit.rs:159`
 - `impl DepreciationMethod::as_str` — `crates/chronicle-fiduciary-ledger/src/depreciation.rs:23`
-- `generate_depreciation_schedule` — `crates/chronicle-fiduciary-ledger/src/depreciation.rs:110`
+- `generate_depreciation_schedule` — `crates/chronicle-fiduciary-ledger/src/depreciation.rs:106`
 - `impl JLine::debit` — `crates/chronicle-fiduciary-ledger/src/journal.rs:24`
 - `impl JLine::credit` — `crates/chronicle-fiduciary-ledger/src/journal.rs:34`
 - `impl JLine::with_desc` — `crates/chronicle-fiduciary-ledger/src/journal.rs:44`
@@ -1165,7 +1165,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl JournalLedger::set_lock_date` — `crates/chronicle-fiduciary-ledger/src/journal.rs:84`
 - `impl JournalLedger::check_lock` — `crates/chronicle-fiduciary-ledger/src/journal.rs:88`
 - `fmt_fixed` — `crates/chronicle-fiduciary-ledger/src/money.rs:97`
-- `fmt_money` — `crates/chronicle-fiduciary-ledger/src/money.rs:113`
+- `fmt_money` — `crates/chronicle-fiduciary-ledger/src/money.rs:109`
 
 ### `crates/kinetics-motion-compositor` (20 undocumented public)
 
@@ -1175,16 +1175,16 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Keyframe::hold` — `crates/kinetics-motion-compositor/src/keyframe/mod.rs:118`
 - `impl Keyframe::eased` — `crates/kinetics-motion-compositor/src/keyframe/mod.rs:124`
 - `impl KeyframeTrack::evaluate` — `crates/kinetics-motion-compositor/src/keyframe/mod.rs:140`
-- `impl Tick::from_rational` — `crates/kinetics-motion-compositor/src/time.rs:13`
-- `impl Tick::to_rational` — `crates/kinetics-motion-compositor/src/time.rs:21`
-- `impl Tick::from_seconds` — `crates/kinetics-motion-compositor/src/time.rs:30`
-- `impl Tick::as_seconds` — `crates/kinetics-motion-compositor/src/time.rs:34`
-- `impl FrameRate::as_f64` — `crates/kinetics-motion-compositor/src/time.rs:65`
-- `impl FrameRate::frame_at` — `crates/kinetics-motion-compositor/src/time.rs:69`
-- `impl FrameRate::tick_of_frame` — `crates/kinetics-motion-compositor/src/time.rs:73`
+- `impl Tick::from_rational` — `crates/kinetics-motion-compositor/src/time.rs:15`
+- `impl Tick::to_rational` — `crates/kinetics-motion-compositor/src/time.rs:23`
+- `impl Tick::from_seconds` — `crates/kinetics-motion-compositor/src/time.rs:32`
+- `impl Tick::as_seconds` — `crates/kinetics-motion-compositor/src/time.rs:36`
+- `impl FrameRate::as_f64` — `crates/kinetics-motion-compositor/src/time.rs:67`
+- `impl FrameRate::frame_at` — `crates/kinetics-motion-compositor/src/time.rs:71`
+- `impl FrameRate::tick_of_frame` — `crates/kinetics-motion-compositor/src/time.rs:75`
 - `impl GrayImage::new` — `crates/kinetics-motion-compositor/src/track/correlation.rs:14`
 - `impl GrayImage::from_luma` — `crates/kinetics-motion-compositor/src/track/correlation.rs:22`
-- `impl GrayImage::get` — `crates/kinetics-motion-compositor/src/track/correlation.rs:32`
+- `impl GrayImage::get` — `crates/kinetics-motion-compositor/src/track/correlation.rs:36`
 - `impl TextAnimator::evaluate_character` — `crates/kinetics-motion-compositor/src/typography/animator.rs:48`
 - `impl Mode::initial` — `crates/kinetics-motion-compositor/src/typography/selectors.rs:32`
 - `impl Mode::combine` — `crates/kinetics-motion-compositor/src/typography/selectors.rs:39`
@@ -1192,7 +1192,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/vector-locus-pathops` (20 undocumented public)
 
-- `normal_at` — `crates/vector-locus-pathops/src/effects/distort.rs:14`
+- `normal_at` — `crates/vector-locus-pathops/src/effects/distort.rs:16`
 - `num` — `crates/vector-locus-pathops/src/effects/util.rs:6`
 - `flag` — `crates/vector-locus-pathops/src/effects/util.rs:24`
 - `text` — `crates/vector-locus-pathops/src/effects/util.rs:32`
@@ -1200,7 +1200,7 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `smooth_points` — `crates/vector-locus-pathops/src/effects/util.rs:40`
 - `mean_size` — `crates/vector-locus-pathops/src/effects/util.rs:44`
 - `seg_cubic` — `crates/vector-locus-pathops/src/effects/util.rs:61`
-- `poly_len` — `crates/vector-locus-pathops/src/effects/util.rs:70`
+- `poly_len` — `crates/vector-locus-pathops/src/effects/util.rs:75`
 - `impl WarpStyle::from_id` — `crates/vector-locus-pathops/src/effects/warp.rs:34`
 - `impl BoolOp::apply` — `crates/vector-locus-pathops/src/pathops/boolean.rs:29`
 - `impl Shape::new` — `crates/vector-locus-pathops/src/pathops/pathfinder.rs:18`
@@ -1219,22 +1219,22 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl ArtBrush::expand` — `crates/vector-surface-brush/src/art.rs:79`
 - `impl BristleBrush::expand` — `crates/vector-surface-brush/src/bristle.rs:68`
 - `impl CalligraphicBrush::modes` — `crates/vector-surface-brush/src/calligraphic.rs:54`
-- `impl CalligraphicBrush::uses_pressure` — `crates/vector-surface-brush/src/calligraphic.rs:58`
-- `impl CalligraphicBrush::expand` — `crates/vector-surface-brush/src/calligraphic.rs:62`
-- `impl Nib::new` — `crates/vector-surface-brush/src/calligraphic.rs:149`
-- `impl Nib::support` — `crates/vector-surface-brush/src/calligraphic.rs:157`
-- `sweep` — `crates/vector-surface-brush/src/calligraphic.rs:199`
+- `impl CalligraphicBrush::uses_pressure` — `crates/vector-surface-brush/src/calligraphic.rs:66`
+- `impl CalligraphicBrush::expand` — `crates/vector-surface-brush/src/calligraphic.rs:70`
+- `impl Nib::new` — `crates/vector-surface-brush/src/calligraphic.rs:189`
+- `impl Nib::support` — `crates/vector-surface-brush/src/calligraphic.rs:202`
+- `sweep` — `crates/vector-surface-brush/src/calligraphic.rs:250`
 - `default_stitch_tile` — `crates/vector-surface-brush/src/pattern.rs:55`
 - `impl PatternBrush::expand` — `crates/vector-surface-brush/src/pattern.rs:60`
 - `default_dot_art` — `crates/vector-surface-brush/src/scatter.rs:39`
-- `impl ScatterBrush::modes` — `crates/vector-surface-brush/src/scatter.rs:46`
-- `impl ScatterBrush::expand` — `crates/vector-surface-brush/src/scatter.rs:52`
-- `impl Track::new` — `crates/vector-surface-brush/src/track.rs:34`
-- `impl Track::len` — `crates/vector-surface-brush/src/track.rs:84`
-- `impl Track::is_empty` — `crates/vector-surface-brush/src/track.rs:88`
-- `impl Track::segments` — `crates/vector-surface-brush/src/track.rs:92`
-- `impl Rng::new` — `crates/vector-surface-brush/src/track.rs:185`
-- `impl Rng::next_u64` — `crates/vector-surface-brush/src/track.rs:188`
+- `impl ScatterBrush::modes` — `crates/vector-surface-brush/src/scatter.rs:51`
+- `impl ScatterBrush::expand` — `crates/vector-surface-brush/src/scatter.rs:63`
+- `impl Track::new` — `crates/vector-surface-brush/src/track.rs:38`
+- `impl Track::len` — `crates/vector-surface-brush/src/track.rs:95`
+- `impl Track::is_empty` — `crates/vector-surface-brush/src/track.rs:99`
+- `impl Track::segments` — `crates/vector-surface-brush/src/track.rs:103`
+- `impl Rng::new` — `crates/vector-surface-brush/src/track.rs:222`
+- `impl Rng::next_u64` — `crates/vector-surface-brush/src/track.rs:225`
 
 ### `crates/vector-hybrid-render-adapter` (18 undocumented public)
 
@@ -1259,65 +1259,65 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/vector-radiance-trace` (18 undocumented public)
 
-- `impl Seg::line` — `crates/vector-radiance-trace/src/fit.rs:237`
-- `segs_to_subpath` — `crates/vector-radiance-trace/src/fit.rs:245`
-- `simplify_with` — `crates/vector-radiance-trace/src/fit.rs:297`
-- `unit` — `crates/vector-radiance-trace/src/fit.rs:398`
-- `start_tangent` — `crates/vector-radiance-trace/src/fit.rs:407`
-- `end_tangent` — `crates/vector-radiance-trace/src/fit.rs:414`
-- `fit_cubics` — `crates/vector-radiance-trace/src/fit.rs:421`
-- `fit_single` — `crates/vector-radiance-trace/src/fit.rs:459`
-- `fit_single_from` — `crates/vector-radiance-trace/src/fit.rs:463`
-- `is_straight` — `crates/vector-radiance-trace/src/fit.rs:576`
-- `sample` — `crates/vector-radiance-trace/src/fit.rs:590`
+- `impl Seg::line` — `crates/vector-radiance-trace/src/fit.rs:251`
+- `segs_to_subpath` — `crates/vector-radiance-trace/src/fit.rs:259`
+- `simplify_with` — `crates/vector-radiance-trace/src/fit.rs:311`
+- `unit` — `crates/vector-radiance-trace/src/fit.rs:420`
+- `start_tangent` — `crates/vector-radiance-trace/src/fit.rs:429`
+- `end_tangent` — `crates/vector-radiance-trace/src/fit.rs:436`
+- `fit_cubics` — `crates/vector-radiance-trace/src/fit.rs:443`
+- `fit_single` — `crates/vector-radiance-trace/src/fit.rs:486`
+- `fit_single_from` — `crates/vector-radiance-trace/src/fit.rs:490`
+- `is_straight` — `crates/vector-radiance-trace/src/fit.rs:603`
+- `sample` — `crates/vector-radiance-trace/src/fit.rs:617`
 - `impl Raster::new` — `crates/vector-radiance-trace/src/lib.rs:56`
-- `impl Raster::from_fn` — `crates/vector-radiance-trace/src/lib.rs:65`
-- `impl Raster::pixel` — `crates/vector-radiance-trace/src/lib.rs:75`
-- `impl TracePreset::to_options` — `crates/vector-radiance-trace/src/lib.rs:208`
-- `preset` — `crates/vector-radiance-trace/src/lib.rs:241`
-- `presets` — `crates/vector-radiance-trace/src/lib.rs:292`
-- `impl TraceResult::anchor_count` — `crates/vector-radiance-trace/src/lib.rs:316`
+- `impl Raster::from_fn` — `crates/vector-radiance-trace/src/lib.rs:69`
+- `impl Raster::pixel` — `crates/vector-radiance-trace/src/lib.rs:83`
+- `impl TracePreset::to_options` — `crates/vector-radiance-trace/src/lib.rs:216`
+- `preset` — `crates/vector-radiance-trace/src/lib.rs:249`
+- `presets` — `crates/vector-radiance-trace/src/lib.rs:300`
+- `impl TraceResult::anchor_count` — `crates/vector-radiance-trace/src/lib.rs:324`
 
 ### `crates/video-prores-codec` (18 undocumented public)
 
 - `impl Reader<'a>::new` — `crates/video-prores-codec/src/bits.rs:18`
-- `impl Reader<'a>::bits_left` — `crates/video-prores-codec/src/bits.rs:57`
-- `impl Reader<'a>::overrun` — `crates/video-prores-codec/src/bits.rs:62`
-- `impl Reader<'a>::read` — `crates/video-prores-codec/src/bits.rs:81`
-- `impl Reader<'a>::read_bit` — `crates/video-prores-codec/src/bits.rs:93`
-- `impl Writer::new` — `crates/video-prores-codec/src/bits.rs:176`
+- `impl Reader<'a>::bits_left` — `crates/video-prores-codec/src/bits.rs:62`
+- `impl Reader<'a>::overrun` — `crates/video-prores-codec/src/bits.rs:67`
+- `impl Reader<'a>::read` — `crates/video-prores-codec/src/bits.rs:86`
+- `impl Reader<'a>::read_bit` — `crates/video-prores-codec/src/bits.rs:98`
+- `impl Writer::new` — `crates/video-prores-codec/src/bits.rs:185`
 - `impl EncoderConfig::new` — `crates/video-prores-codec/src/encode.rs:29`
 - `impl Encoder::new` — `crates/video-prores-codec/src/encode.rs:56`
-- `impl Encoder::with_config` — `crates/video-prores-codec/src/encode.rs:60`
-- `impl Encoder::config` — `crates/video-prores-codec/src/encode.rs:64`
-- `impl Encoder::bits_per_mb` — `crates/video-prores-codec/src/encode.rs:68`
-- `encode_alpha` — `crates/video-prores-codec/src/encode.rs:432`
-- `impl PictureHeader::parse` — `crates/video-prores-codec/src/header.rs:187`
-- `impl PictureHeader::write` — `crates/video-prores-codec/src/header.rs:201`
-- `impl Profile::from_fourcc` — `crates/video-prores-codec/src/types.rs:114`
-- `impl Profile::chroma` — `crates/video-prores-codec/src/types.rs:118`
-- `impl Frame::chroma_width` — `crates/video-prores-codec/src/types.rs:191`
-- `impl Frame::is_interlaced` — `crates/video-prores-codec/src/types.rs:195`
+- `impl Encoder::with_config` — `crates/video-prores-codec/src/encode.rs:62`
+- `impl Encoder::config` — `crates/video-prores-codec/src/encode.rs:66`
+- `impl Encoder::bits_per_mb` — `crates/video-prores-codec/src/encode.rs:70`
+- `encode_alpha` — `crates/video-prores-codec/src/encode.rs:496`
+- `impl PictureHeader::parse` — `crates/video-prores-codec/src/header.rs:188`
+- `impl PictureHeader::write` — `crates/video-prores-codec/src/header.rs:207`
+- `impl Profile::from_fourcc` — `crates/video-prores-codec/src/types.rs:118`
+- `impl Profile::chroma` — `crates/video-prores-codec/src/types.rs:122`
+- `impl Frame::chroma_width` — `crates/video-prores-codec/src/types.rs:201`
+- `impl Frame::is_interlaced` — `crates/video-prores-codec/src/types.rs:205`
 
 ### `crates/discourse-academic-tex` (17 undocumented public)
 
-- `csl_to_bibtex` — `crates/discourse-academic-tex/src/bibliography/import.rs:125`
-- `ris_kind` — `crates/discourse-academic-tex/src/bibliography/import.rs:171`
-- `ris_entries` — `crates/discourse-academic-tex/src/bibliography/import.rs:184`
-- `source_hash` — `crates/discourse-academic-tex/src/review/ai_repair.rs:217`
+- `csl_to_bibtex` — `crates/discourse-academic-tex/src/bibliography/import.rs:135`
+- `ris_kind` — `crates/discourse-academic-tex/src/bibliography/import.rs:265`
+- `ris_entries` — `crates/discourse-academic-tex/src/bibliography/import.rs:278`
+- `source_hash` — `crates/discourse-academic-tex/src/review/ai_repair.rs:243`
 - `impl TeXDiagnostic::new` — `crates/discourse-academic-tex/src/review/logrules.rs:25`
-- `resolve` — `crates/discourse-academic-tex/src/texparse/graph.rs:116`
-- `build` — `crates/discourse-academic-tex/src/texparse/graph.rs:141`
-- `declares_document_class` — `crates/discourse-academic-tex/src/texparse/graph.rs:182`
-- `skip_ws` — `crates/discourse-academic-tex/src/texparse/structure.rs:291`
-- `opt_arg` — `crates/discourse-academic-tex/src/texparse/structure.rs:302`
-- `group_text` — `crates/discourse-academic-tex/src/texparse/structure.rs:335`
-- `impl Page::new` — `crates/discourse-academic-tex/src/texpdf.rs:287`
-- `impl Page::text` — `crates/discourse-academic-tex/src/texpdf.rs:290`
-- `impl Page::rule` — `crates/discourse-academic-tex/src/texpdf.rs:293`
-- `impl Doc::new` — `crates/discourse-academic-tex/src/texpdf.rs:323`
-- `impl Doc::font` — `crates/discourse-academic-tex/src/texpdf.rs:327`
-- `impl Doc::add_page` — `crates/discourse-academic-tex/src/texpdf.rs:332`
+- `resolve` — `crates/discourse-academic-tex/src/texparse/graph.rs:124`
+- `build` — `crates/discourse-academic-tex/src/texparse/graph.rs:149`
+- `declares_document_class` — `crates/discourse-academic-tex/src/texparse/graph.rs:202`
+- `skip_ws` — `crates/discourse-academic-tex/src/texparse/structure.rs:358`
+- `opt_arg` — `crates/discourse-academic-tex/src/texparse/structure.rs:369`
+- `group_text` — `crates/discourse-academic-tex/src/texparse/structure.rs:402`
+- `impl Page::new` — `crates/discourse-academic-tex/src/texpdf.rs:323`
+- `impl Page::text` — `crates/discourse-academic-tex/src/texpdf.rs:331`
+- `impl Page::rule` — `crates/discourse-academic-tex/src/texpdf.rs:340`
+- `impl Doc::new` — `crates/discourse-academic-tex/src/texpdf.rs:370`
+- `impl Doc::font` — `crates/discourse-academic-tex/src/texpdf.rs:378`
+- `impl Doc::add_page` — `crates/discourse-academic-tex/src/texpdf.rs:383`
 
 ### `crates/gpu-device-context` (17 undocumented public)
 
@@ -1355,14 +1355,14 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl MixerState::load` — `crates/raster-layer-mask-adapter/src/mixer.rs:62`
 - `impl MixerState::clean` — `crates/raster-layer-mask-adapter/src/mixer.rs:67`
 - `impl NQuin48::new` — `crates/raster-layer-mask-adapter/src/ontology.rs:15`
-- `impl NQuin48::precondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:19`
-- `impl NQuin48::postcondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:23`
-- `impl NQuin48::invariant` — `crates/raster-layer-mask-adapter/src/ontology.rs:27`
+- `impl NQuin48::precondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:31`
+- `impl NQuin48::postcondition` — `crates/raster-layer-mask-adapter/src/ontology.rs:35`
+- `impl NQuin48::invariant` — `crates/raster-layer-mask-adapter/src/ontology.rs:39`
 
 ### `crates/biosphere-authoring-forge` (15 undocumented public)
 
 - `impl BotanicalRecipe::validate` — `crates/biosphere-authoring-forge/src/botanical_junction.rs:61`
-- `impl MultiJunctionSpec::estimated_voxels` — `crates/biosphere-authoring-forge/src/botanical_junction.rs:425`
+- `impl MultiJunctionSpec::estimated_voxels` — `crates/biosphere-authoring-forge/src/botanical_junction.rs:422`
 - `impl TerrainOperation::parse` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:191`
 - `impl TerrainOperation::code` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:201`
 - `impl TerrainFalloff::parse` — `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:222`
@@ -1374,25 +1374,25 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl SoilLayerParameters::illuvial_clay` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:964`
 - `impl SoilLayerParameters::saprolite` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:975`
 - `impl SoilLayerParameters::bedrock` — `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:986`
-- `impl BarycentricUvEnthesis::validate` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:171`
-- `impl AdmittedSkl2Rig::admit` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:395`
+- `impl BarycentricUvEnthesis::validate` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:176`
+- `impl AdmittedSkl2Rig::admit` — `crates/biosphere-authoring-forge/src/skeletal_admission.rs:431`
 
 ### `crates/profile-authoring` (14 undocumented public)
 
 - `finite_positive` — `crates/profile-authoring/provenance/original-lib.rs:28`
-- `compile_assembly` — `crates/profile-authoring/src/assembly.rs:164`
+- `compile_assembly` — `crates/profile-authoring/src/assembly.rs:167`
 - `unit` — `crates/profile-authoring/src/frames.rs:9`
 - `record` — `crates/profile-authoring/src/frames.rs:28`
 - `normal` — `crates/profile-authoring/src/frames.rs:49`
-- `face` — `crates/profile-authoring/src/frames.rs:60`
+- `face` — `crates/profile-authoring/src/frames.rs:63`
 - `impl GeometryLimits::admit` — `crates/profile-authoring/src/geometry.rs:31`
-- `sphere` — `crates/profile-authoring/src/geometry.rs:201`
-- `torus` — `crates/profile-authoring/src/geometry.rs:230`
+- `sphere` — `crates/profile-authoring/src/geometry.rs:210`
+- `torus` — `crates/profile-authoring/src/geometry.rs:239`
 - `rounded_rect` — `crates/profile-authoring/src/lib.rs:39`
 - `circle` — `crates/profile-authoring/src/lib.rs:48`
 - `closed_polygon` — `crates/profile-authoring/src/lib.rs:52`
 - `finite_positive` — `crates/profile-authoring/src/lib.rs:56`
-- `impl Profile::points` — `crates/profile-authoring/src/profile.rs:94`
+- `impl Profile::points` — `crates/profile-authoring/src/profile.rs:96`
 
 ### `crates/electromagnetics-rf-sensing` (13 undocumented public)
 
@@ -1403,12 +1403,12 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Complex32::arg` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:37`
 - `impl Complex32::norm_sq` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:42`
 - `impl Complex32::conj` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:47`
-- `impl Complex32::add` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:52`
-- `impl Complex32::mul` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:57`
-- `impl Complex32::scale` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:65`
-- `impl CsiFrame::new` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:82`
-- `impl FresnelZoneGeometry::new` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:226`
-- `impl FallDetector::new` — `crates/electromagnetics-rf-sensing/src/vitals.rs:157`
+- `impl Complex32::add` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:55`
+- `impl Complex32::mul` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:63`
+- `impl Complex32::scale` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:71`
+- `impl CsiFrame::new` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:91`
+- `impl FresnelZoneGeometry::new` — `crates/electromagnetics-rf-sensing/src/csi_signal.rs:241`
+- `impl FallDetector::new` — `crates/electromagnetics-rf-sensing/src/vitals.rs:161`
 
 ### `crates/kinetics-continuum-multiphysics` (13 undocumented public)
 
@@ -1419,27 +1419,42 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl J2Plasticity::new` — `crates/kinetics-continuum-multiphysics/src/fem/constitutive.rs:169`
 - `impl ElementType::node_count` — `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:21`
 - `impl ElementType::dimension` — `crates/kinetics-continuum-multiphysics/src/fem/shape.rs:34`
-- `impl LbmGrid3D::new` — `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:73`
-- `impl LbmGrid3D::idx` — `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:94`
+- `impl LbmGrid3D::new` — `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:87`
+- `impl LbmGrid3D::idx` — `crates/kinetics-continuum-multiphysics/src/lbm/d3q19.rs:108`
 - `impl Point2D::new` — `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:15`
 - `impl Point2D::dist_sq` — `crates/kinetics-continuum-multiphysics/src/mesh/cdt.rs:18`
 - `impl Point3D::new` — `crates/kinetics-continuum-multiphysics/src/mesh/tet.rs:16`
 - `impl CsrMatrix::new` — `crates/kinetics-continuum-multiphysics/src/solver/sparse.rs:18`
 
+### `crates/provenance-stego-physical` (12 undocumented public)
+
+- `encode_anchor_for_carrier` — `crates/provenance-stego-physical/src/carriers/mod.rs:336`
+- `packet_bit` — `crates/provenance-stego-physical/src/carriers/mod.rs:350`
+- `decode_bytes_with_erasures` — `crates/provenance-stego-physical/src/carriers/mod.rs:359`
+- `decode_bits_with_erasures` — `crates/provenance-stego-physical/src/carriers/mod.rs:375`
+- `abs_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:403`
+- `sqrt_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:408`
+- `exp2_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:427`
+- `exp_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:458`
+- `ln_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:463`
+- `powf_f32` — `crates/provenance-stego-physical/src/carriers/mod.rs:493`
+- `impl CreationTreeAnchor::to_bytes` — `crates/provenance-stego-physical/src/lib.rs:56`
+- `impl CreationTreeAnchor::from_bytes` — `crates/provenance-stego-physical/src/lib.rs:70`
+
 ### `crates/radiance-camera-raw` (12 undocumented public)
 
 - `impl GpxTracklog::new` — `crates/radiance-camera-raw/src/metadata.rs:57`
 - `impl GpxTracklog::add_point` — `crates/radiance-camera-raw/src/metadata.rs:61`
-- `impl JournalAction::inverse` — `crates/radiance-camera-raw/src/metadata.rs:146`
-- `impl CatalogJournal::new` — `crates/radiance-camera-raw/src/metadata.rs:177`
-- `impl CatalogJournal::record_action` — `crates/radiance-camera-raw/src/metadata.rs:181`
-- `impl CatalogJournal::undo` — `crates/radiance-camera-raw/src/metadata.rs:186`
-- `impl CatalogJournal::redo` — `crates/radiance-camera-raw/src/metadata.rs:193`
-- `impl SmartRule::matches` — `crates/radiance-camera-raw/src/metadata.rs:219`
+- `impl JournalAction::inverse` — `crates/radiance-camera-raw/src/metadata.rs:176`
+- `impl CatalogJournal::new` — `crates/radiance-camera-raw/src/metadata.rs:215`
+- `impl CatalogJournal::record_action` — `crates/radiance-camera-raw/src/metadata.rs:219`
+- `impl CatalogJournal::undo` — `crates/radiance-camera-raw/src/metadata.rs:224`
+- `impl CatalogJournal::redo` — `crates/radiance-camera-raw/src/metadata.rs:231`
+- `impl SmartRule::matches` — `crates/radiance-camera-raw/src/metadata.rs:257`
 - `impl NQuin48::new` — `crates/radiance-camera-raw/src/ontology.rs:15`
-- `impl NQuin48::precondition` — `crates/radiance-camera-raw/src/ontology.rs:19`
-- `impl NQuin48::postcondition` — `crates/radiance-camera-raw/src/ontology.rs:23`
-- `impl NQuin48::invariant` — `crates/radiance-camera-raw/src/ontology.rs:27`
+- `impl NQuin48::precondition` — `crates/radiance-camera-raw/src/ontology.rs:31`
+- `impl NQuin48::postcondition` — `crates/radiance-camera-raw/src/ontology.rs:35`
+- `impl NQuin48::invariant` — `crates/radiance-camera-raw/src/ontology.rs:39`
 
 ### `crates/vector-gpu-render-adapter` (12 undocumented public)
 
@@ -1458,18 +1473,18 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/video-h264-preview` (12 undocumented public)
 
-- `impl Frame::new` — `crates/video-h264-preview/src/lib.rs:52`
-- `impl Frame::fit` — `crates/video-h264-preview/src/lib.rs:55`
+- `impl Frame::new` — `crates/video-h264-preview/src/lib.rs:77`
+- `impl Frame::fit` — `crates/video-h264-preview/src/lib.rs:87`
 - `impl MovieInfo::display_aspect` — `crates/video-h264-preview/src/movie.rs:63`
-- `impl Movie::info` — `crates/video-h264-preview/src/movie.rs:305`
-- `impl Movie::set_cache_frames` — `crates/video-h264-preview/src/movie.rs:309`
-- `impl Movie::frame_index_at` — `crates/video-h264-preview/src/movie.rs:313`
-- `impl Movie::frame_time` — `crates/video-h264-preview/src/movie.rs:321`
-- `impl Movie::frame_at` — `crates/video-h264-preview/src/movie.rs:325`
-- `impl Movie::is_cached` — `crates/video-h264-preview/src/movie.rs:330`
-- `impl Movie::frame` — `crates/video-h264-preview/src/movie.rs:334`
-- `impl Movie::thumbnail_at` — `crates/video-h264-preview/src/movie.rs:353`
-- `impl Movie::thumbnails` — `crates/video-h264-preview/src/movie.rs:391`
+- `impl Movie::info` — `crates/video-h264-preview/src/movie.rs:322`
+- `impl Movie::set_cache_frames` — `crates/video-h264-preview/src/movie.rs:326`
+- `impl Movie::frame_index_at` — `crates/video-h264-preview/src/movie.rs:330`
+- `impl Movie::frame_time` — `crates/video-h264-preview/src/movie.rs:338`
+- `impl Movie::frame_at` — `crates/video-h264-preview/src/movie.rs:342`
+- `impl Movie::is_cached` — `crates/video-h264-preview/src/movie.rs:347`
+- `impl Movie::frame` — `crates/video-h264-preview/src/movie.rs:351`
+- `impl Movie::thumbnail_at` — `crates/video-h264-preview/src/movie.rs:374`
+- `impl Movie::thumbnails` — `crates/video-h264-preview/src/movie.rs:416`
 
 ### `crates/locus-geospatial-codecs` (11 undocumented public)
 
@@ -1483,19 +1498,19 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 - `impl Compression::from_u8` — `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:16`
 - `impl TileType::from_u8` — `crates/locus-geospatial-codecs/src/tiles/pmtiles.rs:39`
 - `impl WkbReader<'a>::new` — `crates/locus-geospatial-codecs/src/wkb.rs:15`
-- `impl WkbReader<'a>::read_geometry` — `crates/locus-geospatial-codecs/src/wkb.rs:75`
+- `impl WkbReader<'a>::read_geometry` — `crates/locus-geospatial-codecs/src/wkb.rs:83`
 
 ### `crates/timeline-editing` (11 undocumented public)
 
-- `impl Tick::checked_add` — `crates/timeline-editing/src/timebase.rs:70`
-- `impl Tick::checked_sub` — `crates/timeline-editing/src/timebase.rs:74`
-- `impl Tick::max` — `crates/timeline-editing/src/timebase.rs:90`
-- `impl Tick::min` — `crates/timeline-editing/src/timebase.rs:94`
-- `impl TimeRange::new` — `crates/timeline-editing/src/timebase.rs:107`
-- `impl TimeRange::end` — `crates/timeline-editing/src/timebase.rs:111`
-- `impl TimeRange::is_empty` — `crates/timeline-editing/src/timebase.rs:117`
-- `impl FrameRate::new` — `crates/timeline-editing/src/timebase.rs:148`
-- `impl FrameRate::frame_duration` — `crates/timeline-editing/src/timebase.rs:165`
+- `impl Tick::checked_add` — `crates/timeline-editing/src/timebase.rs:69`
+- `impl Tick::checked_sub` — `crates/timeline-editing/src/timebase.rs:73`
+- `impl Tick::max` — `crates/timeline-editing/src/timebase.rs:88`
+- `impl Tick::min` — `crates/timeline-editing/src/timebase.rs:92`
+- `impl TimeRange::new` — `crates/timeline-editing/src/timebase.rs:105`
+- `impl TimeRange::end` — `crates/timeline-editing/src/timebase.rs:109`
+- `impl TimeRange::is_empty` — `crates/timeline-editing/src/timebase.rs:119`
+- `impl FrameRate::new` — `crates/timeline-editing/src/timebase.rs:162`
+- `impl FrameRate::frame_duration` — `crates/timeline-editing/src/timebase.rs:179`
 - `impl ClipSpan::new` — `crates/timeline-editing/src/transition.rs:12`
 - `impl TransitionSpan::checked_end` — `crates/timeline-editing/src/transition.rs:40`
 
@@ -1515,15 +1530,15 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 ### `crates/raster-blend-operators` (10 undocumented public)
 
 - `impl BlendMode::label` — `crates/raster-blend-operators/src/lib.rs:122`
-- `linear_dodge_rgb` — `crates/raster-blend-operators/src/lib.rs:363`
-- `linear_burn_rgb` — `crates/raster-blend-operators/src/lib.rs:367`
-- `linear_light_rgb` — `crates/raster-blend-operators/src/lib.rs:371`
-- `pin_light_rgb` — `crates/raster-blend-operators/src/lib.rs:375`
-- `pegtop_light_rgb` — `crates/raster-blend-operators/src/lib.rs:379`
-- `soft_light_rgb` — `crates/raster-blend-operators/src/lib.rs:383`
-- `exclusion_rgb` — `crates/raster-blend-operators/src/lib.rs:387`
-- `difference_rgb` — `crates/raster-blend-operators/src/lib.rs:391`
-- `divide_rgb` — `crates/raster-blend-operators/src/lib.rs:395`
+- `linear_dodge_rgb` — `crates/raster-blend-operators/src/lib.rs:362`
+- `linear_burn_rgb` — `crates/raster-blend-operators/src/lib.rs:366`
+- `linear_light_rgb` — `crates/raster-blend-operators/src/lib.rs:370`
+- `pin_light_rgb` — `crates/raster-blend-operators/src/lib.rs:374`
+- `pegtop_light_rgb` — `crates/raster-blend-operators/src/lib.rs:378`
+- `soft_light_rgb` — `crates/raster-blend-operators/src/lib.rs:382`
+- `exclusion_rgb` — `crates/raster-blend-operators/src/lib.rs:386`
+- `difference_rgb` — `crates/raster-blend-operators/src/lib.rs:390`
+- `divide_rgb` — `crates/raster-blend-operators/src/lib.rs:394`
 
 ### `crates/pixel-buffer-output` (9 undocumented public)
 
@@ -1568,20 +1583,20 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/vector-glyph-shaping` (6 undocumented public)
 
-- `impl BidiRun::is_rtl` — `crates/vector-glyph-shaping/src/bidi.rs:64`
+- `impl BidiRun::is_rtl` — `crates/vector-glyph-shaping/src/bidi.rs:69`
 - `impl SGlyph::char_glyph` — `crates/vector-glyph-shaping/src/composer.rs:30`
 - `impl SGlyph::space_glyph` — `crates/vector-glyph-shaping/src/composer.rs:37`
 - `set_hyphenation_exceptions` — `crates/vector-glyph-shaping/src/hyphen.rs:50`
 - `hyphenation_exceptions` — `crates/vector-glyph-shaping/src/hyphen.rs:54`
-- `hyphenate_word` — `crates/vector-glyph-shaping/src/hyphen.rs:142`
+- `hyphenate_word` — `crates/vector-glyph-shaping/src/hyphen.rs:147`
 
 ### `crates/media-test-support` (5 undocumented public)
 
 - `impl Rgba8::new` — `crates/media-test-support/src/golden.rs:26`
 - `impl Rgba8::get` — `crates/media-test-support/src/golden.rs:30`
-- `read_png` — `crates/media-test-support/src/golden.rs:79`
-- `write_png` — `crates/media-test-support/src/golden.rs:84`
-- `impl Tolerance::accepts` — `crates/media-test-support/src/golden.rs:165`
+- `read_png` — `crates/media-test-support/src/golden.rs:99`
+- `write_png` — `crates/media-test-support/src/golden.rs:104`
+- `impl Tolerance::accepts` — `crates/media-test-support/src/golden.rs:207`
 
 ### `crates/raster-spatial-operators` (5 undocumented public)
 
@@ -1593,13 +1608,8 @@ Top 25 per module (full list in `modules/*.md` — blank `doc` column):
 
 ### `crates/media-ogg` (2 undocumented public)
 
-- `impl Codec::name` — `crates/media-ogg/src/lib.rs:148`
-- `impl VorbisInfo::parse` — `crates/media-ogg/src/lib.rs:473`
-
-### `crates/provenance-stego-physical` (2 undocumented public)
-
-- `impl CreationTreeAnchor::to_bytes` — `crates/provenance-stego-physical/src/lib.rs:41`
-- `impl CreationTreeAnchor::from_bytes` — `crates/provenance-stego-physical/src/lib.rs:55`
+- `impl Codec::name` — `crates/media-ogg/src/lib.rs:166`
+- `impl VorbisInfo::parse` — `crates/media-ogg/src/lib.rs:535`
 
 ### `crates/raster-selection-morphology` (1 undocumented public)
 

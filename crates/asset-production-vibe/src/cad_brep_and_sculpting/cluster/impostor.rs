@@ -14,6 +14,8 @@ use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
 use qualia_core_db::bundle::semantic_model::hmc_entry_key_iri;
+#[cfg(test)]
+use qualia_core_db::container_10d::ShadingModel;
 use qualia_core_db::container_10d::{
     decode_archetype_ref_record, decode_impostor_section, decode_impostor_section_v2,
     decode_instance_batch_into, decode_instance_overrides_with_physiology_into,
@@ -21,7 +23,7 @@ use qualia_core_db::container_10d::{
     hemi_octahedral_decode, impostor_v2_encoded_len, sample_impostor_blend_weights,
     unsplit_block_planes_8b_16b, ImpostorAtlasMiniHeader, ImpostorBlockCodec,
     ImpostorPlaneDescriptorV2, ImpostorPlaneInputV2, ImpostorPlaneKind, ImpostorSectionV2Header,
-    InstanceBatchRecord, MaterialRecord, OpacityMode, PhysiologicalEmfOverride8, ShadingModel,
+    InstanceBatchRecord, MaterialRecord, OpacityMode, PhysiologicalEmfOverride8,
     TypedFieldRecord, TypedPayloadResolver, FIELD_KIND_ARCHETYPE_REF, FIELD_KIND_INSTANCE_BATCH,
     FIELD_KIND_INSTANCE_OVERRIDES, FLAG_DEPTH_IN_ALPHA, FLAG_HEMI_OCTAHEDRAL,
     FLAG_PBR_METALLIC_ROUGHNESS, IMPOSTOR_MINI_HEADER_SIZE, IMPOSTOR_PLANE_FLAG_NONE,
@@ -60,7 +62,7 @@ use sha2::{Digest, Sha256};
 use super::*;
 use crate::artifact::FieldLattice;
 use crate::hmc_pack_and_diff::encoded_resource;
-use crate::{boolean, count, number, record, required, text, vector, TypedArtifact};
+use crate::{boolean, count, number, required, text, vector, TypedArtifact};
 
 const BVH_LEAF_CAPACITY: usize = 4;
 const AABB_EXPAND_EPS: f32 = 1.0e-4;

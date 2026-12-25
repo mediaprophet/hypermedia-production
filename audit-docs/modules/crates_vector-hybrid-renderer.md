@@ -604,7 +604,7 @@ rename._
 | `zero_area_external_texture_rect_is_a_noop` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:983` | 2d |  |
 | `minimal_test_ttf` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:999` | - |  |
 | `push_table` | 3 | `crates/vector-hybrid-renderer/src/scene.rs:1003` | - |  |
-| `glyph_atlas_resources_are_lazy` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:1108` | - |  |
+| `glyph_atlas_resources_are_lazy` | 0 | `crates/vector-hybrid-renderer/src/scene.rs:1104` | - |  |
 | `impl Atlases::new` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:34` | - |  |
 | `impl Atlases::scratch_texture` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:42` | - |  |
 | `impl Atlases::texture_size` | 1 | `crates/vector-hybrid-renderer/src/schedule/allocate.rs:46` | - |  |

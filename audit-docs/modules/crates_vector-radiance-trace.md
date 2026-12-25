@@ -32,9 +32,9 @@ A clean-room image tracer:
 | `impl Grid::centre` | 2 | `crates/vector-radiance-trace/src/centerline.rs:188` | - |  |
 | `thin` | 1 | `crates/vector-radiance-trace/src/centerline.rs:196` | - |  |
 | `impl Run::length` | 1 | `crates/vector-radiance-trace/src/centerline.rs:265` | - |  |
-| `trace_line` | 4 | `crates/vector-radiance-trace/src/centerline.rs:278` | - |  |
-| `prune` | 3 | `crates/vector-radiance-trace/src/centerline.rs:407` | - |  |
-| `join` | 2 | `crates/vector-radiance-trace/src/centerline.rs:431` | - |  |
+| `trace_line` | 4 | `crates/vector-radiance-trace/src/centerline.rs:281` | - |  |
+| `prune` | 3 | `crates/vector-radiance-trace/src/centerline.rs:410` | - |  |
+| `join` | 2 | `crates/vector-radiance-trace/src/centerline.rs:434` | - |  |
 | `right_of` | 1 | `crates/vector-radiance-trace/src/contour.rs:32` | - |  |
 | `step` | 1 | `crates/vector-radiance-trace/src/contour.rs:41` | - |  |
 | `label` | 3 | `crates/vector-radiance-trace/src/contour.rs:51` | 2d | 4-connected component labels (`u32::MAX` outside) and per-component pixel counts. |
@@ -42,51 +42,51 @@ A clean-room image tracer:
 | `seg_dist` | 3 | `crates/vector-radiance-trace/src/fit.rs:19` | - |  |
 | `rdp_slice` | 5 | `crates/vector-radiance-trace/src/fit.rs:30` | - | Douglas-Peucker on `pts[a..=b]`, marking kept indices. |
 | `polygon` | 2 | `crates/vector-radiance-trace/src/fit.rs:53` | computational geometry, 2d | The polygon approximating a closed loop of pixel-corner vertices within `tol`. |
-| `dejag` | 1 | `crates/vector-radiance-trace/src/fit.rs:85` | 2d | Replace pixel-staircase jogs by their midpoints. |
-| `fit_loop` | 2 | `crates/vector-radiance-trace/src/fit.rs:115` | 2d | Fit one loop into a closed Bézier subpath (pixel coordinates). |
-| `fit_polyline` | 3 | `crates/vector-radiance-trace/src/fit.rs:140` | - | Fit a centre line through `pts` into a Bézier subpath. |
-| `snap_to_lines` | 2 | `crates/vector-radiance-trace/src/fit.rs:188` | - | Retract the handles of curves that stay within `tol` of their chord. |
-| `impl Default for SimplifyOptions::default` | 0 | `crates/vector-radiance-trace/src/fit.rs:221` | - |  |
-| `impl Seg::line` | 2 | `crates/vector-radiance-trace/src/fit.rs:237` | - |  |
-| `segs_to_subpath` | 2 | `crates/vector-radiance-trace/src/fit.rs:245` | - |  |
-| `turn_deg` | 2 | `crates/vector-radiance-trace/src/fit.rs:275` | - |  |
-| `no_worse` | 2 | `crates/vector-radiance-trace/src/fit.rs:280` | - |  |
-| `subpath_segs` | 1 | `crates/vector-radiance-trace/src/fit.rs:288` | - |  |
-| `simplify_with` | 2 | `crates/vector-radiance-trace/src/fit.rs:297` | - |  |
-| `rdp_points` | 2 | `crates/vector-radiance-trace/src/fit.rs:360` | - |  |
-| `unit` | 1 | `crates/vector-radiance-trace/src/fit.rs:398` | 2d |  |
-| `start_tangent` | 1 | `crates/vector-radiance-trace/src/fit.rs:407` | 2d |  |
-| `end_tangent` | 1 | `crates/vector-radiance-trace/src/fit.rs:414` | 2d |  |
-| `fit_cubics` | 4 | `crates/vector-radiance-trace/src/fit.rs:421` | 2d |  |
-| `dedup` | 1 | `crates/vector-radiance-trace/src/fit.rs:431` | - |  |
-| `fit_rec` | 6 | `crates/vector-radiance-trace/src/fit.rs:441` | 2d |  |
-| `fit_single` | 3 | `crates/vector-radiance-trace/src/fit.rs:459` | 2d |  |
-| `fit_single_from` | 4 | `crates/vector-radiance-trace/src/fit.rs:463` | 2d |  |
-| `chord_params` | 1 | `crates/vector-radiance-trace/src/fit.rs:488` | - |  |
-| `bern` | 1 | `crates/vector-radiance-trace/src/fit.rs:504` | - |  |
-| `generate` | 4 | `crates/vector-radiance-trace/src/fit.rs:509` | 2d |  |
-| `max_error` | 3 | `crates/vector-radiance-trace/src/fit.rs:544` | - |  |
-| `newton` | 3 | `crates/vector-radiance-trace/src/fit.rs:557` | - |  |
-| `is_straight` | 2 | `crates/vector-radiance-trace/src/fit.rs:576` | - |  |
-| `sample` | 4 | `crates/vector-radiance-trace/src/fit.rs:590` | - |  |
+| `dejag` | 1 | `crates/vector-radiance-trace/src/fit.rs:92` | 2d | Replace pixel-staircase jogs by their midpoints. |
+| `fit_loop` | 2 | `crates/vector-radiance-trace/src/fit.rs:125` | 2d | Fit one loop into a closed Bézier subpath (pixel coordinates). |
+| `fit_polyline` | 3 | `crates/vector-radiance-trace/src/fit.rs:150` | - | Fit a centre line through `pts` into a Bézier subpath. |
+| `snap_to_lines` | 2 | `crates/vector-radiance-trace/src/fit.rs:202` | - | Retract the handles of curves that stay within `tol` of their chord. |
+| `impl Default for SimplifyOptions::default` | 0 | `crates/vector-radiance-trace/src/fit.rs:235` | - |  |
+| `impl Seg::line` | 2 | `crates/vector-radiance-trace/src/fit.rs:251` | - |  |
+| `segs_to_subpath` | 2 | `crates/vector-radiance-trace/src/fit.rs:259` | - |  |
+| `turn_deg` | 2 | `crates/vector-radiance-trace/src/fit.rs:289` | - |  |
+| `no_worse` | 2 | `crates/vector-radiance-trace/src/fit.rs:294` | - |  |
+| `subpath_segs` | 1 | `crates/vector-radiance-trace/src/fit.rs:302` | - |  |
+| `simplify_with` | 2 | `crates/vector-radiance-trace/src/fit.rs:311` | - |  |
+| `rdp_points` | 2 | `crates/vector-radiance-trace/src/fit.rs:378` | - |  |
+| `unit` | 1 | `crates/vector-radiance-trace/src/fit.rs:420` | 2d |  |
+| `start_tangent` | 1 | `crates/vector-radiance-trace/src/fit.rs:429` | 2d |  |
+| `end_tangent` | 1 | `crates/vector-radiance-trace/src/fit.rs:436` | 2d |  |
+| `fit_cubics` | 4 | `crates/vector-radiance-trace/src/fit.rs:443` | 2d |  |
+| `dedup` | 1 | `crates/vector-radiance-trace/src/fit.rs:453` | - |  |
+| `fit_rec` | 6 | `crates/vector-radiance-trace/src/fit.rs:463` | 2d |  |
+| `fit_single` | 3 | `crates/vector-radiance-trace/src/fit.rs:486` | 2d |  |
+| `fit_single_from` | 4 | `crates/vector-radiance-trace/src/fit.rs:490` | 2d |  |
+| `chord_params` | 1 | `crates/vector-radiance-trace/src/fit.rs:515` | - |  |
+| `bern` | 1 | `crates/vector-radiance-trace/src/fit.rs:531` | - |  |
+| `generate` | 4 | `crates/vector-radiance-trace/src/fit.rs:536` | 2d |  |
+| `max_error` | 3 | `crates/vector-radiance-trace/src/fit.rs:571` | - |  |
+| `newton` | 3 | `crates/vector-radiance-trace/src/fit.rs:584` | - |  |
+| `is_straight` | 2 | `crates/vector-radiance-trace/src/fit.rs:603` | - |  |
+| `sample` | 4 | `crates/vector-radiance-trace/src/fit.rs:617` | - |  |
 | `impl Raster::new` | 3 | `crates/vector-radiance-trace/src/lib.rs:56` | - |  |
-| `impl Raster::from_fn` | 3 | `crates/vector-radiance-trace/src/lib.rs:65` | - |  |
-| `impl Raster::pixel` | 3 | `crates/vector-radiance-trace/src/lib.rs:75` | 2d |  |
-| `impl Default for TraceParams::default` | 0 | `crates/vector-radiance-trace/src/lib.rs:150` | - |  |
-| `impl TraceParams::polygon_tolerance` | 1 | `crates/vector-radiance-trace/src/lib.rs:174` | computational geometry |  |
-| `impl TraceParams::fit_tolerance` | 1 | `crates/vector-radiance-trace/src/lib.rs:179` | - |  |
-| `impl TraceParams::corner_angle` | 1 | `crates/vector-radiance-trace/src/lib.rs:184` | - |  |
-| `impl TracePreset::to_options` | 1 | `crates/vector-radiance-trace/src/lib.rs:208` | - |  |
-| `preset` | 1 | `crates/vector-radiance-trace/src/lib.rs:241` | - |  |
-| `presets` | 0 | `crates/vector-radiance-trace/src/lib.rs:292` | - |  |
-| `impl TraceResult::anchor_count` | 1 | `crates/vector-radiance-trace/src/lib.rs:316` | - |  |
-| `is_white` | 1 | `crates/vector-radiance-trace/src/lib.rs:321` | - |  |
-| `trace_rgba` | 4 | `crates/vector-radiance-trace/src/lib.rs:326` | - | High-level function tracing raw RGBA8 slice buffer into vector geometry. |
-| `trace` | 2 | `crates/vector-radiance-trace/src/lib.rs:347` | - | Trace `img` with `params`. |
-| `trace_within` | 3 | `crates/vector-radiance-trace/src/lib.rs:352` | - | Trace `img` with `params`, bounded by `max_anchors`. |
-| `impl Layers<'_>::layer` | 3 | `crates/vector-radiance-trace/src/lib.rs:423` | - |  |
-| `parallel_map` | 2 | `crates/vector-radiance-trace/src/lib.rs:501` | - |  |
-| `parallel_map` | 2 | `crates/vector-radiance-trace/src/lib.rs:533` | - |  |
+| `impl Raster::from_fn` | 3 | `crates/vector-radiance-trace/src/lib.rs:69` | - |  |
+| `impl Raster::pixel` | 3 | `crates/vector-radiance-trace/src/lib.rs:83` | 2d |  |
+| `impl Default for TraceParams::default` | 0 | `crates/vector-radiance-trace/src/lib.rs:158` | - |  |
+| `impl TraceParams::polygon_tolerance` | 1 | `crates/vector-radiance-trace/src/lib.rs:182` | computational geometry |  |
+| `impl TraceParams::fit_tolerance` | 1 | `crates/vector-radiance-trace/src/lib.rs:187` | - |  |
+| `impl TraceParams::corner_angle` | 1 | `crates/vector-radiance-trace/src/lib.rs:192` | - |  |
+| `impl TracePreset::to_options` | 1 | `crates/vector-radiance-trace/src/lib.rs:216` | - |  |
+| `preset` | 1 | `crates/vector-radiance-trace/src/lib.rs:249` | - |  |
+| `presets` | 0 | `crates/vector-radiance-trace/src/lib.rs:300` | - |  |
+| `impl TraceResult::anchor_count` | 1 | `crates/vector-radiance-trace/src/lib.rs:324` | - |  |
+| `is_white` | 1 | `crates/vector-radiance-trace/src/lib.rs:329` | - |  |
+| `trace_rgba` | 4 | `crates/vector-radiance-trace/src/lib.rs:334` | - | High-level function tracing raw RGBA8 slice buffer into vector geometry. |
+| `trace` | 2 | `crates/vector-radiance-trace/src/lib.rs:355` | - | Trace `img` with `params`. |
+| `trace_within` | 3 | `crates/vector-radiance-trace/src/lib.rs:360` | - | Trace `img` with `params`, bounded by `max_anchors`. |
+| `impl Layers<'_>::layer` | 3 | `crates/vector-radiance-trace/src/lib.rs:431` | - |  |
+| `parallel_map` | 2 | `crates/vector-radiance-trace/src/lib.rs:509` | - |  |
+| `parallel_map` | 2 | `crates/vector-radiance-trace/src/lib.rs:541` | - |  |
 | `mosaic` | 3 | `crates/vector-radiance-trace/src/mosaic.rs:7` | - | Average colour (straight RGBA) of each of `cols` x `rows` tiles covering `img`, row by row. |
 | `averages_each_tile` | 0 | `crates/vector-radiance-trace/src/mosaic.rs:50` | - |  |
 | `luma` | 1 | `crates/vector-radiance-trace/src/quantize.rs:16` | - |  |
@@ -105,19 +105,19 @@ A clean-room image tracer:
 | `kmeans_rgb` | 2 | `crates/vector-radiance-trace/src/quantize.rs:321` | - |  |
 | `median_cut` | 3 | `crates/vector-radiance-trace/src/quantize.rs:325` | - |  |
 | `refine` | 2 | `crates/vector-radiance-trace/src/quantize.rs:398` | - |  |
-| `denoise` | 4 | `crates/vector-radiance-trace/src/quantize.rs:430` | - | Merge 4-connected same-label components smaller than `min_area` pixels into their most common |
+| `denoise` | 4 | `crates/vector-radiance-trace/src/quantize.rs:426` | - | Merge 4-connected same-label components smaller than `min_area` pixels into their most common |
 | `bw` | 0 | `crates/vector-radiance-trace/src/tests.rs:7` | - |  |
 | `disc` | 4 | `crates/vector-radiance-trace/src/tests.rs:14` | - |  |
 | `net_area` | 1 | `crates/vector-radiance-trace/src/tests.rs:25` | - |  |
 | `black_disc_is_one_closed_path_with_disc_area` | 0 | `crates/vector-radiance-trace/src/tests.rs:30` | - |  |
-| `small_disc_area_within_tolerance` | 0 | `crates/vector-radiance-trace/src/tests.rs:45` | - |  |
-| `ring_has_outer_and_hole` | 0 | `crates/vector-radiance-trace/src/tests.rs:55` | - |  |
-| `stripes_give_one_path_per_stripe` | 0 | `crates/vector-radiance-trace/src/tests.rs:75` | - |  |
-| `two_colour_stripes_without_ignore_white_trace_both_colours` | 0 | `crates/vector-radiance-trace/src/tests.rs:93` | - |  |
-| `noise_removal_drops_speckles` | 0 | `crates/vector-radiance-trace/src/tests.rs:109` | - |  |
-| `noise_removal_fills_pinholes` | 0 | `crates/vector-radiance-trace/src/tests.rs:127` | - |  |
-| `diagonal_pixels_stay_separate` | 0 | `crates/vector-radiance-trace/src/tests.rs:143` | - |  |
-| `contour_loops_are_consistent` | 0 | `crates/vector-radiance-trace/src/tests.rs:156` | - |  |
-| `color_mode_palette_size_matches_request` | 0 | `crates/vector-radiance-trace/src/tests.rs:167` | - |  |
-| `test_trace_rgba_direct` | 0 | `crates/vector-radiance-trace/src/tests.rs:198` | - |  |
-| `test_preset_conversion` | 0 | `crates/vector-radiance-trace/src/tests.rs:218` | - |  |
+| `small_disc_area_within_tolerance` | 0 | `crates/vector-radiance-trace/src/tests.rs:49` | - |  |
+| `ring_has_outer_and_hole` | 0 | `crates/vector-radiance-trace/src/tests.rs:59` | - |  |
+| `stripes_give_one_path_per_stripe` | 0 | `crates/vector-radiance-trace/src/tests.rs:84` | - |  |
+| `two_colour_stripes_without_ignore_white_trace_both_colours` | 0 | `crates/vector-radiance-trace/src/tests.rs:102` | - |  |
+| `noise_removal_drops_speckles` | 0 | `crates/vector-radiance-trace/src/tests.rs:118` | - |  |
+| `noise_removal_fills_pinholes` | 0 | `crates/vector-radiance-trace/src/tests.rs:132` | - |  |
+| `diagonal_pixels_stay_separate` | 0 | `crates/vector-radiance-trace/src/tests.rs:144` | - |  |
+| `contour_loops_are_consistent` | 0 | `crates/vector-radiance-trace/src/tests.rs:157` | - |  |
+| `color_mode_palette_size_matches_request` | 0 | `crates/vector-radiance-trace/src/tests.rs:168` | - |  |
+| `test_trace_rgba_direct` | 0 | `crates/vector-radiance-trace/src/tests.rs:203` | - |  |
+| `test_preset_conversion` | 0 | `crates/vector-radiance-trace/src/tests.rs:223` | - |  |

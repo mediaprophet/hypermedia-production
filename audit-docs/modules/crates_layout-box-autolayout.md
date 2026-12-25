@@ -26,8 +26,8 @@ Provides:
 |---|---|---|---|---|
 | `apply_constraints` | 5 | `crates/layout-box-autolayout/src/constraints.rs:9` | - | Adjusts children positions and sizes when their parent changes size from `(ow, oh)` to `(nw, nh)`. |
 | `main_offsets` | 5 | `crates/layout-box-autolayout/src/flex.rs:23` | - |  |
-| `distribute` | 3 | `crates/layout-box-autolayout/src/flex.rs:44` | - | Distributes free main-axis space among open fill items like CSS flexbox. |
-| `solve_flex` | 3 | `crates/layout-box-autolayout/src/flex.rs:67` | numerics |  |
+| `distribute` | 3 | `crates/layout-box-autolayout/src/flex.rs:51` | - | Distributes free main-axis space among open fill items like CSS flexbox. |
+| `solve_flex` | 3 | `crates/layout-box-autolayout/src/flex.rs:86` | numerics |  |
 | `impl LayoutNode::new` | 3 | `crates/layout-box-autolayout/src/frame.rs:39` | - |  |
 | `impl LayoutNode::with_sizing` | 3 | `crates/layout-box-autolayout/src/frame.rs:63` | - |  |
 | `impl LayoutNode::with_constraints` | 3 | `crates/layout-box-autolayout/src/frame.rs:69` | - |  |
@@ -38,24 +38,24 @@ Provides:
 | `impl AutoLayoutFrame::with_wrap` | 2 | `crates/layout-box-autolayout/src/frame.rs:140` | - |  |
 | `impl AutoLayoutFrame::add_child` | 2 | `crates/layout-box-autolayout/src/frame.rs:145` | - |  |
 | `grid_place` | 2 | `crates/layout-box-autolayout/src/grid.rs:20` | - |  |
-| `resolve_tracks` | 3 | `crates/layout-box-autolayout/src/grid.rs:127` | - | Resolves track sizes for a list of track specs, given content sizes and available space. |
-| `solve_grid` | 3 | `crates/layout-box-autolayout/src/grid.rs:168` | numerics |  |
+| `resolve_tracks` | 3 | `crates/layout-box-autolayout/src/grid.rs:134` | - | Resolves track sizes for a list of track specs, given content sizes and available space. |
+| `solve_grid` | 3 | `crates/layout-box-autolayout/src/grid.rs:185` | numerics |  |
 | `solve_autolayout` | 3 | `crates/layout-box-autolayout/src/solver.rs:13` | numerics | Solves auto-layout on a frame with the given available dimensions. |
-| `test_horizontal_flex_basic` | 0 | `crates/layout-box-autolayout/src/tests.rs:14` | - |  |
-| `test_hug_container_sizing` | 0 | `crates/layout-box-autolayout/src/tests.rs:38` | - |  |
-| `test_fill_distribution_with_clamping` | 0 | `crates/layout-box-autolayout/src/tests.rs:58` | - |  |
-| `test_multi_line_wrapping` | 0 | `crates/layout-box-autolayout/src/tests.rs:82` | - |  |
-| `test_baseline_alignment` | 0 | `crates/layout-box-autolayout/src/tests.rs:102` | - |  |
-| `test_css_grid_tracks_and_spans` | 0 | `crates/layout-box-autolayout/src/tests.rs:123` | - |  |
-| `test_constraints_propagation` | 0 | `crates/layout-box-autolayout/src/tests.rs:169` | - |  |
+| `test_horizontal_flex_basic` | 0 | `crates/layout-box-autolayout/src/tests.rs:13` | - |  |
+| `test_hug_container_sizing` | 0 | `crates/layout-box-autolayout/src/tests.rs:37` | - |  |
+| `test_fill_distribution_with_clamping` | 0 | `crates/layout-box-autolayout/src/tests.rs:57` | - |  |
+| `test_multi_line_wrapping` | 0 | `crates/layout-box-autolayout/src/tests.rs:81` | - |  |
+| `test_baseline_alignment` | 0 | `crates/layout-box-autolayout/src/tests.rs:101` | - |  |
+| `test_css_grid_tracks_and_spans` | 0 | `crates/layout-box-autolayout/src/tests.rs:122` | - |  |
+| `test_constraints_propagation` | 0 | `crates/layout-box-autolayout/src/tests.rs:168` | - |  |
 | `impl MainAlign::is_auto_gap` | 1 | `crates/layout-box-autolayout/src/types.rs:35` | - |  |
-| `impl Default for GridTrack::default` | 0 | `crates/layout-box-autolayout/src/types.rs:96` | - |  |
-| `impl Rect::new` | 4 | `crates/layout-box-autolayout/src/types.rs:110` | - |  |
-| `impl Rect::right` | 1 | `crates/layout-box-autolayout/src/types.rs:113` | - |  |
-| `impl Rect::bottom` | 1 | `crates/layout-box-autolayout/src/types.rs:116` | - |  |
-| `impl Padding::new` | 4 | `crates/layout-box-autolayout/src/types.rs:130` | - |  |
-| `impl Padding::uniform` | 1 | `crates/layout-box-autolayout/src/types.rs:133` | - |  |
-| `impl Padding::symmetric` | 2 | `crates/layout-box-autolayout/src/types.rs:136` | - |  |
-| `impl Padding::horizontal` | 1 | `crates/layout-box-autolayout/src/types.rs:139` | - |  |
-| `impl Padding::vertical` | 1 | `crates/layout-box-autolayout/src/types.rs:142` | - |  |
-| `clamp_size` | 3 | `crates/layout-box-autolayout/src/types.rs:147` | - |  |
+| `impl Default for GridTrack::default` | 0 | `crates/layout-box-autolayout/src/types.rs:99` | - |  |
+| `impl Rect::new` | 4 | `crates/layout-box-autolayout/src/types.rs:113` | - |  |
+| `impl Rect::right` | 1 | `crates/layout-box-autolayout/src/types.rs:121` | - |  |
+| `impl Rect::bottom` | 1 | `crates/layout-box-autolayout/src/types.rs:124` | - |  |
+| `impl Padding::new` | 4 | `crates/layout-box-autolayout/src/types.rs:138` | - |  |
+| `impl Padding::uniform` | 1 | `crates/layout-box-autolayout/src/types.rs:146` | - |  |
+| `impl Padding::symmetric` | 2 | `crates/layout-box-autolayout/src/types.rs:154` | - |  |
+| `impl Padding::horizontal` | 1 | `crates/layout-box-autolayout/src/types.rs:162` | - |  |
+| `impl Padding::vertical` | 1 | `crates/layout-box-autolayout/src/types.rs:165` | - |  |
+| `clamp_size` | 3 | `crates/layout-box-autolayout/src/types.rs:170` | - |  |

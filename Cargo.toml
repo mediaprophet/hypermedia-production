@@ -78,3 +78,7 @@ etalon-model-io = { path = "../etalon/crates/etalon-model-io" }
 etalon-inference-lab = { path = "../etalon/crates/etalon-inference-lab" }
 etalon-vibe = { path = "../etalon/crates/etalon-vibe" }
 etalon-sense-core = { path = "../etalon/crates/etalon-sense-core" }
+
+[patch."https://github.com/mediaprophet/anvil.git"]
+anvil-core = { path = "../anvil/crates/anvil-core" }
+anvil-gpu = { path = "../anvil/crates/anvil-gpu" }

@@ -86,80 +86,177 @@ impl M64EntityDomain {
 
 const KNOWN_FLORA_PREFIXES: &[&str] = &[
     "acacia-",
+    "acer-",
+    "adiantum-",
     "adicton-",
+    "agaricus-",
+    "agave-",
     "allocasuarina-",
+    "aloe-",
+    "amanita-",
     "angiopteris-",
     "angophora-",
     "anigozanthos-",
     "araucaria-",
     "archontophoenix-",
+    "armillaria-",
     "asplenium-",
     "atriplex-",
     "austrostipa-",
+    "azolla-",
+    "bambusa-",
     "banksia-",
+    "betula-",
     "blechnum-",
+    "boletus-",
     "brachychiton-",
     "brassica-",
+    "bryum-",
     "bulbine-",
     "bursaria-",
     "callistemon-",
     "callitris-",
     "camelina-",
+    "cantharellus-",
+    "carpobrotus-",
     "casuarina-",
+    "ceratodon-",
     "chrysocephalum-",
     "citrus-",
+    "cladonia-",
+    "clathrus-",
+    "coprinus-",
+    "cordyceps-",
+    "cortinarius-",
     "corymbia-",
     "cotter-woodland-foliage-",
+    "crassula-",
     "cyathea-",
+    "cycas-",
     "daucus-",
+    "dawsonia-",
     "dichondra-",
     "dicksonia-",
     "doryanthes-",
+    "drosera-",
+    "durvillaea-",
+    "ecklonia-",
     "epacris-",
+    "equisetum-",
     "eucalyptus-",
+    "euphorbia-",
+    "fagus-",
     "ficus-",
+    "fomes-",
+    "funaria-",
+    "ganoderma-",
+    "geastrum-",
     "grevillea-",
+    "groundcover-",
     "hakea-",
+    "halophila-",
     "hardened-",
     "helianthus-",
+    "heliconia-",
+    "hericium-",
+    "hygrocybe-",
     "hypochaeris-",
     "jatropha-",
+    "lactarius-",
+    "laetiporus-",
+    "laminaria-",
+    "lemna-",
+    "lepiota-",
     "leptospermum-",
     "licuala-",
+    "liquidambar-",
     "livistona-",
     "lolium-",
     "lomandra-",
+    "lycoperdon-",
+    "lycopodium-",
+    "macrocystis-",
+    "macrolepiota-",
     "macrozamia-",
     "malus-",
+    "marasmius-",
+    "marchantia-",
+    "marsilea-",
     "melaleuca-",
     "microlaena-",
     "microseris-",
     "millettia-",
+    "monstera-",
+    "morchella-",
+    "musa-",
     "mycena-",
+    "nelumbo-",
+    "nepenthes-",
     "nothofagus-",
     "nuytsia-",
+    "nymphaea-",
     "omphalotus-",
+    "opuntia-",
+    "osmunda-",
     "pandanus-",
+    "panellus-",
+    "parmelia-",
     "persoonia-",
+    "peziza-",
+    "phallus-",
     "philotheca-",
     "phragmites-",
+    "phyllostachys-",
+    "picea-",
+    "pinus-",
+    "piptoporus-",
     "plantago-",
+    "platycerium-",
+    "pleurotus-",
     "poa-",
+    "polyporus-",
     "polystichum-",
+    "polytrichum-",
+    "posidonia-",
+    "psilocybe-",
     "pteridium-",
     "pterostylis-",
+    "quercus-",
+    "ramaria-",
     "rhizophora-",
+    "russula-",
     "rytidosperma-",
+    "salicornia-",
+    "salix-",
+    "sargassum-",
+    "schizophyllum-",
+    "scleroderma-",
+    "selaginella-",
+    "sequoia-",
     "solanum-",
+    "sphagnum-",
+    "suillus-",
     "swainsona-",
     "taraxacum-",
     "telopea-",
     "themeda-",
+    "tillandsia-",
+    "trametes-",
+    "tremella-",
+    "tricholoma-",
     "trifolium-",
     "tristaniopsis-",
+    "tuber-",
+    "typha-",
+    "ulva-",
+    "usnea-",
     "wahlenbergia-",
+    "wolffia-",
     "wollemia-",
     "xanthorrhoea-",
+    "xanthoria-",
+    "xylaria-",
+    "zostera-",
 ];
 
 const KNOWN_TERRAIN_SLUGS: &[&str] = &[
@@ -198,7 +295,7 @@ pub fn classify_m64_entity_domain(
         if !norm.is_empty() && norm != "auto" {
             return match norm.as_str() {
                 "strata" | "terrain" | "geological" => Ok(M64EntityDomain::GeologicalTerrain),
-                "holo" | "flora" | "botanical" => Ok(M64EntityDomain::Flora),
+                "holo" | "flora" | "botanical" | "fungi" | "fungus" | "mycelium" | "lichen" | "bryophyte" | "kelp" => Ok(M64EntityDomain::Flora),
                 "bio_tissue" | "biotissue" | "tissue" | "fauna" | "anatomy" => {
                     Ok(M64EntityDomain::FaunaAndClinicalAnatomy)
                 }
@@ -291,6 +388,31 @@ pub fn classify_m64_entity_domain(
         || cls.contains("tree")
         || cls.contains("shrub")
         || cls.contains("botanical")
+        || cls.contains("fungi")
+        || cls.contains("fungus")
+        || cls.contains("mushroom")
+        || cls.contains("mycelium")
+        || cls.contains("sporocarp")
+        || cls.contains("lichen")
+        || cls.contains("bryophyte")
+        || cls.contains("moss")
+        || cls.contains("liverwort")
+        || cls.contains("fern")
+        || cls.contains("pteridophyte")
+        || cls.contains("kelp")
+        || cls.contains("algae")
+        || cls.contains("macrophyte")
+        || cls.contains("seagrass")
+        || cls.contains("succulent")
+        || cls.contains("cactus")
+        || cls.contains("conifer")
+        || cls.contains("gymnosperm")
+        || cls.contains("monocot")
+        || cls.contains("grass")
+        || cls.contains("bamboo")
+        || cls.contains("palm")
+        || cls.contains("orchid")
+        || cls.contains("herb")
     {
         return Ok(M64EntityDomain::Flora);
     }

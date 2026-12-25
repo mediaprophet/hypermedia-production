@@ -158,6 +158,7 @@ impl BvhBox {
             && self.max[2] >= other.min[2]
     }
 
+    #[cfg(test)]
     #[inline]
     fn overlaps_tol(&self, other: &Self, tol: f64) -> bool {
         self.min[0] <= other.max[0] + tol
@@ -2489,5 +2490,13 @@ mod tests {
         assert_eq!(integer(rec.get("contact_count").unwrap(), "cc").unwrap(), 1);      // (0,2)
         assert_eq!(integer(rec.get("near_gap_count").unwrap(), "nc").unwrap(), 1);     // (2,3) 1mm gap
         assert_eq!(integer(rec.get("disjoint_count").unwrap(), "dc").unwrap(), 2);     // (0,3) & (1,3)
+    }
+
+    #[test]
+    fn bvh_box_overlaps_tol_matches_margin() {
+        let a = BvhBox { min: [0.0, 0.0, 0.0], max: [1.0, 1.0, 1.0] };
+        let b = BvhBox { min: [1.5, 0.0, 0.0], max: [2.5, 1.0, 1.0] };
+        assert!(!a.overlaps_tol(&b, 0.25));
+        assert!(a.overlaps_tol(&b, 0.5));
     }
 }

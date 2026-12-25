@@ -1,6 +1,6 @@
 # hypermedia-production — audit docs
 
-Generated 2026-12-06T23:38:29.44949605Z · 1400 files · 13582 functions · 71 modules
+Generated 2026-12-25T02:53:46.64844Z · 1442 files · 14125 functions · 71 modules
 
 > **GENERATED — do not edit.** Regenerate with `audit docs`.
 >

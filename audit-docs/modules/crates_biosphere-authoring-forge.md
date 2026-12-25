@@ -90,28 +90,28 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `impl ExoskeletonJointLimit::enforce_limit` | 2 | `crates/biosphere-authoring-forge/src/arthropod.rs:72` | - | Enforces joint rotation limits, clamping or failing closed on NaN / invalid range. |
 | `impl ExoskeletonJointLimit::clamp_limit` | 2 | `crates/biosphere-authoring-forge/src/arthropod.rs:88` | - | Clamps an angle within the permitted joint limits. |
 | `evaluate_arthropod_gait_zero_heap` | 7 | `crates/biosphere-authoring-forge/src/arthropod.rs:107` | - | Evaluates multi-leg phase-coupled gait stepping with zero heap allocations. |
-| `impl CuticleOpticalProfile::validate` | 1 | `crates/biosphere-authoring-forge/src/arthropod.rs:233` | - | Validates physical plausibility of optical cuticle properties. |
-| `impl CuticleOpticalProfile::evaluate_thin_film_reflectance` | 3 | `crates/biosphere-authoring-forge/src/arthropod.rs:256` | - | Evaluates thin-film interference reflectance $R \in [0.0, 1.0]$ at a specific wavelength. |
-| `impl CuticleOpticalProfile::evaluate_iridescence_rgb` | 2 | `crates/biosphere-authoring-forge/src/arthropod.rs:282` | - | Evaluates RGB spectral iridescence `[R, G, B]` at wavelengths `[650nm, 532nm, 460nm]`. |
-| `impl CuticleOpticalProfile::evaluate_emf_spectral_cell` | 4 | `crates/biosphere-authoring-forge/src/arthropod.rs:292` | 3d | Synthesizes a physical-metre EMF v4 (`CuticleEmfSpectralCell`) optical sample at a 3D surface point `pos_m` |
-| `synthesize_cuticle_emf_field_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/arthropod.rs:362` | - | Zero-heap batch evaluator that populates a slice of [`CuticleEmfSpectralCell`] across a 3D physical-metre grid. |
-| `hexapod_tripod_gait_alternates_stance_and_swing_zero_heap` | 0 | `crates/biosphere-authoring-forge/src/arthropod.rs:388` | - |  |
-| `cuticle_optical_profile_synthesizes_valid_emf_v4_spectral_cells` | 0 | `crates/biosphere-authoring-forge/src/arthropod.rs:416` | - |  |
+| `impl CuticleOpticalProfile::validate` | 1 | `crates/biosphere-authoring-forge/src/arthropod.rs:241` | - | Validates physical plausibility of optical cuticle properties. |
+| `impl CuticleOpticalProfile::evaluate_thin_film_reflectance` | 3 | `crates/biosphere-authoring-forge/src/arthropod.rs:264` | - | Evaluates thin-film interference reflectance $R \in [0.0, 1.0]$ at a specific wavelength. |
+| `impl CuticleOpticalProfile::evaluate_iridescence_rgb` | 2 | `crates/biosphere-authoring-forge/src/arthropod.rs:290` | - | Evaluates RGB spectral iridescence `[R, G, B]` at wavelengths `[650nm, 532nm, 460nm]`. |
+| `impl CuticleOpticalProfile::evaluate_emf_spectral_cell` | 4 | `crates/biosphere-authoring-forge/src/arthropod.rs:300` | 3d | Synthesizes a physical-metre EMF v4 (`CuticleEmfSpectralCell`) optical sample at a 3D surface point `pos_m` |
+| `synthesize_cuticle_emf_field_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/arthropod.rs:371` | - | Zero-heap batch evaluator that populates a slice of [`CuticleEmfSpectralCell`] across a 3D physical-metre grid. |
+| `hexapod_tripod_gait_alternates_stance_and_swing_zero_heap` | 0 | `crates/biosphere-authoring-forge/src/arthropod.rs:397` | - |  |
+| `cuticle_optical_profile_synthesizes_valid_emf_v4_spectral_cells` | 0 | `crates/biosphere-authoring-forge/src/arthropod.rs:425` | - |  |
 | `eval_atmo_electro_field_cell` | 2 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:155` | - | Evaluates Peek's law corona inception, spider electrostatic ballooning lift, and bee floral bias. |
-| `step_aeolian_saltation_field` | 4 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:185` | - | Zero-heap Shao–Lu aeolian saltation flux & `.m64` (`GRM3`) ripple evolution stepper (20 Hz). |
-| `sample_dust_devil_wind_and_dp` | 4 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:240` | physics | Zero-heap Rankine dust-devil velocity & cyclostrophic pressure perturbation query (64 Hz). |
-| `eval_atmo_optics_wavefront` | 3 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:282` | 3d | Evaluates Edlén–Stull mirage ray curvature and 4-band chromatic rainbow & $22^\circ$ ice halo radii. |
-| `shao_lu_aeolian_saltation_migrates_ripples_and_optics_computes_rainbow_and_22deg_halo` | 0 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:312` | - |  |
+| `step_aeolian_saltation_field` | 4 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:186` | - | Zero-heap Shao–Lu aeolian saltation flux & `.m64` (`GRM3`) ripple evolution stepper (20 Hz). |
+| `sample_dust_devil_wind_and_dp` | 4 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:247` | physics | Zero-heap Rankine dust-devil velocity & cyclostrophic pressure perturbation query (64 Hz). |
+| `eval_atmo_optics_wavefront` | 3 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:289` | 3d | Evaluates Edlén–Stull mirage ray curvature and 4-band chromatic rainbow & $22^\circ$ ice halo radii. |
+| `shao_lu_aeolian_saltation_migrates_ripples_and_optics_computes_rainbow_and_22deg_halo` | 0 | `crates/biosphere-authoring-forge/src/atmo_electricity_aeolian.rs:322` | - |  |
 | `step_bio_acoustic_emitters` | 4 | `crates/biosphere-authoring-forge/src/bio_acoustics.rs:85` | - | Zero-heap bio-acoustic & aeroacoustic oscillator stepper (64 Hz). |
-| `eval_acoustic_refraction_loss_db` | 4 | `crates/biosphere-authoring-forge/src/bio_acoustics.rs:155` | 3d | Zero-heap curved-ray atmospheric attenuation, nighttime inversion ducting & forest scattering evaluator (20 Hz). |
-| `nighttime_inversion_duct_reduces_transmission_loss_by_over_15db_vs_daytime_lapse` | 0 | `crates/biosphere-authoring-forge/src/bio_acoustics.rs:194` | - |  |
+| `eval_acoustic_refraction_loss_db` | 4 | `crates/biosphere-authoring-forge/src/bio_acoustics.rs:156` | 3d | Zero-heap curved-ray atmospheric attenuation, nighttime inversion ducting & forest scattering evaluator (20 Hz). |
+| `nighttime_inversion_duct_reduces_transmission_loss_by_over_15db_vs_daytime_lapse` | 0 | `crates/biosphere-authoring-forge/src/bio_acoustics.rs:197` | - |  |
 | `step_hygromorph_bilayers` | 4 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:254` | - | Zero-heap Timoshenko–Reyssat hygromorph bilayer curvature & Washburn imbibition stepper (20 Hz). |
-| `step_eucalypt_bvoc_blue_haze` | 4 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:310` | - | Zero-heap Guenther MEGAN *Eucalyptus* BVOC & Blue-Haze optical depth stepper (20 Hz). |
-| `eval_underwater_cdom_and_snell_window` | 1 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:364` | - | Zero-heap underwater CDOM tannin blackwater 6-band absorption & chromatic Snell's Window evaluator. |
-| `eval_brewster_polarization_and_nocturnal_sky` | 3 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:385` | - | Zero-heap Brewster-angle Fresnel polarization & Krisciunas–Schaefer nocturnal sky radiance evaluator. |
-| `step_wet_sand_dilatancy` | 3 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:425` | - | Zero-heap wet beach sand Reynolds dilatancy footprint halo & bearing boost stepper (64 Hz). |
-| `hygromorph_bilayer_curls_on_dryness_and_eucalypt_bvoc_generates_blue_haze` | 0 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:473` | - |  |
-| `wet_sand_dilatancy_produces_bright_footprint_halo_and_brewster_polarotaxis` | 0 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:515` | - |  |
+| `step_eucalypt_bvoc_blue_haze` | 4 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:309` | - | Zero-heap Guenther MEGAN *Eucalyptus* BVOC & Blue-Haze optical depth stepper (20 Hz). |
+| `eval_underwater_cdom_and_snell_window` | 1 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:363` | - | Zero-heap underwater CDOM tannin blackwater 6-band absorption & chromatic Snell's Window evaluator. |
+| `eval_brewster_polarization_and_nocturnal_sky` | 3 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:388` | - | Zero-heap Brewster-angle Fresnel polarization & Krisciunas–Schaefer nocturnal sky radiance evaluator. |
+| `step_wet_sand_dilatancy` | 3 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:429` | - | Zero-heap wet beach sand Reynolds dilatancy footprint halo & bearing boost stepper (64 Hz). |
+| `hygromorph_bilayer_curls_on_dryness_and_eucalypt_bvoc_generates_blue_haze` | 0 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:481` | - |  |
+| `wet_sand_dilatancy_produces_bright_footprint_halo_and_brewster_polarotaxis` | 0 | `crates/biosphere-authoring-forge/src/biosphere_horizons.rs:523` | - |  |
 | `impl Default for BotanicalLimits::default` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:32` | - |  |
 | `impl BotanicalRecipe::validate` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:61` | - |  |
 | `sub3` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:119` | - |  |
@@ -123,20 +123,20 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `normalize3` | 1 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:153` | - |  |
 | `compute_pipe_model_radii_zero_heap` | 4 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:163` | - | Computes Da Vinci pipe-model radii ($r_{\text{parent}}^n = \sum r_{\text{child}}^n$) bottom-up in zero heap. |
 | `evaluate_botanical_growth` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:214` | 3d | Evaluates 3D space colonization, Da Vinci pipe-model cross-sectional radii ($r^n = \sum r_i^n$), |
-| `impl MultiJunctionSpec::estimated_voxels` | 1 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:425` | - |  |
-| `impl Default for MultiJunctionBudget::default` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:452` | - |  |
-| `impl fmt::Display for MultiJunctionError::fmt` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:494` | - |  |
-| `child_dir` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:523` | - |  |
-| `weld_multi_junction` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:531` | - | Welds `1..=12` child branches onto a parent trunk/branch collar with SDF fillet blending, |
-| `evaluate_botanical_growth_supports_arbitrary_n_organs_and_ddg_normals` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:790` | - |  |
-| `weld_multi_junction_welds_four_child_branches_with_uv_seams` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:844` | - |  |
+| `impl MultiJunctionSpec::estimated_voxels` | 1 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:422` | - |  |
+| `impl Default for MultiJunctionBudget::default` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:449` | - |  |
+| `impl fmt::Display for MultiJunctionError::fmt` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:491` | - |  |
+| `child_dir` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:520` | - |  |
+| `weld_multi_junction` | 2 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:532` | - | Welds `1..=12` child branches onto a parent trunk/branch collar with SDF fillet blending, |
+| `evaluate_botanical_growth_supports_arbitrary_n_organs_and_ddg_normals` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:796` | - |  |
+| `weld_multi_junction_welds_four_child_branches_with_uv_seams` | 0 | `crates/biosphere-authoring-forge/src/botanical_junction.rs:850` | - |  |
 | `evaluate_vogel_phyllotaxis_and_vernation_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:185` | - | Populates Vogel golden-angle spiral phyllotaxis primordia and evaluates fern circinate vernation curvature. |
-| `step_xylem_cavitation_and_wilt` | 3 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:222` | - | Zero-heap Pammenter–Vander Willigen xylem cavitation ($P_{50}$) & VPD leaf-wilting tensor update (20 Hz). |
-| `eval_prospect_leaf_emf_bands` | 5 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:273` | graph | Zero-heap 6-band PROSPECT leaf reflectance/transmittance & Red-Edge Inflection Point (`REIP`) synthesizer for `Q42EMF64`. |
-| `xylem_cavitation_triggers_wilting_and_prospect_shifts_red_edge_on_senescence` | 0 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:326` | graph |  |
+| `step_xylem_cavitation_and_wilt` | 3 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:221` | - | Zero-heap Pammenter–Vander Willigen xylem cavitation ($P_{50}$) & VPD leaf-wilting tensor update (20 Hz). |
+| `eval_prospect_leaf_emf_bands` | 5 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:274` | graph | Zero-heap 6-band PROSPECT leaf reflectance/transmittance & Red-Edge Inflection Point (`REIP`) synthesizer for `Q42EMF64`. |
+| `xylem_cavitation_triggers_wilting_and_prospect_shifts_red_edge_on_senescence` | 0 | `crates/biosphere-authoring-forge/src/botanical_morph_hydraulics.rs:329` | graph |  |
 | `step_dinoflagellate_bioluminescence` | 5 | `crates/biosphere-authoring-forge/src/capillary_intertidal.rs:160` | - | Zero-heap dinoflagellate wake shear-stress kinetics into `Q42EMF64` Band 1 (`Blue`, 64 Hz). |
-| `step_water_strider_meniscus` | 4 | `crates/biosphere-authoring-forge/src/capillary_intertidal.rs:199` | physics | Zero-heap Gerridae water-strider meniscus support & dipolar vortex propulsion stepper (64 Hz). |
-| `water_strider_meniscus_supports_weight_and_dinoflagellates_flash_under_wave_shear` | 0 | `crates/biosphere-authoring-forge/src/capillary_intertidal.rs:244` | - |  |
+| `step_water_strider_meniscus` | 4 | `crates/biosphere-authoring-forge/src/capillary_intertidal.rs:204` | physics | Zero-heap Gerridae water-strider meniscus support & dipolar vortex propulsion stepper (64 Hz). |
+| `water_strider_meniscus_supports_weight_and_dinoflagellates_flash_under_wave_shear` | 0 | `crates/biosphere-authoring-forge/src/capillary_intertidal.rs:251` | - |  |
 | `impl Default for Holographic10dEditLimits::default` | 0 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:30` | - |  |
 | `read_u16_le` | 2 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:63` | - |  |
 | `read_u32_le` | 2 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:68` | - |  |
@@ -151,9 +151,9 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `project_metres_f32_checked` | 2 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:266` | - |  |
 | `project_weight_f32` | 1 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:285` | - |  |
 | `impl TerrainStrokeDraft::validate` | 1 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:296` | - |  |
-| `impl TerrainStrokeDraft::apply_to_millimetre_grid_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:360` | - | Evaluates the brush stroke directly onto an integer-millimetre elevation grid (`elevations_mm`), |
-| `terrain_stroke_enforces_half_mm_narrowing_and_modifies_mm_grid` | 0 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:433` | - |  |
-| `holographic_10d_v2_inspector_preserves_holo_sdfb_skl2_sections` | 0 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:455` | - |  |
+| `impl TerrainStrokeDraft::apply_to_millimetre_grid_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:362` | - | Evaluates the brush stroke directly onto an integer-millimetre elevation grid (`elevations_mm`), |
+| `terrain_stroke_enforces_half_mm_narrowing_and_modifies_mm_grid` | 0 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:435` | - |  |
+| `holographic_10d_v2_inspector_preserves_holo_sdfb_skl2_sections` | 0 | `crates/biosphere-authoring-forge/src/containers_10d_m64.rs:457` | - |  |
 | `crc32c_castagnoli` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:25` | - | Castagnoli reflected CRC-32C (`poly = 0x82F6_3B78`, init `0xFFFF_FFFF`, final XOR `0xFFFF_FFFF`). |
 | `crc32c_castagnoli_update` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:31` | - | Incremental Castagnoli CRC-32C state update (unfinalized state). |
 | `read_u16_le` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:43` | - |  |
@@ -202,65 +202,65 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `impl SoilProfile::standard_stratigraphy` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1012` | - | Constructs a 6-layer profile around a dominant surface horizon. |
 | `impl SoilProfile::surface` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1027` | - | Returns the surface epipedon layer (`0-5 cm`). |
 | `impl StudySiteDescriptor::validate` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1047` | - | Validates site coordinates, elevation bounds, rainfall, and non-empty labels. |
-| `impl StudySiteDescriptor::nominal_elevation_m` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1085` | - | Nominal mid-point elevation in metres. |
-| `impl RegionalCorridorWorld::from_sites` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1130` | - | Constructs a corridor world from caller-supplied [`StudySiteDescriptor`] records. |
-| `impl RegionalCorridorWorld::from_sites_json` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1181` | - | Parses UTF-8 JSON (array of [`StudySiteDescriptor`] or `{"sites": [...]}`) into a world. |
-| `impl RegionalCorridorWorld::assign_lod_with_hysteresis` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1196` | - | Evaluates LOD assignment with hysteresis promotion/demotion thresholds. |
-| `impl RegionalCorridorWorld::chunk_coord_to_hilbert` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1259` | - | Maps signed chunk grid coordinates to 2D Hilbert index using a biased grid offset. |
-| `impl RegionalCorridorWorld::hilbert_to_chunk_coord` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1268` | - | Maps a 2D Hilbert index back to signed chunk grid coordinates `[cx, cz]`. |
-| `impl RegionalCorridorWorld::update_active_resident_ring` | 4 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1275` | - | Updates `active_resident_ring` around `(observer_x_m, observer_z_m)` with hysteresis LODs. |
-| `impl RegionalCorridorWorld::sample_elevation_and_material` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1348` | 3d | Evaluates smooth corridor elevation, surface normal, and material at `(wx_m, wz_m)`. |
-| `impl RegionalCorridorWorld::sample_elevation_scalar` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1368` | - |  |
-| `impl RegionalCorridorWorld::locate_nearest_site` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1399` | - | Finds the nearest study site and Euclidean distance in metres. |
-| `impl Default for LoupeDissectionState::default` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1453` | - |  |
-| `impl SpecimenLoupeDissection::new` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1490` | - | Creates a specimen loupe dissection session for `taxon_slug` with caller-supplied organs. |
-| `impl SpecimenLoupeDissection::focus_organ` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1500` | semantics | Focuses an organ by slug and selects its ontology CURIE. |
-| `impl SpecimenLoupeDissection::set_organ_peel` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1512` | - | Applies an anatomical peel offset `[0.0, 1.0]` to an organ part. |
-| `impl SpecimenLoupeDissection::toggle_organ_visibility` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1527` | - | Toggles visibility of a named organ layer. |
-| `impl SpecimenLoupeDissection::set_scale` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1538` | - | Switches biological magnification scale (`1..=5`) and updates default layer visibility. |
-| `impl ContinuumExplorationSession::new` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1607` | - | Initializes an exploration session at the first site of `world`. |
-| `impl ContinuumExplorationSession::step_tick` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1635` | - | Advances the exploration session by `dt_s` seconds and refreshes the resident Hilbert ring. |
-| `sample_sites` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1830` | - |  |
-| `binary_64_byte_records_roundtrip_and_detect_corruption` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1856` | - |  |
-| `hilbert_bijection_and_hysteresis_lod_behave_deterministically` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1911` | - |  |
-| `continuum_exploration_session_dismount_and_loupe_organ_peel` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1936` | - |  |
+| `impl StudySiteDescriptor::nominal_elevation_m` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1082` | - | Nominal mid-point elevation in metres. |
+| `impl RegionalCorridorWorld::from_sites` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1127` | - | Constructs a corridor world from caller-supplied [`StudySiteDescriptor`] records. |
+| `impl RegionalCorridorWorld::from_sites_json` | 1 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1178` | - | Parses UTF-8 JSON (array of [`StudySiteDescriptor`] or `{"sites": [...]}`) into a world. |
+| `impl RegionalCorridorWorld::assign_lod_with_hysteresis` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1193` | - | Evaluates LOD assignment with hysteresis promotion/demotion thresholds. |
+| `impl RegionalCorridorWorld::chunk_coord_to_hilbert` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1260` | - | Maps signed chunk grid coordinates to 2D Hilbert index using a biased grid offset. |
+| `impl RegionalCorridorWorld::hilbert_to_chunk_coord` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1269` | - | Maps a 2D Hilbert index back to signed chunk grid coordinates `[cx, cz]`. |
+| `impl RegionalCorridorWorld::update_active_resident_ring` | 4 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1276` | - | Updates `active_resident_ring` around `(observer_x_m, observer_z_m)` with hysteresis LODs. |
+| `impl RegionalCorridorWorld::sample_elevation_and_material` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1349` | 3d | Evaluates smooth corridor elevation, surface normal, and material at `(wx_m, wz_m)`. |
+| `impl RegionalCorridorWorld::sample_elevation_scalar` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1369` | - |  |
+| `impl RegionalCorridorWorld::locate_nearest_site` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1400` | - | Finds the nearest study site and Euclidean distance in metres. |
+| `impl Default for LoupeDissectionState::default` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1454` | - |  |
+| `impl SpecimenLoupeDissection::new` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1491` | - | Creates a specimen loupe dissection session for `taxon_slug` with caller-supplied organs. |
+| `impl SpecimenLoupeDissection::focus_organ` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1501` | semantics | Focuses an organ by slug and selects its ontology CURIE. |
+| `impl SpecimenLoupeDissection::set_organ_peel` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1513` | - | Applies an anatomical peel offset `[0.0, 1.0]` to an organ part. |
+| `impl SpecimenLoupeDissection::toggle_organ_visibility` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1528` | - | Toggles visibility of a named organ layer. |
+| `impl SpecimenLoupeDissection::set_scale` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1539` | - | Switches biological magnification scale (`1..=5`) and updates default layer visibility. |
+| `impl ContinuumExplorationSession::new` | 2 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1608` | - | Initializes an exploration session at the first site of `world`. |
+| `impl ContinuumExplorationSession::step_tick` | 3 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1636` | - | Advances the exploration session by `dt_s` seconds and refreshes the resident Hilbert ring. |
+| `sample_sites` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1857` | - |  |
+| `binary_64_byte_records_roundtrip_and_detect_corruption` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1883` | - |  |
+| `hilbert_bijection_and_hysteresis_lod_behave_deterministically` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1938` | - |  |
+| `continuum_exploration_session_dismount_and_loupe_organ_peel` | 0 | `crates/biosphere-authoring-forge/src/corridor_continuum_e64.rs:1978` | - |  |
 | `step_vegetation_trampling` | 5 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:117` | - | Zero-heap Cole elasto-plastic trampling & `.m64` (`GRM3`) game-trail compaction stepper (20 Hz). |
-| `step_pelage_debris_and_epizoochory` | 7 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:167` | - | Zero-heap Couvreur epizoochory burr dispersal & pelage mud/snow loading stepper (20 Hz). |
-| `step_plant_wound_kino_and_galls` | 2 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:214` | - | Steps Australian bloodwood kino Bingham-film resin exudation & larval IAA/CK gall morphogenesis (20 Hz). |
-| `repeated_fauna_passes_wear_persistent_m64_game_trail_and_bloodwood_bleeds_kino` | 0 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:242` | - |  |
+| `step_pelage_debris_and_epizoochory` | 7 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:168` | - | Zero-heap Couvreur epizoochory burr dispersal & pelage mud/snow loading stepper (20 Hz). |
+| `step_plant_wound_kino_and_galls` | 2 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:215` | - | Steps Australian bloodwood kino Bingham-film resin exudation & larval IAA/CK gall morphogenesis (20 Hz). |
+| `repeated_fauna_passes_wear_persistent_m64_game_trail_and_bloodwood_bleeds_kino` | 0 | `crates/biosphere-authoring-forge/src/ecological_persistence.rs:248` | - |  |
 | `evaluate_fauna_cpg_locomotion_zero_heap` | 5 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:63` | - | Evaluates zero-heap Central Pattern Generator (`CPG`) kinematics for tetrapods, saltatorial |
-| `evaluate_undulatory_spine_curvature` | 6 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:152` | - | Evaluates serpentine / carangiform lateral spine curvature $\kappa(s, t)$ (in $\text{m}^{-1}$) |
-| `evaluate_isochoric_muscle_belly_deformation` | 6 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:185` | physics | Evaluates volume-preserving ($\det \mathbf{F} = \lambda_1 \lambda_2 \lambda_3 = 1$) muscle belly |
-| `evaluate_pelage_plumage_hydro_thermal_response` | 5 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:234` | - | Evaluates mammalian pelage (fur) or avian plumage response to wetting, cold piloerection, |
-| `evaluate_root_buttress_and_epiphyte_ecology` | 12 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:284` | - | Evaluates Da Vinci root collar accumulation, fluted windward/tension buttress flare at azimuth |
-| `macropod_saltatorial_hop_stores_achilles_tendon_energy_and_isochoric_muscle_bulges` | 0 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:345` | - |  |
-| `root_buttress_resists_windthrow_and_pelage_clumps_when_soaked` | 0 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:366` | - |  |
+| `evaluate_undulatory_spine_curvature` | 6 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:168` | - | Evaluates serpentine / carangiform lateral spine curvature $\kappa(s, t)$ (in $\text{m}^{-1}$) |
+| `evaluate_isochoric_muscle_belly_deformation` | 6 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:204` | physics | Evaluates volume-preserving ($\det \mathbf{F} = \lambda_1 \lambda_2 \lambda_3 = 1$) muscle belly |
+| `evaluate_pelage_plumage_hydro_thermal_response` | 5 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:253` | - | Evaluates mammalian pelage (fur) or avian plumage response to wetting, cold piloerection, |
+| `evaluate_root_buttress_and_epiphyte_ecology` | 12 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:305` | - | Evaluates Da Vinci root collar accumulation, fluted windward/tension buttress flare at azimuth |
+| `macropod_saltatorial_hop_stores_achilles_tendon_energy_and_isochoric_muscle_bulges` | 0 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:372` | - |  |
+| `root_buttress_resists_windthrow_and_pelage_clumps_when_soaked` | 0 | `crates/biosphere-authoring-forge/src/fauna_flora_extensions.rs:403` | - |  |
 | `step_fauna_respiration` | 4 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:195` | - | Zero-heap allometric respiration cycle & Clausius–Clapeyron breath condensation stepper (64 Hz). |
-| `step_vascular_thermoregulation_lwir` | 4 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:274` | - | Evaluates vascular thermoregulation, counter-current exchange, macropod forearm saliva cooling, |
-| `eval_bio_adhesive_pad_capacity` | 4 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:306` | - | Zero-heap gecko Kendall peel / tree-frog wet-pad adhesion evaluator for `ik_contact.rs` (64 Hz). |
-| `eval_quantum_and_emf_receptors` | 6 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:350` | - | Zero-heap `L6` Cry4 quantum radical-pair magnetoreception, platypus/shark electro-sense & pit-viper IR evaluator (20 Hz). |
-| `cold_air_respiration_condenses_plume_and_avian_cry4_plus_platypus_electro_sense_fire` | 0 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:422` | - |  |
+| `step_vascular_thermoregulation_lwir` | 4 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:276` | - | Evaluates vascular thermoregulation, counter-current exchange, macropod forearm saliva cooling, |
+| `eval_bio_adhesive_pad_capacity` | 4 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:312` | - | Zero-heap gecko Kendall peel / tree-frog wet-pad adhesion evaluator for `ik_contact.rs` (64 Hz). |
+| `eval_quantum_and_emf_receptors` | 6 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:356` | - | Zero-heap `L6` Cry4 quantum radical-pair magnetoreception, platypus/shark electro-sense & pit-viper IR evaluator (20 Hz). |
+| `cold_air_respiration_condenses_plume_and_avian_cry4_plus_platypus_electro_sense_fire` | 0 | `crates/biosphere-authoring-forge/src/fauna_physio_sensory.rs:431` | - |  |
 | `step_mycelium_foraging_and_anastomosis_zero_heap` | 9 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:135` | graph | Zero-heap 3D hyphal foraging, apical branching, and lateral anastomosis solver. |
-| `impl FungalFruitingBodySpec::ghost_fungus_omphalotus` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:340` | - | Preset for the Australian Ghost Fungus (*Omphalotus nidiformis*): pleurotoid fan/funnel |
-| `impl FungalFruitingBodySpec::evaluate_gravitropic_stipe_frame` | 2 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:361` | - | Evaluates the negative-gravitropic stipe centerline `[x, y, z]` and tangent at normalized |
-| `impl FungalFruitingBodySpec::evaluate_turing_lamellae_at` | 3 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:399` | - | Evaluates Turing-bifurcating gill (`lamellae`) count and surface relief at radial distance |
-| `impl FungalFruitingBodySpec::evaluate_spore_plume_concentration` | 6 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:423` | physics | Evaluates ballistic Buller's drop basidiospore discharge range, Stokes terminal settling |
+| `impl FungalFruitingBodySpec::ghost_fungus_omphalotus` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:341` | - | Preset for the Australian Ghost Fungus (*Omphalotus nidiformis*): pleurotoid fan/funnel |
+| `impl FungalFruitingBodySpec::evaluate_gravitropic_stipe_frame` | 2 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:362` | - | Evaluates the negative-gravitropic stipe centerline `[x, y, z]` and tangent at normalized |
+| `impl FungalFruitingBodySpec::evaluate_turing_lamellae_at` | 3 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:400` | - | Evaluates Turing-bifurcating gill (`lamellae`) count and surface relief at radial distance |
+| `impl FungalFruitingBodySpec::evaluate_spore_plume_concentration` | 6 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:424` | physics | Evaluates ballistic Buller's drop basidiospore discharge range, Stokes terminal settling |
 | `impl FungalFruitingBodySpec::synthesize_bioluminescent_emf_v4_cell` | 3 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:457` | 3d | Synthesizes a 64-byte (`16 × f32`) `Q42EMF64` spectral cell for fungal bioluminescence |
 | `evaluate_fungal_wood_decay_modulus` | 5 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:490` | physics | Evaluates progressive enzymatic wood-decay softening (white-rot / brown-rot) on fallen logs |
-| `mycelium_foraging_creates_anastomosis_betti_loops_and_colonizes_roots` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:517` | - |  |
-| `turing_lamellae_bifurcate_and_ghost_fungus_emits_525nm_emf_cell` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:584` | - |  |
+| `mycelium_foraging_creates_anastomosis_betti_loops_and_colonizes_roots` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:519` | - |  |
+| `turing_lamellae_bifurcate_and_ghost_fungus_emits_525nm_emf_cell` | 0 | `crates/biosphere-authoring-forge/src/funga_mycelium.rs:595` | - |  |
 | `step_physarum_network` | 5 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:119` | graph | Zero-heap Tero–Alim *Physarum* Poiseuille network solver (20 Hz, caller-allocated pressure scratch). |
-| `step_splash_cup_peridioles` | 4 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:181` | - | Steps *Cyathus* splash-cup raindrop ballistic ejection and funicular hapteron tetherball wrapping around stems (64 Hz). |
-| `step_fairy_ring_and_lichen_grid` | 6 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:235` | - | Zero-heap 2D Gray–Scott fairy-ring PDE, Seminara lichen weathering & *Coprinus* deliquescence stepper (20 Hz). |
-| `physarum_reinforces_active_vein_and_cyathus_peridiole_wraps_stem` | 0 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:294` | - |  |
+| `step_splash_cup_peridioles` | 4 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:182` | - | Steps *Cyathus* splash-cup raindrop ballistic ejection and funicular hapteron tetherball wrapping around stems (64 Hz). |
+| `step_fairy_ring_and_lichen_grid` | 6 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:236` | - | Zero-heap 2D Gray–Scott fairy-ring PDE, Seminara lichen weathering & *Coprinus* deliquescence stepper (20 Hz). |
+| `physarum_reinforces_active_vein_and_cyathus_peridiole_wraps_stem` | 0 | `crates/biosphere-authoring-forge/src/funga_slime_lichen.rs:306` | - |  |
 | `impl PorousMaterialClass::parameters` | 1 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:40` | - | Returns `(capillary_absorption_rate, drying_rate, max_albedo_darkening_fraction, max_capillary_rise_m)`. |
 | `evaluate_shallow_water_obstacle_interaction_zero_heap` | 7 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:80` | - | Evaluates 2D Saint-Venant / Manning shallow-water channel flow and its hydrodynamic wake, |
-| `evaluate_washburn_porous_wetting_and_optics` | 8 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:175` | - | Steps Washburn porous capillary wetting & evaporative drying hysteresis, and computes the |
-| `shallow_water_rapids_generate_bow_wake_karman_vortices_and_washburn_wet_darkening` | 0 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:228` | - |  |
+| `evaluate_washburn_porous_wetting_and_optics` | 8 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:177` | - | Steps Washburn porous capillary wetting & evaporative drying hysteresis, and computes the |
+| `shallow_water_rapids_generate_bow_wake_karman_vortices_and_washburn_wet_darkening` | 0 | `crates/biosphere-authoring-forge/src/hydro_surface_coupling.rs:233` | - |  |
 | `impl Default for HydrometeorState::default` | 0 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:80` | - |  |
 | `evaluate_hydrometeor_cryosphere_effects_zero_heap` | 6 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:153` | 3d, graph | Evaluates all hydrometeor (rain, fog, snow) and cryosphere (hoar frost, rime, glaze ice, icicles, |
-| `nakaya_stellar_dendrites_and_hoar_frost_vs_rime_icing_distinguished` | 0 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:366` | - |  |
-| `freezing_rain_forms_glaze_ice_icicles_and_black_ice_friction_collapse` | 0 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:422` | - |  |
+| `nakaya_stellar_dendrites_and_hoar_frost_vs_rime_icing_distinguished` | 0 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:368` | - |  |
+| `freezing_rain_forms_glaze_ice_icicles_and_black_ice_friction_collapse` | 0 | `crates/biosphere-authoring-forge/src/hydrometeor_cryosphere.rs:430` | - |  |
 | `impl Default for IkContactResult::default` | 0 | `crates/biosphere-authoring-forge/src/ik_contact.rs:51` | - |  |
 | `dot3` | 2 | `crates/biosphere-authoring-forge/src/ik_contact.rs:78` | - |  |
 | `len3` | 1 | `crates/biosphere-authoring-forge/src/ik_contact.rs:83` | - |  |
@@ -275,12 +275,12 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `ik_prevents_substrate_penetration_and_aligns_to_slope` | 0 | `crates/biosphere-authoring-forge/src/ik_contact.rs:320` | - |  |
 | `coupled_arthropod_terrain_ik_batch_solves_all_arachnid_legs` | 0 | `crates/biosphere-authoring-forge/src/ik_contact.rs:337` | - |  |
 | `step_thixotropic_mire_contact` | 10 | `crates/biosphere-authoring-forge/src/pedology_thixotropy.rs:117` | physics | Zero-heap Coussot thixotropic viscosity update & fauna IK mire pullout force evaluator (64 Hz). |
-| `step_desiccation_fracture_network` | 4 | `crates/biosphere-authoring-forge/src/pedology_thixotropy.rs:202` | - | Zero-heap desiccation crack aperture & $90^\circ$ T-to-$120^\circ$ Y-junction relaxation stepper (20 Hz). |
-| `thixotropic_mud_shears_thin_and_generates_cavitation_bounded_suction_mire_force` | 0 | `crates/biosphere-authoring-forge/src/pedology_thixotropy.rs:250` | physics |  |
+| `step_desiccation_fracture_network` | 4 | `crates/biosphere-authoring-forge/src/pedology_thixotropy.rs:210` | - | Zero-heap desiccation crack aperture & $90^\circ$ T-to-$120^\circ$ Y-junction relaxation stepper (20 Hz). |
+| `thixotropic_mud_shears_thin_and_generates_cavitation_bounded_suction_mire_force` | 0 | `crates/biosphere-authoring-forge/src/pedology_thixotropy.rs:258` | physics |  |
 | `step_pyro_botany_stems` | 7 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:130` | - | Zero-heap pyro-botanical stem heating, Van Wagner scorch/crown check & epicormic update (20 Hz). |
-| `step_serotinous_follicles` | 5 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:217` | - | Zero-heap serotinous *Banksia*/*Hakea* follicle thermal rupture & post-fire hygroscopic seed release stepper (20 Hz). |
-| `evaluate_pyrocumulus_column_zero_heap` | 2 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:265` | - | Evaluates Modified Byram convective number $N_c$, pyrocumulus (`pyroCu`) LCL blow-up, and DeBano hydrophobic ash. |
-| `stringybark_insulates_cambium_for_epicormic_fuzzy_tree_resprouting_and_banksia_serotiny_opens` | 0 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:300` | - |  |
+| `step_serotinous_follicles` | 5 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:227` | - | Zero-heap serotinous *Banksia*/*Hakea* follicle thermal rupture & post-fire hygroscopic seed release stepper (20 Hz). |
+| `evaluate_pyrocumulus_column_zero_heap` | 2 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:277` | - | Evaluates Modified Byram convective number $N_c$, pyrocumulus (`pyroCu`) LCL blow-up, and DeBano hydrophobic ash. |
+| `stringybark_insulates_cambium_for_epicormic_fuzzy_tree_resprouting_and_banksia_serotiny_opens` | 0 | `crates/biosphere-authoring-forge/src/pyro_botany.rs:313` | - |  |
 | `impl TransformInstance6Dof::from_translation_axis_angle` | 6 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:45` | - | Builds a 6-DoF transform from translation, unit rotation axis, and angle in radians. |
 | `impl TransformInstance6Dof::max_scale` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:73` | - | Maximum scalar scale factor across X/Y/Z axes for conservative sphere bounds. |
 | `impl CullFrustum::from_view_proj` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:104` | 3d, numerics | Extracts normalized Gribb–Hartmann frustum planes from a column-major 4x4 `view_proj` matrix |
@@ -294,61 +294,61 @@ wet beach-sand Reynolds dilatancy footprint halos, wildfire/frost rock spalling,
 | `impl BiosphereSectorSceneGraph::manifest_sha256_hex` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:392` | - | Returns the hex-encoded SHA-256 manifest digest. |
 | `hash21` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:427` | - |  |
 | `smooth_noise` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:433` | - |  |
-| `toroidal_fbm` | 4 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:451` | - |  |
-| `synthesize_biome_pbr_maps` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:471` | 3d | Synthesizes deterministic normal, roughness, albedo, and 6-band EMF reflectance tile buffers |
-| `impl Default for SoundscapeEnvironmentState::default` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:686` | - |  |
-| `emit_sonic_token` | 6 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:711` | - | Emits a packed 64-bit sonic telemetry token compatible with `.q42` acoustic rings. |
-| `impl BiosphereHolosonicSoundscape::new` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:776` | - | Creates an empty soundscape for `sector_slug`. |
-| `impl BiosphereHolosonicSoundscape::add_emitter` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:787` | - | Registers an acoustic stem emitter. |
-| `impl BiosphereHolosonicSoundscape::guild_activity_weight` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:803` | - | Computes diurnal/wind/rain/canopy-cover modulation factor for a given guild. |
-| `impl BiosphereHolosonicSoundscape::check_band_occupancy_collisions` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:844` | - | Detects frequency-band masking collisions among spatially overlapping bioacoustic emitters |
-| `impl BiosphereHolosonicSoundscape::suggest_non_colliding_freq_hz` | 4 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:883` | - | Suggests the nearest uncolliding center frequency near `desired_hz` for `bandwidth_hz`. |
-| `impl BiosphereHolosonicSoundscape::listener_right` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:920` | - | Computes listener right axis from `listener_forward` and world up `[0, 1, 0]`. |
-| `impl BiosphereHolosonicSoundscape::mix_spatial_stems` | 5 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:933` | - | Synthesizes and mixes spatialized stereo stems into `out_l` and `out_r`. |
-| `impl BiosphereHolosonicSoundscape::emit_tokens_for_active_stems` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:995` | - | Emits [`SonicTokenPacket`] events for all currently audible spatial stems. |
-| `is_bioacoustic_guild` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1030` | - |  |
-| `impl BiospherePackStreamer::new` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1099` | - | Creates a governed chunk streamer with explicit fuel and byte budgets. |
-| `impl BiospherePackStreamer::classify_tier` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1113` | - | Classifies an entry key/kind into its progressive hydration priority tier. |
-| `impl BiospherePackStreamer::enqueue_chunk` | 6 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1133` | - | Enqueues a chunk/entry and sorts the schedule strictly by `(tier, offset)`. |
-| `impl BiospherePackStreamer::dispatch_in_flight` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1165` | - | Transitions the next up to `max_tasks` queued entries into `InFlight` within fuel/byte budgets. |
-| `impl BiospherePackStreamer::admit_chunk_bytes` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1186` | - | Verifies arrived payload bytes for `key` against length and SHA-256, updating resident state. |
-| `impl BiospherePackStreamer::step_hydration_frame` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1221` | - | Convenience frame step: dispatches up to `max_tasks` queued entries and admits matching payloads. |
-| `impl BiospherePackStreamer::state_counts` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1250` | - | Returns counts of `(queued, in_flight, verified_resident, failed_integrity)`. |
-| `bytes_to_hex` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1267` | - |  |
-| `test_perspective_matrix` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1281` | numerics |  |
-| `sector_scene_graph_culls_and_computes_deterministic_sha256` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1291` | graph |  |
-| `procedural_pbr_maps_synthesize_all_six_biome_substrates` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1359` | - |  |
-| `holosonic_soundscape_detects_masking_collisions_and_mixes_stems` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1382` | - |  |
-| `pack_streamer_orders_tiers_and_verifies_sha256` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1433` | - |  |
+| `toroidal_fbm` | 4 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:448` | - |  |
+| `synthesize_biome_pbr_maps` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:468` | 3d | Synthesizes deterministic normal, roughness, albedo, and 6-band EMF reflectance tile buffers |
+| `impl Default for SoundscapeEnvironmentState::default` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:684` | - |  |
+| `emit_sonic_token` | 6 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:709` | - | Emits a packed 64-bit sonic telemetry token compatible with `.q42` acoustic rings. |
+| `impl BiosphereHolosonicSoundscape::new` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:774` | - | Creates an empty soundscape for `sector_slug`. |
+| `impl BiosphereHolosonicSoundscape::add_emitter` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:785` | - | Registers an acoustic stem emitter. |
+| `impl BiosphereHolosonicSoundscape::guild_activity_weight` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:805` | - | Computes diurnal/wind/rain/canopy-cover modulation factor for a given guild. |
+| `impl BiosphereHolosonicSoundscape::check_band_occupancy_collisions` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:850` | - | Detects frequency-band masking collisions among spatially overlapping bioacoustic emitters |
+| `impl BiosphereHolosonicSoundscape::suggest_non_colliding_freq_hz` | 4 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:889` | - | Suggests the nearest uncolliding center frequency near `desired_hz` for `bandwidth_hz`. |
+| `impl BiosphereHolosonicSoundscape::listener_right` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:926` | - | Computes listener right axis from `listener_forward` and world up `[0, 1, 0]`. |
+| `impl BiosphereHolosonicSoundscape::mix_spatial_stems` | 5 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:939` | - | Synthesizes and mixes spatialized stereo stems into `out_l` and `out_r`. |
+| `impl BiosphereHolosonicSoundscape::emit_tokens_for_active_stems` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1001` | - | Emits [`SonicTokenPacket`] events for all currently audible spatial stems. |
+| `is_bioacoustic_guild` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1036` | - |  |
+| `impl BiospherePackStreamer::new` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1105` | - | Creates a governed chunk streamer with explicit fuel and byte budgets. |
+| `impl BiospherePackStreamer::classify_tier` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1119` | - | Classifies an entry key/kind into its progressive hydration priority tier. |
+| `impl BiospherePackStreamer::enqueue_chunk` | 6 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1139` | - | Enqueues a chunk/entry and sorts the schedule strictly by `(tier, offset)`. |
+| `impl BiospherePackStreamer::dispatch_in_flight` | 2 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1171` | - | Transitions the next up to `max_tasks` queued entries into `InFlight` within fuel/byte budgets. |
+| `impl BiospherePackStreamer::admit_chunk_bytes` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1192` | - | Verifies arrived payload bytes for `key` against length and SHA-256, updating resident state. |
+| `impl BiospherePackStreamer::step_hydration_frame` | 3 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1227` | - | Convenience frame step: dispatches up to `max_tasks` queued entries and admits matching payloads. |
+| `impl BiospherePackStreamer::state_counts` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1256` | - | Returns counts of `(queued, in_flight, verified_resident, failed_integrity)`. |
+| `bytes_to_hex` | 1 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1273` | - |  |
+| `test_perspective_matrix` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1287` | numerics |  |
+| `sector_scene_graph_culls_and_computes_deterministic_sha256` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1297` | graph |  |
+| `procedural_pbr_maps_synthesize_all_six_biome_substrates` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1365` | - |  |
+| `holosonic_soundscape_detects_masking_collisions_and_mixes_stems` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1388` | - |  |
+| `pack_streamer_orders_tiers_and_verifies_sha256` | 0 | `crates/biosphere-authoring-forge/src/sector_scene_holosonic.rs:1439` | - |  |
 | `impl JointLimitSpec::enforce_single_axis` | 5 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:54` | - |  |
 | `impl JointLimitSpec::enforce_rotation` | 4 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:87` | - | Enforces joint rotation limits across flexion/extension, abduction, and twist axes. |
-| `impl PgaMotor6Dof::validate` | 2 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:131` | - | Validates that the rotor part has unit norm and satisfies the Study condition $s e_{0123} + e_{23} e_{01} + e_{31} e_{02} + e_{12} e_{03} \approx 0$. |
-| `impl BarycentricUvEnthesis::validate` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:171` | - |  |
-| `impl SkeletalHierarchyValidator::validate_hierarchy` | 1 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:247` | - | Validates bone parent pointers, rejecting cycles, self-references, and out-of-range indices. |
-| `validate_skin_weights` | 2 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:288` | - | Validates that all skin weights are non-negative, finite, indexed within bounds, |
-| `normalize_skin_weights_checked` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:321` | - | Normalizes 4-joint skin weights, failing closed on zero weights, NaNs, or out-of-range indices. |
-| `remap_skin_weights_by_lineage_zero_heap` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:360` | 3d | Remaps skin weights across non-identity vertex lineage (e.g. after UV-atlas seam splitting) |
-| `impl AdmittedSkl2Rig::admit` | 8 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:395` | - |  |
-| `skl2_admission_validates_pga_motors_entheses_and_uv_seam_lineage_remap` | 0 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:455` | - |  |
+| `impl PgaMotor6Dof::validate` | 2 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:136` | - | Validates that the rotor part has unit norm and satisfies the Study condition $s e_{0123} + e_{23} e_{01} + e_{31} e_{02} + e_{12} e_{03} \approx 0$. |
+| `impl BarycentricUvEnthesis::validate` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:176` | - |  |
+| `impl SkeletalHierarchyValidator::validate_hierarchy` | 1 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:283` | - | Validates bone parent pointers, rejecting cycles, self-references, and out-of-range indices. |
+| `validate_skin_weights` | 2 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:324` | - | Validates that all skin weights are non-negative, finite, indexed within bounds, |
+| `normalize_skin_weights_checked` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:357` | - | Normalizes 4-joint skin weights, failing closed on zero weights, NaNs, or out-of-range indices. |
+| `remap_skin_weights_by_lineage_zero_heap` | 3 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:396` | 3d | Remaps skin weights across non-identity vertex lineage (e.g. after UV-atlas seam splitting) |
+| `impl AdmittedSkl2Rig::admit` | 8 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:431` | - |  |
+| `skl2_admission_validates_pga_motors_entheses_and_uv_seam_lineage_remap` | 0 | `crates/biosphere-authoring-forge/src/skeletal_admission.rs:491` | - |  |
 | `evaluate_spectral_sky_dome_and_polarization_zero_heap` | 4 | `crates/biosphere-authoring-forge/src/sky_microclimate.rs:37` | - | Evaluates the 6-band spectral sky radiance, Rayleigh polarization pattern (including UV sky-compass |
-| `evaluate_topographic_microclimate_zero_heap` | 9 | `crates/biosphere-authoring-forge/src/sky_microclimate.rs:144` | 3d | Evaluates topographic solar insolation, Beer–Lambert canopy light extinction ($I = I_0 e^{-k \cdot \text{LAI}}$), |
-| `rayleigh_sky_polarization_peaks_at_90_degrees_and_valley_forms_katabatic_frost_hollow` | 0 | `crates/biosphere-authoring-forge/src/sky_microclimate.rs:248` | - |  |
+| `evaluate_topographic_microclimate_zero_heap` | 9 | `crates/biosphere-authoring-forge/src/sky_microclimate.rs:150` | 3d | Evaluates topographic solar insolation, Beer–Lambert canopy light extinction ($I = I_0 e^{-k \cdot \text{LAI}}$), |
+| `rayleigh_sky_polarization_peaks_at_90_degrees_and_valley_forms_katabatic_frost_hollow` | 0 | `crates/biosphere-authoring-forge/src/sky_microclimate.rs:257` | - |  |
 | `fnv1a_64` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:14` | semantics | Deterministic 64-bit FNV-1a subject hash for taxon IRIs and ontology tokens. |
 | `parse_flora_catalog_json` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:127` | - | Parses a UTF-8 JSON array or `{"taxa": [...]}` / `{"species": [...]}` / `{"entries": [...]}` flora manifest. |
-| `parse_fauna_catalog_json` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:145` | - | Parses a UTF-8 JSON array or `{"taxa": [...]}` / `{"species": [...]}` / `{"entries": [...]}` fauna manifest. |
-| `validate_flora_entry` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:162` | - |  |
-| `validate_fauna_entry` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:231` | - |  |
-| `compile_flora_catalog_manifest` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:272` | - | Validates and compiles a caller-supplied flora slice into biophysical + `Q42EMF64` profiles. |
-| `compile_fauna_catalog_manifest` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:346` | - | Validates and compiles a caller-supplied fauna slice into biomechanical & allometric profiles. |
-| `build_default_review_checklist` | 3 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:415` | - | Builds an initial unaccepted [`SpeciesAuthoredReviewChecklist`] bound to a compiled profile. |
-| `verify_species_authored_review` | 2 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:445` | - | Verifies a [`SpeciesAuthoredReviewChecklist`] against its [`TaxonBiophysicalProfile`] fail-closed. |
-| `hash_profile_sha256` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:509` | - |  |
-| `hash_catalog_sha256` | 2 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:534` | - |  |
-| `flora_catalog_json_parses_validates_and_computes_q42_emf64_bands` | 0 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:558` | - |  |
-| `fauna_catalog_compiler_rejects_impossible_allometry_and_verifies_valid_entry` | 0 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:594` | - |  |
+| `parse_fauna_catalog_json` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:147` | - | Parses a UTF-8 JSON array or `{"taxa": [...]}` / `{"species": [...]}` / `{"entries": [...]}` fauna manifest. |
+| `validate_flora_entry` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:166` | - |  |
+| `validate_fauna_entry` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:236` | - |  |
+| `compile_flora_catalog_manifest` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:279` | - | Validates and compiles a caller-supplied flora slice into biophysical + `Q42EMF64` profiles. |
+| `compile_fauna_catalog_manifest` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:353` | - | Validates and compiles a caller-supplied fauna slice into biomechanical & allometric profiles. |
+| `build_default_review_checklist` | 3 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:422` | - | Builds an initial unaccepted [`SpeciesAuthoredReviewChecklist`] bound to a compiled profile. |
+| `verify_species_authored_review` | 2 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:452` | - | Verifies a [`SpeciesAuthoredReviewChecklist`] against its [`TaxonBiophysicalProfile`] fail-closed. |
+| `hash_profile_sha256` | 1 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:516` | - |  |
+| `hash_catalog_sha256` | 2 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:541` | - |  |
+| `flora_catalog_json_parses_validates_and_computes_q42_emf64_bands` | 0 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:565` | - |  |
+| `fauna_catalog_compiler_rejects_impossible_allometry_and_verifies_valid_entry` | 0 | `crates/biosphere-authoring-forge/src/taxa_catalog_compiler.rs:609` | - |  |
 | `evaluate_3d_wind_pressure_field_zero_heap` | 8 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:65` | physics | Evaluates the 3D wind velocity, dynamic pressure $q = \frac{1}{2}\rho U^2$, orographic ridge |
-| `evaluate_surface_pressure_coefficient_cp` | 2 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:168` | physics, 3d | Evaluates surface pressure coefficient $C_p \in [-1.2, +1.0]$ and normal pressure force per unit area |
-| `evaluate_hierarchical_flora_wind_response` | 10 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:215` | - | Evaluates 4-level hierarchical tree aeroelasticity (trunk/bough bend, Vogel crown streamlining |
-| `evaluate_honami_meadow_wave_at` | 6 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:279` | - | Evaluates coherent Kelvin–Helmholtz `honami` travelling wave deflection `[dx, dz]` and stalk |
-| `evaluate_fauna_wind_posture_compensation` | 5 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:315` | physics | Evaluates aerodynamic postural compensation for terrestrial fauna & arthropods in high winds: |
-| `ridge_crest_accelerates_wind_while_upwind_canopy_and_lee_slope_attenuate` | 0 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:352` | - |  |
+| `evaluate_surface_pressure_coefficient_cp` | 2 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:169` | physics, 3d | Evaluates surface pressure coefficient $C_p \in [-1.2, +1.0]$ and normal pressure force per unit area |
+| `evaluate_hierarchical_flora_wind_response` | 10 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:216` | - | Evaluates 4-level hierarchical tree aeroelasticity (trunk/bough bend, Vogel crown streamlining |
+| `evaluate_honami_meadow_wave_at` | 6 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:280` | - | Evaluates coherent Kelvin–Helmholtz `honami` travelling wave deflection `[dx, dz]` and stalk |
+| `evaluate_fauna_wind_posture_compensation` | 5 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:319` | physics | Evaluates aerodynamic postural compensation for terrestrial fauna & arthropods in high winds: |
+| `ridge_crest_accelerates_wind_while_upwind_canopy_and_lee_slope_attenuate` | 0 | `crates/biosphere-authoring-forge/src/wind_pressure_fsi.rs:358` | - |  |

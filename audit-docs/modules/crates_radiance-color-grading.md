@@ -38,18 +38,18 @@ ICESCR Article 15)._
 | `impl AscCdl::new` | 4 | `crates/radiance-color-grading/src/grade.rs:134` | - |  |
 | `impl AscCdl::apply` | 3 | `crates/radiance-color-grading/src/grade.rs:144` | - | Forward ASC CDL: `out = clamp((in * slope + offset)^power)`. |
 | `impl AscCdl::invert` | 3 | `crates/radiance-color-grading/src/grade.rs:166` | - | Exact inverse of ASC CDL (within clamped range). |
-| `impl AscCdl::parse_xml` | 1 | `crates/radiance-color-grading/src/grade.rs:195` | - | Parse ASC CDL XML string (`.cc`, `.ccc`, `.cdl`). |
-| `tag` | 2 | `crates/radiance-color-grading/src/grade.rs:239` | - |  |
-| `nums3` | 1 | `crates/radiance-color-grading/src/grade.rs:249` | - |  |
-| `impl Default for ColorWheels::default` | 0 | `crates/radiance-color-grading/src/grade.rs:278` | - |  |
-| `impl ColorWheels::apply` | 2 | `crates/radiance-color-grading/src/grade.rs:296` | - | Apply Lift/Gamma/Gain + Offset grading to an RGB triplet. |
-| `test_ycbcr_roundtrip` | 0 | `crates/radiance-color-grading/src/lib.rs:45` | - |  |
-| `test_transfer_roundtrips` | 0 | `crates/radiance-color-grading/src/lib.rs:57` | - |  |
-| `test_asc_cdl_apply_and_invert` | 0 | `crates/radiance-color-grading/src/lib.rs:68` | - |  |
-| `test_color_wheels_apply` | 0 | `crates/radiance-color-grading/src/lib.rs:84` | - |  |
-| `test_lut_cube_tetrahedral` | 0 | `crates/radiance-color-grading/src/lib.rs:96` | - |  |
-| `test_log_curves_encode_decode` | 0 | `crates/radiance-color-grading/src/lib.rs:107` | - |  |
-| `test_spaces_gamut_matrix` | 0 | `crates/radiance-color-grading/src/lib.rs:117` | numerics |  |
+| `impl AscCdl::parse_xml` | 1 | `crates/radiance-color-grading/src/grade.rs:199` | - | Parse ASC CDL XML string (`.cc`, `.ccc`, `.cdl`). |
+| `tag` | 2 | `crates/radiance-color-grading/src/grade.rs:243` | - |  |
+| `nums3` | 1 | `crates/radiance-color-grading/src/grade.rs:253` | - |  |
+| `impl Default for ColorWheels::default` | 0 | `crates/radiance-color-grading/src/grade.rs:285` | - |  |
+| `impl ColorWheels::apply` | 2 | `crates/radiance-color-grading/src/grade.rs:303` | - | Apply Lift/Gamma/Gain + Offset grading to an RGB triplet. |
+| `test_ycbcr_roundtrip` | 0 | `crates/radiance-color-grading/src/lib.rs:43` | - |  |
+| `test_transfer_roundtrips` | 0 | `crates/radiance-color-grading/src/lib.rs:55` | - |  |
+| `test_asc_cdl_apply_and_invert` | 0 | `crates/radiance-color-grading/src/lib.rs:71` | - |  |
+| `test_color_wheels_apply` | 0 | `crates/radiance-color-grading/src/lib.rs:87` | - |  |
+| `test_lut_cube_tetrahedral` | 0 | `crates/radiance-color-grading/src/lib.rs:99` | - |  |
+| `test_log_curves_encode_decode` | 0 | `crates/radiance-color-grading/src/lib.rs:110` | - |  |
+| `test_spaces_gamut_matrix` | 0 | `crates/radiance-color-grading/src/lib.rs:123` | numerics |  |
 | `impl LogCurve::domain` | 1 | `crates/radiance-color-grading/src/log.rs:48` | - |  |
 | `impl LogCurve::label` | 1 | `crates/radiance-color-grading/src/log.rs:55` | - |  |
 | `impl LogCurve::encode` | 2 | `crates/radiance-color-grading/src/log.rs:71` | numerics | Linear scene reflectance -> log signal. |
@@ -117,7 +117,7 @@ ICESCR Article 15)._
 | `rgb_to_hsl` | 3 | `crates/radiance-color-grading/src/matrix.rs:356` | - | RGB (0..1) -> HSL (h in 0..1). |
 | `hsl_to_rgb` | 3 | `crates/radiance-color-grading/src/matrix.rs:379` | - |  |
 | `parse_hex` | 1 | `crates/radiance-color-grading/src/matrix.rs:405` | - | Parse `#rrggbb` / `#rrggbbaa` into 0..1 floats. |
-| `to_hex` | 1 | `crates/radiance-color-grading/src/matrix.rs:415` | - |  |
+| `to_hex` | 1 | `crates/radiance-color-grading/src/matrix.rs:419` | - |  |
 | `impl ScopeKind::name` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:40` | - |  |
 | `impl ScopeKind::label` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:50` | - |  |
 | `impl WaveformType::label` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:79` | - |  |
@@ -126,37 +126,37 @@ ICESCR Article 15)._
 | `impl Targets::label` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:127` | - |  |
 | `impl Default for Params::default` | 0 | `crates/radiance-color-grading/src/scopes/mod.rs:144` | - |  |
 | `impl Params::range` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:155` | - |  |
-| `steps` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:171` | - |  |
-| `impl Signal::from_rgba8` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:176` | - |  |
-| `impl Signal::from_rgba8_max` | 5 | `crates/radiance-color-grading/src/scopes/mod.rs:180` | - |  |
-| `impl Signal::from_fn` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:198` | - |  |
-| `impl Signal::len` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:208` | - |  |
-| `impl Signal::is_empty` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:212` | - |  |
-| `impl Grid::new` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:226` | - |  |
-| `impl Grid::at` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:235` | - |  |
-| `impl Grid::total` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:239` | - |  |
-| `impl Grid::max` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:243` | - |  |
-| `impl Grid::rows_in` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:247` | - |  |
-| `impl Waveform::trace` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:261` | - |  |
-| `impl Waveform::level` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:265` | - |  |
-| `row_of` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:271` | - |  |
-| `build` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:281` | - |  |
-| `waveform` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:309` | - |  |
-| `parade` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:327` | - |  |
-| `bin_of` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:361` | - |  |
-| `histogram` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:369` | - |  |
-| `cell_of` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:418` | - |  |
-| `impl Vectorscope::new` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:429` | - |  |
-| `impl Vectorscope::at` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:439` | - |  |
-| `impl Vectorscope::cell` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:443` | - |  |
-| `impl Vectorscope::point` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:447` | - |  |
-| `impl Vectorscope::plot` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:455` | - |  |
-| `impl Vectorscope::finish` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:464` | - |  |
-| `vectorscope_yuv` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:475` | - |  |
-| `angle_deg` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:490` | - |  |
-| `red_angle` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:494` | numerics |  |
-| `vectorscope_hls` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:499` | - |  |
-| `targets` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:525` | numerics |  |
+| `steps` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:167` | - |  |
+| `impl Signal::from_rgba8` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:175` | - |  |
+| `impl Signal::from_rgba8_max` | 5 | `crates/radiance-color-grading/src/scopes/mod.rs:179` | - |  |
+| `impl Signal::from_fn` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:197` | - |  |
+| `impl Signal::len` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:207` | - |  |
+| `impl Signal::is_empty` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:211` | - |  |
+| `impl Grid::new` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:225` | - |  |
+| `impl Grid::at` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:234` | - |  |
+| `impl Grid::total` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:238` | - |  |
+| `impl Grid::max` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:242` | - |  |
+| `impl Grid::rows_in` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:246` | - |  |
+| `impl Waveform::trace` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:260` | - |  |
+| `impl Waveform::level` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:264` | - |  |
+| `row_of` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:270` | - |  |
+| `build` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:280` | - |  |
+| `waveform` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:313` | - |  |
+| `parade` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:334` | - |  |
+| `bin_of` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:368` | - |  |
+| `histogram` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:376` | - |  |
+| `cell_of` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:425` | - |  |
+| `impl Vectorscope::new` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:436` | - |  |
+| `impl Vectorscope::at` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:446` | - |  |
+| `impl Vectorscope::cell` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:450` | - |  |
+| `impl Vectorscope::point` | 3 | `crates/radiance-color-grading/src/scopes/mod.rs:454` | - |  |
+| `impl Vectorscope::plot` | 4 | `crates/radiance-color-grading/src/scopes/mod.rs:462` | - |  |
+| `impl Vectorscope::finish` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:471` | - |  |
+| `vectorscope_yuv` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:482` | - |  |
+| `angle_deg` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:497` | - |  |
+| `red_angle` | 1 | `crates/radiance-color-grading/src/scopes/mod.rs:501` | numerics |  |
+| `vectorscope_hls` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:506` | - |  |
+| `targets` | 2 | `crates/radiance-color-grading/src/scopes/mod.rs:532` | numerics |  |
 | `intensity` | 3 | `crates/radiance-color-grading/src/scopes/paint.rs:7` | - |  |
 | `grids` | 3 | `crates/radiance-color-grading/src/scopes/paint.rs:15` | - |  |
 | `waveform_reference` | 1 | `crates/radiance-color-grading/src/scopes/paint.rs:54` | - |  |
@@ -172,7 +172,7 @@ ICESCR Article 15)._
 | `code` | 1 | `crates/radiance-color-grading/src/scopes/tests.rs:37` | - |  |
 | `single_colour_lands_in_exact_histogram_bins` | 0 | `crates/radiance-color-grading/src/scopes/tests.rs:42` | - |  |
 | `ramp_fills_every_bin_and_waveform_row_equals_code_value` | 0 | `crates/radiance-color-grading/src/scopes/tests.rs:55` | - |  |
-| `colour_bars_parade_levels_and_vectorscope_targets` | 0 | `crates/radiance-color-grading/src/scopes/tests.rs:78` | - |  |
+| `colour_bars_parade_levels_and_vectorscope_targets` | 0 | `crates/radiance-color-grading/src/scopes/tests.rs:82` | - |  |
 | `impl Gamut::primaries` | 1 | `crates/radiance-color-grading/src/spaces.rs:35` | - | (x, y) coordinates of R, G, B primaries. |
 | `impl Gamut::white_point` | 1 | `crates/radiance-color-grading/src/spaces.rs:52` | - |  |
 | `impl Gamut::from_primaries` | 1 | `crates/radiance-color-grading/src/spaces.rs:59` | - |  |
@@ -182,23 +182,23 @@ ICESCR Article 15)._
 | `mul` | 2 | `crates/radiance-color-grading/src/spaces.rs:91` | - |  |
 | `mul_vec` | 2 | `crates/radiance-color-grading/src/spaces.rs:101` | - |  |
 | `inverse` | 1 | `crates/radiance-color-grading/src/spaces.rs:109` | - |  |
-| `gamut_matrix` | 2 | `crates/radiance-color-grading/src/spaces.rs:123` | numerics | Linear RGB in `src` -> linear RGB in `dst`. |
-| `bradford` | 2 | `crates/radiance-color-grading/src/spaces.rs:138` | numerics | Bradford chromatic adaptation transform matrix between two white points. |
-| `to_f32` | 1 | `crates/radiance-color-grading/src/spaces.rs:172` | - |  |
-| `apply3` | 2 | `crates/radiance-color-grading/src/spaces.rs:177` | - |  |
-| `impl ColorSpace::id` | 1 | `crates/radiance-color-grading/src/spaces.rs:247` | - |  |
-| `impl ColorSpace::label` | 1 | `crates/radiance-color-grading/src/spaces.rs:272` | - |  |
-| `impl ColorSpace::gamut` | 1 | `crates/radiance-color-grading/src/spaces.rs:297` | - |  |
-| `impl ColorSpace::curve` | 1 | `crates/radiance-color-grading/src/spaces.rs:314` | - |  |
-| `impl ColorSpace::is_hdr` | 1 | `crates/radiance-color-grading/src/spaces.rs:335` | - |  |
-| `impl ColorSpace::is_log` | 1 | `crates/radiance-color-grading/src/spaces.rs:339` | - |  |
-| `impl WorkingSpace::gamut` | 1 | `crates/radiance-color-grading/src/spaces.rs:354` | - |  |
-| `impl WorkingSpace::is_hdr` | 1 | `crates/radiance-color-grading/src/spaces.rs:361` | - |  |
-| `impl ToneMap::map_luma` | 3 | `crates/radiance-color-grading/src/transform.rs:29` | numerics | Apply tone mapping to a linear luminance value `y` with target peak `peak_nits`. |
-| `impl ToneMap::apply_rgb` | 3 | `crates/radiance-color-grading/src/transform.rs:63` | numerics | Apply tone mapping to an RGB triplet in linear working units. |
-| `impl InputTransform::new` | 2 | `crates/radiance-color-grading/src/transform.rs:86` | - |  |
-| `impl InputTransform::apply` | 2 | `crates/radiance-color-grading/src/transform.rs:97` | numerics | Transform an encoded source color triplet to sequence working linear light. |
-| `impl OutputTransform::new` | 4 | `crates/radiance-color-grading/src/transform.rs:122` | - |  |
-| `impl OutputTransform::apply` | 2 | `crates/radiance-color-grading/src/transform.rs:135` | numerics | Transform sequence working linear color to target encoded display/export color. |
-| `impl DecodeTable::from_fn` | 2 | `crates/radiance-color-grading/src/transform.rs:156` | - |  |
-| `impl DecodeTable::lookup` | 2 | `crates/radiance-color-grading/src/transform.rs:163` | - |  |
+| `gamut_matrix` | 2 | `crates/radiance-color-grading/src/spaces.rs:135` | numerics | Linear RGB in `src` -> linear RGB in `dst`. |
+| `bradford` | 2 | `crates/radiance-color-grading/src/spaces.rs:150` | numerics | Bradford chromatic adaptation transform matrix between two white points. |
+| `to_f32` | 1 | `crates/radiance-color-grading/src/spaces.rs:184` | - |  |
+| `apply3` | 2 | `crates/radiance-color-grading/src/spaces.rs:189` | - |  |
+| `impl ColorSpace::id` | 1 | `crates/radiance-color-grading/src/spaces.rs:259` | - |  |
+| `impl ColorSpace::label` | 1 | `crates/radiance-color-grading/src/spaces.rs:284` | - |  |
+| `impl ColorSpace::gamut` | 1 | `crates/radiance-color-grading/src/spaces.rs:309` | - |  |
+| `impl ColorSpace::curve` | 1 | `crates/radiance-color-grading/src/spaces.rs:329` | - |  |
+| `impl ColorSpace::is_hdr` | 1 | `crates/radiance-color-grading/src/spaces.rs:350` | - |  |
+| `impl ColorSpace::is_log` | 1 | `crates/radiance-color-grading/src/spaces.rs:354` | - |  |
+| `impl WorkingSpace::gamut` | 1 | `crates/radiance-color-grading/src/spaces.rs:369` | - |  |
+| `impl WorkingSpace::is_hdr` | 1 | `crates/radiance-color-grading/src/spaces.rs:376` | - |  |
+| `impl ToneMap::map_luma` | 3 | `crates/radiance-color-grading/src/transform.rs:27` | numerics | Apply tone mapping to a linear luminance value `y` with target peak `peak_nits`. |
+| `impl ToneMap::apply_rgb` | 3 | `crates/radiance-color-grading/src/transform.rs:61` | numerics | Apply tone mapping to an RGB triplet in linear working units. |
+| `impl InputTransform::new` | 2 | `crates/radiance-color-grading/src/transform.rs:84` | - |  |
+| `impl InputTransform::apply` | 2 | `crates/radiance-color-grading/src/transform.rs:95` | numerics | Transform an encoded source color triplet to sequence working linear light. |
+| `impl OutputTransform::new` | 4 | `crates/radiance-color-grading/src/transform.rs:120` | - |  |
+| `impl OutputTransform::apply` | 2 | `crates/radiance-color-grading/src/transform.rs:138` | numerics | Transform sequence working linear color to target encoded display/export color. |
+| `impl DecodeTable::from_fn` | 2 | `crates/radiance-color-grading/src/transform.rs:163` | - |  |
+| `impl DecodeTable::lookup` | 2 | `crates/radiance-color-grading/src/transform.rs:170` | - |  |

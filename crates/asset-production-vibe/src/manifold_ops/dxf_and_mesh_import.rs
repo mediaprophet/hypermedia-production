@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, sync::Arc};
 use qualia_core_db::{
     container_10d::{
-        self as ten, Container10dHeader, MaterialRecord, OpacityMode, SectionType, SubmeshRange,
+        self as ten, MaterialRecord, OpacityMode, SectionType, SubmeshRange,
         SymbolicRdfCborLdPayload, TypedFieldRecord, TypedPayloadResolver,
         FIELD_KIND_ARCHETYPE_REF, FIELD_KIND_INSTANCE_BATCH, FIELD_KIND_INSTANCE_OVERRIDES,
         FIELD_KIND_SYMBOLIC_RDF_CBOR_LD, MANIFOLD_IDENTITY_V2_MAX_FIELDS,
@@ -2009,6 +2009,7 @@ fn bytes_to_hex(bytes: &[u8]) -> String {
 mod glb_exporter_tests {
     use super::*;
     use crate::{AssetWorkspace, ToolLimits};
+    use qualia_core_db::container_10d::Container10dHeader;
     use qualia_core_db::{
         container_10d::{
             encode_archetype_ref_record, encode_container_with_manifold_identity,

@@ -160,6 +160,12 @@ mod vol2_pillars9_to_12_audio_dtp_cad_hypermedia;
 mod workspace_bridge;
 
 pub use biosphere_authoring_forge;
+pub use cad_brep_and_sculpting::{
+    validate_impostor_rayquery_wgsl, BakedEmfImpostorV2, FoliageAggregateLodResult,
+    OrganComponentClass, OrganMaterialEmf, IMPOSTOR_ORTHO_RAYQUERY_WGSL,
+};
+pub use manifold_ops::bind_wave_matter_preset_to_mat5;
+pub use manifold_topology::compute_smooth_normals;
 pub use operations_catalog::OPERATIONS;
 pub use surface_procedural_and_bake::{
     hmc_chronicle_packager, svt_dag_cook, svt_dag_recipe, svt_exr, svt_formats, svt_ktx2,

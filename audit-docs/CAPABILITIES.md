@@ -1,7 +1,7 @@
 # hypermedia-production — capabilities
 
-Functional overview generated from source on 2026-12-06T23:38:29.44949605Z.
-1400 source files, 13582 functions (3187 documented).
+Functional overview generated from source on 2026-12-25T02:53:46.64844Z.
+1442 source files, 14125 functions (3383 documented).
 
 > **GENERATED — do not edit.** Regenerate with `audit docs`.
 >
@@ -17,14 +17,14 @@ Functional overview generated from source on 2026-12-06T23:38:29.44949605Z.
 
 | domain | functions |
 |---|---|
-| 2d | 401 |
-| 3d | 321 |
-| computational geometry | 266 |
+| 2d | 402 |
+| 3d | 346 |
+| computational geometry | 283 |
 | economics | 17 |
-| graph | 236 |
-| numerics | 344 |
-| physics | 130 |
-| semantics | 151 |
+| graph | 249 |
+| numerics | 356 |
+| physics | 137 |
+| semantics | 170 |
 
 ## Modules
 
@@ -73,7 +73,7 @@ _Native audio codecs: pure-Rust AIFF/AIFF-C, FLAC encoder, RF64/BWF WAV, and Pea
 
 _54 undocumented functions — see `modules/crates_acoustics-daw-session.md`._
 
-### `crates/asset-production-vibe` — 5238 functions (924 documented)
+### `crates/asset-production-vibe` — 5576 functions (1024 documented)
 
 _Acoustics 32-Bus AudioServer mixing DAG & PGA spatializer,
 Discourse telemetry inspection & fiduciary RID verification,
@@ -97,6 +97,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 **3d**
 
 - `query_three_neighbors` (method) — Gathers up to `GEODESIC_K = 3` nearest chart-connected guides in the geodesic
+- `collect_10d_material_texture_semantics` (function) — Inspect `.10d` `MAT4`/`MAT5` material records to map referenced texture SHA-256 digests to their [`Ktx2CookSemantic`].
 - `validate_impostor_rayquery_wgsl` (function) — Parse and validate [`IMPOSTOR_ORTHO_RAYQUERY_WGSL`] with Etalon's Prism
 - `bake_two_level_emf_impostor_v2` (function) — Core 6-plane (`G0`, `G1`, `G2`, `E0`, `E1`, `E2`) orthographic BVH ray-traced baker
 - `render_raymarch` (function) — DDA alpha-composites a magnitude PALETTE. It is not absorption, radiative
@@ -105,6 +106,8 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `require_legacy_visible_projection` (function) — Explicit slice/raymarch operations are a derived human-visible preview only.
 - `verify_multi_backend_shader_bundle` (method) — 18. `hypermedia.radiance.verify_multi_backend_shader_bundle`
 - `encode_polarimetric_ray_record` (function) — Encode one 128-byte Mode `0x0101` (`polarimetric_ray_v1`) record.
+- `preserve_flora_lod_textures_10d` (function) — Re-bind `bark-{albedo,normal,orm}` (`Submesh 0`) and `foliage-{albedo,normal,orm}` (`Submesh 1`)
+- `build_mat5_and_mm64_binding` (function) — Convert a [`HeroMaterialEntry`] into a canonical `MAT5` [`MaterialRecord`] + validated
 - `classify_quaternion` (method) — Classifies quaternion `q` (`[w, x, y, z]`) into `Healthy`, `Strain`, or `Injury`.
 - `project_quaternion` (method) — Projects quaternion `q` (`[w, x, y, z]`) into the active Swing-Twist reach cone.
 - `validate_pose_swing_twist` (function) — Validates every joint quaternion (`[w, x, y, z]`) in `pose` against `specs` with `laxity_scale`.
@@ -112,12 +115,15 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `query_anatomical_ontology_pin` (method) — Queries the closest canonical anatomical ontology pin (`CANONICAL_ANATOMICAL_PINS`, `32` pins)
 - `synchronize_companion_frustum` (method) — Generates a multi-projector conical dome frustum cluster (`rows * cols` `ConicalDomeWedge`s)
 - `render_animated_cinema_frames` (function) — Renders an N-frame animated 3D cinema sequence (`160x112` H.264 macroblock-aligned) combining
+- `finalize_height_source_flag` (function) — Set `normal_alpha_height` when `height_scale > 0`, a normal map is bound, and no explicit
 - `splice_hole_into_outer` (function) — Bridge one CW hole loop into a CCW outer loop using the rightmost hole vertex (`Eberly` mutually-visible rule).
 - `compute_angle_weighted_normals` (function) — Angle-weighted smooth vertex normals + per-vertex incident face unit normals for miter scaling.
 - `check_grant_credential_gate` (function) — Give the native SHACL gate the exact claim authenticated by the grant.
 - `radiance_build_light_tree` (method) — 5. Hierarchical light tree bounding-cone clustering and direct lighting preview
 - `develop_camera_raw_hdr` (method) — 128: `hypermedia.radiance.develop_camera_raw_hdr`
+- `unwrap_box_parameterize` (method) — World-scale 6-plane box-planar UV projection (`mode = "box"`).
 - `height_to_normal` (method) — #290: `hypermedia.surface.height_to_normal`
+- `from_vibe_graph` (method) — Construct a canonical recipe from VibeScript `cook_material_graph` parameters.
 - `invoke_solve_full_prb_svbrdf_and_sdf_inverse` (method) — #524 `hypermedia.radiance.solve_full_prb_svbrdf_and_sdf_inverse`
 - `invoke_solve_3d_avm_fdtd_topology_inverse` (method) — #525 `hypermedia.electromagnetics.solve_3d_avm_fdtd_topology_inverse`
 - `invoke_separate_convolutive_ilrma_and_3d_rir_inverse` (method) — #526 `hypermedia.acoustics.separate_convolutive_ilrma_and_3d_rir_inverse`
@@ -133,11 +139,13 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 
 **computational geometry**
 
+- `upgrade_materials_section_to_mat5` (function) — Upgrade a legacy `MAT1`–`MAT4` section inside a validated `.10d` to canonical `MAT5`
 - `conforming_union` (function) — Caller must supply the existing mesh/work/byte budgets; no provider cap is raised.
 - `build` (method) — Build a compact Level-1 BVH over `mesh` triangles and material slots.
 - `bake` (function) — Backward-compatible `IMPO` v1 baker invoked by `cluster.rs`, powered by
 - `build_bvh_from_10d_container` (function) — Extract a [`TwoLevelOrganBvh`] from either a monolithic `.10d` mesh OR an `AREF`/`INST`/`IOVR` assembly.
 - `validate_convex_shell` (function) — Preserved convex single-shell gate for compatibility with existing callers (`voronoi.rs`).
+- `generate_cotter_river_spline_ribbon` (function) — Deterministically generate the `610 m` (`z = -305..+305 m`) channel-conforming Cotter River
 - `intersect_aabb` (function) — Ray-AABB intersection test returning entry and exit parameters `(t_min, t_max)`.
 - `triangulate_usda_ngon_ear_clip` (function) — Newell-plane ear-clipping triangulation handling arbitrary simple concave N-gons.
 - `render_macro_behavior_cinema_frames` (function) — Renders an N-frame animated 3D cinema sequence driven by a `BehaviorMacro` and `SubElementHooks`.
@@ -148,8 +156,11 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `render_anatomical_blueprint_svg` (function) — Renders a vector orthographic & anatomical callout blueprint SVG from a 3D mesh.
 - `project_hlr_blueprint_svg` (method) — Projects a 3D mesh or `.10d` asset onto a multi-view orthographic Hidden-Line-Removed (HLR)
 - `locus_fillet` (method) — Corner filleting on a 2D polyline or closed polygon.
+- `for_species` (method) — Derive realistic Australian and global biosphere parameters from species slug & bounding dimensions.
+- `regenerate_domain_m64_bytes` (function) — Deterministically regenerate a domain-authentic `.m64` container for `(domain, slug, org_hint)`
 - `store_mesh_positions` (method) — Stores a 3D Mesh artifact validating budgets and finite bounds.
 - `audit_deadload_structural_equilibrium` (method) — Deterministic 3D dead-load structural equilibrium audit evaluating multi-part rigid /
+- `maybe_attach_mshl_v2_dag` (function) — Builds and attaches a watertight 64–128 tri `MSHL` v2 `SectionType::ClusterDag` into a sealed
 - `export_gltf_glb_10d` (method) — Exports a `.10d` container (Mode-A leaf or Mode-B `AREF`/`INST`/`IOVR` assembly) or
 - `compute_smooth_normals` (function) — Compute area-weighted smooth unit vertex normals for a triangle mesh.
 - `mesh` (method) — Retrieve a reference to a `Mesh` artifact from a production handle.
@@ -205,6 +216,18 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `analyze_ebu_r128_camelot_daw` (method) — 139: `hypermedia.acoustics.analyze_ebu_r128_camelot_daw`
 - `kriging_variogram_morphometry` (method) — 141: `hypermedia.geodesy.kriging_variogram_morphometry`
 - `synthesize_invertebrate_and_ergonomic_10d` (method) — Shell prototypes place their origin at the hinge midpoint, with local X along
+- `cooked_ktx2_hmc_key` (function) — Canonical HMC entry key for a cooked KTX2 mip pyramid grouped by logical texture SHA-256
+- `is_canonical_hmc_ktx2_key` (function) — Return `true` if `key` is a canonical `.hmc` KTX2 texture entry key (`textures/svt/...` or `textures/ktx2/...`).
+- `is_cookable_raster_entry` (function) — Return `true` if `key` / `kind` is an embedded raster PNG/JPEG candidate (excluding unreferenced showcase screenshots).
+- `validate` (method) — Fail-closed check forbidding fabrication of `M2`/`M3` without verified citations & stewardship.
+- `is_safe_relative_entry_key` (function) — Fail-closed path-traversal guard for embedded archive/bundle entry keys.
+- `write_atomic_distinct` (function) — Write `bytes` atomically via PID + monotonic `.upgrade.tmp` + rename while protecting `protected` paths.
+- `write_qar_cold_archive_backup` (function) — Preserve exact pre-upgrade original bytes inside a `.qar`-compatible cold-archive envelope.
+- `build_store_zip` (function) — Build a minimal valid Store-method ZIP (`PK\x03\x04`) in memory for test fixtures.
+- `upgrade_10d_bytes` (function) — Upgrade legacy `.10d` bytes deterministically and fail-closed.
+- `upgrade_10d_file` (function) — Upgrade a `.10d` file on disk atomically with optional `.qar`-compatible cold-archive backup.
+- `upgrade_manifest_text` (function) — Deterministically upgrade a `.q42.yaml` or `.n3` manifest string fail-closed.
+- `upgrade_manifest_file` (function) — Upgrade a `.q42.yaml` or `.n3` manifest file on disk atomically with optional `.qar` cold-archive backup.
 - `step_arthropod_gait_and_cuticle_emf` (method) — #461 `qualia.biosphere.step_arthropod_gait_and_cuticle_emf`
 - `admit_skl2_enthesis_and_lineage_weights` (method) — #462 `qualia.anatomy.admit_skl2_enthesis_and_lineage_weights`
 - `weld_multibranch_sdf_collar_junction` (method) — #463 `hypermedia.manifold.weld_multibranch_sdf_collar_junction`
@@ -237,6 +260,8 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `produce_locked_dt_maps` (method) — Locked-dt ProRes + OTIO + Matroska + fiduciary hash-chain maps.
 - `frame_rate` (function) — The shared timeline owner normalizes rational rates; reject invalid values
 - `analytical_reference` (function) — The reversible pair has eigenvalues `-1 ± sqrt(1/2)`. Account for the
+- `mobile_lod1` (method) — Compact `1,200`-triangle `LOD1` ribbon configuration for `TierC`/`TierD` mobile devices.
+- `find_wet_bank_x` (function) — Locate the exact left (`side = -1.0`) or right (`side = +1.0`) wet/dry shoreline X coordinate
 - `audit_tex_pdf_ua_matlang` (method) — 142: `hypermedia.discourse.audit_tex_pdf_ua_matlang`
 - `recalculate_tabular_fiduciary_archive` (method) — 143: `hypermedia.chronicle.recalculate_tabular_fiduciary_archive`
 - `crc32_ieee` (function) — Branchless IEEE 802.3 CRC-32 checksum (polynomial 0xEDB88320).
@@ -321,6 +346,9 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `unit_axis` (method) — Unit axis from proximal to distal joint.
 - `planck_spectral_radiance_w_sr_m3` (function) — Evaluates Planck spectral radiance $B_\lambda(\lambda, T)$ in $\text{W}\cdot\text{sr}^{-1}\cdot\text{m}^{-2}\cdot\text{m}^{-1}$.
 - `validate` (method) — Validates the articulated vertebrate rig against its backing `SpeciesCorpus`.
+- `merge_missing_from` (method) — Merge non-zero slots from `fallback` into `self` wherever `self` has `[0; 32]`.
+- `extract_flora_textures_from_10d` (function) — Extract bark and foliage texture SHA-256 digests from a reference `<species>.10d` or `<species>-pbr.10d`.
+- `container_10d_missing_material_textures` (function) — Return `true` if `bytes_10d` lacks a `Materials` section or every `MaterialRecord` has
 - `heightfield_record` (function) — A square, metre-based heightfield record shared by sculpt, erosion and M64.
 - `compile_heightfield_m64` (method) — Seal the retained field via QualiaDB's checked georaster profile. Samples
 - `glyph_advance` (function) — Proportional advance width in normalized em units (1.0 = em height).
@@ -335,6 +363,30 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `compose_knuth_plass_paragraph` (method) — 131: `hypermedia.glyph.compose_knuth_plass_paragraph`
 - `admits_16bit` (method) — Named origin profiles stay 8-bit; default/2k/16-bit admit 16-bit codecs.
 - `lattice_profile` (function) — Parse an optional named lattice profile. Default admits 2k / 8-bit.
+- `scan_prohibited_vocabulary` (function) — Scan UTF-8 text against v1.9 anti-dissociative, human-rights & non-weaponized vocabulary rules.
+- `validate_mat5` (function) — Fail-closed physical validation of [`Mat5LayerParams`] surface optical layer fields.
+- `validate_hero_material` (function) — Fail-closed validation of a single [`HeroMaterialEntry`].
+- `validate_vertical_slice` (function) — Fail-closed validation of the Phase 3 Reference Vertical Slice against the hero catalog.
+- `validate_catalog` (function) — Fail-closed validation of the entire [`HeroMaterialCatalog`].
+- `load_ecopunk_hero_catalog` (function) — Load and fail-closed validate the full 32-material Ecopunk Hero Library & Phase 3 Vertical Slice.
+- `fast_for_tier` (method) — Fast bounded-tile preset for unit/CI tests while preserving target virtual dimensions.
+- `production_for_tier` (method) — Production tile-pyramid preset (`256`-px tiles) capped cleanly to resident KTX2 bounds.
+- `compile_hero_material_to_hmc` (function) — Compile a single validated [`HeroMaterialEntry`] into tiled KTX2 SVT pyramids, optional
+- `compile_hero_material_batch` (function) — Batch-compile selected material IDs (or all 32 when `material_ids` is `None`) and emit
+- `compile_phase3_vertical_slice_hmc` (function) — Compile the Phase 3 Reference Vertical Slice into a 4 KB-aligned `QBDL` v1 `.hmc` Chronicle
+- `strip_comment` (function) — Strip unquoted `# ...` trailing comments cleanly.
+- `find_colon` (function) — Find the key/value separator `:` outside quotes and brackets.
+- `parse_q42_yaml` (function) — Parse a single-document `.q42.yaml` UTF-8 text into a canonical `serde_json::Value`.
+- `compute_ktx2_mip_prefixes` (function) — Inspect a KTX2 container (`80 B` header + `24 B * L` level index) and compute exact contiguous
+- `estimate_10d_uv_texels_per_meter` (function) — Compute 90th-percentile world-space UV texel density (`px / metre` at `base_tex_dim`)
+- `build_txvr_records_for_materials` (function) — Build `TXVR` (`0x0412`) 32-byte slot hint records for all bound textures across `materials`.
+- `encode_texture_variant_hints` (function) — Serialize `TextureVariantHintRecord` slice into compact `32 * N` little-endian `TXVR` bytes.
+- `decode_texture_variant_hints` (function) — Decode `TXVR` bytes into `TextureVariantHintRecord` entries.
+- `read_10d_txvr_records` (function) — Read sealed `TXVR` (`0x0412`) `TextureVariantHintRecord` entries from a `.10d` container.
+- `has_10d_txvr_hints` (function) — Return `true` when `bytes_10d` carries at least one verified `TXVR` (`0x0412`) record.
+- `seal_10d_txvr_hints` (function) — Deterministically compute and seal `TXVR` (`0x0412`, `32 B/slot`) UV texel density and
+- `extract_or_default_emf_inline_envelope` (function) — Build the inline `.emf` scalar optical envelope for an `.hmc` TOC entry (`WP-06`, `WP-13`).
+- `decode_hmc_entry_meta` (function) — Decode typed [`HmcTocEntryMeta`] from a `BundleEntry.meta` CBOR (or JSON) slice.
 - `group_coplanar_usda_faces` (function) — Groups adjacent coplanar triangles without internal holes into clean N-gons for `.usda`.
 - `validate_manifold_shell` (function) — Validates a closed consistently oriented 2-manifold triangle shell (supports concave/genus >= 0 parts).
 - `drape_orthotropic_garment` (method) — 136: `hypermedia.kinetics.drape_orthotropic_garment` (`kinetics-garment-draping`)
@@ -402,11 +454,30 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `svg_num` (function) — Fixed-point SVG number; kills signed zero so stills are bit-stable.
 - `pathfinder_warp_envelope` (method) — 121: `hypermedia.locus.pathfinder_warp_envelope` (`vector-locus-pathops` + `vector-locus-geometry`)
 - `transcode_geospatial_vector` (method) — 122: `hypermedia.locus.transcode_geospatial_vector` (`locus-geospatial-codecs`)
+- `cotter_river_x` (function) — Authoritative S-meandering Cotter River thalweg X-centreline `river_x(z)` for `z in [-310, +310] m`.
+- `cotter_channel_tangent_xz` (function) — Analytical derivative `d(river_x)/dz` and normalized downstream 2D channel-tangent vector `(tx, tz)`.
+- `cotter_channel_half_width` (function) — Local half-width of the active Cotter River wet channel at longitudinal station `z`.
+- `cotter_terrain_height` (function) — Exact scene-local elevation `y` (metres relative to `531.40 m AHD`) matching `site/world/terrain.js`.
+- `cotter_water_surface_y` (function) — Monotonically non-increasing downstream hydraulic grade `y_water(z)` (metres in scene-local frame)
+- `classify_road_and_community_grounds` (function) — Classify whether `(x, z)` lies on the sealed Cotter Road corridor or Community Grounds
+- `for_terrain_slug` (method) — Resolve region-accurate GDA2020 `[lat_deg, lon_deg]` and positive AHD vertical datum (metres)
+- `build_cotter_bend_catchment_m64` (function) — Compile the authoritative Cotter Bend `catchment-600m.m64` (`Mode 0x02`) container.
+- `build_fauna_or_anatomy_bio_tissue_m64` (function) — Build a `16×16×16` `LRM3` Hilbert brick of `Mode 0x05` (`M64BioTissueRecord`) parameterized by
+- `pack_shell_structural_flags` (function) — Pack structural physical traits into `M64ShellRecord.flags`:
+- `build_made_world_shell_m64` (function) — Build a `Mode 0x04` (`M64ShellRecord`) B-Rep structural shell container verified with per-record `CRC-32C`.
+- `build_celestial_point_m64` (function) — Build a spherical Fibonacci-lattice geodetic `Mode 0x00` (`M64PointRecord`) container (`64` anchor points).
+- `expected_record_mode` (method) — Canonical `.m64` `chunk_record_mode` byte for this entity domain.
+- `mode_tag` (method) — Canonical VibeScript `record_mode` token.
+- `canonical_filename` (method) — Canonical output filename `<slug>-<suffix>.m64` per `04-M64-CORPUS-AND-WORLD-CONTINUITY-PLAN.md` §3.1.
+- `classify_m64_entity_domain` (function) — Deterministically classify any Webizen asset repository or authoring request into its
+- `validate_domain_m64_bytes` (function) — Fail-closed structural, cryptographic, and domain-authenticity validator for `.m64` files.
 - `sweep_assembly_profile` (method) — 123: `hypermedia.manifold.sweep_assembly_profile`
 - `compile_bim_ifc4` (method) — 124: `hypermedia.manifold.compile_bim_ifc4`
 - `erode_geomorphic_heightfield` (method) — 125: `hypermedia.manifold.erode_geomorphic_heightfield`
 - `manifold_fields_sdf_op` (method) — Dispatch entrypoint for Wave 7 Manifold Lazy Fields, SDF Bricks, Instancing & Botany.
 - `consolidate_anisotropic_surfels_10d` (method) — Consolidate anisotropic 2DGS surfels (`SURF1`) via 2x2 tangent-plane covariance,
+- `apply_material_entry_mat5_fields` (function) — Apply optional direct `MAT5` optical parameters from an explicit `materials` record onto `mat`.
+- `copy_mat5_fields` (function) — Copy all `MAT5` optical parameters from `src` onto `dst`.
 - `densify_loft_rings_nurbs` (function) — NURBS densify of loft stations via `parametric_cad::nurbs_eval` (unit weights).
 - `manifold_topology_op` (method) — Dispatch manifold topology morphisms.
 - `cycle_interior` (function) — Vertices strictly between `from` and `to` walking the cycle forward.
@@ -489,6 +560,8 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `bake_pbr_materialx` (method) — 126: `hypermedia.surface.bake_pbr_materialx`
 - `expand_procedural_brush` (method) — 127: `hypermedia.surface.expand_procedural_brush`
 - `pad_uv_seams` (method) — #287: `hypermedia.surface.pad_uv_seams`
+- `package_canonical_chronicle_hmc` (function) — Package a canonical 4 KB-aligned `QBDL` v1 `.hmc` Chronicle whose
+- `build_reference_multiscale_chronicle_request` (function) — Build a canonical multi-scale (`10^2 m -> 10^-3 m -> 10^-6 m`), 5-tier (`Tier-0..4`),
 - `project_3d_pattern` (method) — #289: `hypermedia.surface.project_3d_pattern`
 - `eval_fx_pattern` (method) — #284: `hypermedia.surface.eval_fx_pattern`
 - `transcode_sbs_mcmat` (method) — #285: `hypermedia.surface.transcode_sbs_mcmat`
@@ -496,6 +569,23 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `periodic_fbm_2d` (function) — Seamless multi-octave toroidal fBm in `[0, 1]`.
 - `value_noise_3d` (function) — 3D value noise for seamless world-space procedural projections and smart masks.
 - `eval_jakob_reflectance` (function) — Evaluate uplifted spectral reflectance `R(lambda)` at wavelength `lambda_nm` in `[380, 780]`.
+- `cook_dag_tile` (function) — Evaluate a single bounded SVT tile `(mip, tile_x, tile_y, tile_size)` from a canonical
+- `svt_value_noise_2d` (function) — Seamless toroidal value noise across `[0, udim_cols) x [0, udim_rows)` with zero seam errors.
+- `svt_fbm_2d` (function) — Nyquist-aware multi-octave seamless fBm supporting up to `16384^2` micro-detail without aliasing.
+- `vibe_value_to_json` (function) — Convert a VibeScript `Value` into a deterministic canonical `serde_json::Value`.
+- `to_canonical_json_bytes` (method) — Deterministically serialize this recipe into canonical UTF-8 JSON bytes.
+- `sha256_hex` (method) — Compute the deterministic lowercase 64-hex SHA-256 content address of this Master recipe.
+- `hmc_entry_key` (method) — Canonical `.hmc` bundle entry path: `materials/dag/<sha256>.json`.
+- `from_canonical_json_bytes` (method) — Fail-closed parser and validator for `materials/dag/<sha256>.json`.
+- `f32_to_f16_bits` (function) — Pure-Rust IEEE 754 single-precision (`f32`) to half-precision (`f16` / `u16`) conversion
+- `f16_bits_to_f32` (function) — Pure-Rust IEEE 754 half-precision (`f16` / `u16`) to single-precision (`f32`) conversion.
+- `encode_openexr2_rgba16f` (function) — Encode a lossless 16-bit half-float (`HALF` / `RGBA16F`) scanline OpenEXR 2.0 image.
+- `decode_openexr2_rgba16f` (function) — Fail-closed decoder and validator for lossless 16-bit half-float (`RGBA16F`) scanline OpenEXR 2.0.
+- `is_valid_svt_tile_size` (function) — Strict tile size invariant matching `etalon-render::texture_codec::svt_pyramid`.
+- `mip_chain_dimensions` (function) — Compute expected mip chain dimensions from `(width, height)` down to `1x1`.
+- `encode_svt_ktx2` (function) — Encode a standard Khronos KTX2 v2.0 mip pyramid (`level 0` base down to `1x1`)
+- `decode_and_validate_svt_ktx2` (function) — Fail-closed validator and header parser for Qualia SVT KTX2 v2.0 pyramids.
+- `cook_svt_ktx2_pyramid` (function) — Cook a resident KTX2 v2.0 SVT mip pyramid (`base_res` down to `1x1`) in bounded tiles.
 - `validate_pbr_albedo` (method) — #291: `hypermedia.surface.validate_pbr_albedo`
 - `export_packed_texture_set` (method) — #292: `hypermedia.surface.export_packed_texture_set`
 - `gf_mul` (function) — GF(2^8) multiplication modulo AES irreducible polynomial x^8 + x^4 + x^3 + x + 1 (0x11b).
@@ -866,7 +956,9 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `step_island_xpbd` (method) — ID-sorted deterministic Island-Parallel XPBD rigid-body simulation.
 - `query_direct_space` (method) — Synchronous DirectSpaceState spatial queries backed by `QuadBvh64` (SAH) and
 - `locus_shortest_edge_path` (method) — Shortest edge path across a 3D triangle manifold using deterministic Dijkstra search.
+- `build_flora_holo_m64` (function) — Build a compact hierarchical `Mode 0x01` (`M64HoloRecord`) botanical container (`<= 4 KB`, 32 segments)
 - `distance` (method) — Query work is charged on every visited node and evaluated primitive.
+- `apply_bsdf_graph_mat5_fields` (function) — Apply all optional `MAT5` optical parameters from a `cycles.bsdf.closure/v2` JSON graph onto `mat`.
 - `splice_face_cycles` (function) — Join two face cycles at the shared oriented edge (v0, v1).
 - `edge_signed_dihedral_rad` (function) — Signed dihedral angle in `[-PI, PI]`: positive = convex outward fold, negative = concave groove.
 - `fuse_sparse_colored_tsdf_10d` (method) — Sparse $8^3$ block-hashed Colored TSDF fusion with graph-colored multi-instance channels,
@@ -877,6 +969,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `compile_scene_focus_graph` (method) — #242 `qualia.accessibility.compile_scene_focus_graph`
 - `is_subset_simple_disk` (function) — Checks whether a subset of triangle indices forms a single valid topological disk
 - `cook_material_graph` (method) — #283: `hypermedia.surface.cook_material_graph`
+- `validate` (method) — Fail-closed validation: schema, graph bounds, unique node IDs, supported ops,
 - `invoke_inverse_cook_material_graph_params` (method) — #536 `hypermedia.surface.inverse_cook_material_graph_params`
 - `invoke_fracture_clustered_rbd_and_constraint_glue` (method) — #569 `hypermedia.kinetics.fracture_clustered_rbd_and_constraint_glue`
 - `v3_697_pangenome_align` (method) — #697 `qualia.genomics.align_reads_to_variation_pangenome_graph`
@@ -893,6 +986,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `solve_atmospheric_photochemistry_dispersion` (method) — Evaluates an observed ambient NO/NO₂/O₃ snapshot against the Leighton
 - `solve_pbpk_pd_adme_clearance` (method) — Benchmark a fixed two-reservoir exchange with one irreversible capture sink.
 - `solve_canopy_geometric_optical_emf` (method) — 5. `hypermedia.electromagnetics.solve_canopy_geometric_optical_emf`
+- `parse_adapted_dag_recipe` (function) — Convert an Ecopunk `procedural_dag_recipe` JSON object into a validated canonical
 - `solve_continuum_fem_lbm` (method) — 135: `hypermedia.kinetics.solve_continuum_fem_lbm` (`kinetics-continuum-multiphysics`)
 - `solve_flexbox_grid_constraints` (method) — 132: `hypermedia.layout.solve_flexbox_grid_constraints` (`layout-box-autolayout`)
 - `solve_box_tree` (method) — Solves deterministic 2D spatial flex or CSS-grid-like layouts across viewports.
@@ -900,6 +994,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `segment_is_ruled` (function) — Ruled/linear cubics stay named two-point spans (no print-density tessellation).
 - `collapse_collinear` (function) — Drop interior samples on ruled/linear spans so they stay named two-point profiles.
 - `solve_parametric_sketch` (method) — 120: `hypermedia.locus.solve_parametric_sketch` (`locus-parametric-solver` + `drafting-geometry`)
+- `bind_wave_matter_preset_to_mat5` (function) — Bind a calibrated `.m64` + `.emf` [`qualia_core_db::container_10d::WaveMatterPreset`] onto a
 - `densify_loft_rings_cubic` (function) — Cubic Catmull-Rom densify of loft stations. Linear/ruled skinning is applied after.
 - `solve_adjoint_prb_inverse_rendering` (method) — Fit one nonnegative environment-radiance scale on the fixed Lambertian sampler.
 - `solve_multibody_joints` (method) — #300: `hypermedia.kinetics.solve_multibody_joints`
@@ -908,6 +1003,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `radiance_solve_sdfgi_froxel` (method) — 4. Cascaded SDFGI irradiance probes and 3D froxel atmospheric scattering
 - `uplift_rgb_to_jakob_spectral` (function) — Smooth Jakob-Hanika (2019) style visible-spectrum quadratic sigmoid uplift `[c0, c1, c2]`
 - `build_emf_surface_binding` (function) — Validate EMF Schema 134 `epistemic_class` and `emf_standpoint` fail-closed.
+- `cook_exr_16bit_layer` (function) — Cook a lossless 16-bit half-float (`RGBA16F`) OpenEXR 2.0 master layer (`RGB = linear albedo`,
 - `invoke_solve_3d_navier_stokes_and_contact_adjoint` (method) — #527 `hypermedia.kinetics.solve_3d_navier_stokes_and_contact_adjoint`
 - `invoke_solve_3d_viscoelastic_fwi_tomography` (method) — #528 `hypermedia.geodesy.solve_3d_viscoelastic_fwi_tomography`
 - `invoke_solve_branched_hines_connectome_and_ephaptics` (method) — #549 `qualia.neuro.solve_branched_hines_connectome_and_ephaptics`
@@ -1010,7 +1106,11 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 
 **semantics**
 
+- `infer_cook_semantic` (function) — Infer [`Ktx2CookSemantic`] from entry key and decoded RGBA8 alpha statistics when unreferenced.
+- `cook_png_or_jpeg_to_ktx2_pyramid` (function) — Decode a PNG or JPEG byte buffer, generate its full RGBA8 mip chain (preserving alpha-cutoff
+- `build_cotter_river_water_hmc` (function) — Package a canonical 4 KB-aligned `QBDL` `.hmc` water bundle (`lush-woodland-water.hmc`)
 - `glyph_op` (method) — Dispatches glyph operations admitted by the category-theoretic ontology.
+- `encode_enriched_hmc_entry_meta` (function) — Enrich an existing (or empty) `BundleEntry.meta` CBOR map with adaptive KTX2 mip-prefix metadata,
 - `push_nquin_48` (function) — Packs a single 48-byte Super-Quin (`NQuin`: `subject`, `predicate`, `object`, `context`,
 - `manifold_simplify_optimize_tessellation` (method) — Runtime tessellation for `mode=optimize` after admitted search finds no
 - `categories_json` (function) — Serializes the category-theoretic ontology taxonomy for agentic discovery (`synth.ontology.categories`).
@@ -1033,7 +1133,7 @@ provenance, deterministic multimedia synchronization, and spatial audio reproduc
 - `wb_commit_cborld_q42` (method) — Store a W3C CBOR-LD (`0xD9 0x05 0x01`) `.q42` payload and return `(handle, sha256_hex)`.
 - `wb_rdfc10_nquads` (function) — Emit canonical W3C RDFC-1.0 N-Quads line for provenance/knowledge graphs.
 
-_4314 undocumented functions — see `modules/crates_asset-production-vibe.md`._
+_4552 undocumented functions — see `modules/crates_asset-production-vibe.md`._
 
 ### `crates/audio-aac-codec` — 190 functions (82 documented)
 
@@ -3188,16 +3288,126 @@ _Bounded metric profile authoring. Source, units and project history remain host
 
 _46 undocumented functions — see `modules/crates_profile-authoring.md`._
 
-### `crates/provenance-stego-physical` — 12 functions (2 documented)
+### `crates/provenance-stego-physical` — 207 functions (98 documented)
 
-_Compact, error-corrected creation-tree anchors for manufacture and inspection._
+_Material-gated physical 3D carrier selection and `S3`–`S6` encoding/decoding.
+
+Covers:
+- [`s3_aircode`]: Subsurface NIR-transmissive dielectric voids (`carrier = 3`)
+- [`s4_sundial_brdf`]: Differential Maker's Sundial Crest & BRDF micro-facets (`carrier = 4`)
+- [`s5_tpms_qac`]: Mass-neutral `±3%` TPMS Gyroid eigenmode ratios for `.qac` CQT (`carrier = 5`)
+- [`s6_chipless_rf`]: Multi-notch `20%` vs `100%` infill dielectric permittivity slots (`carrier = 6`)
+
+Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0._
 
 **general**
 
+- `from_nibble` (method) — Decode a 4-bit mode nibble fail-closed.
+- `to_nibble` (method) — Encode this mode into its 4-bit wire discriminant (`1..=5`).
+- `crc16_ccitt` (function) — Compute CRC-16/CCITT-FALSE (`poly = 0x1021`, `init = 0xFFFF`, MSB-first).
+- `bits_to_bytes` (function) — Convert 112 MSB-first `{0, 1}` bits into 14 bytes (masking bit `0` LSB).
+- `bytes_to_bits` (function) — Expand 14 bytes into 112 MSB-first `{0, 1}` bits.
+- `verify_crc16_bytes` (function) — Verify only the trailing 16-bit CRC-16-CCITT over the first 12 bytes.
+- `new` (method) — Construct a validated [`Anchor92`], rejecting out-of-range 12-bit shard keys.
+- `from_digest_128_prefix` (method) — Construct a Profile B anchor sharing the exact 12-bit `shard_id` of a
+- `try_to_bytes` (method) — Encode this anchor into the canonical 14-byte (112-bit) wire frame,
+- `to_bytes` (method) — Encode this anchor into the 14-byte (112-bit) wire frame (masking `shard_id`
+- `to_bits` (method) — Encode this anchor into 112 MSB-first `{0, 1}` bits.
+- `from_bytes` (method) — Decode and fail-closed verify a 14-byte Profile B frame.
+- `from_bits` (method) — Decode and fail-closed verify a 112-bit `{0, 1}` slice.
+- `validate` (method) — Validate that transmittance fields are finite normalized fractions in `0.0..=1.0`.
+- `id` (method) — Numeric Profile A carrier identifier (`1..=6`).
+- `from_id` (method) — Decode a numeric carrier identifier (`1..=6`) fail-closed.
+- `check_femc_stress` (function) — Validate that a single slot's von Mises stress lies strictly below [`FEMC_MAX_YIELD_PERMILLE`] (`< 250`).
+- `check_femc_stress_slice` (function) — Validate a non-empty slice of per-slot von Mises stresses against [`FEMC_MAX_YIELD_PERMILLE`].
+- `validate_carrier_material` (function) — Validate whether `carrier` is physically admissible under `profile` fail-closed.
+- `select_carrier_for_material` (function) — Deterministically select the highest-priority valid physical carrier for `profile`.
+- `validate` (method) — Validate that cavity diameter, skin depth, pitch, and NIR decode thresholds lie within specification bounds.
+- `min_wall_thickness_mm` (method) — Minimum total local wall thickness (`skin_depth + cavity_diameter + back_wall`) required to keep a void subsurface.
+- `select_safe_aircode_slots` (function) — Filter an arbitrary caller slice of shell candidates down to `512` non-protected,
+- `encode_aircode` (function) — Encode a `CreationTreeAnchor` (`carrier = 3`) into 512 subsurface `S3` AirCode placements.
+- `decode_aircode_nir` (function) — Decode normalized NIR transillumination observations (`None` or deadband values become `RS(64,32)` erasures).
+- `decode_aircode_voids` (function) — Decode direct subsurface tomography / void placement observations with erasure tolerance.
+- `validate` (method) — Validate crest diameter, relief amplitude, BRDF micro-facet tilt angle, and decoder tolerances.
+- `orient_ring64` (function) — Apply forward `D_4` orientation (`Mirror` then clockwise `Rotation`) to a 64-sector ring.
+- `deorient_ring64` (function) — Invert a `D_4` orientation on a 64-sector ring (`deorient_ring64(orient_ring64(r, o), o) == r`).
+- `orient_sundial_readout` (function) — Apply forward `D_4` rotation/mirror transform to a [`SundialCrestReadout`].
+- `deorient_sundial_readout` (function) — Invert a `D_4` rotation/mirror transform on a [`SundialCrestReadout`].
+- `to_readout` (method) — Convert the encoded crest directly into an unoriented differential readout.
+- `encode_sundial_crest` (function) — Encode a `CreationTreeAnchor` (`carrier = 4`) into an `S4` Maker's Sundial Crest.
+- `decode_sundial_crest` (function) — Decode an `S4` Maker's Sundial Crest readout using differential adjacent-bin subtraction
+- `validate` (method) — Validate baseline ratios, `±3%` perturbation bound, modal sensitivity, and residual tolerance.
+- `decode_tpms_ratios` (function) — Decode scale- and temperature-invariant eigenfrequency ratios `(f_2/f_1 .. f_10/f_1)` directly.
+- `decode_tpms_eigenmodes` (function) — Decode raw acoustic modal frequencies `[f_1..=f_10]` (Hz, e.g. from `.qac` `ModalRecord`s).
+- `decode_tpms_cqt_bins` (function) — Decode `.qac` Constant-Q Transform (CQT) spectral peak bin positions `[b_1..=b_10]`
+- `validate` (method) — Validate solid relative permittivity (`1.5..=25.0`) and erasure margin bounds.
+- `effective_permittivity_for_infill` (function) — Compute effective relative permittivity via Lichtenecker dielectric mixing
+- `slot_center_freq_ghz` (function) — Compute the nominal slot center frequency in GHz for `band_index` (`0..64`).
+- `encode_chipless_rf` (function) — Encode a `CreationTreeAnchor` (`carrier = 6`) into 512 chipless RF dielectric permittivity slots.
+- `decode_chipless_rf_permittivity` (function) — Decode `S6` chipless RF measurements expressed as effective relative permittivity (`epsilon_eff`).
+- `decode_chipless_rf_notch_shifts` (function) — Decode `S6` chipless RF measurements expressed as resonant frequency-shift ratios (`1 / sqrt(epsilon_eff)`).
+- `inverse` (method) — Return the inverse rotation (`R^{-1}`).
+- `quarter_turns` (method) — Number of 90-degree clockwise steps (`0..=3`).
+- `index` (method) — Canonical index `0..8` into [`Self::ALL`].
+- `is_locked` (method) — Returns `true` when the correlation margin strictly exceeds `min_margin`
+- `orient_4x4` (function) — Apply forward `D_4` orientation (`Mirror` then clockwise `Rotation`) to a `4x4` patch.
+- `deorient_4x4` (function) — Invert a `D_4` orientation on a `4x4` patch (`deorient_4x4(orient_4x4(g, o), o) == g`).
+- `orient_16x16` (function) — Apply forward `D_4` orientation (`Mirror` then clockwise `Rotation`) to a `16x16` codeword grid.
+- `deorient_16x16` (function) — Invert a `D_4` orientation on a `16x16` codeword grid (`deorient_16x16(orient_16x16(g, o), o) == g`).
+- `orient_ring16` (function) — Apply forward `D_4` orientation to a 16-chip azimuthal ring (`0..16` clockwise).
+- `deorient_ring16` (function) — Invert a `D_4` orientation on a 16-chip azimuthal ring (`deorient_ring16(orient_ring16(r, o), o) == r`).
+- `pilot_4x4_bits` (function) — Generate the canonical 16-chip `{0, 1}` pattern for a `4x4` pilot topology
+- `pilot_4x4_bipolar` (function) — Generate the signed bipolar `{-1.0, +1.0}` reference pilot (`1 -> +1.0`, `0 -> -1.0`).
+- `pilot_ring16_bits` (function) — Generate the canonical 16-chip `{0, 1}` ring pilot (`0xF9AD`) for a given `D_4` state.
+- `pilot_ring16_bipolar` (function) — Generate the signed bipolar `{-1.0, +1.0}` ring pilot for a given `D_4` state.
+- `build_sign_table` (function) — Precomputed sign table `(+1.0 / -1.0)` for all 8 `D_4` states of a given topology.
+- `detect_4x4` (function) — Detect all 8 `D_4` orientation/mirror states on a `4x4` pilot patch in a single
+- `detect_4x4_with` (function) — Detect all 8 `D_4` orientation/mirror states using an explicit [`SyncTopology`].
+- `new` (method) — Construct a 2D tile coordinate from row and column indices.
+- `seed` (method) — Deterministic 32-bit avalanche seed for this tile.
+- `encode_tile` (function) — Encode one 64-symbol Luby/RaptorQ micro-block tile `{0, 1}` from a 256-bit
+- `encode_tile_bipolar` (function) — Encode one 64-symbol micro-block tile directly into bipolar LLRs (`0 -> +1.0`, `1 -> -1.0`).
+- `new` (method) — Construct an empty zero-heap accumulator.
+- `reset` (method) — Clear all accumulated tile observations.
+- `ingested_tiles` (method) — Number of tiles ingested since initialization or [`Self::reset`].
+- `parity_count` (method) — Number of active degree-2/3 parity constraints held in the fixed pool.
+- `ingest_tile` (method) — Ingest a 64-symbol surviving tile of `f32` LLRs.
+- `ingest_tile_f16` (method) — Ingest a 64-symbol surviving tile of IEEE-754 `f16` (`u16`) LLRs.
+- `finalize_llrs` (method) — Run damped soft min-sum belief propagation over all ingested direct and
+- `decode_anchor92` (method) — Reconstruct the 256-slot soft LLR codeword and decode via `CA-Polar(256, 112) SCL-8`.
+- `shard_id` (method) — Return the top 12 bits of `self.digest_128` (`0..=4095`), matching the
 - `encode_anchor` (function) — Encode the anchor in a 512-bit RS(64,32) block with fixed zero padding.
 - `decode_anchor` (function) — Decode a framed RS block. Missing or low-confidence symbols are erasures.
+- `interleave_slot` (function) — Compute the 2D `16x16` toroidal coprime-stride shear interleaver channel slot
+- `deinterleave_slot` (function) — Map a Polar codeword bit index to its 2D interleaved channel index.
+- `deinterleave_llrs` (function) — Gather and sanitize 256 channel LLRs back into Polar codeword index order.
+- `f16_to_f32` (function) — Convert an IEEE-754 binary16 (`f16`) bit pattern into `f32` without external crates.
+- `f32_to_f16` (function) — Convert an `f32` into IEEE-754 binary16 (`f16`) using round-to-nearest-ties-to-even.
+- `accumulate_llrs` (function) — Sum multi-frame temporal `f32` LLRs in-place (clamping NaN to `0.0` erasure
+- `accumulate_llrs_f16` (function) — Sum a temporal frame of IEEE-754 `f16` (`u16`) LLRs into an `f32` accumulator.
+- `encode_polar_256_uninterleaved` (function) — Encode 112 information/CRC bits directly into 256 uninterleaved Polar codeword bits
+- `encode_polar_256` (function) — Encode a 14-byte (`112`-bit) block through `CA-Polar(256, 112)` and the `16x16`
+- `encode_anchor92` (function) — Encode a validated [`Anchor92`] directly into 256 2D-interleaved channel bits.
+- `decode_polar_256_scl8` (function) — Decode 256 2D-interleaved soft `f32` LLRs using `CA-Polar(256, 112) SCL-8`,
+- `decode_polar_256_scl8_f16` (function) — Decode 256 2D-interleaved IEEE-754 `f16` (`u16`) LLRs using `CA-Polar(256, 112) SCL-8`.
+- `decode_anchor92_scl8` (function) — Decode 256 2D-interleaved soft `f32` LLRs directly into a validated [`Anchor92`].
+- `decode_anchor92_scl8_f16` (function) — Decode 256 2D-interleaved IEEE-754 `f16` (`u16`) LLRs into a validated [`Anchor92`].
 
-_10 undocumented functions — see `modules/crates_provenance-stego-physical.md`._
+**numerics**
+
+- `detect_ring16` (function) — Detect all 8 `D_4` orientation/mirror states on a 16-chip circular/linear
+- `from_index` (method) — Construct a tile coordinate from a linear tile index (`0..=u32::MAX`).
+- `interleave_bits` (function) — Scatter 256 Polar codeword bits onto the `16x16` toroidal channel matrix.
+
+**physics**
+
+- `simulate_aircode_nir_contrast` (function) — Simulate calibrated Beer-Lambert NIR transillumination contrast (`0.0` solid -> `~1.0` void)
+- `simulate_biased_readout` (method) — Simulate camera/grazing-light observation under strong directional illumination bias
+- `verify_tpms_mass_neutrality` (function) — Verify that every strut perturbation in `schedule` stays within `±3%` and sums to zero net mass change.
+- `encode_tpms_gyroid` (function) — Encode a `CreationTreeAnchor` (`carrier = 5`) into a mass-neutral `±3%` TPMS Gyroid strut schedule.
+- `simulate_tpms_eigenfrequencies` (function) — Simulate physical tap/ultrasonic eigenfrequencies `[f_1..=f_10]` (Hz) under arbitrary
+
+_109 undocumented functions — see `modules/crates_provenance-stego-physical.md`._
 
 ### `crates/radiance-camera-raw` — 35 functions (14 documented)
 
@@ -3853,7 +4063,7 @@ These APIs have not been carefully designed, and might not be powerful enough fo
 
 _84 undocumented functions — see `modules/crates_vector-compute-renderer.md`._
 
-### `crates/vector-compute-shaders` — 259 functions (7 documented)
+### `crates/vector-compute-shaders` — 269 functions (7 documented)
 
 _This is a utility library to help integrate the [Vello] shader modules into any renderer
 project. It provides the necessary metadata to construct the individual compute pipelines
@@ -3890,7 +4100,7 @@ as it enables you to do hot reloading of shaders.
 - `from_points_derivs` (method) — Compute parameters from endpoints and derivatives.
 - `integ_euler_10` (function) — Integrate Euler spiral.
 
-_252 undocumented functions — see `modules/crates_vector-compute-shaders.md`._
+_262 undocumented functions — see `modules/crates_vector-compute-shaders.md`._
 
 ### `crates/vector-cpu-render-adapter` — 45 functions (8 documented)
 

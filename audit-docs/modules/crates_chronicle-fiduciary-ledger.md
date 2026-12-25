@@ -29,25 +29,25 @@ UI-agnostic categorical fiduciary ledger engine:
 | `impl ChartOfAccounts::get` | 2 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:72` | - |  |
 | `impl ChartOfAccounts::get_by_code` | 2 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:76` | - |  |
 | `impl ChartOfAccounts::get_by_name` | 2 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:80` | - |  |
-| `impl ChartOfAccounts::all` | 1 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:84` | - |  |
-| `impl ChartOfAccounts::standard_template` | 0 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:99` | - | Sets up a standard standard chart of accounts: |
-| `chart_lookup_and_normal_balance` | 0 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:120` | 3d |  |
+| `impl ChartOfAccounts::all` | 1 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:86` | - |  |
+| `impl ChartOfAccounts::standard_template` | 0 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:101` | - | Sets up a standard standard chart of accounts: |
+| `chart_lookup_and_normal_balance` | 0 | `crates/chronicle-fiduciary-ledger/src/accounts.rs:127` | 3d |  |
 | `impl FiduciaryAuditEntry::compute_hash` | 9 | `crates/chronicle-fiduciary-ledger/src/audit.rs:34` | - |  |
 | `impl FiduciaryAuditTrail::new` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:59` | - |  |
 | `impl FiduciaryAuditTrail::append` | 8 | `crates/chronicle-fiduciary-ledger/src/audit.rs:66` | - | Appends a new verified audit event to the tamper-evident chain. |
 | `impl FiduciaryAuditTrail::verify_chain` | 1 | `crates/chronicle-fiduciary-ledger/src/audit.rs:122` | - | Validates the complete cryptographic hash chain from genesis to head. |
 | `impl FiduciaryAuditTrail::filter_by_entity` | 3 | `crates/chronicle-fiduciary-ledger/src/audit.rs:159` | - |  |
-| `fnv1a_hex` | 1 | `crates/chronicle-fiduciary-ledger/src/audit.rs:167` | - |  |
-| `audit_trail_integrity_and_verification` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:181` | - |  |
-| `detects_tampering` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:213` | - |  |
+| `fnv1a_hex` | 1 | `crates/chronicle-fiduciary-ledger/src/audit.rs:171` | - |  |
+| `audit_trail_integrity_and_verification` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:185` | - |  |
+| `detects_tampering` | 0 | `crates/chronicle-fiduciary-ledger/src/audit.rs:219` | - |  |
 | `consolidate_entities` | 3 | `crates/chronicle-fiduciary-ledger/src/consolidation.rs:54` | - | Performs consolidation across entities with translation and elimination. |
 | `multi_entity_elimination_and_consolidation` | 0 | `crates/chronicle-fiduciary-ledger/src/consolidation.rs:136` | - |  |
 | `impl DepreciationMethod::as_str` | 1 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:23` | - |  |
 | `annual_rate_bp` | 3 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:36` | - | Computes the effective annual rate in basis points (bp) from method and life. |
 | `month_depreciation` | 6 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:56` | - | Calculates depreciation for one calendar month with residual value clamp. |
-| `generate_depreciation_schedule` | 7 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:110` | - |  |
-| `straight_line_depreciation` | 0 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:169` | - |  |
-| `double_declining_balance_with_residual` | 0 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:190` | - |  |
+| `generate_depreciation_schedule` | 7 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:106` | - |  |
+| `straight_line_depreciation` | 0 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:165` | - |  |
+| `double_declining_balance_with_residual` | 0 | `crates/chronicle-fiduciary-ledger/src/depreciation.rs:186` | - |  |
 | `impl JLine::debit` | 2 | `crates/chronicle-fiduciary-ledger/src/journal.rs:24` | - |  |
 | `impl JLine::credit` | 2 | `crates/chronicle-fiduciary-ledger/src/journal.rs:34` | - |  |
 | `impl JLine::with_desc` | 2 | `crates/chronicle-fiduciary-ledger/src/journal.rs:44` | - |  |
@@ -68,14 +68,14 @@ UI-agnostic categorical fiduciary ledger engine:
 | `to_base` | 4 | `crates/chronicle-fiduciary-ledger/src/money.rs:44` | - | Converts an amount in foreign currency to base currency (1 base = rate foreign). |
 | `parse_fixed` | 2 | `crates/chronicle-fiduciary-ledger/src/money.rs:60` | - | Parse a decimal string like "-1,234.50" into a fixed-point integer with `dp` decimals. |
 | `fmt_fixed` | 2 | `crates/chronicle-fiduciary-ledger/src/money.rs:97` | - |  |
-| `fmt_money` | 1 | `crates/chronicle-fiduciary-ledger/src/money.rs:113` | - |  |
-| `fmt_money_grouped` | 1 | `crates/chronicle-fiduciary-ledger/src/money.rs:118` | - | Formats money with thousands separators: e.g. `12,345.60` or `-1,234.56`. |
-| `format_grouped_money` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:136` | - |  |
-| `rounding_logic` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:144` | - |  |
-| `line_amount_calculation` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:155` | - |  |
-| `parse_fixed_values` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:163` | - |  |
+| `fmt_money` | 1 | `crates/chronicle-fiduciary-ledger/src/money.rs:109` | - |  |
+| `fmt_money_grouped` | 1 | `crates/chronicle-fiduciary-ledger/src/money.rs:114` | - | Formats money with thousands separators: e.g. `12,345.60` or `-1,234.56`. |
+| `format_grouped_money` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:132` | - |  |
+| `rounding_logic` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:140` | - |  |
+| `line_amount_calculation` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:151` | - |  |
+| `parse_fixed_values` | 0 | `crates/chronicle-fiduciary-ledger/src/money.rs:159` | - |  |
 | `impl RevenueSchedule::new` | 8 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:37` | - | Generates a new multi-period revenue recognition schedule. |
 | `impl RevenueSchedule::post_due_entries` | 3 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:97` | - | Recognises all unposted periods due on or before `as_of_date` by posting to `ledger`. |
 | `impl RevenueSchedule::remaining_unrecognized` | 1 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:137` | - | Returns the remaining unrecognized deferred revenue balance. |
 | `schedule_generation_and_rounding` | 0 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:152` | - |  |
-| `recognition_posting_lifecycle` | 0 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:166` | - |  |
+| `recognition_posting_lifecycle` | 0 | `crates/chronicle-fiduciary-ledger/src/revrec.rs:163` | - |  |

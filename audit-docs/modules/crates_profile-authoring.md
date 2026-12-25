@@ -29,18 +29,18 @@ _Bounded metric profile authoring. Source, units and project history remain host
 | `impl Transform::matrix` | 1 | `crates/profile-authoring/src/assembly.rs:28` | 3d, numerics |  |
 | `impl Default for AssemblyLimits::default` | 0 | `crates/profile-authoring/src/assembly.rs:69` | - |  |
 | `preflight` | 2 | `crates/profile-authoring/src/assembly.rs:98` | - |  |
-| `compile_assembly` | 2 | `crates/profile-authoring/src/assembly.rs:164` | - |  |
+| `compile_assembly` | 2 | `crates/profile-authoring/src/assembly.rs:167` | - |  |
 | `unit` | 1 | `crates/profile-authoring/src/frames.rs:9` | - |  |
 | `record` | 2 | `crates/profile-authoring/src/frames.rs:28` | 3d |  |
 | `normal` | 2 | `crates/profile-authoring/src/frames.rs:49` | 3d |  |
-| `face` | 3 | `crates/profile-authoring/src/frames.rs:60` | - |  |
-| `finite_small_triangle_has_unit_normal_and_degenerate_fails` | 0 | `crates/profile-authoring/src/frames.rs:71` | 3d |  |
+| `face` | 3 | `crates/profile-authoring/src/frames.rs:63` | - |  |
+| `finite_small_triangle_has_unit_normal_and_degenerate_fails` | 0 | `crates/profile-authoring/src/frames.rs:74` | 3d |  |
 | `impl Default for GeometryLimits::default` | 0 | `crates/profile-authoring/src/geometry.rs:20` | - |  |
 | `impl GeometryLimits::admit` | 4 | `crates/profile-authoring/src/geometry.rs:31` | - |  |
-| `mesh` | 2 | `crates/profile-authoring/src/geometry.rs:52` | computational geometry |  |
-| `profile_sweep` | 4 | `crates/profile-authoring/src/geometry.rs:82` | computational geometry | A metric profile swept along a finite 3-D axis. Concave end caps reuse the |
-| `sphere` | 4 | `crates/profile-authoring/src/geometry.rs:201` | computational geometry |  |
-| `torus` | 5 | `crates/profile-authoring/src/geometry.rs:230` | computational geometry |  |
+| `mesh` | 2 | `crates/profile-authoring/src/geometry.rs:57` | computational geometry |  |
+| `profile_sweep` | 4 | `crates/profile-authoring/src/geometry.rs:87` | computational geometry | A metric profile swept along a finite 3-D axis. Concave end caps reuse the |
+| `sphere` | 4 | `crates/profile-authoring/src/geometry.rs:210` | computational geometry |  |
+| `torus` | 5 | `crates/profile-authoring/src/geometry.rs:239` | computational geometry |  |
 | `impl std::fmt::Display for AuthoringError::fmt` | 2 | `crates/profile-authoring/src/lib.rs:24` | - |  |
 | `rounded_rect` | 4 | `crates/profile-authoring/src/lib.rs:39` | 2d |  |
 | `circle` | 2 | `crates/profile-authoring/src/lib.rs:48` | - |  |
@@ -48,8 +48,8 @@ _Bounded metric profile authoring. Source, units and project history remain host
 | `finite_positive` | 1 | `crates/profile-authoring/src/lib.rs:56` | - |  |
 | `impl Default for ProfileLimits::default` | 0 | `crates/profile-authoring/src/profile.rs:36` | - |  |
 | `impl ProfileDoc::replace` | 4 | `crates/profile-authoring/src/profile.rs:53` | - | Pure successor, never a second document store or undo journal. |
-| `arc` | 7 | `crates/profile-authoring/src/profile.rs:74` | 2d |  |
-| `impl Profile::points` | 2 | `crates/profile-authoring/src/profile.rs:94` | - |  |
+| `arc` | 7 | `crates/profile-authoring/src/profile.rs:76` | 2d |  |
+| `impl Profile::points` | 2 | `crates/profile-authoring/src/profile.rs:96` | - |  |
 | `triangle` | 0 | `crates/profile-authoring/src/tests.rs:5` | computational geometry |  |
 | `part` | 2 | `crates/profile-authoring/src/tests.rs:14` | - |  |
 | `volume` | 1 | `crates/profile-authoring/src/tests.rs:29` | computational geometry |  |

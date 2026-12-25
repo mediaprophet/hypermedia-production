@@ -181,12 +181,10 @@ checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 [[package]]
 name = "anvil-core"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=4f41c2907a5ef433ab8c28d8d160a275f82c632f#4f41c2907a5ef433ab8c28d8d160a275f82c632f"
 
 [[package]]
 name = "anvil-gpu"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=4f41c2907a5ef433ab8c28d8d160a275f82c632f#4f41c2907a5ef433ab8c28d8d160a275f82c632f"
 dependencies = [
  "anvil-core",
 ]
@@ -8706,10 +8704,6 @@ dependencies = [
 ]
 
 [[patch.unused]]
-name = "webizen-render"
-version = "0.0.41"
-
-[[patch.unused]]
 name = "qualia-mcp"
 version = "0.0.41"
 
@@ -8719,4 +8713,8 @@ version = "0.0.41"
 
 [[patch.unused]]
 name = "qualia-vision"
+version = "0.0.41"
+
+[[patch.unused]]
+name = "webizen-render"
 version = "0.0.41"

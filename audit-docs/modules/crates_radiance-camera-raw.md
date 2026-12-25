@@ -30,16 +30,16 @@ Execution and provenance guarantees are grounded in international human rights i
 | `normalize_raw` | 3 | `crates/radiance-camera-raw/src/demosaic.rs:80` | 3d, numerics | Normalizes 16-bit raw sensor data to scene-linear f32 in [0.0, 1.0] |
 | `interpolate_dual_illuminant_matrix` | 5 | `crates/radiance-camera-raw/src/demosaic.rs:90` | numerics | Dual-illuminant color matrix white balance. |
 | `demosaic_bilinear` | 4 | `crates/radiance-camera-raw/src/demosaic.rs:117` | - | Bilinear demosaicing for Bayer sensor data. |
-| `demosaic_ahd` | 4 | `crates/radiance-camera-raw/src/demosaic.rs:192` | - | Adaptive Homogeneity-Directed (AHD) demosaicing for Bayer CFA. |
-| `demosaic_rcd` | 4 | `crates/radiance-camera-raw/src/demosaic.rs:288` | - | Ratio-based Color Difference (RCD) demosaicing for Bayer CFA. |
-| `demosaic_xtrans` | 3 | `crates/radiance-camera-raw/src/demosaic.rs:293` | graph | Edge-weighted color-difference demosaicing for Fujifilm 6×6 X-Trans CFA patterns. |
-| `demosaic_raw` | 7 | `crates/radiance-camera-raw/src/demosaic.rs:369` | numerics | Demosaics a raw 16-bit sensor buffer into linear RGB f32. |
+| `demosaic_ahd` | 4 | `crates/radiance-camera-raw/src/demosaic.rs:197` | - | Adaptive Homogeneity-Directed (AHD) demosaicing for Bayer CFA. |
+| `demosaic_rcd` | 4 | `crates/radiance-camera-raw/src/demosaic.rs:298` | - | Ratio-based Color Difference (RCD) demosaicing for Bayer CFA. |
+| `demosaic_xtrans` | 3 | `crates/radiance-camera-raw/src/demosaic.rs:303` | graph | Edge-weighted color-difference demosaicing for Fujifilm 6×6 X-Trans CFA patterns. |
+| `demosaic_raw` | 7 | `crates/radiance-camera-raw/src/demosaic.rs:391` | numerics | Demosaics a raw 16-bit sensor buffer into linear RGB f32. |
 | `impl Default for ParametricToneCurve::default` | 0 | `crates/radiance-camera-raw/src/develop.rs:43` | - |  |
 | `impl DevelopSettings::cache_digest` | 1 | `crates/radiance-camera-raw/src/develop.rs:115` | - | Computes deterministic 64-bit FNV-1a hash over all parameters. |
 | `develop_image` | 4 | `crates/radiance-camera-raw/src/develop.rs:188` | numerics | Applies non-destructive develop pipeline to linear RGB image data. |
 | `hat_weight` | 1 | `crates/radiance-camera-raw/src/fusion.rs:25` | - | Hat weighting function: favors midtones, drops to 0 at extremes (over/underexposure). |
 | `merge_hdr` | 4 | `crates/radiance-camera-raw/src/fusion.rs:35` | - | Multi-exposure bracket HDR radiance map fusion with motion deghosting. |
-| `stitch_panorama` | 5 | `crates/radiance-camera-raw/src/fusion.rs:109` | 3d | Multi-band Burt-Adelson pyramid blending for multi-image panorama stitching. |
+| `stitch_panorama` | 5 | `crates/radiance-camera-raw/src/fusion.rs:110` | 3d | Multi-band Burt-Adelson pyramid blending for multi-image panorama stitching. |
 | `test_bayer_demosaic_rggb` | 0 | `crates/radiance-camera-raw/src/lib.rs:44` | - |  |
 | `test_xtrans_demosaic` | 0 | `crates/radiance-camera-raw/src/lib.rs:72` | - |  |
 | `test_develop_pipeline_and_hash_determinism` | 0 | `crates/radiance-camera-raw/src/lib.rs:82` | - |  |
@@ -51,13 +51,13 @@ Execution and provenance guarantees are grounded in international human rights i
 | `impl GpxTracklog::new` | 0 | `crates/radiance-camera-raw/src/metadata.rs:57` | - |  |
 | `impl GpxTracklog::add_point` | 2 | `crates/radiance-camera-raw/src/metadata.rs:61` | - |  |
 | `impl GpxTracklog::interpolate_position` | 3 | `crates/radiance-camera-raw/src/metadata.rs:67` | - | Interpolates GPS location at `time` (seconds since epoch) with a maximum gap limit. |
-| `impl JournalAction::inverse` | 1 | `crates/radiance-camera-raw/src/metadata.rs:146` | - |  |
-| `impl CatalogJournal::new` | 0 | `crates/radiance-camera-raw/src/metadata.rs:177` | - |  |
-| `impl CatalogJournal::record_action` | 2 | `crates/radiance-camera-raw/src/metadata.rs:181` | - |  |
-| `impl CatalogJournal::undo` | 1 | `crates/radiance-camera-raw/src/metadata.rs:186` | - |  |
-| `impl CatalogJournal::redo` | 1 | `crates/radiance-camera-raw/src/metadata.rs:193` | - |  |
-| `impl SmartRule::matches` | 2 | `crates/radiance-camera-raw/src/metadata.rs:219` | - |  |
+| `impl JournalAction::inverse` | 1 | `crates/radiance-camera-raw/src/metadata.rs:176` | - |  |
+| `impl CatalogJournal::new` | 0 | `crates/radiance-camera-raw/src/metadata.rs:215` | - |  |
+| `impl CatalogJournal::record_action` | 2 | `crates/radiance-camera-raw/src/metadata.rs:219` | - |  |
+| `impl CatalogJournal::undo` | 1 | `crates/radiance-camera-raw/src/metadata.rs:224` | - |  |
+| `impl CatalogJournal::redo` | 1 | `crates/radiance-camera-raw/src/metadata.rs:231` | - |  |
+| `impl SmartRule::matches` | 2 | `crates/radiance-camera-raw/src/metadata.rs:257` | - |  |
 | `impl NQuin48::new` | 5 | `crates/radiance-camera-raw/src/ontology.rs:15` | - |  |
-| `impl NQuin48::precondition` | 3 | `crates/radiance-camera-raw/src/ontology.rs:19` | - |  |
-| `impl NQuin48::postcondition` | 3 | `crates/radiance-camera-raw/src/ontology.rs:23` | - |  |
-| `impl NQuin48::invariant` | 3 | `crates/radiance-camera-raw/src/ontology.rs:27` | - |  |
+| `impl NQuin48::precondition` | 3 | `crates/radiance-camera-raw/src/ontology.rs:31` | - |  |
+| `impl NQuin48::postcondition` | 3 | `crates/radiance-camera-raw/src/ontology.rs:35` | - |  |
+| `impl NQuin48::invariant` | 3 | `crates/radiance-camera-raw/src/ontology.rs:39` | - |  |

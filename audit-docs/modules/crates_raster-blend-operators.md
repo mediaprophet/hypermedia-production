@@ -33,49 +33,49 @@ This crate does not own persistent image formats, document state, or display pip
 | `impl BlendTarget for BlendMode::apply_rgb` | 3 | `crates/raster-blend-operators/src/lib.rs:239` | - |  |
 | `blend_rgb` | 3 | `crates/raster-blend-operators/src/lib.rs:245` | - | Evaluates an operator or blend mode independently across RGB channels. |
 | `composite` | 3 | `crates/raster-blend-operators/src/lib.rs:250` | - | Source-over compositing of `source` onto `backdrop` with `mode` (straight RGBA in `0..=1`). |
-| `cmyk_planes` | 1 | `crates/raster-blend-operators/src/lib.rs:268` | - | Splits a CMYK colour into two additive planes for blending. |
-| `planes_cmyk` | 2 | `crates/raster-blend-operators/src/lib.rs:273` | - | Combines blended CMY and K planes back into CMYK. |
-| `linear_dodge_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:283` | numerics | HDRI Linear Dodge (Additive): `backdrop + source`. |
-| `linear_burn_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:289` | numerics | HDRI Linear Burn: `backdrop + source - 1.0`. |
-| `linear_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:295` | numerics | HDRI Linear Light: `backdrop + 2.0 * source - 1.0`. |
-| `pin_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:301` | - | HDRI Pin Light: conditional min/max against thresholded source. |
-| `pegtop_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:310` | - | HDRI Pegtop Soft Light approximation. |
-| `soft_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:324` | - | W3C/PDF Soft Light channel blend function. |
-| `exclusion_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:341` | - | HDRI Exclusion: `backdrop + source - 2.0 * backdrop * source`. |
-| `difference_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:347` | - | HDRI Difference: `\|backdrop - source\|`. |
-| `divide_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:353` | - | HDRI Divide: `backdrop / source` (safeguarded against division by zero). |
-| `linear_dodge_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:363` | numerics |  |
-| `linear_burn_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:367` | numerics |  |
-| `linear_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:371` | numerics |  |
-| `pin_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:375` | - |  |
-| `pegtop_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:379` | - |  |
-| `soft_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:383` | - |  |
-| `exclusion_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:387` | - |  |
-| `difference_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:391` | - |  |
-| `divide_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:395` | - |  |
-| `vivid_light` | 2 | `crates/raster-blend-operators/src/lib.rs:403` | - |  |
-| `color_burn` | 2 | `crates/raster-blend-operators/src/lib.rs:417` | - |  |
-| `color_dodge` | 2 | `crates/raster-blend-operators/src/lib.rs:427` | - |  |
-| `vivid_light_generic` | 2 | `crates/raster-blend-operators/src/lib.rs:437` | - |  |
-| `screen` | 2 | `crates/raster-blend-operators/src/lib.rs:455` | - |  |
-| `hard_light` | 2 | `crates/raster-blend-operators/src/lib.rs:459` | - |  |
-| `lum` | 1 | `crates/raster-blend-operators/src/lib.rs:467` | - |  |
-| `sat` | 1 | `crates/raster-blend-operators/src/lib.rs:471` | - |  |
-| `clip_color` | 1 | `crates/raster-blend-operators/src/lib.rs:475` | - |  |
-| `set_lum` | 2 | `crates/raster-blend-operators/src/lib.rs:496` | - |  |
-| `set_sat` | 2 | `crates/raster-blend-operators/src/lib.rs:501` | - |  |
-| `vivid_light_source_extremes_win` | 0 | `crates/raster-blend-operators/src/lib.rs:517` | - |  |
-| `hard_mix_uses_generic_vivid_light_edge_rules` | 0 | `crates/raster-blend-operators/src/lib.rs:525` | graph |  |
-| `burn_and_dodge_treat_near_extremes_as_exact` | 0 | `crates/raster-blend-operators/src/lib.rs:533` | - |  |
-| `u8_operators_behave_consistently` | 0 | `crates/raster-blend-operators/src/lib.rs:541` | - |  |
-| `hdri_operators_produce_expected_values` | 0 | `crates/raster-blend-operators/src/lib.rs:552` | - |  |
-| `separable_modes_follow_the_reference_formulas` | 0 | `crates/raster-blend-operators/src/lib.rs:563` | - |  |
-| `parse_labels_round_trip` | 0 | `crates/raster-blend-operators/src/lib.rs:602` | - |  |
+| `cmyk_planes` | 1 | `crates/raster-blend-operators/src/lib.rs:267` | - | Splits a CMYK colour into two additive planes for blending. |
+| `planes_cmyk` | 2 | `crates/raster-blend-operators/src/lib.rs:272` | - | Combines blended CMY and K planes back into CMYK. |
+| `linear_dodge_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:282` | numerics | HDRI Linear Dodge (Additive): `backdrop + source`. |
+| `linear_burn_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:288` | numerics | HDRI Linear Burn: `backdrop + source - 1.0`. |
+| `linear_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:294` | numerics | HDRI Linear Light: `backdrop + 2.0 * source - 1.0`. |
+| `pin_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:300` | - | HDRI Pin Light: conditional min/max against thresholded source. |
+| `pegtop_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:309` | - | HDRI Pegtop Soft Light approximation. |
+| `soft_light_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:323` | - | W3C/PDF Soft Light channel blend function. |
+| `exclusion_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:340` | - | HDRI Exclusion: `backdrop + source - 2.0 * backdrop * source`. |
+| `difference_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:346` | - | HDRI Difference: `\|backdrop - source\|`. |
+| `divide_f32` | 2 | `crates/raster-blend-operators/src/lib.rs:352` | - | HDRI Divide: `backdrop / source` (safeguarded against division by zero). |
+| `linear_dodge_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:362` | numerics |  |
+| `linear_burn_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:366` | numerics |  |
+| `linear_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:370` | numerics |  |
+| `pin_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:374` | - |  |
+| `pegtop_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:378` | - |  |
+| `soft_light_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:382` | - |  |
+| `exclusion_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:386` | - |  |
+| `difference_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:390` | - |  |
+| `divide_rgb` | 2 | `crates/raster-blend-operators/src/lib.rs:394` | - |  |
+| `vivid_light` | 2 | `crates/raster-blend-operators/src/lib.rs:402` | - |  |
+| `color_burn` | 2 | `crates/raster-blend-operators/src/lib.rs:416` | - |  |
+| `color_dodge` | 2 | `crates/raster-blend-operators/src/lib.rs:426` | - |  |
+| `vivid_light_generic` | 2 | `crates/raster-blend-operators/src/lib.rs:436` | - |  |
+| `screen` | 2 | `crates/raster-blend-operators/src/lib.rs:454` | - |  |
+| `hard_light` | 2 | `crates/raster-blend-operators/src/lib.rs:458` | - |  |
+| `lum` | 1 | `crates/raster-blend-operators/src/lib.rs:466` | - |  |
+| `sat` | 1 | `crates/raster-blend-operators/src/lib.rs:470` | - |  |
+| `clip_color` | 1 | `crates/raster-blend-operators/src/lib.rs:474` | - |  |
+| `set_lum` | 2 | `crates/raster-blend-operators/src/lib.rs:495` | - |  |
+| `set_sat` | 2 | `crates/raster-blend-operators/src/lib.rs:500` | - |  |
+| `vivid_light_source_extremes_win` | 0 | `crates/raster-blend-operators/src/lib.rs:516` | - |  |
+| `hard_mix_uses_generic_vivid_light_edge_rules` | 0 | `crates/raster-blend-operators/src/lib.rs:524` | graph |  |
+| `burn_and_dodge_treat_near_extremes_as_exact` | 0 | `crates/raster-blend-operators/src/lib.rs:532` | - |  |
+| `u8_operators_behave_consistently` | 0 | `crates/raster-blend-operators/src/lib.rs:543` | - |  |
+| `hdri_operators_produce_expected_values` | 0 | `crates/raster-blend-operators/src/lib.rs:554` | - |  |
+| `separable_modes_follow_the_reference_formulas` | 0 | `crates/raster-blend-operators/src/lib.rs:565` | - |  |
+| `parse_labels_round_trip` | 0 | `crates/raster-blend-operators/src/lib.rs:604` | - |  |
 | `vivid_light_ps` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:6` | - |  |
-| `color_burn` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:21` | - |  |
-| `color_dodge` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:31` | - |  |
-| `vivid_light_generic` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:41` | - |  |
-| `hard_mix_ps` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:59` | - |  |
-| `selected_operators_are_bit_equal_to_source_on_normalized_grid` | 0 | `crates/raster-blend-operators/src/migration_oracle.rs:69` | - |  |
-| `selected_operators_are_bit_equal_around_edges_midpoint_and_extremes` | 0 | `crates/raster-blend-operators/src/migration_oracle.rs:89` | - |  |
-| `assert_bit_equal` | 4 | `crates/raster-blend-operators/src/migration_oracle.rs:121` | - |  |
+| `color_burn` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:25` | - |  |
+| `color_dodge` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:35` | - |  |
+| `vivid_light_generic` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:45` | - |  |
+| `hard_mix_ps` | 2 | `crates/raster-blend-operators/src/migration_oracle.rs:63` | - |  |
+| `selected_operators_are_bit_equal_to_source_on_normalized_grid` | 0 | `crates/raster-blend-operators/src/migration_oracle.rs:77` | - |  |
+| `selected_operators_are_bit_equal_around_edges_midpoint_and_extremes` | 0 | `crates/raster-blend-operators/src/migration_oracle.rs:103` | - |  |
+| `assert_bit_equal` | 4 | `crates/raster-blend-operators/src/migration_oracle.rs:141` | - |  |

@@ -66,13 +66,96 @@ pub struct FloraHoloSpec {
     pub chlorophyll_ug_cm2: f32,
 }
 
+const FUNGAL_SLUGS: &[&str] = &[
+    "agaricus-", "amanita-", "armillaria-", "boletus-", "cantharellus-", "clathrus-",
+    "coprinus-", "cordyceps-", "cortinarius-", "fomes-", "ganoderma-", "geastrum-",
+    "hericium-", "hygrocybe-", "lactarius-", "laetiporus-", "lepiota-", "lycoperdon-",
+    "macrolepiota-", "marasmius-", "morchella-", "mycena-", "omphalotus-", "panellus-",
+    "peziza-", "phallus-", "piptoporus-", "pleurotus-", "polyporus-", "psilocybe-",
+    "ramaria-", "russula-", "schizophyllum-", "scleroderma-", "suillus-", "trametes-",
+    "tremella-", "tricholoma-", "tuber-", "xylaria-",
+];
+
+fn is_fungal_slug(s: &str) -> bool {
+    FUNGAL_SLUGS.iter().any(|p| s.starts_with(p))
+        || s.contains("fungi")
+        || s.contains("fungus")
+        || s.contains("mushroom")
+        || s.contains("mycelium")
+        || s.contains("sporocarp")
+        || s.contains("toadstool")
+        || s.contains("polypore")
+        || s.contains("conk")
+        || s.contains("bracket")
+}
+
 impl FloraHoloSpec {
-    /// Derive realistic Australian flora parameters from species slug & bounding dimensions.
+    /// Derive realistic Australian and global biosphere parameters from species slug & bounding dimensions.
     pub fn for_species(slug: &str, aabb_min: [f32; 3], aabb_max: [f32; 3]) -> Self {
         let s = slug.to_ascii_lowercase();
         let height_m = (aabb_max[1] - aabb_min[1]).max(0.35);
         let canopy_radius_m = ((aabb_max[0] - aabb_min[0]).max(aabb_max[2] - aabb_min[2]) * 0.5).max(0.20);
-        let (e_mpa, rho, chl, trunk_frac) = if s.starts_with("eucalyptus-") || s.starts_with("corymbia-") {
+        let (e_mpa, rho, chl, trunk_frac) = if s.starts_with("ganoderma-")
+            || s.starts_with("trametes-")
+            || s.starts_with("fomes-")
+            || s.starts_with("piptoporus-")
+            || s.starts_with("polyporus-")
+            || s.starts_with("laetiporus-")
+        {
+            (420.0, 780.0, 0.0, 0.14)
+        } else if is_fungal_slug(&s) {
+            (28.0, 940.0, 0.0, 0.09)
+        } else if s.starts_with("usnea-")
+            || s.starts_with("xanthoria-")
+            || s.starts_with("cladonia-")
+            || s.starts_with("parmelia-")
+            || s.starts_with("sphagnum-")
+            || s.starts_with("dawsonia-")
+            || s.starts_with("polytrichum-")
+            || s.starts_with("bryum-")
+            || s.starts_with("marchantia-")
+            || s.starts_with("ceratodon-")
+            || s.starts_with("funaria-")
+        {
+            (85.0, 540.0, 18.0, 0.08)
+        } else if s.starts_with("macrocystis-")
+            || s.starts_with("ecklonia-")
+            || s.starts_with("durvillaea-")
+            || s.starts_with("sargassum-")
+            || s.starts_with("laminaria-")
+            || s.starts_with("posidonia-")
+            || s.starts_with("zostera-")
+            || s.starts_with("halophila-")
+            || s.starts_with("nymphaea-")
+            || s.starts_with("nelumbo-")
+            || s.starts_with("azolla-")
+            || s.starts_with("lemna-")
+            || s.starts_with("ulva-")
+        {
+            (45.0, 1025.0, 32.0, 0.04)
+        } else if s.starts_with("carpobrotus-")
+            || s.starts_with("aloe-")
+            || s.starts_with("agave-")
+            || s.starts_with("opuntia-")
+            || s.starts_with("crassula-")
+            || s.starts_with("euphorbia-")
+            || s.starts_with("salicornia-")
+        {
+            (65.0, 960.0, 26.0, 0.09)
+        } else if s.starts_with("wahlenbergia-")
+            || s.starts_with("swainsona-")
+            || s.starts_with("pterostylis-")
+            || s.starts_with("bulbine-")
+            || s.starts_with("taraxacum-")
+            || s.starts_with("trifolium-")
+            || s.starts_with("dichondra-")
+            || s.starts_with("plantago-")
+            || s.starts_with("microseris-")
+            || s.starts_with("hypochaeris-")
+            || s.starts_with("groundcover-")
+        {
+            (180.0, 880.0, 36.0, 0.05)
+        } else if s.starts_with("eucalyptus-") || s.starts_with("corymbia-") {
             (12_400.0, 910.0, 48.0, 0.036)
         } else if s.starts_with("acacia-") || s.starts_with("allocasuarina-") || s.starts_with("casuarina-") {
             (10_200.0, 790.0, 44.0, 0.030)
@@ -105,7 +188,7 @@ pub fn build_flora_holo_m64(spec: &FloraHoloSpec) -> Result<Vec<u8>, String> {
     let h = spec.height_m.max(0.25);
     let r_trunk = spec.trunk_radius_m.max(0.01);
     let r_canopy = spec.canopy_radius_m.max(0.15);
-    let e_pa = (spec.youngs_modulus_mpa.max(100.0) as f64) * 1.0e6;
+    let e_pa = (spec.youngs_modulus_mpa.max(12.0) as f64) * 1.0e6;
     let rho = (spec.wood_density_kg_m3.max(120.0)) as f64;
 
     // Euler-Bernoulli tapered cantilever fundamental sway frequency:
@@ -119,19 +202,41 @@ pub fn build_flora_holo_m64(spec: &FloraHoloSpec) -> Result<Vec<u8>, String> {
     // Pack Young's modulus (GPa * 10 in 0..255) & wood density (kg/m^3 / 8 in 0..255) into hamiltonian_potential
     let e_q8 = ((spec.youngs_modulus_mpa / 100.0).round().clamp(1.0, 255.0)) as u8;
     let rho_q8 = ((spec.wood_density_kg_m3 / 8.0).round().clamp(1.0, 255.0)) as u8;
-    let chl_q8 = ((spec.chlorophyll_ug_cm2 * 3.2).round().clamp(16.0, 255.0)) as u8;
+    let is_non_chlorophyll = spec.chlorophyll_ug_cm2 <= 0.5;
+    let chl_q8 = if is_non_chlorophyll {
+        0u8
+    } else {
+        ((spec.chlorophyll_ug_cm2 * 3.2).round().clamp(16.0, 255.0)) as u8
+    };
 
-    // 6-band leaf chlorophyll + cellular mesophyll NIR red-edge SPD: [450nm B, 500nm BG, 550nm G, 670nm R_abs, 720nm RedEdge, 850nm NIR]
-    let chl_norm = (spec.chlorophyll_ug_cm2 / 65.0).clamp(0.2, 1.0);
-    let leaf_spd: [u8; 6] = [
-        (24.0 * (1.1 - 0.3 * chl_norm)).round() as u8,
-        (42.0 * (1.05 - 0.2 * chl_norm)).round() as u8,
-        (88.0 + 36.0 * (1.0 - 0.35 * chl_norm)).round() as u8,
-        (18.0 + 22.0 * (1.0 - chl_norm)).round() as u8,
-        164,
-        232,
-    ];
-    let bark_spd: [u8; 6] = [56, 68, 82, 104, 128, 152];
+    // 6-band spectral SPD: [450nm B, 500nm BG, 550nm G, 670nm R_abs, 720nm RedEdge, 850nm NIR]
+    let slug_lower = spec.slug.to_ascii_lowercase();
+    let is_biolum = slug_lower.starts_with("omphalotus-")
+        || slug_lower.starts_with("panellus-")
+        || slug_lower.contains("chlorophos")
+        || slug_lower.contains("bioluminescent")
+        || slug_lower.contains("luciferin");
+    let (leaf_spd, bark_spd): ([u8; 6], [u8; 6]) = if is_non_chlorophyll {
+        let cap_spd = if is_biolum {
+            [64, 148, 196, 136, 148, 162]
+        } else {
+            [68, 86, 112, 142, 154, 168]
+        };
+        (cap_spd, [52, 64, 78, 96, 112, 126])
+    } else {
+        let chl_norm = (spec.chlorophyll_ug_cm2 / 65.0).clamp(0.2, 1.0);
+        (
+            [
+                (24.0 * (1.1 - 0.3 * chl_norm)).round() as u8,
+                (42.0 * (1.05 - 0.2 * chl_norm)).round() as u8,
+                (88.0 + 36.0 * (1.0 - 0.35 * chl_norm)).round() as u8,
+                (18.0 + 22.0 * (1.0 - chl_norm)).round() as u8,
+                164,
+                232,
+            ],
+            [56, 68, 82, 104, 128, 152],
+        )
+    };
 
     let did_hash = qualia_core_db::q_hash(&spec.entity_iri);
     let segment_count: usize = 32; // 1 root trunk + 7 scaffold limbs + 24 foliar crown clusters (`2,048 B` payload)

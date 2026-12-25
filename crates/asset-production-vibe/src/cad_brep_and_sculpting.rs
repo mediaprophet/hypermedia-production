@@ -9,6 +9,11 @@ use crate::{
 use std::collections::{BTreeMap, BTreeSet};
 
 mod cluster;
+pub use cluster::foliage_aggregate::{FoliageAggregateLodResult, OrganComponentClass};
+pub use cluster::impostor::{
+    validate_impostor_rayquery_wgsl, BakedEmfImpostorV2, OrganMaterialEmf,
+    IMPOSTOR_ORTHO_RAYQUERY_WGSL,
+};
 mod faceted_step;
 mod mesh_brush;
 mod voronoi;

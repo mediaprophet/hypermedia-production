@@ -17,23 +17,23 @@ _Pure-Rust typed dataflow node graph compiler._
 | `fnv1a_hash_str` | 2 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:9` | - |  |
 | `fnv1a_hash_tagged_value` | 2 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:17` | - |  |
 | `compute_node_hashes` | 1 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:52` | graph | Compute deterministic hash trees for all nodes in topological order. |
-| `cse_deduplicate` | 1 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:107` | graph | Deduplicate identical subexpressions: |
-| `prune_dead_nodes` | 1 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:153` | - | Dead-code elimination: |
+| `cse_deduplicate` | 1 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:114` | graph | Deduplicate identical subexpressions: |
+| `prune_dead_nodes` | 1 | `crates/layout-nodegraph-compiler/src/compiler/cse.rs:160` | - | Dead-code elimination: |
 | `flatten_network` | 1 | `crates/layout-nodegraph-compiler/src/compiler/flatten.rs:9` | - |  |
-| `impl NodeId::new` | 1 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:12` | - |  |
-| `impl NodeNetwork::new` | 0 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:69` | - |  |
-| `impl NodeNetwork::add_node` | 3 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:73` | graph |  |
-| `impl NodeNetwork::output_node_id` | 1 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:77` | graph |  |
+| `impl NodeId::new` | 1 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:14` | - |  |
+| `impl NodeNetwork::new` | 0 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:71` | - |  |
+| `impl NodeNetwork::add_node` | 3 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:75` | graph |  |
+| `impl NodeNetwork::output_node_id` | 1 | `crates/layout-nodegraph-compiler/src/compiler/node.rs:79` | graph |  |
 | `impl CompilerOptions::all_optimizations` | 0 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:20` | - |  |
 | `impl Default for NodeGraphCompiler::default` | 0 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:34` | - |  |
 | `impl NodeGraphCompiler::new` | 1 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:42` | - |  |
 | `impl NodeGraphCompiler::compile` | 2 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:46` | - |  |
-| `topological_sort` | 1 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:110` | graph |  |
-| `dfs` | 5 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:124` | graph |  |
+| `topological_sort` | 1 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:115` | graph |  |
+| `dfs` | 5 | `crates/layout-nodegraph-compiler/src/compiler/pipeline.rs:129` | graph |  |
 | `impl ProtoNetwork::new` | 1 | `crates/layout-nodegraph-compiler/src/compiler/proto.rs:29` | - |  |
 | `impl ProtoNetwork::add_node` | 3 | `crates/layout-nodegraph-compiler/src/compiler/proto.rs:37` | graph |  |
 | `impl ProtoNetwork::node` | 2 | `crates/layout-nodegraph-compiler/src/compiler/proto.rs:41` | graph |  |
-| `impl ProtoNetwork::node_mut` | 2 | `crates/layout-nodegraph-compiler/src/compiler/proto.rs:45` | graph |  |
+| `impl ProtoNetwork::node_mut` | 2 | `crates/layout-nodegraph-compiler/src/compiler/proto.rs:48` | graph |  |
 | `impl Unit::parse` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/ast.rs:23` | - |  |
 | `impl Unit::to_base_scale` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/ast.rs:44` | - | Converts standard unit to its base canonical dimension: |
 | `impl MathContext::new` | 0 | `crates/layout-nodegraph-compiler/src/math_parser/eval.rs:15` | - |  |
@@ -46,12 +46,12 @@ _Pure-Rust typed dataflow node graph compiler._
 | `impl Parser<'a>::next` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:22` | - |  |
 | `impl Parser<'a>::parse_expression` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:30` | - |  |
 | `impl Parser<'a>::parse_precedence` | 2 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:34` | - |  |
-| `impl Parser<'a>::peek_binary_op` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:62` | - |  |
-| `impl Parser<'a>::parse_primary` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:74` | - |  |
-| `op_precedence` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:131` | - |  |
-| `parse` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:139` | - |  |
+| `impl Parser<'a>::peek_binary_op` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:65` | - |  |
+| `impl Parser<'a>::parse_primary` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:77` | - |  |
+| `op_precedence` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:134` | - |  |
+| `parse` | 1 | `crates/layout-nodegraph-compiler/src/math_parser/parser.rs:142` | - |  |
 | `test_nodegraph_pipeline_basic` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:16` | - |  |
-| `test_composite_subnetwork_inlining` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:73` | - |  |
-| `test_common_subexpression_elimination` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:133` | - |  |
-| `test_dead_node_pruning` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:184` | graph |  |
-| `test_math_parser_algebraic_and_units` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:219` | - |  |
+| `test_composite_subnetwork_inlining` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:81` | - |  |
+| `test_common_subexpression_elimination` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:160` | - |  |
+| `test_dead_node_pruning` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:239` | graph |  |
+| `test_math_parser_algebraic_and_units` | 0 | `crates/layout-nodegraph-compiler/src/tests.rs:274` | - |  |
