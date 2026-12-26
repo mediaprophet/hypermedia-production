@@ -1,0 +1,103 @@
+//! Reviewed production adapters appended without moving existing NQuin spans.
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+use super::super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
+
+pub(super) const START: usize = super::super::expansion_anatomy_botany_and_cosmos::START + super::super::expansion_anatomy_botany_and_cosmos::BATCH.len();
+
+#[allow(long_running_const_eval)]
+pub(super) const PART: &[AgenticMorphismSpec] = &[
+    AgenticMorphismSpec {
+        id: "hypermedia.radiance.synthesize_cgh_wave_diffraction",
+        aliases: &[],
+        category: "radiance",
+        morphism: "synthesize_cgh_wave_diffraction",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Propagate a bounded complex optical field and optionally synthesize phase-only estimates.",
+        domain: "AdmittedComplexPupilAndPropagationGrid",
+        codomain: "DiffractedFieldImageAndReceipt",
+        morphism_kind: "Functor",
+        teleology: "Propagate a bounded complex optical field and optionally synthesize phase-only estimates.",
+        units_and_frames: "Nanometres, metres and radians, power-of-two image grid.",
+        arguments: "Complex field [h,w,2], wavelength_nm, slm_pitch_m, propagation_dist_m, optional synthesis_iterations, seed and white_intensity.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect propagated amplitudes, image and optional phase estimate.",
+        abi_descriptor: morphism_func!(
+            "synthesize_cgh_wave_diffraction", "https://ns.civics.au/hypermedia/ext/radiance#synthesize_cgh_wave_diffraction",
+            4, 290, "(AdmittedComplexPupilAndPropagationGrid) -> DiffractedFieldImageAndReceipt", START + 18,
+            &[ParamSpec::scalar("wavelength_nm", PrimitiveKind::F64), ParamSpec::scalar("slm_pitch_m", PrimitiveKind::F64), ParamSpec::scalar("propagation_dist_m", PrimitiveKind::F64), ParamSpec::scalar("synthesis_iterations", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.radiance.bake_refractive_caustics",
+        aliases: &[],
+        category: "radiance",
+        morphism: "bake_refractive_caustics",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Deposit bounded refracted-ray energy from an authored water mesh onto a sampled bed field.",
+        domain: "AuthoredWaterAndBedReceiver",
+        codomain: "CausticIrradianceMapAndReceipt",
+        morphism_kind: "Functor",
+        teleology: "Deposit bounded refracted-ray energy from an authored water mesh onto a sampled bed field.",
+        units_and_frames: "World-space metres, linear RGB irradiance and pixel accumulation.",
+        arguments: "water_mesh, bed, bed_origin_xz_m, bed_spacing_xz_m, sun_direction, optional photon_budget, seed, incident_irradiance_rgb, white_irradiance and iop.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect irradiance, displayed caustic map and deposition counts.",
+        abi_descriptor: morphism_func!(
+            "bake_refractive_caustics", "https://ns.civics.au/hypermedia/ext/radiance#bake_refractive_caustics",
+            4, 156, "(AuthoredWaterAndBedReceiver) -> CausticIrradianceMapAndReceipt", START + 19,
+            &[ParamSpec::scalar("water_mesh", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bed", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bed_origin_xz_m", PrimitiveKind::F64), ParamSpec::scalar("bed_spacing_xz_m", PrimitiveKind::F64), ParamSpec::scalar("sun_direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("photon_budget", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64), ParamSpec::scalar("incident_irradiance_rgb", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("white_irradiance", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "qualia.anatomy.validate_topological_body",
+        aliases: &[],
+        category: "anatomy",
+        morphism: "validate_topological_body",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Check authored radial, cavity, attachment and polyaxial measurements against the production layer rules.",
+        domain: "Body layer evidence",
+        codomain: "Topological checks",
+        morphism_kind: "Functor",
+        teleology: "Check authored radial, cavity, attachment and polyaxial measurements against the production layer rules.",
+        units_and_frames: "m, dimensionless",
+        arguments: "samples",
+        composable_with: &[],
+        human_preview_affordance: "Radial layer validation report",
+        abi_descriptor: morphism_func!(
+            "validate_topological_body", "https://ns.civics.au/qualia/ext/anatomy#validate_topological_body",
+            27, 135, "(Body layer evidence) -> Topological checks", START + 20,
+            &[ParamSpec::scalar("samples", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "qualia.botany.step_fspm_vascular_and_leaf",
+        aliases: &[],
+        category: "botany",
+        morphism: "step_fspm_vascular_and_leaf",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Advance native metamer phenology with local light, moisture, temperature and wind inputs.",
+        domain: "Metamer growth state",
+        codomain: "Plant topology and mesh",
+        morphism_kind: "Functor",
+        teleology: "Advance native metamer phenology with local light, moisture, temperature and wind inputs.",
+        units_and_frames: "°C, days, m/s",
+        arguments: "state?, profile?, temperature_min_c, temperature_max_c, days, light?, moisture?, wind_m_s?",
+        composable_with: &[],
+        human_preview_affordance: "Updated metamer plant",
+        abi_descriptor: morphism_func!(
+            "step_fspm_vascular_and_leaf", "https://ns.civics.au/qualia/ext/botany#step_fspm_vascular_and_leaf",
+            55, 138, "(Metamer growth state) -> Plant topology and mesh", START + 21,
+            &[ParamSpec::scalar("state", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("temperature_min_c", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("temperature_max_c", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("days", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("light", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("moisture", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wind_m_s", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+];

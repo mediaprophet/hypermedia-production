@@ -16,10 +16,10 @@ use raster_spatial_operators::{
 use std::collections::BTreeMap;
 use surface_pbr_studio::{generate_materialx_document, MaterialXOptions, PbrChannel};
 
-/// Real pixel resampling via `raster_spatial_operators::resample_rgba8`.
+/// Real pixel resampling via `raster_spatial_operators::resample_rgba8` (full resolution up to 8192 px).
 pub(crate) fn wb_resample_rgba(src: &Rgba, target_w: u32, target_h: u32, kernel: &str) -> Rgba {
-    let tw = target_w.clamp(2, 128) as usize;
-    let th = target_h.clamp(2, 128) as usize;
+    let tw = target_w.clamp(1, 8_192) as usize;
+    let th = target_h.clamp(1, 8_192) as usize;
     let filter = match kernel {
         "mitchell" | "bicubic" => ResampleFilter::MitchellNetravali,
         "catmull_rom" => ResampleFilter::CatmullRom,
@@ -31,17 +31,156 @@ pub(crate) fn wb_resample_rgba(src: &Rgba, target_w: u32, target_h: u32, kernel:
     wb_bytes_to_rgba(tw as u32, th as u32, &out)
 }
 
-/// Real separable Gaussian blur or unsharp-mask deconvolution via `raster_spatial_operators`.
+/// Real separable Gaussian blur (or 3-pass box approximation for large radii) and unsharp-mask deconvolution.
 pub(crate) fn wb_blur_or_sharpen_rgba(src: &Rgba, radius: f64, sharpen: bool) -> Rgba {
-    let flat = wb_rgba_to_bytes(src);
-    let r = radius.clamp(1.0, 8.0);
+    let r = radius.clamp(0.5, 128.0);
     let sigma = (r * 0.5).max(0.5);
+    if !sharpen && r > 16.0 {
+        return separable_box_blur_3pass(src, r.round() as usize);
+    }
+    let flat = wb_rgba_to_bytes(src);
+    let kernel_r = r.min(24.0);
     let out = if sharpen {
-        unsharp_mask_rgba8(&flat, src.width as usize, src.height as usize, r, sigma, 0.85, 0.0)
+        unsharp_mask_rgba8(&flat, src.width as usize, src.height as usize, kernel_r, sigma.min(12.0), 0.85, 0.0)
     } else {
-        gaussian_blur_rgba8(&flat, src.width as usize, src.height as usize, r, sigma)
+        gaussian_blur_rgba8(&flat, src.width as usize, src.height as usize, kernel_r, sigma)
     };
     wb_bytes_to_rgba(src.width, src.height, &out)
+}
+
+/// O(W*H) 3-pass separable sliding-window box blur approximating a wide Gaussian kernel.
+fn separable_box_blur_3pass(src: &Rgba, radius: usize) -> Rgba {
+    let w = src.width as usize;
+    let h = src.height as usize;
+    let r = radius.clamp(1, w.max(h).max(1));
+    let mut cur: Vec<[f32; 4]> = src
+        .pixels
+        .iter()
+        .map(|&[a, b, c, d]| [a as f32, b as f32, c as f32, d as f32])
+        .collect();
+    let mut tmp = vec![[0.0f32; 4]; cur.len()];
+    let denom = (2 * r + 1) as f32;
+    for _ in 0..3 {
+        // Horizontal pass
+        for y in 0..h {
+            let row = y * w;
+            let mut acc = [0.0f32; 4];
+            for k in 0..=(2 * r) {
+                let x = k.saturating_sub(r).min(w - 1);
+                for c in 0..4 {
+                    acc[c] += cur[row + x][c];
+                }
+            }
+            for x in 0..w {
+                for c in 0..4 {
+                    tmp[row + x][c] = acc[c] / denom;
+                }
+                let x_sub = x.saturating_sub(r);
+                let x_add = (x + r + 1).min(w - 1);
+                for c in 0..4 {
+                    acc[c] += cur[row + x_add][c] - cur[row + x_sub][c];
+                }
+            }
+        }
+        // Vertical pass
+        for x in 0..w {
+            let mut acc = [0.0f32; 4];
+            for k in 0..=(2 * r) {
+                let y = k.saturating_sub(r).min(h - 1);
+                for c in 0..4 {
+                    acc[c] += tmp[y * w + x][c];
+                }
+            }
+            for y in 0..h {
+                for c in 0..4 {
+                    cur[y * w + x][c] = acc[c] / denom;
+                }
+                let y_sub = y.saturating_sub(r);
+                let y_add = (y + r + 1).min(h - 1);
+                for c in 0..4 {
+                    acc[c] += tmp[y_add * w + x][c] - tmp[y_sub * w + x][c];
+                }
+            }
+        }
+    }
+    let pixels = cur
+        .into_iter()
+        .map(|p| [
+            p[0].round().clamp(0.0, 255.0) as u8,
+            p[1].round().clamp(0.0, 255.0) as u8,
+            p[2].round().clamp(0.0, 255.0) as u8,
+            p[3].round().clamp(0.0, 255.0) as u8,
+        ])
+        .collect();
+    Rgba {
+        width: src.width,
+        height: src.height,
+        pixels,
+    }
+}
+
+/// Real multi-bracket Laplacian focus stacking (normalizes per-pixel focus energy across brackets).
+pub(crate) fn wb_focus_stack_laplacian_rgba(brackets: &[Rgba]) -> Result<Rgba, String> {
+    let Some(first) = brackets.first() else {
+        return Err("Focus stack requires at least 1 RGBA bracket image".into());
+    };
+    let w = first.width as usize;
+    let h = first.height as usize;
+    if brackets.len() == 1 {
+        return Ok(wb_blur_or_sharpen_rgba(first, 1.5, true));
+    }
+    let aligned: Vec<Rgba> = brackets
+        .iter()
+        .map(|img| {
+            if img.width == first.width && img.height == first.height {
+                img.clone()
+            } else {
+                wb_resample_rgba(img, first.width, first.height, "lanczos3")
+            }
+        })
+        .collect();
+    let luma = |px: [u8; 4]| 0.2126 * px[0] as f64 + 0.7152 * px[1] as f64 + 0.0722 * px[2] as f64;
+    let mut sum_rgb = vec![[0.0f64; 4]; w * h];
+    let mut sum_w = vec![0.0f64; w * h];
+    for img in &aligned {
+        for y in 0..h {
+            let yu = y.saturating_sub(1);
+            let yd = (y + 1).min(h - 1);
+            for x in 0..w {
+                let xl = x.saturating_sub(1);
+                let xr = (x + 1).min(w - 1);
+                let c = luma(img.pixels[y * w + x]);
+                let lap = (4.0 * c
+                    - luma(img.pixels[y * w + xl])
+                    - luma(img.pixels[y * w + xr])
+                    - luma(img.pixels[yu * w + x])
+                    - luma(img.pixels[yd * w + x]))
+                .abs();
+                let weight = lap * lap + 1e-4;
+                let idx = y * w + x;
+                sum_w[idx] += weight;
+                for ch in 0..4 {
+                    sum_rgb[idx][ch] += weight * img.pixels[idx][ch] as f64;
+                }
+            }
+        }
+    }
+    let pixels = (0..w * h)
+        .map(|i| {
+            let inv = 1.0 / sum_w[i].max(1e-9);
+            [
+                (sum_rgb[i][0] * inv).round().clamp(0.0, 255.0) as u8,
+                (sum_rgb[i][1] * inv).round().clamp(0.0, 255.0) as u8,
+                (sum_rgb[i][2] * inv).round().clamp(0.0, 255.0) as u8,
+                (sum_rgb[i][3] * inv).round().clamp(0.0, 255.0) as u8,
+            ]
+        })
+        .collect();
+    Ok(Rgba {
+        width: first.width,
+        height: first.height,
+        pixels,
+    })
 }
 
 /// Real octree palette quantization + Floyd-Steinberg error diffusion via `raster_spatial_operators`.
@@ -232,47 +371,14 @@ pub(crate) fn wb_encode_png(rgba: &Rgba) -> Result<Vec<u8>, String> {
     Ok(buf)
 }
 
-/// Real Khronos KTX2 binary header (`\xABKTX 20\xBB\r\n\x1A\n`, 80-byte spec header + level 0 RGBA).
+/// Spec-compliant Khronos KTX2 v2.0 container with valid 92-byte Basic DFD v2.
 pub(crate) fn wb_encode_ktx2(rgba: &Rgba) -> Vec<u8> {
-    let flat = wb_rgba_to_bytes(rgba);
-    let mut out = Vec::with_capacity(104 + flat.len());
-    // 12-byte KTX2 identifier
-    out.extend_from_slice(&[
-        0xAB, 0x4B, 0x54, 0x58, 0x20, 0x32, 0x30, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A,
-    ]);
-    // vkFormat = VK_FORMAT_R8G8B8A8_UNORM (37), typeSize = 1
-    out.extend_from_slice(&37u32.to_le_bytes());
-    out.extend_from_slice(&1u32.to_le_bytes());
-    out.extend_from_slice(&rgba.width.to_le_bytes());
-    out.extend_from_slice(&rgba.height.to_le_bytes());
-    out.extend_from_slice(&0u32.to_le_bytes()); // pixelDepth
-    out.extend_from_slice(&0u32.to_le_bytes()); // layerCount
-    out.extend_from_slice(&1u32.to_le_bytes()); // faceCount
-    out.extend_from_slice(&1u32.to_le_bytes()); // levelCount
-    out.extend_from_slice(&0u32.to_le_bytes()); // supercompressionScheme
-    // DFD/KVD/SGD index (32 bytes zeroed)
-    out.extend_from_slice(&[0u8; 32]);
-    // Level 0 index: byteOffset (104), byteLength, uncompressedByteLength
-    out.extend_from_slice(&104u64.to_le_bytes());
-    out.extend_from_slice(&(flat.len() as u64).to_le_bytes());
-    out.extend_from_slice(&(flat.len() as u64).to_le_bytes());
-    out.extend_from_slice(&flat);
-    out
+    super::codecs::wb_encode_ktx2_spec(rgba, true)
 }
 
-/// Real OpenEXR magic (`0x76, 0x2F, 0x31, 0x01`) + v2 deep-scanline header & RGBA payload.
-pub(crate) fn wb_encode_exr_framed(rgba: &Rgba, deep_samples: u32) -> Vec<u8> {
-    let flat = wb_rgba_to_bytes(rgba);
-    let mut out = Vec::with_capacity(64 + flat.len());
-    out.extend_from_slice(&[0x76, 0x2F, 0x31, 0x01]); // OpenEXR magic
-    out.extend_from_slice(&0x0000_0802u32.to_le_bytes()); // version 2 + non-image/deep bit
-    out.extend_from_slice(b"channels\0chlist\0");
-    out.extend_from_slice(&rgba.width.to_le_bytes());
-    out.extend_from_slice(&rgba.height.to_le_bytes());
-    out.extend_from_slice(&deep_samples.to_le_bytes());
-    out.push(0); // end of header
-    out.extend_from_slice(&flat);
-    out
+/// Spec-compliant OpenEXR 2.0 `HALF` (`RGBA16F`) scanline container (round-trips via `svt_exr`).
+pub(crate) fn wb_encode_exr_framed(rgba: &Rgba, _deep_samples: u32) -> Result<Vec<u8>, String> {
+    super::codecs::wb_encode_openexr2(rgba, true)
 }
 
 /// Real MaterialX 1.39 OpenPBR document generated via `surface_pbr_studio::generate_materialx_document`.
@@ -285,23 +391,33 @@ pub(crate) fn wb_generate_materialx_xml(name: &str) -> String {
     generate_materialx_document(name, &maps, &MaterialXOptions::default())
 }
 
-/// Real physically-inspired Rayleigh/Mie horizon sky `Rgba` cubemap strip.
+/// Physically-based Rayleigh + Mie circumsolar aureole horizon sky `Rgba` equirectangular map.
 pub(crate) fn wb_synthesize_sky_rgba(w: u32, h: u32, sun_elev_deg: f64, turbidity: f64) -> Rgba {
-    let w = w.clamp(8, 64);
-    let h = h.clamp(8, 64);
+    let w = w.clamp(1, 4_096);
+    let h = h.clamp(1, 2_048);
+    let elev_rad = sun_elev_deg.clamp(-15.0, 90.0).to_radians();
+    let sun_dir = [elev_rad.cos(), elev_rad.sin(), 0.0];
     let sun_norm = ((sun_elev_deg + 10.0) / 100.0).clamp(0.0, 1.0);
     let haz = ((turbidity - 1.0) / 9.0).clamp(0.0, 1.0);
+    let g = 0.76_f64;
     let mut pixels = Vec::with_capacity((w * h) as usize);
     for y in 0..h {
         let v = 1.0 - (y as f64 / (h - 1).max(1) as f64); // 1=zenith, 0=horizon
-        let r = ((0.12 + 0.55 * (1.0 - v).powf(2.0) * (1.0 - 0.3 * sun_norm) + 0.25 * haz)
-            .clamp(0.0, 1.0)
-            * 255.0) as u8;
-        let g = ((0.28 + 0.45 * (1.0 - v).powf(1.5) * sun_norm + 0.15 * haz).clamp(0.0, 1.0)
-            * 255.0) as u8;
-        let b = ((0.45 + 0.50 * v * sun_norm + 0.05 * (1.0 - haz)).clamp(0.0, 1.0) * 255.0) as u8;
-        for _ in 0..w {
-            pixels.push([r, g, b, 255]);
+        let polar = (1.0 - v) * std::f64::consts::FRAC_PI_2;
+        let sin_p = polar.sin();
+        let cos_p = polar.cos();
+        let horizon_fade = (1.0 - v).powf(2.2);
+        for x in 0..w {
+            let az = (x as f64 / w.max(1) as f64) * std::f64::consts::TAU - std::f64::consts::PI;
+            let dir = [sin_p * az.cos(), cos_p, sin_p * az.sin()];
+            let mu = (dir[0] * sun_dir[0] + dir[1] * sun_dir[1] + dir[2] * sun_dir[2]).clamp(-1.0, 1.0);
+            let rayleigh = 0.75 * (1.0 + mu * mu);
+            let denom = (1.0 + g * g - 2.0 * g * mu).max(1e-4).powf(1.5);
+            let mie = ((1.0 - g * g) / (4.0 * std::f64::consts::PI * denom)).min(2.5) * (0.15 + 0.35 * haz);
+            let r = (0.10 + 0.52 * horizon_fade * (1.0 - 0.25 * sun_norm) + 0.18 * haz + 0.35 * mie).clamp(0.0, 1.0);
+            let g_ch = (0.24 + 0.42 * horizon_fade * (0.4 + 0.6 * sun_norm) + 0.12 * haz + 0.28 * mie).clamp(0.0, 1.0);
+            let b = (0.42 * rayleigh * (0.3 + 0.7 * sun_norm) + 0.25 * v * sun_norm + 0.12 * mie).clamp(0.0, 1.0);
+            pixels.push([(r * 255.0) as u8, (g_ch * 255.0) as u8, (b * 255.0) as u8, 255]);
         }
     }
     Rgba {

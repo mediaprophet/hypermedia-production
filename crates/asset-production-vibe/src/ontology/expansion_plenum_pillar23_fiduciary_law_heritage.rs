@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Compiled normative .q42 statute graph & 42 MiB Sentinel verification",
         abi_descriptor: morphism_func!(
             "compile_rdfs_shacl_shex_and_n3logic_statute_graph",
-            "https://qualiadb.org/ext/qualia/governance#compile_rdfs_shacl_shex_and_n3logic_statute_graph",
+            "https://ns.civics.au/qualia/ext/governance#compile_rdfs_shacl_shex_and_n3logic_statute_graph",
             24,
             568,
             "(StatuteSource, NormativeDialect) -> (ExecutableNormativeGraphQ42, SentinelAuditReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Fiduciary contextual discoverability & constant-shape guard receipt",
         abi_descriptor: morphism_func!(
             "enforce_contextual_discoverability_adversary_block_and_guardianship",
-            "https://qualiadb.org/ext/qualia/governance#enforce_contextual_discoverability_adversary_block_and_guardianship",
+            "https://ns.civics.au/qualia/ext/governance#enforce_contextual_discoverability_adversary_block_and_guardianship",
             24,
             569,
             "(ActorRequest, FiduciaryPolicyVault) -> (IndistinguishableNullOrView, FiduciaryReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Post-quantum enumerated VC & physical PUF binding verification",
         abi_descriptor: morphism_func!(
             "issue_and_verify_pq_enumerated_identifier_and_title_proofs",
-            "https://qualiadb.org/ext/qualia/rights#issue_and_verify_pq_enumerated_identifier_and_title_proofs",
+            "https://ns.civics.au/qualia/ext/rights#issue_and_verify_pq_enumerated_identifier_and_title_proofs",
             40,
             570,
             "(IssuerDid, ContextualIdentifierSet, TitleClaim) -> (SignedVcQ42, PhysicalBindingProof)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Commercial recoupment pool balance & Permissive Commons discharge state",
         abi_descriptor: morphism_func!(
             "step_commercial_recoupment_to_permissive_commons_state_machine",
-            "https://qualiadb.org/ext/qualia/rights#step_commercial_recoupment_to_permissive_commons_state_machine",
+            "https://ns.civics.au/qualia/ext/rights#step_commercial_recoupment_to_permissive_commons_state_machine",
             40,
             571,
             "(RecoupmentLedger, VerifiedCommercialReceipts) -> (UpdatedRecoupmentQ42, LicenseStateVerdict)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Unified SPDX 3.0 SBOM + silicon HBOM Merkle custody tree",
         abi_descriptor: morphism_func!(
             "compile_transitive_sbom_hbom_and_supply_custody_tree",
-            "https://qualiadb.org/ext/qualia/provenance#compile_transitive_sbom_hbom_and_supply_custody_tree",
+            "https://ns.civics.au/qualia/ext/provenance#compile_transitive_sbom_hbom_and_supply_custody_tree",
             58,
             572,
             "(SoftwareBom, HardwareBom, DatasetLineage) -> (UnifiedSbomHbomQ42, CustodyMerkleReceipt)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Polycentric cross-mother-tongue alignment & lexical lacuna map",
         abi_descriptor: morphism_func!(
             "align_non_anglocentric_cross_mother_tongue_concept_graph",
-            "https://qualiadb.org/ext/qualia/linguistics#align_non_anglocentric_cross_mother_tongue_concept_graph",
+            "https://ns.civics.au/qualia/ext/linguistics#align_non_anglocentric_cross_mother_tongue_concept_graph",
             43,
             573,
             "(SourceMotherTongue, TargetMotherTongue, ConceptSpec) -> (PolycentricConceptGraphQ42, LacunaReceipt)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Guarded oral-history TK/BC protocol bundle & playback gate status",
         abi_descriptor: morphism_func!(
             "curate_oral_history_prosodic_archive_with_tk_bc_boundaries",
-            "https://qualiadb.org/ext/qualia/linguistics#curate_oral_history_prosodic_archive_with_tk_bc_boundaries",
+            "https://ns.civics.au/qualia/ext/linguistics#curate_oral_history_prosodic_archive_with_tk_bc_boundaries",
             43,
             574,
             "(OralHistoryArchive, CulturalProtocolRules) -> (GuardedHeritageHmc, ProtocolGateReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Treaty commons quota audit & graduated escrow action ledger",
         abi_descriptor: morphism_func!(
             "simulate_treaty_commons_resource_quota_and_dispute_escrow",
-            "https://qualiadb.org/ext/qualia/governance#simulate_treaty_commons_resource_quota_and_dispute_escrow",
+            "https://ns.civics.au/qualia/ext/governance#simulate_treaty_commons_resource_quota_and_dispute_escrow",
             24,
             575,
             "(SharedResourceQuota, ObservedDraw, EscrowRules) -> (ComplianceLedgerQ42, EscrowActionReceipt)",

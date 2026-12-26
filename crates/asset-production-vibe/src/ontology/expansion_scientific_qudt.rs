@@ -30,7 +30,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect canonical unit and dimension IRIs and the corresponding Q42 receipt.",
         abi_descriptor: morphism_func!(
-            "transcode_scientific_cae_bio_and_qudt", "https://qualiadb.org/ext/qualia/interchange#transcode_scientific_cae_bio_and_qudt",
+            "transcode_scientific_cae_bio_and_qudt", "https://ns.civics.au/qualia/ext/interchange#transcode_scientific_cae_bio_and_qudt",
             44, 322, "(DeclaredQudtUnitDimensionAndMultiplier) -> CanonicalQudtDeclarationsAndQ42Receipt", START + 0,
             &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("units", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,

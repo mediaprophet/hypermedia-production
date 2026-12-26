@@ -45,8 +45,8 @@ fn zero_craft_names_in_canonical_categories_or_morphism_ids() {
 }
 
 #[test]
-fn wp50_wp51_all_1186_morphisms_have_explicit_params_and_valid_qudt_bounds() {
-    assert_eq!(MORPHISMS.len(), 1186);
+fn wp50_wp51_all_1300_morphisms_have_explicit_params_and_valid_qudt_bounds() {
+    assert_eq!(MORPHISMS.len(), 1300);
     assert_eq!(CATEGORIES.len(), 84);
     for m in MORPHISMS {
         assert!(
@@ -74,6 +74,51 @@ fn wp50_wp51_all_1186_morphisms_have_explicit_params_and_valid_qudt_bounds() {
         assert!(
             !bounds.is_empty(),
             "{} missing static ParamQudtBoundsSpec entries",
+            m.id
+        );
+    }
+}
+
+#[test]
+fn all_ontology_iris_use_canonical_wcts0002_civics_namespace_and_zero_sovereign_terms() {
+    assert!(
+        HYPERMEDIA_PROVIDER_DESCRIPTOR
+            .canonical_iri
+            .iri
+            .starts_with("https://ns.civics.au/"),
+        "Provider IRI must use https://ns.civics.au/: {}",
+        HYPERMEDIA_PROVIDER_DESCRIPTOR.canonical_iri.iri
+    );
+    for cat in CATEGORIES {
+        assert!(
+            cat.iri.starts_with("https://ns.civics.au/"),
+            "Category {} IRI must use https://ns.civics.au/: {}",
+            cat.id,
+            cat.iri
+        );
+        assert!(!cat.iri.contains("qualiadb.org"));
+        assert!(!cat.pubmorphism_purpose.to_lowercase().contains("sovereign"));
+    }
+    for m in MORPHISMS {
+        let iri = m.abi_descriptor.canonical_iri.iri;
+        assert!(
+            iri.starts_with("https://ns.civics.au/"),
+            "Morphism {} IRI must use https://ns.civics.au/: {}",
+            m.id,
+            iri
+        );
+        assert!(!iri.contains("qualiadb.org"));
+        for text in [m.id, m.summary, m.domain, m.codomain, m.teleology] {
+            let lower = text.to_lowercase();
+            assert!(!lower.contains("sovereign"), "Banned term in {}: {text}", m.id);
+            assert!(!lower.contains("owl:sameas"), "owl:sameAs in {}: {text}", m.id);
+            assert!(!lower.contains("owl:thing"), "owl:Thing in {}: {text}", m.id);
+        }
+    }
+    for m in &MORPHISMS[1186..] {
+        assert!(
+            !m.morphism.contains("_and_"),
+            "Wave 15 atomic morphism {} must not use _and_ portmanteau",
             m.id
         );
     }

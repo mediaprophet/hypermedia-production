@@ -37,7 +37,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Signed .qap v1 container TOC, alignment & QECP verification receipt",
         abi_descriptor: morphism_func!(
             "pack_and_verify_qap_package",
-            "https://qualiadb.org/ext/qualia/container#pack_and_verify_qap_package",
+            "https://ns.civics.au/qualia/ext/container#pack_and_verify_qap_package",
             13,
             448,
             "(QapManifestSpec, VibeScript) -> (EncodedQap, QecpVerificationReceipt)",
@@ -78,7 +78,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Bitemporal .qar v1 custody certificate & Sentinel prune receipt",
         abi_descriptor: morphism_func!(
             "archive_and_prune_bitemporal_qar",
-            "https://qualiadb.org/ext/qualia/container#archive_and_prune_bitemporal_qar",
+            "https://ns.civics.au/qualia/ext/container#archive_and_prune_bitemporal_qar",
             13,
             449,
             "(SupersededPayload, BitemporalTimestamps) -> (EncodedQar, NQuin48TombstoneReceipt)",
@@ -121,7 +121,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "QDNF .qnf v0.1 network evidence & Who/Handle separation receipt",
         abi_descriptor: morphism_func!(
             "seal_and_verify_qnf_evidence_bundle",
-            "https://qualiadb.org/ext/qualia/network#seal_and_verify_qnf_evidence_bundle",
+            "https://ns.civics.au/qualia/ext/network#seal_and_verify_qnf_evidence_bundle",
             21,
             450,
             "(WhoPlaneDid, HandleDni, EvidencePayload) -> (EncodedQnf, Q42Receipt)",
@@ -158,7 +158,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Shamir (k, n) .q42j journal backup & quorum recovery verification receipt",
         abi_descriptor: morphism_func!(
             "backup_and_restore_shamir_q42j",
-            "https://qualiadb.org/ext/qualia/container#backup_and_restore_shamir_q42j",
+            "https://ns.civics.au/qualia/ext/container#backup_and_restore_shamir_q42j",
             13,
             451,
             "(Q42JournalSpec, ShamirThreshold) -> (EncodedQ42j, ShamirManifest, Q42Receipt)",
@@ -196,7 +196,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Compiled yaml-ld-q42 -> CBOR-LD & NQuin lossless round-trip report",
         abi_descriptor: morphism_func!(
             "compile_hcf_and_yaml_ld_q42",
-            "https://qualiadb.org/ext/qualia/interchange#compile_hcf_and_yaml_ld_q42",
+            "https://ns.civics.au/qualia/ext/interchange#compile_hcf_and_yaml_ld_q42",
             44,
             452,
             "(YamlLdQ42Source) -> (EncodedCborLd, NQuinCounts, Q42Receipt)",
@@ -231,7 +231,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Live VibeScript Provider QUDT bounds & ReversibilityKind audit sidecar",
         abi_descriptor: morphism_func!(
             "validate_qudt_bounds_and_reversibility_sidecar",
-            "https://qualiadb.org/ext/qualia/vibe#validate_qudt_bounds_and_reversibility_sidecar",
+            "https://ns.civics.au/qualia/ext/vibe#validate_qudt_bounds_and_reversibility_sidecar",
             35,
             453,
             "(CategoryFilter?) -> (EncodedSidecar, AbiAuditReceipt)",

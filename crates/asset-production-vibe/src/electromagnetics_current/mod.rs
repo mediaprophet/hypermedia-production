@@ -1,6 +1,6 @@
 //! Canonical EMF production, admitted observations and explicit display/audio derivatives.
 //! No legacy cell parser, RGB/sigma-as-physics or implicit constitutive inference.
-mod clock;
+pub(crate) mod clock;
 mod compile_host;
 mod document;
 mod model;

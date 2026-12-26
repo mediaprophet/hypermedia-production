@@ -31,7 +31,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Multiscale MSTR 0x0304 Kan adjunction & GTOP pushout receipt",
         abi_descriptor: morphism_func!(
             "compute_10d_gtop_pushout_and_multiscale_kan",
-            "https://qualiadb.org/ext/qualia/category#compute_10d_gtop_pushout_and_multiscale_kan",
+            "https://ns.civics.au/qualia/ext/category#compute_10d_gtop_pushout_and_multiscale_kan",
             45,
             480,
             "(ScaleInclusionFunctor, GtopSpan) -> (KanColimitLimit, ResidualBitsReceipt)",
@@ -69,7 +69,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "CDCL(T) SMT witness & E-Graph cost-reduction report",
         abi_descriptor: morphism_func!(
             "saturate_relational_egraph_and_smt_theories",
-            "https://qualiadb.org/ext/qualia/logic#saturate_relational_egraph_and_smt_theories",
+            "https://ns.civics.au/qualia/ext/logic#saturate_relational_egraph_and_smt_theories",
             49,
             481,
             "(SmtLraBounds, EGraphRewriteBudget) -> (FormalWitnessJson, CostReductionReceipt)",
@@ -107,7 +107,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Resolved OpenUSD LIVRPS .10d stage & Ogawa .abc cache receipt",
         abi_descriptor: morphism_func!(
             "roundtrip_openusd_livrps_and_alembic",
-            "https://qualiadb.org/ext/hypermedia/interchange#roundtrip_openusd_livrps_and_alembic",
+            "https://ns.civics.au/hypermedia/ext/interchange#roundtrip_openusd_livrps_and_alembic",
             44,
             482,
             "(OpenUsdUsdaText, VariantSelection) -> (Scene10dHolo, AlembicOgawaCache)",
@@ -142,7 +142,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Round-trip verified CAE/SBML/EDF+ interchange receipt",
         abi_descriptor: morphism_func!(
             "roundtrip_cgns_exodus_vtkhdf_sbml_and_edf",
-            "https://qualiadb.org/ext/qualia/interchange#roundtrip_cgns_exodus_vtkhdf_sbml_and_edf",
+            "https://ns.civics.au/qualia/ext/interchange#roundtrip_cgns_exodus_vtkhdf_sbml_and_edf",
             44,
             483,
             "(ScientificFormatSpec, OptionalXml) -> (EncodedScientificPayload, RoundTripReceipt)",
@@ -178,7 +178,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Gerber X3 copper stream, PCB DRC & MNA AC Bode point receipt",
         abi_descriptor: morphism_func!(
             "roundtrip_gerber_x3_odb_ipc2581_and_ac_spice",
-            "https://qualiadb.org/ext/hypermedia/interchange#roundtrip_gerber_x3_odb_ipc2581_and_ac_spice",
+            "https://ns.civics.au/hypermedia/ext/interchange#roundtrip_gerber_x3_odb_ipc2581_and_ac_spice",
             44,
             484,
             "(PcbDrcAndCircuitParams) -> (GerberX3Stream, MnaAcBodeReceipt)",
@@ -216,7 +216,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Transcoded MEI 5.1 score & SMuFL glyph mapping receipt",
         abi_descriptor: morphism_func!(
             "roundtrip_polyphonic_musicxml_mei_and_smufl",
-            "https://qualiadb.org/ext/hypermedia/interchange#roundtrip_polyphonic_musicxml_mei_and_smufl",
+            "https://ns.civics.au/hypermedia/ext/interchange#roundtrip_polyphonic_musicxml_mei_and_smufl",
             44,
             485,
             "(MusicXml40OrMei51Xml) -> (Mei51Score, SmuflMappingReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "ISO 10303-242 NURBS+PMI STEP file & tessellated .10d B-Rep",
         abi_descriptor: morphism_func!(
             "roundtrip_nurbs_step_ap242_pmi_brep",
-            "https://qualiadb.org/ext/hypermedia/manifold#roundtrip_nurbs_step_ap242_pmi_brep",
+            "https://ns.civics.au/hypermedia/ext/manifold#roundtrip_nurbs_step_ap242_pmi_brep",
             2,
             486,
             "(NurbsPatchAndPmiSpec) -> (StepAp242, Scene10dHolo, WorkspaceMesh)",
@@ -286,7 +286,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Verified Parquet PAR1 & Arrow IPC columnar summary receipt",
         abi_descriptor: morphism_func!(
             "transcode_arrow_parquet_and_duckdb_cube",
-            "https://qualiadb.org/ext/hypermedia/interchange#transcode_arrow_parquet_and_duckdb_cube",
+            "https://ns.civics.au/hypermedia/ext/interchange#transcode_arrow_parquet_and_duckdb_cube",
             44,
             487,
             "(TabularCsvText, PredicateMin) -> (ParquetPar1, ArrowIpc, RowGroupStatsReceipt)",

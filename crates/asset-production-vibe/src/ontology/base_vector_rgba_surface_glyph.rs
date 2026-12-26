@@ -20,7 +20,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Playable inline via `<audio controls>` in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "encode_wav", "https://qualiadb.org/ext/hypermedia/acoustics#encode_wav",
+            "encode_wav", "https://ns.civics.au/hypermedia/ext/acoustics#encode_wav",
             8, 3, "PressureWave1D -> WavResource", 16,
             &[ParamSpec::scalar("audio", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -47,7 +47,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Drive frame-by-frame rendering into PNGs and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "sample_frames", "https://qualiadb.org/ext/hypermedia/kinetics#sample_frames",
+            "sample_frames", "https://ns.civics.au/hypermedia/ext/kinetics#sample_frames",
             7, 1, "(u32, u32, usize) -> FrameSampleList", 17,
             &[ParamSpec::scalar("numerator", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("denominator", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("count", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -75,7 +75,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and view over checkerboard in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "render_vector", "https://qualiadb.org/ext/hypermedia/radiance#render_vector",
+            "render_vector", "https://ns.civics.au/hypermedia/ext/radiance#render_vector",
             4, 8, "(Dimensions2D, VectorPathLayerList) -> RadianceLatticeRgba8", 18,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("stroke_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("layers", PrimitiveKind::U64), ParamSpec::scalar("end", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("colors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stroke", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("matrix", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clip", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -103,7 +103,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "create_rgba", "https://qualiadb.org/ext/hypermedia/radiance#create_rgba",
+            "create_rgba", "https://ns.civics.au/hypermedia/ext/radiance#create_rgba",
             4, 9, "(Dimensions2D, Rgba8) -> RadianceLatticeRgba8", 19,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("color", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -130,7 +130,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png and inspect in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "compose_rgba", "https://qualiadb.org/ext/hypermedia/radiance#compose_rgba",
+            "compose_rgba", "https://ns.civics.au/hypermedia/ext/radiance#compose_rgba",
             4, 10, "(Dimensions2D, CompositorLayerSpecList) -> RadianceLatticeRgba8", 20,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("layers", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "filter_rgba", "https://qualiadb.org/ext/hypermedia/radiance#filter_rgba",
+            "filter_rgba", "https://ns.civics.au/hypermedia/ext/radiance#filter_rgba",
             4, 11, "(RadianceLatticeRgba8, FilterKernelSpec) -> RadianceLatticeRgba8", 21,
             &[ParamSpec::scalar("sigma", PrimitiveKind::F64), ParamSpec::scalar("amount", PrimitiveKind::F64), ParamSpec::scalar("degrees", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("azimuth", PrimitiveKind::F64), ParamSpec::scalar("strength", PrimitiveKind::F64), ParamSpec::scalar("image", PrimitiveKind::U64), ParamSpec::scalar("operation", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -181,7 +181,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Rendered over a high-contrast alpha checkerboard in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "encode_rgba_png", "https://qualiadb.org/ext/hypermedia/radiance#encode_rgba_png",
+            "encode_rgba_png", "https://ns.civics.au/hypermedia/ext/radiance#encode_rgba_png",
             4, 12, "RadianceLatticeRgba8 -> PngResource", 22,
             &[ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("image", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -209,7 +209,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "import_rgba_png", "https://qualiadb.org/ext/hypermedia/radiance#import_rgba_png",
+            "import_rgba_png", "https://ns.civics.au/hypermedia/ext/radiance#import_rgba_png",
             4, 13, "RetainedResourceKey -> RadianceLatticeRgba8", 23,
             &[ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("input", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -237,7 +237,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encode colour, normal, and orm handles via hypermedia.radiance.encode_rgba_png and inspect side-by-side in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "synthesize_maps", "https://qualiadb.org/ext/hypermedia/surface#synthesize_maps",
+            "synthesize_maps", "https://ns.civics.au/hypermedia/ext/surface#synthesize_maps",
             3, 1, "SurfaceFieldParams -> MaterialSheaf", 24,
             &[ParamSpec::scalar("side", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seed", PrimitiveKind::U64), ParamSpec::scalar("tint", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("contrast", PrimitiveKind::F64), ParamSpec::scalar("relief", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bands", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("band_strength", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("roughness", PrimitiveKind::F64), ParamSpec::scalar("metallic", PrimitiveKind::F64), ParamSpec::scalar("normal", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -261,7 +261,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Open the emitted `.html` file directly in any browser or webview for immediate human visual/audio review.",
         abi_descriptor: morphism_func!(
-            "review_gallery", "https://qualiadb.org/ext/hypermedia/discourse#review_gallery",
+            "review_gallery", "https://ns.civics.au/hypermedia/ext/discourse#review_gallery",
             11, 1, "(String, NamedResourceList) -> HtmlGalleryResource", 25,
             &[ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("files", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -292,7 +292,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Project via hypermedia.locus.project_svg or rasterize via hypermedia.radiance.rasterize_loci.",
         abi_descriptor: morphism_func!(
-            "spline", "https://qualiadb.org/ext/hypermedia/locus#spline",
+            "spline", "https://ns.civics.au/hypermedia/ext/locus#spline",
             1, 4, "(PointList2D, bool, f64) -> Locus2D", 26,
             &[ParamSpec::scalar("closed", PrimitiveKind::Bool), ParamSpec::scalar("tolerance", PrimitiveKind::F64), ParamSpec::scalar("points", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -321,7 +321,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Project via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "offset", "https://qualiadb.org/ext/hypermedia/locus#offset",
+            "offset", "https://ns.civics.au/hypermedia/ext/locus#offset",
             1, 5, "(Locus2D, f64, f64) -> Locus2D", 27,
             &[ParamSpec::scalar("miter_limit", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("distance", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -350,7 +350,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Project via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "boolean", "https://qualiadb.org/ext/hypermedia/locus#boolean",
+            "boolean", "https://ns.civics.au/hypermedia/ext/locus#boolean",
             1, 6, "(Locus2D, Locus2D, BooleanOp) -> Locus2D", 28,
             &[ParamSpec::scalar("b", PrimitiveKind::U64), ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -379,7 +379,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Project via hypermedia.locus.project_svg.",
         abi_descriptor: morphism_func!(
-            "stroke_to_locus", "https://qualiadb.org/ext/hypermedia/locus#stroke_to_locus",
+            "stroke_to_locus", "https://ns.civics.au/hypermedia/ext/locus#stroke_to_locus",
             1, 7, "(Polyline2D, f64, CapStyle, JoinStyle, f64) -> Locus2D", 29,
             &[ParamSpec::scalar("cap", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("join", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("miter_limit", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("points", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -408,7 +408,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Render the measured text via hypermedia.glyph.project_svg or hypermedia.glyph.rasterize_rgba.",
         abi_descriptor: morphism_func!(
-            "measure_bounds", "https://qualiadb.org/ext/hypermedia/glyph#measure_bounds",
+            "measure_bounds", "https://ns.civics.au/hypermedia/ext/glyph#measure_bounds",
             5, 1, "(String, f64, f64, f64, f64) -> GlyphMetricsRecord", 30,
             &[ParamSpec::scalar("font_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("line_height", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tracking", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -434,7 +434,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Pass `run.d` into a `hypermedia.radiance.render_vector` path layer or use `hypermedia.glyph.project_svg`.",
         abi_descriptor: morphism_func!(
-            "shape_to_svg_path", "https://qualiadb.org/ext/hypermedia/glyph#shape_to_svg_path",
+            "shape_to_svg_path", "https://ns.civics.au/hypermedia/ext/glyph#shape_to_svg_path",
             5, 2, "(String, Point2D, f64, f64, f64, f64) -> ShapedGlyphRunRecord", 31,
             &[ParamSpec::scalar("origin_x", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("origin_y", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("line_height", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tracking", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_width", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("line_count", PrimitiveKind::U64), ParamSpec::scalar("glyph_count", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,

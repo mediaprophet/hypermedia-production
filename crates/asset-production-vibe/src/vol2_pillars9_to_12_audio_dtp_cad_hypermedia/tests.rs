@@ -149,10 +149,10 @@ fn vol2_wave14_m3_audio_wav_flac_fefco_bim_ifc_verified() {
     // 2. Real RIFF WAV & fLaC container magic headers (#1137)
     let codecs = host.invoke("hypermedia.acoustics.encode_decode_opus_vorbis_flac_wav_float", &empty).unwrap();
     if let Value::Record(r) = codecs {
-        if let Artifact::Encoded(wav) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
-            assert_eq!(&wav.bytes[..4], b"RIFF");
+        if let Artifact::Encoded(default_audio) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
+            assert_eq!(&default_audio.bytes[..4], b"fLaC");
         } else {
-            panic!("expected Encoded WAV");
+            panic!("expected Encoded FLAC default");
         }
         if let Artifact::Encoded(flac) = host.workspace.get(r.get("flac_handle").unwrap()).unwrap() {
             assert_eq!(&flac.bytes[..4], b"fLaC");

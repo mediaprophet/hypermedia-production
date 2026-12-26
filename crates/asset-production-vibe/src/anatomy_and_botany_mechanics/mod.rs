@@ -497,7 +497,7 @@ pub(super) fn surface_patch(mesh: &AttributedMesh, face: usize, uv: [f64; 2]) ->
     let [a, b, c] = coords;
     let d = [b[0] - a[0], b[1] - a[1]];
     let e = [c[0] - a[0], c[1] - a[1]];
-    let determinant = d[0] * e[1] - d[1] * e[0];
+    let determinant: f64 = d[0] * e[1] - d[1] * e[0];
     if !determinant.is_finite() || determinant.abs() <= 1e-14 {
         return Err("UV chart triangle is degenerate".into());
     }

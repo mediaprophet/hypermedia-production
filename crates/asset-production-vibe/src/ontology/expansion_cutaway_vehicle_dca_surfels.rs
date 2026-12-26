@@ -26,7 +26,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Move the plane and inspect the resolved tissue or lumen pick.",
         abi_descriptor: morphism_func!(
-            "configure_interactive_cutaway", "https://qualiadb.org/ext/hypermedia/manifold#configure_interactive_cutaway",
+            "configure_interactive_cutaway", "https://ns.civics.au/hypermedia/ext/manifold#configure_interactive_cutaway",
             2, 182, "(Sealed10dOrHmcAssembly) -> CutawaySectionDescriptor", START + 0,
             &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("plane_abcd", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("slab_thickness_m", PrimitiveKind::F64), ParamSpec::scalar("assembly_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("leaf_slots", PrimitiveKind::Utf8Bytes)],
             EffectSet::GRAPH_READ,
@@ -49,7 +49,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.seal_leaf_assembly_10d", "qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the vessel pose keys and the force and power telemetry.",
         abi_descriptor: morphism_func!(
-            "simulate_vehicle_aero_hydro_6dof", "https://qualiadb.org/ext/hypermedia/kinetics#simulate_vehicle_aero_hydro_6dof",
+            "simulate_vehicle_aero_hydro_6dof", "https://ns.civics.au/hypermedia/ext/kinetics#simulate_vehicle_aero_hydro_6dof",
             7, 228, "(HmcAssembly, Controls) -> (AnimationClip, TabularCube)", START + 1,
             &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("assembly_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("material_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("action_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("step_s", PrimitiveKind::F64)],
             EffectSet::GRAPH_READ,
@@ -72,7 +72,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the semantic motor outputs and scientific telemetry.",
         abi_descriptor: morphism_func!(
-            "solve_multibody_dca_ik", "https://qualiadb.org/ext/hypermedia/kinetics#solve_multibody_dca_ik",
+            "solve_multibody_dca_ik", "https://ns.civics.au/hypermedia/ext/kinetics#solve_multibody_dca_ik",
             7, 122, "(HmcRig, M64Tissue, Q42Action, EffectorTargets) -> (AnimationClip, JointTorqueReport)", START + 2,
             &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("asset_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("material_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("action_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("joint_iris", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("targets_m", PrimitiveKind::F64), ParamSpec::scalar("step_s", PrimitiveKind::F64), ParamSpec::scalar("secondary_targets_m", PrimitiveKind::F64)],
             EffectSet::GRAPH_READ,
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the semantic motor outputs and scientific telemetry.",
         abi_descriptor: morphism_func!(
-            "solve_homeostatic_graph_flux", "https://qualiadb.org/ext/hypermedia/kinetics#solve_homeostatic_graph_flux",
+            "solve_homeostatic_graph_flux", "https://ns.civics.au/hypermedia/ext/kinetics#solve_homeostatic_graph_flux",
             7, 166, "(HmcHydraulicModel, Q42Action, M64Tissue, SourceFlows) -> (PressureFlowAndMotorResult)", START + 3,
             &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("asset_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("material_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("action_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("node_iris", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("edge_iris", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source_m3_s", PrimitiveKind::F64), ParamSpec::scalar("step_s", PrimitiveKind::F64)],
             EffectSet::GRAPH_READ,
@@ -118,7 +118,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the branch pose over the sampled aeroelastic response.",
         abi_descriptor: morphism_func!(
-            "bake_aeroelastic_wind", "https://qualiadb.org/ext/hypermedia/kinetics#bake_aeroelastic_wind",
+            "bake_aeroelastic_wind", "https://ns.civics.au/hypermedia/ext/kinetics#bake_aeroelastic_wind",
             7, 161, "(HmcBranchAssembly, Atmosphere) -> AnimationClip", START + 4,
             &[ParamSpec::scalar("bundle", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("asset_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("material_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("action_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("step_s", PrimitiveKind::F64)],
             EffectSet::GRAPH_READ,
@@ -141,7 +141,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.seal_leaf_assembly_10d", "qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect engineering status, allowed zones, protected clearance and sampled motion.",
         abi_descriptor: morphism_func!(
-            "fit_and_verify_articulation_sweep", "https://qualiadb.org/ext/hypermedia/kinetics#fit_and_verify_articulation_sweep",
+            "fit_and_verify_articulation_sweep", "https://ns.civics.au/hypermedia/ext/kinetics#fit_and_verify_articulation_sweep",
             7, 181, "(ConvexAssembly, LandmarkPairs, PoseSamples) -> EngineeringAndSemanticReceipts", START + 5,
             &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("assembly_key", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("receipt_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("context_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fixed_leaf_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("moving_leaf_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("hinge_pairs", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_landmark_residual_mm", PrimitiveKind::F64), ParamSpec::scalar("minimum_clearance_mm", PrimitiveKind::F64), ParamSpec::scalar("poses", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("allowed_contact_zones", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("protected_voids", PrimitiveKind::Utf8Bytes)],
             EffectSet::GRAPH_READ,
@@ -164,7 +164,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect the eight-view orthographic geometry diagnostic.",
         abi_descriptor: morphism_func!(
-            "bake_gaussian_surfels_10d", "https://qualiadb.org/ext/hypermedia/manifold#bake_gaussian_surfels_10d",
+            "bake_gaussian_surfels_10d", "https://ns.civics.au/hypermedia/ext/manifold#bake_gaussian_surfels_10d",
             2, 198, "(Sealed10dLeaf, TriangleClusters) -> (Encoded10dSurfels, RadianceLattice)", START + 6,
             &[ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clusters", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("target_surfel_count", PrimitiveKind::U64), ParamSpec::scalar("triangle_indices", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spectral_coeffs", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("roughness", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,

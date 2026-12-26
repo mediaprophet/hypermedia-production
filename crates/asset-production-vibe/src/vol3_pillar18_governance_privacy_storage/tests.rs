@@ -108,13 +108,13 @@ fn waves3_and_4_m3_binary_artifacts_verified() {
     };
     let empty = Value::Record(BTreeMap::new());
 
-    // 1. Q42EMF64 binary header (b"EMF\0") in Pillar 15 (#765)
+    // 1. Q42EMF64 v4 binary header (b"Q42EMF64") in Pillar 15 (#765)
     let emf = host
         .invoke("hypermedia.electromagnetics.solve_mie_tmatrix_aerosol_and_pigment_scattering", &empty)
         .unwrap();
     if let Value::Record(r) = emf {
         if let Artifact::Encoded(res) = host.workspace.get(r.get("result_handle").unwrap()).unwrap() {
-            assert_eq!(&res.bytes[..4], b"EMF\0");
+            assert_eq!(&res.bytes[..8], b"Q42EMF64");
         } else {
             panic!("expected Encoded EMF");
         }

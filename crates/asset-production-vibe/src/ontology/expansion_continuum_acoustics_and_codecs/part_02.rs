@@ -1,0 +1,103 @@
+//! Reviewed production adapters appended without moving existing NQuin spans.
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+use super::super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
+
+pub(super) const START: usize = super::super::expansion_tactile_braille::START + super::super::expansion_tactile_braille::BATCH.len();
+
+#[allow(long_running_const_eval)]
+pub(super) const PART: &[AgenticMorphismSpec] = &[
+    AgenticMorphismSpec {
+        id: "qualia.acoustics.synthesize_articulatory_speech_and_holosonic",
+        aliases: &[],
+        category: "acoustics",
+        morphism: "synthesize_articulatory_speech_and_holosonic",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Synthesize voiced audio from authored oral-tract trajectories and generate focused digital speaker drives.",
+        domain: "AuthoredVocalTractAndSpeakerGeometry",
+        codomain: "SyntheticSpeechAndDelayDrives",
+        morphism_kind: "Functor",
+        teleology: "Synthesize voiced audio from authored oral-tract trajectories and generate focused digital speaker drives.",
+        units_and_frames: "Metres, seconds, Hz, tract areas in square centimetres, digital audio samples.",
+        arguments: "tract_keyframes, speakers_m, focus_m, sample_rate, optional fdn.",
+        composable_with: &[],
+        human_preview_affordance: "Listen to the synthesized waveform and inspect admitted speaker drive delays.",
+        abi_descriptor: morphism_func!(
+            "synthesize_articulatory_speech_and_holosonic", "https://ns.civics.au/qualia/ext/acoustics#synthesize_articulatory_speech_and_holosonic",
+            8, 174, "(AuthoredVocalTractAndSpeakerGeometry) -> SyntheticSpeechAndDelayDrives", START + 18,
+            &[ParamSpec::scalar("tract_keyframes", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("speakers_m", PrimitiveKind::F64), ParamSpec::scalar("focus_m", PrimitiveKind::F64), ParamSpec::scalar("sample_rate", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.manifold.retopologize_quad",
+        aliases: &[],
+        category: "manifold",
+        morphism: "retopologize_quad",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Pair admitted adjacent triangles into convex quad faces under explicit guide, seam and protected-boundary constraints.",
+        domain: "AttributedTriangleMeshAndQuadConstraints",
+        codomain: "QuadAdjacencyAndTriangleRemainder",
+        morphism_kind: "Functor",
+        teleology: "Pair admitted adjacent triangles into convex quad faces under explicit guide, seam and protected-boundary constraints.",
+        units_and_frames: "Authored vertex and face indices and a bounded dihedral angle.",
+        arguments: "mesh and target quad count, optional guide edges and dihedral limit.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect the explicit quads and remaining triangle indices.",
+        abi_descriptor: morphism_func!(
+            "retopologize_quad", "https://ns.civics.au/hypermedia/ext/manifold#retopologize_quad",
+            2, 114, "(AttributedTriangleMeshAndQuadConstraints) -> QuadAdjacencyAndTriangleRemainder", START + 19,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.manifold.sculpt_multires",
+        aliases: &[],
+        category: "manifold",
+        morphism: "sculpt_multires",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Refine and displace selected surface geometry and encode signed UV vector displacement.",
+        domain: "AttributedBrushMeshAndBoundedStrokes",
+        codomain: "RefinedMeshAndSignedUvDisplacement",
+        morphism_kind: "Functor",
+        teleology: "Refine and displace selected surface geometry and encode signed UV vector displacement.",
+        units_and_frames: "Local metres and signed displacement in RGBA16 UV texture coordinates.",
+        arguments: "Attributed mesh, refinement levels, bounded stroke list and displacement map controls.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect the refined surface and signed vector displacement map.",
+        abi_descriptor: morphism_func!(
+            "sculpt_multires", "https://ns.civics.au/hypermedia/ext/manifold#sculpt_multires",
+            2, 115, "(AttributedBrushMeshAndBoundedStrokes) -> RefinedMeshAndSignedUvDisplacement", START + 20,
+            &[ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.surface.groom_hair_and_pelage",
+        aliases: &[],
+        category: "surface",
+        morphism: "groom_hair_and_pelage",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Interpolate face-local anchored hair guides with native bounded sample, clump and curl controls.",
+        domain: "AuthoredSkinGuidesAndRootUv",
+        codomain: "CurveGroomAndHairMaterial",
+        morphism_kind: "Functor",
+        teleology: "Interpolate face-local anchored hair guides with native bounded sample, clump and curl controls.",
+        units_and_frames: "Face-local UV, metre positions and arc-length sampling.",
+        arguments: "skin, guides, roots, optional samples, clump, curl_radius_m, curl_turns and material.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect the rooted curves and the admitted hair closure descriptor.",
+        abi_descriptor: morphism_func!(
+            "groom_hair_and_pelage", "https://ns.civics.au/hypermedia/ext/surface#groom_hair_and_pelage",
+            3, 128, "(AuthoredSkinGuidesAndRootUv) -> CurveGroomAndHairMaterial", START + 21,
+            &[ParamSpec::scalar("skin", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("guides", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("roots", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("clump", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("curl_radius_m", PrimitiveKind::F64), ParamSpec::scalar("curl_turns", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+];

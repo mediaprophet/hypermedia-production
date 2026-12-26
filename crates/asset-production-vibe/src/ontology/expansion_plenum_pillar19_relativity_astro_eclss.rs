@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "1PN proper-time dilation, Shapiro delay & transformed state report",
         abi_descriptor: morphism_func!(
             "transform_relativistic_barycentric_proper_time_frames",
-            "https://qualiadb.org/ext/hypermedia/cosmos#transform_relativistic_barycentric_proper_time_frames",
+            "https://ns.civics.au/hypermedia/ext/cosmos#transform_relativistic_barycentric_proper_time_frames",
             41,
             536,
             "(StateVector, SourceFrameScale, TargetFrameScale) -> (TransformedStateJson, ProperTimeDriftReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "CR3BP L1-L5 orbit, Jacobi drift & NAIF SPICE kernel summary",
         abi_descriptor: morphism_func!(
             "compute_cr3bp_lagrange_halo_and_invariant_manifolds",
-            "https://qualiadb.org/ext/hypermedia/cosmos#compute_cr3bp_lagrange_halo_and_invariant_manifolds",
+            "https://ns.civics.au/hypermedia/ext/cosmos#compute_cr3bp_lagrange_halo_and_invariant_manifolds",
             41,
             537,
             "(MassRatioMu, LagrangePoint, OrbitFamily) -> (SpiceKernelTpc, JacobiManifoldReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Minkowski light-cone causal partition & spacelike branch merge report",
         abi_descriptor: morphism_func!(
             "reconcile_minkowski_lightcone_causal_nquin_forks",
-            "https://qualiadb.org/ext/qualia/relativity#reconcile_minkowski_lightcone_causal_nquin_forks",
+            "https://ns.civics.au/qualia/ext/relativity#reconcile_minkowski_lightcone_causal_nquin_forks",
             83,
             538,
             "(LocalObserverTime, InboundDelayedCapsules) -> (CausallyMergedVaultQ42, SpacelikeBranchReceipt)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Relativistic aberration, Doppler shift, D^4 beaming & Rindler horizon report",
         abi_descriptor: morphism_func!(
             "transform_observer_worldline_aberration_and_doppler_emf",
-            "https://qualiadb.org/ext/qualia/relativity#transform_observer_worldline_aberration_and_doppler_emf",
+            "https://ns.civics.au/qualia/ext/relativity#transform_observer_worldline_aberration_and_doppler_emf",
             83,
             539,
             "(ObserverFourVelocityAcceleration, RestEmfSpec) -> (RelativisticEmfReport, DopplerBeamingReceipt)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "CCSDS BPv7 custody & CA-Polar deep-space link frame receipt",
         abi_descriptor: morphism_func!(
             "encode_ccsds_bp7_custody_and_ca_polar_deep_space_link",
-            "https://qualiadb.org/ext/qualia/network#encode_ccsds_bp7_custody_and_ca_polar_deep_space_link",
+            "https://ns.civics.au/qualia/ext/network#encode_ccsds_bp7_custody_and_ca_polar_deep_space_link",
             21,
             540,
             "(PayloadBytes, DtnContactProfile) -> (CcsdsBp7CaPolarBinary, RoundTripCrcReceipt)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "IAU planetary body-fixed coordinates, J2 gravity & polyhedral Laplacian report",
         abi_descriptor: morphism_func!(
             "transform_iau_selenographic_areographic_and_polyhedral_gravity",
-            "https://qualiadb.org/ext/hypermedia/geodesy#transform_iau_selenographic_areographic_and_polyhedral_gravity",
+            "https://ns.civics.au/hypermedia/ext/geodesy#transform_iau_selenographic_areographic_and_polyhedral_gravity",
             10,
             541,
             "(PlanetaryCoords, BodyIauCrsSpec) -> (TransformedCoordsJson, PolyhedralGravityReceipt)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Subsurface GPR depth, attenuation & polar volatile cold-trap tomography",
         abi_descriptor: morphism_func!(
             "invert_planetary_subsurface_gpr_and_polar_volatiles",
-            "https://qualiadb.org/ext/hypermedia/geodesy#invert_planetary_subsurface_gpr_and_polar_volatiles",
+            "https://ns.civics.au/hypermedia/ext/geodesy#invert_planetary_subsurface_gpr_and_polar_volatiles",
             10,
             542,
             "(GprRadargram, NeutronFlux, SurfaceTempK) -> (SubsurfaceM64Tomography, VolatileColdTrapReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Closed-loop ECLSS mass closure, radiator temperature & shielding compliance report",
         abi_descriptor: morphism_func!(
             "solve_closed_loop_eclss_mass_thermal_and_shielding_twin",
-            "https://qualiadb.org/ext/qualia/environment#solve_closed_loop_eclss_mass_thermal_and_shielding_twin",
+            "https://ns.civics.au/qualia/ext/environment#solve_closed_loop_eclss_mass_thermal_and_shielding_twin",
             54,
             543,
             "(CrewMetabolicSpec, EclssLoopSpec, ThermalShieldingSpec) -> (EclssTwinJson, ClosureComplianceReceipt)",

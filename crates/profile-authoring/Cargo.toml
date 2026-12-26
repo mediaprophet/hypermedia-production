@@ -8,7 +8,7 @@ rust-version = "1.90"
 
 [dependencies]
 drafting-geometry = { path = "../drafting-geometry" }
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "a60fa5b18e557f7c9e24025cd813e3beec1b5734", default-features = false }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "4255c52dcf93dc5664c524b4d7783b5cd8791109", default-features = false }
 
 [lints.rust]
 unsafe_code = "forbid"

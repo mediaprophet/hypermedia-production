@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Q42EMF64 v4 8-component EM tensor, Stokes polarization & link margin report",
         abi_descriptor: morphism_func!(
             "pack_8component_em_tensor_and_antenna_link_pattern",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#pack_8component_em_tensor_and_antenna_link_pattern",
+            "https://ns.civics.au/hypermedia/ext/electromagnetics#pack_8component_em_tensor_and_antenna_link_pattern",
             9,
             544,
             "(ElectricMagneticPhasors, AntennaLinkSpec) -> (EmfContainerV4, LinkBudgetReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Plenoptic refocus shear & phase-only SLM kinoform RMSE convergence report",
         abi_descriptor: morphism_func!(
             "compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram",
+            "https://ns.civics.au/hypermedia/ext/electromagnetics#compute_4d_5d_plenoptic_lightfield_and_slm_cgh_hologram",
             9,
             545,
             "(PlenopticRefocusSpec, SlmTargetSpec) -> (SlmKinoformJson, PhaseRetrievalReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Measured BSDF reciprocity, BSSRDF mean-free-path & 401-bin SPD report",
         abi_descriptor: morphism_func!(
             "fit_and_tabulate_measured_bsdf_bssrdf_and_spd",
-            "https://qualiadb.org/ext/hypermedia/radiance#fit_and_tabulate_measured_bsdf_bssrdf_and_spd",
+            "https://ns.civics.au/hypermedia/ext/radiance#fit_and_tabulate_measured_bsdf_bssrdf_and_spd",
             4,
             546,
             "(MicrofacetAndSubsurfaceSpec, IlluminantTempK) -> (TabulatedBsdfBssrdfSpd, EnergyConservationReceipt)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "40 kHz phased-array focal SPL, radiation pressure & .qac drive frame",
         abi_descriptor: morphism_func!(
             "focus_ultrasonic_phased_array_midair_haptics_qac",
-            "https://qualiadb.org/ext/hypermedia/acoustics#focus_ultrasonic_phased_array_midair_haptics_qac",
+            "https://ns.civics.au/hypermedia/ext/acoustics#focus_ultrasonic_phased_array_midair_haptics_qac",
             8,
             547,
             "(PhasedArrayGeometry, FocalControlSpec) -> (UltrasonicHapticQac, GorkovRadiationReceipt)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Stick-slip tribology spectrum & <20 Hz infrasound .qac telemetry",
         abi_descriptor: morphism_func!(
             "synthesize_vibrotactile_tribology_and_seismic_infrasound_qac",
-            "https://qualiadb.org/ext/hypermedia/acoustics#synthesize_vibrotactile_tribology_and_seismic_infrasound_qac",
+            "https://ns.civics.au/hypermedia/ext/acoustics#synthesize_vibrotactile_tribology_and_seismic_infrasound_qac",
             8,
             548,
             "(MicroSurfaceTribology, InfrasoundSpec) -> (VibrotactileInfrasoundQac, TribologyReceipt)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "GC-MS Kovats retention index, compound match & ppb receipt",
         abi_descriptor: morphism_func!(
             "identify_gcms_lcms_fragmentation_and_retention_spectra",
-            "https://qualiadb.org/ext/qualia/chemosensory#identify_gcms_lcms_fragmentation_and_retention_spectra",
+            "https://ns.civics.au/qualia/ext/chemosensory#identify_gcms_lcms_fragmentation_and_retention_spectra",
             84,
             549,
             "(ChromatogramPeak, AlkaneBracket, MzFragments) -> (IdentifiedVolatileQ42, ConcentrationPpbReceipt)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Turbulent VOC plume mean/whiff peak & intermittency report",
         abi_descriptor: morphism_func!(
             "advect_turbulent_voc_odor_plume_and_hazard_dispersion",
-            "https://qualiadb.org/ext/qualia/chemosensory#advect_turbulent_voc_odor_plume_and_hazard_dispersion",
+            "https://ns.civics.au/qualia/ext/chemosensory#advect_turbulent_voc_odor_plume_and_hazard_dispersion",
             84,
             550,
             "(ChemicalReleaseSpec, TurbulentWindSpec) -> (VocPlumeJson, WhiffIntermittencyReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Comparative olfactory/gustatory GPCR activation matrix .q42 report",
         abi_descriptor: morphism_func!(
             "predict_olfactory_gustatory_gpcr_receptor_affinity_matrix",
-            "https://qualiadb.org/ext/qualia/chemosensory#predict_olfactory_gustatory_gpcr_receptor_affinity_matrix",
+            "https://ns.civics.au/qualia/ext/chemosensory#predict_olfactory_gustatory_gpcr_receptor_affinity_matrix",
             84,
             551,
             "(MolecularDescriptors, SpeciesGpcrPanel) -> (GpcrAffinityQ42, DominantReceptorReceipt)",

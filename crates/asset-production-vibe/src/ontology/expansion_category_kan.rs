@@ -23,7 +23,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the composed graph and its admitted projection or injection maps.",
         abi_descriptor: morphism_func!(
-            "compute_pushout_pullback_and_kan_extension", "https://qualiadb.org/ext/qualia/category#compute_pushout_pullback_and_kan_extension",
+            "compute_pushout_pullback_and_kan_extension", "https://ns.civics.au/qualia/ext/category#compute_pushout_pullback_and_kan_extension",
             45, 281, "(FiniteAttributedMultigraphDiagram) -> UniversalConstructionAndQ42MapWitness", START + 0,
             &[ParamSpec::scalar("operation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("base", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("left", PrimitiveKind::U64), ParamSpec::scalar("right", PrimitiveKind::U64), ParamSpec::scalar("left_map", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("right_map", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("arena_budget_bytes", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,

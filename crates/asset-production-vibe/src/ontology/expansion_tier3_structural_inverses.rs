@@ -31,7 +31,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Imported CCW Locus2D profile & SVG gradient tree receipt",
         abi_descriptor: morphism_func!(
             "import_svg_to_locus_and_gradient_tree",
-            "https://qualiadb.org/ext/hypermedia/locus#import_svg_to_locus_and_gradient_tree",
+            "https://ns.civics.au/hypermedia/ext/locus#import_svg_to_locus_and_gradient_tree",
             1,
             468,
             "(SvgXmlText, TolerancePx) -> (ProfileCcw, GradientTreeJson)",
@@ -65,7 +65,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Unpacked .10d v2 workspace mesh & section integrity manifest",
         abi_descriptor: morphism_func!(
             "decompile_10d_to_workspace_handles",
-            "https://qualiadb.org/ext/hypermedia/manifold#decompile_10d_to_workspace_handles",
+            "https://ns.civics.au/hypermedia/ext/manifold#decompile_10d_to_workspace_handles",
             2,
             469,
             "(Encoded10dV2, RingBudget) -> (WorkspaceMesh, SectionManifestReceipt)",
@@ -100,7 +100,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "BLAKE3-verified .m64 GRM3 elevation grid & strata table",
         abi_descriptor: morphism_func!(
             "decompile_m64_to_heightfield_and_strata",
-            "https://qualiadb.org/ext/hypermedia/geodesy#decompile_m64_to_heightfield_and_strata",
+            "https://ns.civics.au/hypermedia/ext/geodesy#decompile_m64_to_heightfield_and_strata",
             10,
             470,
             "(EncodedM64, VerifyOpts) -> (HeightfieldCube, StrataReceipt)",
@@ -136,7 +136,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Unpacked Q42EMF64 lattice & bioelectric dipole CSV table",
         abi_descriptor: morphism_func!(
             "decompile_emf_to_field_and_dipoles",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#decompile_emf_to_field_and_dipoles",
+            "https://ns.civics.au/hypermedia/ext/electromagnetics#decompile_emf_to_field_and_dipoles",
             9,
             471,
             "(EncodedEmfV4, StandpointGuard) -> (EmfFieldLattice, DipoleCsvReceipt)",
@@ -173,7 +173,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Decoded multichannel Audio buffer & container verification receipt",
         abi_descriptor: morphism_func!(
             "decode_qac_and_flac_to_multichannel",
-            "https://qualiadb.org/ext/hypermedia/acoustics#decode_qac_and_flac_to_multichannel",
+            "https://ns.civics.au/hypermedia/ext/acoustics#decode_qac_and_flac_to_multichannel",
             8,
             472,
             "(EncodedAudioContainer, DecodeOpts) -> (WorkspaceAudio, ChecksumReceipt)",
@@ -209,7 +209,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Digest-pinned .hmc QBDL unpack & delta application receipt",
         abi_descriptor: morphism_func!(
             "unpack_hmc_and_apply_delta",
-            "https://qualiadb.org/ext/qualia/container#unpack_hmc_and_apply_delta",
+            "https://ns.civics.au/qualia/ext/container#unpack_hmc_and_apply_delta",
             13,
             473,
             "(SealedHmcQbdl, DigestPinnedDelta) -> (UpdatedHmcQbdl, VerificationReceipt)",
@@ -246,7 +246,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Retargeted Lottie CCW vector profile & keyframe clip receipt",
         abi_descriptor: morphism_func!(
             "import_lottie_and_retarget_vector",
-            "https://qualiadb.org/ext/hypermedia/kinetics#import_lottie_and_retarget_vector",
+            "https://ns.civics.au/hypermedia/ext/kinetics#import_lottie_and_retarget_vector",
             7,
             474,
             "(LottieJsonText, BezierSubdivs) -> (ProfileCcw, AnimationClipJson)",
@@ -280,7 +280,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Decompiled OpenPBR / MaterialX 1.39 BsdfShaderIr DAG manifest",
         abi_descriptor: morphism_func!(
             "decompile_materialx_and_openpbr",
-            "https://qualiadb.org/ext/hypermedia/surface#decompile_materialx_and_openpbr",
+            "https://ns.civics.au/hypermedia/ext/surface#decompile_materialx_and_openpbr",
             3,
             475,
             "(MaterialX139Xml, MaterialName) -> (BsdfShaderIrGraph, RoundTripReceipt)",
@@ -314,7 +314,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Imported URDF/SDF/3MF Holographic 10D assembly & SKL2 rig receipt",
         abi_descriptor: morphism_func!(
             "import_urdf_sdf_and_3mf",
-            "https://qualiadb.org/ext/hypermedia/interchange#import_urdf_sdf_and_3mf",
+            "https://ns.civics.au/hypermedia/ext/interchange#import_urdf_sdf_and_3mf",
             44,
             476,
             "(UrdfSdfOr3mfInput) -> (Scene10dHolo, Skl2KinematicRigReceipt)",
@@ -349,7 +349,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Reconstructed IFC4.3 CSG BIM solid .10d & entity inventory receipt",
         abi_descriptor: morphism_func!(
             "import_ifc4x3_bim_to_10d",
-            "https://qualiadb.org/ext/hypermedia/manifold#import_ifc4x3_bim_to_10d",
+            "https://ns.civics.au/hypermedia/ext/manifold#import_ifc4x3_bim_to_10d",
             2,
             477,
             "(Ifc43StepText, CsgOpeningFlag) -> (Scene10dHolo, WorkspaceMesh, SemanticQ42Receipt)",
@@ -383,7 +383,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inverted .cube 3D LUT, ICC v4 header, & ΔE2000 verification receipt",
         abi_descriptor: morphism_func!(
             "invert_lut_and_fit_color_profile",
-            "https://qualiadb.org/ext/hypermedia/radiance#invert_lut_and_fit_color_profile",
+            "https://ns.civics.au/hypermedia/ext/radiance#invert_lut_and_fit_color_profile",
             4,
             478,
             "(ForwardColorTransform, DeltaETolerance) -> (InverseCubeLut, IccV4Profile, DeltaEReceipt)",
@@ -420,7 +420,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Decompiled FlowDoc reading-order manifest & extracted table CSV",
         abi_descriptor: morphism_func!(
             "decompile_docx_pptx_and_pdf_tables",
-            "https://qualiadb.org/ext/hypermedia/discourse#decompile_docx_pptx_and_pdf_tables",
+            "https://ns.civics.au/hypermedia/ext/discourse#decompile_docx_pptx_and_pdf_tables",
             11,
             479,
             "(DocumentResourceOrText, ColumnGutterPx) -> (FlowDocJson, TabularCubeCsv)",

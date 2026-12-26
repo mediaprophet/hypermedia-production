@@ -20,7 +20,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.chronicle.decode_mp4_frame", "hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Decode frames via hypermedia.chronicle.decode_mp4_frame or package `.mp4` in `.hmc`.",
         abi_descriptor: morphism_func!(
-            "capture_deterministic_movie", "https://qualiadb.org/ext/hypermedia/chronicle#capture_deterministic_movie",
+            "capture_deterministic_movie", "https://ns.civics.au/hypermedia/ext/chronicle#capture_deterministic_movie",
             12, 3, "(Rgba8Or16FrameList, OptionalAudio, RationalRate, CaptureProfile) -> MovieOrSequenceRecord", 112,
             &[ParamSpec::scalar("fps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("frames", PrimitiveKind::U64), ParamSpec::scalar("audio", PrimitiveKind::U64), ParamSpec::scalar("manifest_resource", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -44,7 +44,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.kinetics.interpolate_motor_fti"],
         human_preview_affordance: "Package `result.packet_resource` in `.hmc` and inspect quantization error.",
         abi_descriptor: morphism_func!(
-            "sync_spatial_motors", "https://qualiadb.org/ext/hypermedia/chronicle#sync_spatial_motors",
+            "sync_spatial_motors", "https://ns.civics.au/hypermedia/ext/chronicle#sync_spatial_motors",
             12, 4, "EntityMotorList -> SpatialSyncRecord", 113,
             &[ParamSpec::scalar("motors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rotation", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sequence", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -74,7 +74,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Inspect tissue slice count, vertex/triangle counts, .10d byte length, and optional EMF v4 / QAC v1 bundle handles.",
         abi_descriptor: morphism_func!(
-            "compile_botanical_organ_10d", "https://qualiadb.org/ext/hypermedia/manifold#compile_botanical_organ_10d",
+            "compile_botanical_organ_10d", "https://ns.civics.au/hypermedia/ext/manifold#compile_botanical_organ_10d",
             2, 22, "(u8, String, f64, f64, OptionalStage, OptionalBool) -> BotanicalOrgan10dRecord", 114,
             &[ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("species_id", PrimitiveKind::U64), ParamSpec::scalar("peel_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("anthesis_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("stage", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emit_emf_qac", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -106,7 +106,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Inspect 3-layer vertex partitions, 17 submeshes, zero-heap peeled vertex count, and optional EMF v4 / QAC v1 bundle handles.",
         abi_descriptor: morphism_func!(
-            "compile_vertebrate_anatomy_10d", "https://qualiadb.org/ext/hypermedia/manifold#compile_vertebrate_anatomy_10d",
+            "compile_vertebrate_anatomy_10d", "https://ns.civics.au/hypermedia/ext/manifold#compile_vertebrate_anatomy_10d",
             2, 23, "(String, f64, f64, f64, f64, OptionalBool) -> VertebrateAnatomy10dRecord", 115,
             &[ParamSpec::scalar("archetype", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("osteology_vis_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("myology_vis_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("integument_vis_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("explode_01", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emit_emf_qac", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spec", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scaffold", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rules", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("corpus", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -136,7 +136,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Inspect active ABSM state index, 18-joint motor validity, SKL1 binary byte length, and optional EMF v4 / QAC v1 bundle handles.",
         abi_descriptor: morphism_func!(
-            "rig_biomechanical_archetype", "https://qualiadb.org/ext/hypermedia/kinetics#rig_biomechanical_archetype",
+            "rig_biomechanical_archetype", "https://ns.civics.au/hypermedia/ext/kinetics#rig_biomechanical_archetype",
             7, 11, "(String, f64, f64, f64, OptionalEmitEmfQac) -> FaunaRigRecord", 116,
             &[ParamSpec::scalar("archetype", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("speed_m_s", PrimitiveKind::F64), ParamSpec::scalar("turn_rate_rad_s", PrimitiveKind::F64), ParamSpec::scalar("dt_sec", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emit_emf_qac", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source_10d", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("skin", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("weights", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("skeleton_10d", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -160,7 +160,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_botanical_organ_10d", "hypermedia.manifold.compile_vertebrate_anatomy_10d"],
         human_preview_affordance: "Inspect resolved ontology CURIE, scientific label, and standard prefix.",
         abi_descriptor: morphism_func!(
-            "query_anatomical_ontology_pin", "https://qualiadb.org/ext/hypermedia/discourse#query_anatomical_ontology_pin",
+            "query_anatomical_ontology_pin", "https://ns.civics.au/hypermedia/ext/discourse#query_anatomical_ontology_pin",
             11, 8, "(u8, Vec3, Vec3, f64) -> AnatomicalPinRecord", 117,
             &[ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("max_dist", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ray_origin", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("ray_dir", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -184,7 +184,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.geodesy.couple_continuum_xpbd", "hypermedia.kinetics.step_island_xpbd"],
         human_preview_affordance: "Inspect SDF hit, XPBD joint error, grounded rover wheels, botanical sway angle, and fractured debris count.",
         abi_descriptor: morphism_func!(
-            "step_sector_continuum_3d", "https://qualiadb.org/ext/hypermedia/geodesy#step_sector_continuum_3d",
+            "step_sector_continuum_3d", "https://ns.civics.au/hypermedia/ext/geodesy#step_sector_continuum_3d",
             10, 6, "(String, u32) -> SectorContinuum3dRecord", 118,
             &[ParamSpec::scalar("sector_id", PrimitiveKind::U64), ParamSpec::scalar("steps", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -208,7 +208,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.layout.project_diegetic_surface", "hypermedia.chronicle.sync_spatial_motors"],
         human_preview_affordance: "Inspect dome wedge count, Lamport frame index, and CRC-32C packet validity.",
         abi_descriptor: morphism_func!(
-            "synchronize_companion_frustum", "https://qualiadb.org/ext/hypermedia/layout#synchronize_companion_frustum",
+            "synchronize_companion_frustum", "https://ns.civics.au/hypermedia/ext/layout#synchronize_companion_frustum",
             6, 7, "(u32, u32, f64, u64, String) -> CompanionFrustumSyncRecord", 119,
             &[ParamSpec::scalar("rows", PrimitiveKind::U64), ParamSpec::scalar("cols", PrimitiveKind::U64), ParamSpec::scalar("dome_fov_deg", PrimitiveKind::F64), ParamSpec::scalar("frame_index", PrimitiveKind::U64), ParamSpec::scalar("companion_role", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -232,7 +232,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.construct", "hypermedia.manifold.sweep_assembly_profile"],
         human_preview_affordance: "Inspect solved sketch length, MTEXT line count, and WGS84 geodesic distance.",
         abi_descriptor: morphism_func!(
-            "solve_parametric_sketch", "https://qualiadb.org/ext/hypermedia/locus#solve_parametric_sketch",
+            "solve_parametric_sketch", "https://ns.civics.au/hypermedia/ext/locus#solve_parametric_sketch",
             1, 13, "(f64, String, f64, f64, f64, f64) -> ParametricSketchRecord", 120,
             &[ParamSpec::scalar("target_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mtext", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("lat1_deg", PrimitiveKind::F64), ParamSpec::scalar("lon1_deg", PrimitiveKind::F64), ParamSpec::scalar("lat2_deg", PrimitiveKind::F64), ParamSpec::scalar("lon2_deg", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -256,7 +256,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.surface.expand_procedural_brush", "hypermedia.locus.project_svg"],
         human_preview_affordance: "Inspect anchor count, planar area, and 3D extruded face count.",
         abi_descriptor: morphism_func!(
-            "pathfinder_warp_envelope", "https://qualiadb.org/ext/hypermedia/locus#pathfinder_warp_envelope",
+            "pathfinder_warp_envelope", "https://ns.civics.au/hypermedia/ext/locus#pathfinder_warp_envelope",
             1, 14, "(f64, f64, f64, f64) -> PathfinderWarpRecord", 121,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("bend", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("corner_radius", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -280,7 +280,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.geodesy.kriging_variogram_morphometry"],
         human_preview_affordance: "Package `result.wkb_resource` in `.hmc` and verify Hilbert tile ID.",
         abi_descriptor: morphism_func!(
-            "transcode_geospatial_vector", "https://qualiadb.org/ext/hypermedia/locus#transcode_geospatial_vector",
+            "transcode_geospatial_vector", "https://ns.civics.au/hypermedia/ext/locus#transcode_geospatial_vector",
             1, 15, "(f64, f64, u8) -> GeospatialVectorRecord", 122,
             &[ParamSpec::scalar("lon", PrimitiveKind::F64), ParamSpec::scalar("lat", PrimitiveKind::F64), ParamSpec::scalar("zoom", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -304,7 +304,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile `result.mesh` to `.10d` via hypermedia.manifold.compile_10d.",
         abi_descriptor: morphism_func!(
-            "sweep_assembly_profile", "https://qualiadb.org/ext/hypermedia/manifold#sweep_assembly_profile",
+            "sweep_assembly_profile", "https://ns.civics.au/hypermedia/ext/manifold#sweep_assembly_profile",
             2, 24, "(f64, f64, f64, f64, bool) -> SweepAssemblyRecord", 123,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("wall", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("length", PrimitiveKind::F64), ParamSpec::scalar("caps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("parts", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -328,7 +328,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.discourse.review_gallery"],
         human_preview_affordance: "Export `result.ifc_resource` as `.ifc` in `.hmc`.",
         abi_descriptor: morphism_func!(
-            "compile_bim_ifc4", "https://qualiadb.org/ext/hypermedia/manifold#compile_bim_ifc4",
+            "compile_bim_ifc4", "https://ns.civics.au/hypermedia/ext/manifold#compile_bim_ifc4",
             2, 25, "(String, f64, f64, f64, f64) -> BimIfc4Record", 124,
             &[ParamSpec::scalar("project_name", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("wall_length_m", PrimitiveKind::F64), ParamSpec::scalar("wall_height_m", PrimitiveKind::F64), ParamSpec::scalar("wall_thickness_m", PrimitiveKind::F64), ParamSpec::scalar("floor_to_floor_m", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -352,7 +352,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.geodesy.kriging_variogram_morphometry"],
         human_preview_affordance: "Inspect elevation extrema and maximum D8 drainage accumulation.",
         abi_descriptor: morphism_func!(
-            "erode_geomorphic_heightfield", "https://qualiadb.org/ext/hypermedia/manifold#erode_geomorphic_heightfield",
+            "erode_geomorphic_heightfield", "https://ns.civics.au/hypermedia/ext/manifold#erode_geomorphic_heightfield",
             2, 26, "(u32, f64, f64, f64) -> GeomorphicHeightfieldRecord", 125,
             &[ParamSpec::scalar("height_units", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("no_data", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("grid_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("crater_radius", PrimitiveKind::F64), ParamSpec::scalar("terrace_spacing", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("thermal_strength", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("heightfield", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cell_spacing_m", PrimitiveKind::F64), ParamSpec::scalar("origin_m", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -376,7 +376,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.surface.compile_bsdf_graph"],
         human_preview_affordance: "Package `result.materialx_resource` (`.mtlx`) in `.hmc`.",
         abi_descriptor: morphism_func!(
-            "bake_pbr_materialx", "https://qualiadb.org/ext/hypermedia/surface#bake_pbr_materialx",
+            "bake_pbr_materialx", "https://ns.civics.au/hypermedia/ext/surface#bake_pbr_materialx",
             3, 6, "(u32, u32, String) -> PbrMaterialXRecord", 126,
             &[ParamSpec::scalar("resolution", PrimitiveKind::U64), ParamSpec::scalar("samples", PrimitiveKind::U64), ParamSpec::scalar("material_name", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -400,7 +400,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.locus.pathfinder_warp_envelope"],
         human_preview_affordance: "Inspect generated calligraphic piece count, bristle strand count, and mixer reservoir pigment.",
         abi_descriptor: morphism_func!(
-            "expand_procedural_brush", "https://qualiadb.org/ext/hypermedia/surface#expand_procedural_brush",
+            "expand_procedural_brush", "https://ns.civics.au/hypermedia/ext/surface#expand_procedural_brush",
             3, 7, "(f64, u32, f64) -> ProceduralBrushRecord", 127,
             &[ParamSpec::scalar("stroke_weight", PrimitiveKind::F64), ParamSpec::scalar("bristle_count", PrimitiveKind::U64), ParamSpec::scalar("wetness", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,

@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Crystal electronic band gap, phonon Debye Cv & CI-NEB barrier report",
         abi_descriptor: morphism_func!(
             "compute_electronic_band_structure_and_phonon_dispersion",
-            "https://qualiadb.org/ext/qualia/quantum#compute_electronic_band_structure_and_phonon_dispersion",
+            "https://ns.civics.au/qualia/ext/quantum#compute_electronic_band_structure_and_phonon_dispersion",
             47,
             552,
             "(PeriodicCrystalParams, NebSpec) -> (ElectronicBandsPhononsJson, BarrierReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "ENDF-6 Doppler-broadened resonance & .m64 elastic/fatigue report",
         abi_descriptor: morphism_func!(
             "compile_endf6_nuclear_cross_sections_and_constitutive_m64",
-            "https://qualiadb.org/ext/qualia/matter#compile_endf6_nuclear_cross_sections_and_constitutive_m64",
+            "https://ns.civics.au/qualia/ext/matter#compile_endf6_nuclear_cross_sections_and_constitutive_m64",
             60,
             553,
             "(Endf6ResonanceParams, ConstitutiveMaterialSpec) -> (M64ConstitutiveJson, DopplerReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "FGM quintic composition gradient & ISRU regolith sintering plan",
         abi_descriptor: morphism_func!(
             "slice_functionally_graded_voxel_alloy_and_isru_regolith",
-            "https://qualiadb.org/ext/hypermedia/fabrication#slice_functionally_graded_voxel_alloy_and_isru_regolith",
+            "https://ns.civics.au/hypermedia/ext/fabrication#slice_functionally_graded_voxel_alloy_and_isru_regolith",
             50,
             554,
             "(FgmCompositionSpec, IsruSinterParams) -> (FgmToolpathJson, SinterWindowReceipt)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Binary GDSII mask stream, DRC/LVS gate & Rayleigh k1/OPC report",
         abi_descriptor: morphism_func!(
             "author_and_verify_gdsii_oasis_lithography_drc_lvs_opc",
-            "https://qualiadb.org/ext/hypermedia/fabrication#author_and_verify_gdsii_oasis_lithography_drc_lvs_opc",
+            "https://ns.civics.au/hypermedia/ext/fabrication#author_and_verify_gdsii_oasis_lithography_drc_lvs_opc",
             50,
             555,
             "(IcMaskGeometry, FoundryPdkRules) -> (GdsiiStreamBinary, DrcLvsOpcReceipt)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "-48V solar MPPT, cable I^2R drop & V-I droop microgrid report",
         abi_descriptor: morphism_func!(
             "solve_dc48v_solar_mppt_microgrid_and_droop_bus",
-            "https://qualiadb.org/ext/hypermedia/infrastructure#solve_dc48v_solar_mppt_microgrid_and_droop_bus",
+            "https://ns.civics.au/hypermedia/ext/infrastructure#solve_dc48v_solar_mppt_microgrid_and_droop_bus",
             52,
             556,
             "(PvIrradianceSpec, DcBusLoadSpec) -> (MicrogridReportJson, MpptDroopReceipt)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Battery EIS Nyquist impedance, SoH ratio & RUL forecast report",
         abi_descriptor: morphism_func!(
             "estimate_battery_soh_eis_and_kalman_remaining_useful_life",
-            "https://qualiadb.org/ext/qualia/matter#estimate_battery_soh_eis_and_kalman_remaining_useful_life",
+            "https://ns.civics.au/qualia/ext/matter#estimate_battery_soh_eis_and_kalman_remaining_useful_life",
             60,
             557,
             "(CellCapacityHistory, RandlesEisParams) -> (BatteryTwinJson, SohRulReceipt)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Linnhoff Pinch utility targets, heat recovery & epsilon-NTU report",
         abi_descriptor: morphism_func!(
             "synthesize_pinch_heat_exchanger_network_and_thermal_bus",
-            "https://qualiadb.org/ext/qualia/matter#synthesize_pinch_heat_exchanger_network_and_thermal_bus",
+            "https://ns.civics.au/qualia/ext/matter#synthesize_pinch_heat_exchanger_network_and_thermal_bus",
             60,
             558,
             "(ProcessThermalStreams, DeltaTMinK) -> (PinchHexJson, ExergyRecoveryReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Niyama porosity, weld HAZ hardness & inherent-strain NDT certificate",
         abi_descriptor: morphism_func!(
             "certify_nondestructive_weld_casting_porosity_and_residual_stress",
-            "https://qualiadb.org/ext/qualia/materials#certify_nondestructive_weld_casting_porosity_and_residual_stress",
+            "https://ns.civics.au/qualia/ext/materials#certify_nondestructive_weld_casting_porosity_and_residual_stress",
             80,
             559,
             "(SolidificationGradient, AlloyComposition, InherentStrain) -> (NdtCertificateJson, CertificationVerdict)",

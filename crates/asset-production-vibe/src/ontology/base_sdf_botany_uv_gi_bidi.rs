@@ -20,7 +20,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.sdf_brick_to_mesh"],
         human_preview_affordance: "Reconstruct surface via hypermedia.manifold.sdf_brick_to_mesh.",
         abi_descriptor: morphism_func!(
-            "mesh_to_sdf_brick", "https://qualiadb.org/ext/hypermedia/manifold#mesh_to_sdf_brick",
+            "mesh_to_sdf_brick", "https://ns.civics.au/hypermedia/ext/manifold#mesh_to_sdf_brick",
             2, 17, "(Manifold3D, u32, f64) -> SdfBrickResource", 80,
             &[ParamSpec::scalar("resolution", PrimitiveKind::U64), ParamSpec::scalar("padding", PrimitiveKind::F64), ParamSpec::scalar("mesh", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -44,7 +44,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.simplify", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "sdf_brick_to_mesh", "https://qualiadb.org/ext/hypermedia/manifold#sdf_brick_to_mesh",
+            "sdf_brick_to_mesh", "https://ns.civics.au/hypermedia/ext/manifold#sdf_brick_to_mesh",
             2, 18, "(SdfBrickResource, f64) -> Manifold3D", 81,
             &[ParamSpec::scalar("iso_level", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sdf", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -68,7 +68,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.realize_instances", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Realize via hypermedia.manifold.realize_instances and compile to `.10d`.",
         abi_descriptor: morphism_func!(
-            "instance_on_points", "https://qualiadb.org/ext/hypermedia/manifold#instance_on_points",
+            "instance_on_points", "https://ns.civics.au/hypermedia/ext/manifold#instance_on_points",
             2, 19, "(Manifold3D, PointList3D, ScaleSpec) -> InstanceSceneRecord", 82,
             &[ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("prototype", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("points", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scales", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -92,7 +92,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.boolean_3d", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Compile to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "realize_instances", "https://qualiadb.org/ext/hypermedia/manifold#realize_instances",
+            "realize_instances", "https://ns.civics.au/hypermedia/ext/manifold#realize_instances",
             2, 20, "InstanceSceneRecord -> Manifold3D", 83,
             &[ParamSpec::scalar("instances", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -116,7 +116,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d_pbr", "hypermedia.surface.unwrap_slim"],
         human_preview_affordance: "Compile `result.mesh` to `.10d` via hypermedia.manifold.compile_10d_pbr.",
         abi_descriptor: morphism_func!(
-            "fspm_vascular_grow", "https://qualiadb.org/ext/hypermedia/manifold#fspm_vascular_grow",
+            "fspm_vascular_grow", "https://ns.civics.au/hypermedia/ext/manifold#fspm_vascular_grow",
             2, 21, "(u32, f64, f64, f64, f64, f64) -> FspmBotanyRecord", 84,
             &[ParamSpec::scalar("generations", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("base_radius", PrimitiveKind::F64), ParamSpec::scalar("base_length", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("branch_angle_deg", PrimitiveKind::F64), ParamSpec::scalar("turgor_kpa", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("gdd_accumulated", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -140,7 +140,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.surface.compute_mikktspace", "hypermedia.manifold.compile_10d_pbr", "hypermedia.discourse.review_gallery"],
         human_preview_affordance: "View `result.uv_chart_svg` in hypermedia.discourse.review_gallery.",
         abi_descriptor: morphism_func!(
-            "unwrap_slim", "https://qualiadb.org/ext/hypermedia/surface#unwrap_slim",
+            "unwrap_slim", "https://ns.civics.au/hypermedia/ext/surface#unwrap_slim",
             3, 2, "(Manifold3D, u32, f64) -> SlimUvRecord", 85,
             &[ParamSpec::scalar("iterations", PrimitiveKind::U64), ParamSpec::scalar("chart_padding", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("seams", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -164,7 +164,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.encode_rgba_png", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Encode `result.tangent_preview_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "compute_mikktspace", "https://qualiadb.org/ext/hypermedia/surface#compute_mikktspace",
+            "compute_mikktspace", "https://ns.civics.au/hypermedia/ext/surface#compute_mikktspace",
             3, 3, "Manifold3D -> MikkTSpaceRecord", 86,
             &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("uvs", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.encode_rgba_png", "hypermedia.manifold.compile_10d_pbr"],
         human_preview_affordance: "Encode `result.preview_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "compile_bsdf_graph", "https://qualiadb.org/ext/hypermedia/surface#compile_bsdf_graph",
+            "compile_bsdf_graph", "https://ns.civics.au/hypermedia/ext/surface#compile_bsdf_graph",
             3, 4, "(BsdfClosureKind, BsdfOpticalParams) -> BsdfGraphRecord", 87,
             &[ParamSpec::scalar("closure", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("base_color", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("roughness", PrimitiveKind::F64), ParamSpec::scalar("metallic", PrimitiveKind::F64), ParamSpec::scalar("ior", PrimitiveKind::F64), ParamSpec::scalar("coat_weight", PrimitiveKind::F64), ParamSpec::scalar("thin_film_nm", PrimitiveKind::F64), ParamSpec::scalar("preview_size", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -212,7 +212,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.manifold.compile_10d_pbr", "hypermedia.radiance.encode_rgba_png"],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "sample_procedural_field", "https://qualiadb.org/ext/hypermedia/surface#sample_procedural_field",
+            "sample_procedural_field", "https://ns.civics.au/hypermedia/ext/surface#sample_procedural_field",
             3, 5, "(ProceduralBasis, Dimensions2D, f64, f64, f64, f64, u64) -> RadianceLatticeRgba8", 88,
             &[ParamSpec::scalar("basis", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("scale", PrimitiveKind::F64), ParamSpec::scalar("anisotropy", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("orientation_deg", PrimitiveKind::F64), ParamSpec::scalar("temperature_k", PrimitiveKind::F64), ParamSpec::scalar("seed", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -236,7 +236,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.grade_color", "hypermedia.radiance.encode_rgba_png"],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "filter_kuwahara_anisotropic", "https://qualiadb.org/ext/hypermedia/radiance#filter_kuwahara_anisotropic",
+            "filter_kuwahara_anisotropic", "https://ns.civics.au/hypermedia/ext/radiance#filter_kuwahara_anisotropic",
             4, 21, "(RadianceLatticeRgba8, u32, f64, f64) -> RadianceLatticeRgba8", 89,
             &[ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("sharpness", PrimitiveKind::F64), ParamSpec::scalar("eccentricity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -260,7 +260,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.compose_rgba", "hypermedia.radiance.encode_rgba_png"],
         human_preview_affordance: "Encode `result.isolated_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "decode_cryptomatte_q42", "https://qualiadb.org/ext/hypermedia/radiance#decode_cryptomatte_q42",
+            "decode_cryptomatte_q42", "https://ns.civics.au/hypermedia/ext/radiance#decode_cryptomatte_q42",
             4, 22, "(RadianceLatticeRgba8, String, f64, f64, f64) -> CryptomatteRecord", 90,
             &[ParamSpec::scalar("target_id", PrimitiveKind::U64), ParamSpec::scalar("luma_min", PrimitiveKind::F64), ParamSpec::scalar("luma_max", PrimitiveKind::F64), ParamSpec::scalar("feather", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -284,7 +284,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.encode_rgba_png", "hypermedia.chronicle.mux_mp4"],
         human_preview_affordance: "Encode via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "vector_motion_blur", "https://qualiadb.org/ext/hypermedia/radiance#vector_motion_blur",
+            "vector_motion_blur", "https://ns.civics.au/hypermedia/ext/radiance#vector_motion_blur",
             4, 23, "(RadianceLatticeRgba8, Vec2D, u32, f64) -> RadianceLatticeRgba8", 91,
             &[ParamSpec::scalar("velocity_px", PrimitiveKind::U64), ParamSpec::scalar("samples", PrimitiveKind::U64), ParamSpec::scalar("shutter", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -308,7 +308,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.grade_color", "hypermedia.radiance.encode_rgba_png"],
         human_preview_affordance: "Encode `result.image` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "solve_sdfgi_froxel", "https://qualiadb.org/ext/hypermedia/radiance#solve_sdfgi_froxel",
+            "solve_sdfgi_froxel", "https://ns.civics.au/hypermedia/ext/radiance#solve_sdfgi_froxel",
             4, 24, "(RadianceLatticeRgba8, SdfgiFroxelParams) -> SdfgiFroxelRecord", 92,
             &[ParamSpec::scalar("cascades", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fog_density", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scattering_anisotropy_g", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sun_direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sky_radiance", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("bounce_intensity", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("backend", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("image", PrimitiveKind::U64)],
             EffectSet::PURE_COMPUTE,
@@ -332,7 +332,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.solve_sdfgi_froxel", "hypermedia.radiance.encode_rgba_png"],
         human_preview_affordance: "Encode `result.preview_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "build_light_tree", "https://qualiadb.org/ext/hypermedia/radiance#build_light_tree",
+            "build_light_tree", "https://ns.civics.au/hypermedia/ext/radiance#build_light_tree",
             4, 25, "(EmitterSpecList, Dimensions2D) -> LightTreeRecord", 93,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("lights", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("color", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("power", PrimitiveKind::F64), ParamSpec::scalar("angle_rad", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -356,7 +356,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.glyph.pack_msdf_font_atlas", "hypermedia.glyph.rasterize_rgba"],
         human_preview_affordance: "Pass `result.visual_text` to hypermedia.glyph.rasterize_rgba or hypermedia.glyph.project_svg.",
         abi_descriptor: morphism_func!(
-            "shape_harfbuzz_bidi", "https://qualiadb.org/ext/hypermedia/glyph#shape_harfbuzz_bidi",
+            "shape_harfbuzz_bidi", "https://ns.civics.au/hypermedia/ext/glyph#shape_harfbuzz_bidi",
             5, 5, "(String, BaseDirection, f64, ScriptTag) -> BidiShapedRecord", 94,
             &[ParamSpec::scalar("base_direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("script", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -380,7 +380,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["hypermedia.radiance.encode_rgba_png", "hypermedia.layout.project_diegetic_surface"],
         human_preview_affordance: "Encode `result.atlas_rgba` via hypermedia.radiance.encode_rgba_png.",
         abi_descriptor: morphism_func!(
-            "pack_msdf_font_atlas", "https://qualiadb.org/ext/hypermedia/glyph#pack_msdf_font_atlas",
+            "pack_msdf_font_atlas", "https://ns.civics.au/hypermedia/ext/glyph#pack_msdf_font_atlas",
             5, 6, "(String, u32, f64) -> MsdfAtlasRecord", 95,
             &[ParamSpec::scalar("charset", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cell_size", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("px_range", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,

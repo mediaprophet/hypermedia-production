@@ -63,8 +63,8 @@ pub(crate) fn wb_audio_reverb(samples: &[f32], rate: u32) -> Vec<f32> {
 /// Real PolyBLEP oscillator waveform synthesis via `acoustics_daw_session::Oscillator`.
 pub(crate) fn wb_audio_synth_osc(freq_hz: f64, rate: u32, frames: usize, saw: bool) -> Vec<f32> {
     let wf = if saw { Waveform::Sawtooth } else { Waveform::Sine };
-    let mut osc = Oscillator::new(wf, freq_hz.clamp(20.0, 12_000.0) as f32, rate as f32);
-    (0..frames.clamp(128, 4096))
+    let mut osc = Oscillator::new(wf, freq_hz.clamp(20.0, 20_000.0) as f32, rate as f32);
+    (0..frames.clamp(64, 192_000))
         .map(|_| 0.4 * osc.next_sample())
         .collect()
 }
@@ -160,10 +160,10 @@ pub(crate) fn wb_chart_or_dieline_svg(title: &str, w: f64, h: f64, series: usize
     )
 }
 
-/// Generate a deterministic 3D terrain/planetary/geodesy/urban heightfield `Mesh` (grid).
+/// Generate a deterministic 3D terrain/planetary/geodesy/urban heightfield `Mesh` (grid up to 512x512).
 pub(crate) fn wb_heightfield_mesh(nx: usize, nz: usize, span_m: f64, amp_m: f64) -> Mesh {
-    let gx = nx.clamp(2, 16);
-    let gz = nz.clamp(2, 16);
+    let gx = nx.clamp(2, 512);
+    let gz = nz.clamp(2, 512);
     let sp = span_m.clamp(1.0, 10_000.0);
     let amp = amp_m.clamp(0.05, 2000.0);
     let mut positions = Vec::with_capacity((gx + 1) * (gz + 1));

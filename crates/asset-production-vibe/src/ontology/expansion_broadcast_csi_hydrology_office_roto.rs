@@ -28,7 +28,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect packet extents or listen to the transcribed notes.",
         abi_descriptor: morphism_func!(
-            "interchange_aaf_omf_mxf_and_yin_midi", "https://qualiadb.org/ext/hypermedia/chronicle#interchange_aaf_omf_mxf_and_yin_midi",
+            "interchange_aaf_omf_mxf_and_yin_midi", "https://ns.civics.au/hypermedia/ext/chronicle#interchange_aaf_omf_mxf_and_yin_midi",
             12, 278, "(ArchiveOrAudio, Parameters) -> InspectionOrMIDI", START,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("inspect_mxf", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("yin_midi", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -51,7 +51,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &["qualia.container.pack_and_diff_hmc"],
         human_preview_affordance: "Inspect each observation's clearance and the limiting sample.",
         abi_descriptor: morphism_func!(
-            "optimize_csi_privshield_and_bvp", "https://qualiadb.org/ext/qualia/sensing#optimize_csi_privshield_and_bvp",
+            "optimize_csi_privshield_and_bvp", "https://ns.civics.au/qualia/ext/sensing#optimize_csi_privshield_and_bvp",
             37, 271, "(Link, Points, Frequency) -> ClearanceObservations", START + 1,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fresnel_clearance", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -74,7 +74,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the output and its input ordering.",
         abi_descriptor: morphism_func!(
-            "erode_multires_rivers_and_ce_droplets", "https://qualiadb.org/ext/qualia/geospatial#erode_multires_rivers_and_ce_droplets",
+            "erode_multires_rivers_and_ce_droplets", "https://ns.civics.au/qualia/ext/geospatial#erode_multires_rivers_and_ce_droplets",
             17, 274, "(RasterFieldLattice | TerrainParameters) -> RasterFieldStack | Mesh | ProfileList", START + 2,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("run_droplet", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("meshify", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("outer_outline", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("seal_terrain_plane", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -97,7 +97,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the output and its input ordering.",
         abi_descriptor: morphism_func!(
-            "reconcile_landed_cost_retainage_and_web_gis", "https://qualiadb.org/ext/qualia/cooperative#reconcile_landed_cost_retainage_and_web_gis",
+            "reconcile_landed_cost_retainage_and_web_gis", "https://ns.civics.au/qualia/ext/cooperative#reconcile_landed_cost_retainage_and_web_gis",
             25, 280, "(AuthoredInventoryLots | MinorUnitAmount) -> AllocatedLotsAndJournalDraft | MinorUnitResult", START + 3,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("allocate_landed_cost", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("apply_basis_points", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -120,7 +120,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the measured results and derived artifact.",
         abi_descriptor: morphism_func!(
-            "solve_explicit_dynamic_fem_and_buckling", "https://qualiadb.org/ext/hypermedia/kinetics#solve_explicit_dynamic_fem_and_buckling",
+            "solve_explicit_dynamic_fem_and_buckling", "https://ns.civics.au/hypermedia/ext/kinetics#solve_explicit_dynamic_fem_and_buckling",
             7, 273, "(PlanarTruss | SymmetricMatrixPencil) -> StructuralSolutionAndQ42Receipt", START + 4,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("explicit_truss", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("buckling_inertia", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -143,7 +143,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the measured results and derived artifact.",
         abi_descriptor: morphism_func!(
-            "compute_rolling_ball_concave_hull_and_offset", "https://qualiadb.org/ext/hypermedia/vector#compute_rolling_ball_concave_hull_and_offset",
+            "compute_rolling_ball_concave_hull_and_offset", "https://ns.civics.au/hypermedia/ext/vector#compute_rolling_ball_concave_hull_and_offset",
             38, 272, "(ProfileList | ClosedSvgPathData) -> MetricsReceiptOrOffsetProfiles", START + 5,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("signed_bezier_metrics", PrimitiveKind::Bool), ParamSpec::scalar("offset_profiles", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -166,7 +166,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Review the worksheet values, drawing paths, or sparkline.",
         abi_descriptor: morphism_func!(
-            "ingest_office_smartart_xlsb_ods_and_formcalc", "https://qualiadb.org/ext/qualia/discourse#ingest_office_smartart_xlsb_ods_and_formcalc",
+            "ingest_office_smartart_xlsb_ods_and_formcalc", "https://ns.civics.au/qualia/ext/discourse#ingest_office_smartart_xlsb_ods_and_formcalc",
             11, 279, "(OfficeOperation, Parameters) -> OfficeObservation", START + 6,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("import_ods_sheet", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("read_xlsb_worksheet", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("read_drawingml_geometry", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("render_sparkline", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -189,7 +189,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect component connectivity or the edge-aligned mask.",
         abi_descriptor: morphism_func!(
-            "segment_slic_grabcut_sky_and_roto_matte", "https://qualiadb.org/ext/hypermedia/image#segment_slic_grabcut_sky_and_roto_matte",
+            "segment_slic_grabcut_sky_and_roto_matte", "https://ns.civics.au/hypermedia/ext/image#segment_slic_grabcut_sky_and_roto_matte",
             39, 276, "(ImageOperation, Parameters) -> ImageField", START + 7,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("slic_superpixels", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("guided_filter", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -212,7 +212,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the derived resources and source extent or topology.",
         abi_descriptor: morphism_func!(
-            "filter_gpu_vbd_contact_and_seam_links", "https://qualiadb.org/ext/hypermedia/kinetics#filter_gpu_vbd_contact_and_seam_links",
+            "filter_gpu_vbd_contact_and_seam_links", "https://ns.civics.au/hypermedia/ext/kinetics#filter_gpu_vbd_contact_and_seam_links",
             7, 275, "(FixedTopologyMotionOrSeamCorrespondence) -> GpuCandidatesOrGtopAndQ42", START + 8,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("extract_seam_links", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spatial_filter", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("frames", PrimitiveKind::U64), ParamSpec::scalar("margin_m", PrimitiveKind::F64), ParamSpec::scalar("max_candidates_per_query", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -235,7 +235,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect the derived resources and source extent or topology.",
         abi_descriptor: morphism_func!(
-            "roundtrip_psd_smart_filters_and_multi_app_brushes", "https://qualiadb.org/ext/hypermedia/image#roundtrip_psd_smart_filters_and_multi_app_brushes",
+            "roundtrip_psd_smart_filters_and_multi_app_brushes", "https://ns.civics.au/hypermedia/ext/image#roundtrip_psd_smart_filters_and_multi_app_brushes",
             39, 277, "(RetainedPsdPsbOrAbr) -> LayerInventoryOrBrushResources", START + 9,
             &[ParamSpec::scalar("op", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("inspect_psd_layer_info", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("preserve_psd_layer_info", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("extract_psd_layer_info_block", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("import_abr_legacy", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,

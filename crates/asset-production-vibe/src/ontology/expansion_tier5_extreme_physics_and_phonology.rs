@@ -31,7 +31,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Reacting flame temperature, soot MWIR/LWIR emission & CJ detonation report",
         abi_descriptor: morphism_func!(
             "solve_combustion_reacting_navier_stokes_soot",
-            "https://qualiadb.org/ext/qualia/physics#solve_combustion_reacting_navier_stokes_soot",
+            "https://ns.civics.au/qualia/ext/physics#solve_combustion_reacting_navier_stokes_soot",
             22,
             531,
             "(CombustionEquivalenceAndThermoSpec) -> (CombustionReportJson, DetonationEmfReceipt)",
@@ -68,7 +68,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Oldroyd-B N1, Herschel-Bulkley & Cahn-Hilliard spinodal report",
         abi_descriptor: morphism_func!(
             "solve_non_newtonian_viscoelastic_foam_and_phase_field",
-            "https://qualiadb.org/ext/qualia/physics#solve_non_newtonian_viscoelastic_foam_and_phase_field",
+            "https://ns.civics.au/qualia/ext/physics#solve_non_newtonian_viscoelastic_foam_and_phase_field",
             22,
             532,
             "(ViscoelasticAndPhaseFieldSpec) -> (RheologyPhaseJson, MassConservedReceipt)",
@@ -106,7 +106,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Kerr ISCO/Stokes polarized GRRT telemetry & IAU FITS 4.0 binary",
         abi_descriptor: morphism_func!(
             "solve_stellar_radiative_transfer_and_kerr_geodesics",
-            "https://qualiadb.org/ext/qualia/cosmos#solve_stellar_radiative_transfer_and_kerr_geodesics",
+            "https://ns.civics.au/qualia/ext/cosmos#solve_stellar_radiative_transfer_and_kerr_geodesics",
             41,
             533,
             "(KerrSpinAndStellarSpec) -> (IauFits40Binary, KerrGrrtStokesReceipt)",
@@ -143,7 +143,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "CPTP GKSL Lindblad density-matrix purity & MPS bond-dimension report",
         abi_descriptor: morphism_func!(
             "solve_open_quantum_lindblad_and_tensor_network_mps",
-            "https://qualiadb.org/ext/qualia/quantum#solve_open_quantum_lindblad_and_tensor_network_mps",
+            "https://ns.civics.au/qualia/ext/quantum#solve_open_quantum_lindblad_and_tensor_network_mps",
             47,
             534,
             "(LindbladTimesAndMpsChiSpec) -> (QuantumReportJson, CptpEntanglementReceipt)",
@@ -180,7 +180,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Q42LEX v4 IPA/Fujisaki prosody alignment & TK/BC governance receipt",
         abi_descriptor: morphism_func!(
             "align_phonological_ipa_prosody_and_first_nations_lexicon",
-            "https://qualiadb.org/ext/qualia/linguistics#align_phonological_ipa_prosody_and_first_nations_lexicon",
+            "https://ns.civics.au/qualia/ext/linguistics#align_phonological_ipa_prosody_and_first_nations_lexicon",
             43,
             535,
             "(IpaUtterance, TkBcCommunityConsent) -> (Q42LexV4AlignmentJson, ProsodyGovernanceReceipt)",

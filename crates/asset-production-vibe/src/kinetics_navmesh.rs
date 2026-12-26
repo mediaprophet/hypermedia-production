@@ -2227,7 +2227,7 @@ mod wp19_tests {
         let attr_handle = host
             .admit_artifact(TypedArtifact::AttributedMesh(Arc::new(AttributedMesh {
                 surface: ImportedMesh {
-                    mesh: raw_mesh,
+                    mesh: raw_mesh.clone(),
                     normals: None,
                     tangents: None,
                     texture_coordinates_0: None,

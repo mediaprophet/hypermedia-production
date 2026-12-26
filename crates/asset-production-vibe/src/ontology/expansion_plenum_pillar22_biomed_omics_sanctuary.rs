@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Sanctuary-resident 5mC methylation, ATAC-seq & epigenetic age report",
         abi_descriptor: morphism_func!(
             "profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age",
-            "https://qualiadb.org/ext/qualia/genomics#profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age",
+            "https://ns.civics.au/qualia/ext/genomics#profile_bisulfite_methylation_atac_chromatin_and_epigenetic_age",
             73,
             560,
             "(SelfhoodConsent, BisulfiteAtacReads) -> (EpigenomicProfileQ42, EpigeneticAgeReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "HD-sEMG alpha-motor-unit firing rate & PNR dB decomposition report",
         abi_descriptor: morphism_func!(
             "decompose_multilead_hd_emg_eeg_ecg_motor_units",
-            "https://qualiadb.org/ext/qualia/medical#decompose_multilead_hd_emg_eeg_ecg_motor_units",
+            "https://ns.civics.au/qualia/ext/medical#decompose_multilead_hd_emg_eeg_ecg_motor_units",
             59,
             561,
             "(HdEmgElectrodeArray, BiosignalStreamSpec) -> (MotorUnitPulseJson, PnrReliabilityReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Personalized MSK fiber/tendon length & peak isometric force calibration",
         abi_descriptor: morphism_func!(
             "calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics",
-            "https://qualiadb.org/ext/qualia/anatomy#calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics",
+            "https://ns.civics.au/qualia/ext/anatomy#calibrate_personalized_musculoskeletal_twin_from_emg_and_kinematics",
             27,
             562,
             "(SubjectAnthropometry, EmgTorqueProfile) -> (CalibratedMskRigReceipt, HillParamsReceipt)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Watershed soil-moisture balance, L-system LAI & eDNA Shannon H' report",
         abi_descriptor: morphism_func!(
             "couple_watershed_ecohydrology_l_system_phenology_and_edna",
-            "https://qualiadb.org/ext/qualia/biosphere#couple_watershed_ecohydrology_l_system_phenology_and_edna",
+            "https://ns.civics.au/qualia/ext/biosphere#couple_watershed_ecohydrology_l_system_phenology_and_edna",
             65,
             563,
             "(WatershedHydrology, LSystemSpec, EdnaRichness) -> (EcohydrologyQ42, TrophicDiversityReceipt)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Revocable fuzzy-extractor commitment & raw-buffer zeroization receipt",
         abi_descriptor: morphism_func!(
             "seal_revocable_zk_biometric_fuzzy_extractor_anchor",
-            "https://qualiadb.org/ext/qualia/privacy#seal_revocable_zk_biometric_fuzzy_extractor_anchor",
+            "https://ns.civics.au/qualia/ext/privacy#seal_revocable_zk_biometric_fuzzy_extractor_anchor",
             51,
             564,
             "(EphemeralCapture, SanctuarySalt, RevocationEpoch) -> (RevocableAnchorJson, ZkMatchCommitment)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Human-rights biometric anti-surveillance SHACL pass/fail verdict",
         abi_descriptor: morphism_func!(
             "audit_biometric_shacl_anti_surveillance_invariants",
-            "https://qualiadb.org/ext/qualia/privacy#audit_biometric_shacl_anti_surveillance_invariants",
+            "https://ns.civics.au/qualia/ext/privacy#audit_biometric_shacl_anti_surveillance_invariants",
             51,
             565,
             "(PackageCapabilityFlags, HumanRightsShaclShapes) -> (AntiSurveillanceVerdict, ViolationList)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Local Contexts BC custody seal & Nagoya benefit-sharing receipt",
         abi_descriptor: morphism_func!(
             "curate_indigenous_biocultural_genomic_data_custody",
-            "https://qualiadb.org/ext/qualia/genomics#curate_indigenous_biocultural_genomic_data_custody",
+            "https://ns.civics.au/qualia/ext/genomics#curate_indigenous_biocultural_genomic_data_custody",
             73,
             566,
             "(TaxonGenomicArchive, CustodianCommunityPolicy) -> (BioculturalSealedHmc, BenefitSharingReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Spaceflight fluid-shift, SANS ICP, BMD loss & GCR DNA-repair report",
         abi_descriptor: morphism_func!(
             "model_spaceflight_microgravity_bone_fluid_and_radiation_physiology",
-            "https://qualiadb.org/ext/qualia/bio#model_spaceflight_microgravity_bone_fluid_and_radiation_physiology",
+            "https://ns.civics.au/qualia/ext/bio#model_spaceflight_microgravity_bone_fluid_and_radiation_physiology",
             64,
             567,
             "(GravityProfileG, CountermeasureSpec, GcrFlux) -> (SpaceflightPhysiologyJson, CrewRiskReceipt)",

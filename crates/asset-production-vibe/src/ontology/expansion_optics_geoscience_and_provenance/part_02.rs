@@ -1,0 +1,103 @@
+//! Reviewed production adapters appended without moving existing NQuin spans.
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+use super::super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
+
+pub(super) const START: usize = super::super::expansion_cad_fabrication_and_infrastructure::START + super::super::expansion_cad_fabrication_and_infrastructure::BATCH.len();
+
+#[allow(long_running_const_eval)]
+pub(super) const PART: &[AgenticMorphismSpec] = &[
+    AgenticMorphismSpec {
+        id: "qualia.accessibility.synthesize_sigml_sign_language_avatar",
+        aliases: &[],
+        category: "accessibility",
+        morphism: "synthesize_sigml_sign_language_avatar",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Bind an authored sign score to SKL2 joint IRIs and blend adjacent authored poses.",
+        domain: "Authored sign channels, rig and score",
+        codomain: "Avatar animation clip",
+        morphism_kind: "Functor",
+        teleology: "Bind an authored sign score to SKL2 joint IRIs and blend adjacent authored poses.",
+        units_and_frames: "Hz, s, quaternion",
+        arguments: "rig, signs, score, sign_rate_hz?, coarticulation_blend_s?",
+        composable_with: &[],
+        human_preview_affordance: "Avatar articulation of authored signs",
+        abi_descriptor: morphism_func!(
+            "synthesize_sigml_sign_language_avatar", "https://ns.civics.au/qualia/ext/accessibility#synthesize_sigml_sign_language_avatar",
+            46, 319, "(Authored sign channels, rig and score) -> Avatar animation clip", START + 18,
+            &[ParamSpec::scalar("rig", PrimitiveKind::U64), ParamSpec::scalar("signs", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("score", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("sign_rate_hz", PrimitiveKind::F64), ParamSpec::scalar("coarticulation_blend_s", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.interchange.transcode_musicxml_and_mei_scores",
+        aliases: &[],
+        category: "interchange",
+        morphism: "transcode_musicxml_and_mei_scores",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Transcode bounded one-part, fixed-meter scores with exact binary timing.",
+        domain: "MusicXML partwise or MEI single staff",
+        codomain: "Score in the other format",
+        morphism_kind: "Functor",
+        teleology: "Transcode bounded one-part, fixed-meter scores with exact binary timing.",
+        units_and_frames: "quarter-note fractions",
+        arguments: "source",
+        composable_with: &[],
+        human_preview_affordance: "Exported single-staff score and derivation",
+        abi_descriptor: morphism_func!(
+            "transcode_musicxml_and_mei_scores", "https://ns.civics.au/hypermedia/ext/interchange#transcode_musicxml_and_mei_scores",
+            44, 324, "(MusicXML partwise or MEI single staff) -> Score in the other format", START + 19,
+            &[ParamSpec::scalar("source", PrimitiveKind::U64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.manifold.fracture_voronoi_3d",
+        aliases: &[],
+        category: "manifold",
+        morphism: "fracture_voronoi_3d",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Intersect convex shells with authored Voronoi half-spaces and seal the fragments as referenced holographic leaves.",
+        domain: "Convex authored shell and interior sites",
+        codomain: "Fractured leaves and assembly",
+        morphism_kind: "Functor",
+        teleology: "Intersect convex shells with authored Voronoi half-spaces and seal the fragments as referenced holographic leaves.",
+        units_and_frames: "m, m², m³",
+        arguments: "mesh, sites_m, entity_iri, interior_material_iri, cleavage_weights?, tolerance_m?",
+        composable_with: &[],
+        human_preview_affordance: "Convex Voronoi fracture",
+        abi_descriptor: morphism_func!(
+            "fracture_voronoi_3d", "https://ns.civics.au/hypermedia/ext/manifold#fracture_voronoi_3d",
+            2, 162, "(Convex authored shell and interior sites) -> Fractured leaves and assembly", START + 20,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("sites_m", PrimitiveKind::F64), ParamSpec::scalar("entity_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("interior_material_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("cleavage_weights", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("tolerance_m", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.layout.paginate_foliation_and_pdf_ua",
+        aliases: &[],
+        category: "layout",
+        morphism: "paginate_foliation_and_pdf_ua",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Shape and paginate text blocks into a tagged PDF with retained font, logical structure, and ActualText.",
+        domain: "Unicode tagged document and retained font",
+        codomain: "Paginated tagged PDF",
+        morphism_kind: "Functor",
+        teleology: "Shape and paginate text blocks into a tagged PDF with retained font, logical structure, and ActualText.",
+        units_and_frames: "pt, UTF-16",
+        arguments: "document, font, page?",
+        composable_with: &[],
+        human_preview_affordance: "Tagged flowing document",
+        abi_descriptor: morphism_func!(
+            "paginate_foliation_and_pdf_ua", "https://ns.civics.au/hypermedia/ext/layout#paginate_foliation_and_pdf_ua",
+            6, 206, "(Unicode tagged document and retained font) -> Paginated tagged PDF", START + 21,
+            &[ParamSpec::scalar("document", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("page", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+];

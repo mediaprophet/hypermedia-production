@@ -30,7 +30,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Interpolated vector blend or repeat SVG preview",
         abi_descriptor: morphism_func!(
-            "interpolate_vector_blend", "https://qualiadb.org/ext/hypermedia/locus#interpolate_vector_blend",
+            "interpolate_vector_blend", "https://ns.civics.au/hypermedia/ext/locus#interpolate_vector_blend",
             1, 403, "(Vector key paths, blend/repeat mode, steps, colors) -> Interpolated SVG and EMF binding", START_39,
             &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("path_a", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("path_b", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("color_a", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("color_b", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("steps", PrimitiveKind::U64), ParamSpec::scalar("copies", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("radius", PrimitiveKind::F64), ParamSpec::scalar("cols", PrimitiveKind::U64), ParamSpec::scalar("rows", PrimitiveKind::U64), ParamSpec::scalar("epistemic_class", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emf_standpoint", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -57,7 +57,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Perspective-projected vector SVG with vanishing guides",
         abi_descriptor: morphism_func!(
-            "project_perspective_grid", "https://qualiadb.org/ext/hypermedia/locus#project_perspective_grid",
+            "project_perspective_grid", "https://ns.civics.au/hypermedia/ext/locus#project_perspective_grid",
             1, 404, "(2D polygon, 1/2/3-point perspective plane config) -> Projected perspective polygon and SVG", START_39 + 1,
             &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("plane", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("polygon", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("horizon_y", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vp_left_x", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vp_right_x", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("vp_vertical_y", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("scale", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -84,7 +84,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Rendered Coons-patch gradient mesh RGBA lattice",
         abi_descriptor: morphism_func!(
-            "synthesize_gradient_mesh", "https://qualiadb.org/ext/hypermedia/radiance#synthesize_gradient_mesh",
+            "synthesize_gradient_mesh", "https://ns.civics.au/hypermedia/ext/radiance#synthesize_gradient_mesh",
             4, 405, "(Gradient mesh grid colors, resolution) -> Coons-patch RGBA lattice and EMF binding", START_39 + 2,
             &[ParamSpec::scalar("width", PrimitiveKind::U64), ParamSpec::scalar("height", PrimitiveKind::U64), ParamSpec::scalar("rows", PrimitiveKind::U64), ParamSpec::scalar("cols", PrimitiveKind::U64), ParamSpec::scalar("colors", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("epistemic_class", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("emf_standpoint", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -111,7 +111,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Preflight findings report and numbered print-tiling SVG overlay",
         abi_descriptor: morphism_func!(
-            "preflight_and_tile_print", "https://qualiadb.org/ext/hypermedia/discourse#preflight_and_tile_print",
+            "preflight_and_tile_print", "https://ns.civics.au/hypermedia/ext/discourse#preflight_and_tile_print",
             11, 406, "(Artboard, print profile, paper/margin/overlap, placed assets) -> Preflight findings and tile layout SVG", START_39 + 3,
             &[ParamSpec::scalar("profile", PrimitiveKind::U64), ParamSpec::scalar("artboard_w_mm", PrimitiveKind::F64), ParamSpec::scalar("artboard_h_mm", PrimitiveKind::F64), ParamSpec::scalar("paper_w_mm", PrimitiveKind::F64), ParamSpec::scalar("paper_h_mm", PrimitiveKind::F64), ParamSpec::scalar("margin_mm", PrimitiveKind::F64), ParamSpec::scalar("overlap_mm", PrimitiveKind::F64), ParamSpec::scalar("scale_pct", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("min_ppi", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("placed_images", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("fonts", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text_overflows", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -138,7 +138,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Shaped kashida or curved-path typographic SVG",
         abi_descriptor: morphism_func!(
-            "shape_kashida_and_type_on_path", "https://qualiadb.org/ext/hypermedia/glyph#shape_kashida_and_type_on_path",
+            "shape_kashida_and_type_on_path", "https://ns.civics.au/hypermedia/ext/glyph#shape_kashida_and_type_on_path",
             5, 407, "(UTF-8 text, mode=kashida|type_on_path|threaded_frames, geometry) -> Positioned clusters and SVG", START_39 + 4,
             &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("text", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("font_size_pt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("target_width_pt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("path", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("frame_widths_pt", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("rtl", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -165,7 +165,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Deduplicated drafting geometry and island-clipped hatch SVG",
         abi_descriptor: morphism_func!(
-            "deduplicate_overkill_and_hatch", "https://qualiadb.org/ext/hypermedia/locus#deduplicate_overkill_and_hatch",
+            "deduplicate_overkill_and_hatch", "https://ns.civics.au/hypermedia/ext/locus#deduplicate_overkill_and_hatch",
             1, 408, "(2D segments and/or outer+island loops, hatch pattern, tolerance) -> Cleaned segments, hatch strokes, and SVG", START_39 + 5,
             &[ParamSpec::scalar("pattern", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("segments", PrimitiveKind::U64), ParamSpec::scalar("outer_loop", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("islands", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("spacing_mm", PrimitiveKind::F64), ParamSpec::scalar("angle_deg", PrimitiveKind::F64), ParamSpec::scalar("tolerance_mm", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,
@@ -192,7 +192,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Encoded DXF or EPS resource and entity/layer summary",
         abi_descriptor: morphism_func!(
-            "transcode_dxf_dwg_eps", "https://qualiadb.org/ext/hypermedia/interchange#transcode_dxf_dwg_eps",
+            "transcode_dxf_dwg_eps", "https://ns.civics.au/hypermedia/ext/interchange#transcode_dxf_dwg_eps",
             44, 409, "(Direction, format=dxf|eps, source or layered 2D entities) -> Encoded DXF/EPS resource or parsed entities", START_39 + 6,
             &[ParamSpec::scalar("direction", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("format", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("version", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("layers", PrimitiveKind::U64), ParamSpec::scalar("entities", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         ],
         human_preview_affordance: "Scaled multi-viewport paper-space sheet SVG",
         abi_descriptor: morphism_func!(
-            "plot_paper_space_sheet", "https://qualiadb.org/ext/hypermedia/discourse#plot_paper_space_sheet",
+            "plot_paper_space_sheet", "https://ns.civics.au/hypermedia/ext/discourse#plot_paper_space_sheet",
             11, 410, "(Paper sheet, viewports, CTB/STB plot style, model entities) -> Plotted paper-space SVG", START_39 + 7,
             &[ParamSpec::scalar("paper", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("plot_style", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("title", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("viewports", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("entities", PrimitiveKind::Utf8Bytes)],
             EffectSet::PURE_COMPUTE,

@@ -41,9 +41,11 @@ pub(crate) fn wb_mirror_weld_mesh(mesh: &Mesh, axes: i64) -> Mesh {
     out
 }
 
-/// Instance a 3D `Mesh` linearly or radially into a bounded manifold assembly.
+/// Instance a 3D `Mesh` linearly or radially into a bounded manifold assembly (up to 2,048 instances / 500k tris).
 pub(crate) fn wb_array_mesh(mesh: &Mesh, count: i64, spacing_m: f64, radial: bool) -> Mesh {
-    let n = count.clamp(1, 16) as usize;
+    let tri_per = mesh.triangles.len().max(1);
+    let max_n = (500_000 / tri_per).clamp(1, 2_048) as i64;
+    let n = count.clamp(1, max_n) as usize;
     let mut positions = Vec::with_capacity(mesh.positions.len() * n);
     let mut triangles = Vec::with_capacity(mesh.triangles.len() * n);
     let sp = spacing_m.clamp(0.05, 50.0) as f32;
@@ -134,47 +136,83 @@ pub(crate) fn wb_sculpt_or_inflate_mesh(mesh: &Mesh, radius_m: f64, strength: f6
     out
 }
 
-/// Build a subdivided cloth/garment grid `Mesh` using `kinetics_garment_draping::standard_fabrics()`.
+/// Build and actually drape a cloth/garment grid using `kinetics_garment_draping::{ClothMesh, vbd_step}`.
 pub(crate) fn wb_garment_drape_mesh(panels: usize, nx: usize, ny: usize) -> (Mesh, f64) {
+    use kinetics_garment_draping::{vbd_step, ClothMesh, DMat2, DVec2, DVec3, Triangle, VbdSettings};
     let fabrics = standard_fabrics();
     let mat = fabrics[panels % fabrics.len()].to_material();
-    let gx = nx.clamp(2, 16);
-    let gy = ny.clamp(2, 16);
-    let mut positions = Vec::with_capacity((gx + 1) * (gy + 1));
-    let mut triangles = Vec::with_capacity(gx * gy * 2);
+    let density = mat.density;
+    let gx = nx.clamp(2, 64);
+    let gy = ny.clamp(2, 64);
+    let mut rest_pos = Vec::with_capacity((gx + 1) * (gy + 1));
+    let mut triangles_sim = Vec::with_capacity(gx * gy * 2);
+    let mut triangles_out = Vec::with_capacity(gx * gy * 2);
     for j in 0..=gy {
         let v = j as f64 / gy as f64;
         for i in 0..=gx {
             let u = i as f64 / gx as f64;
-            // Realistic catenary gravity sag modulated by fabric bending stiffness
-            let sag = -0.08 * (u * (1.0 - u) * 4.0) * (1.0 / (1.0 + mat.bend_warp * 100.0));
-            positions.push([(u - 0.5) as f32, sag as f32, (v - 0.5) as f32]);
+            rest_pos.push(DVec3::new(u - 0.5, 0.0, v - 0.5));
         }
     }
+    let dx = 1.0 / gx as f64;
+    let dz = 1.0 / gy as f64;
+    let area = 0.5 * dx * dz;
     for j in 0..gy {
         for i in 0..gx {
-            let a = (j * (gx + 1) + i) as u32;
+            let a = j * (gx + 1) + i;
             let b = a + 1;
-            let c = a + (gx + 1) as u32;
+            let c = a + (gx + 1);
             let d = c + 1;
-            triangles.push([a, c, b]);
-            triangles.push([b, c, d]);
+            for [v0, v1, v2] in [[a, c, b], [b, c, d]] {
+                let p0 = DVec2::new(rest_pos[v0].x, rest_pos[v0].z);
+                let p1 = DVec2::new(rest_pos[v1].x, rest_pos[v1].z);
+                let p2 = DVec2::new(rest_pos[v2].x, rest_pos[v2].z);
+                let dm = DMat2::from_cols(p1 - p0, p2 - p0);
+                let Some(inv_dm) = dm.inverse() else {
+                    continue;
+                };
+                triangles_sim.push(Triangle {
+                    vertices: [v0, v1, v2],
+                    rest: [p0, p1, p2],
+                    inv_dm,
+                    area,
+                    material: 0,
+                });
+                triangles_out.push([v0 as u32, v1 as u32, v2 as u32]);
+            }
         }
     }
+    let mut cloth = ClothMesh::new(rest_pos.clone(), triangles_sim, vec![], mat);
+    // Pin opposite top corners (i=0, j=0) and (i=gx, j=0)
+    cloth.pins[0] = Some(rest_pos[0]);
+    cloth.pins[gx] = Some(rest_pos[gx]);
+    let settings = VbdSettings {
+        dt: 1.0 / 60.0,
+        iterations: 6,
+        ..VbdSettings::default()
+    };
+    for _ in 0..4 {
+        vbd_step(&mut cloth, &settings);
+    }
+    let positions = cloth
+        .positions
+        .into_iter()
+        .map(|p| [p.x as f32, p.y as f32, p.z as f32])
+        .collect();
     let mut mesh = Mesh {
         positions,
-        triangles,
+        triangles: triangles_out,
         min: [0.0; 3],
         max: [0.0; 3],
     };
     wb_recompute_bounds(&mut mesh);
-    (mesh, mat.density)
+    (mesh, density)
 }
 
-/// Generate a valid Biovision Hierarchy (`.bvh`) skeletal animation file.
+/// Generate a valid Biovision Hierarchy (`.bvh`) skeletal animation file (up to 128 joints, 3,600 frames).
 pub(crate) fn wb_bvh_mocap_text(joints: usize, frames: usize, fps: f64) -> String {
-    let j = joints.clamp(2, 24);
-    let f = frames.clamp(2, 60);
+    let j = joints.clamp(2, 128);
+    let f = frames.clamp(2, 3_600);
     let dt = 1.0 / fps.clamp(12.0, 240.0);
     let mut s = String::from(
         "HIERARCHY\nROOT Hips\n{\n  OFFSET 0.00 1.00 0.00\n  CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\n",

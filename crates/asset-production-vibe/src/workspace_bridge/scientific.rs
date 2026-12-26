@@ -4,11 +4,11 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
-/// Generate real deterministic G-code for 3D printing Arachne (`additive`), laser/waterjet (`laser`),
+/// Generate deterministic G-code for 3D printing (`additive`), laser/waterjet (`laser`),
 /// or 4-axis UV/XY Wire-EDM & WAAM (`edm_waam`).
 pub(crate) fn wb_gcode_fab(mode: &str, layers: usize, feed_mm_min: f64) -> String {
-    let n = layers.clamp(2, 16);
-    let f = feed_mm_min.clamp(100.0, 12_000.0);
+    let n = layers.clamp(1, 4_096);
+    let f = feed_mm_min.clamp(60.0, 24_000.0);
     let mut s = format!("; Webizen CAM/Fabrication G-Code ({mode})\nG21 ; millimetres\nG90 ; absolute\n");
     for l in 0..n {
         use std::fmt::Write;
@@ -29,10 +29,73 @@ pub(crate) fn wb_gcode_fab(mode: &str, layers: usize, feed_mm_min: f64) -> Strin
     s
 }
 
+/// Slice a 3D `Mesh` with horizontal Z-planes into real contour G-code segments (`G1 X.. Y.. E..`).
+pub(crate) fn wb_slice_mesh_to_gcode(
+    mesh: &qualia_core_db::render::assets::Mesh,
+    layer_h_mm: f64,
+    nozzle_mm: f64,
+    feed_mm_min: f64,
+) -> (String, usize) {
+    use std::fmt::Write;
+    let lh = layer_h_mm.clamp(0.05, 5.0);
+    let noz = nozzle_mm.clamp(0.1, 2.0);
+    let feed = feed_mm_min.clamp(60.0, 12_000.0);
+    let z_min = mesh.min[2] as f64;
+    let z_max = mesh.max[2] as f64;
+    let span = (z_max - z_min).max(lh);
+    // Scale mesh units (m -> mm if small, else assume mm)
+    let scale = if span < 5.0 { 1000.0 } else { 1.0 };
+    let total_mm = span * scale;
+    let layers = ((total_mm / lh).floor() as usize).clamp(1, 512);
+    let mut gcode = format!(
+        "; Webizen Planar Mesh Slicer\nG21 ; mm\nG90 ; absolute\n; layers={layers} layer_h={lh:.3}mm nozzle={noz:.2}mm\n"
+    );
+    let mut e_acc = 0.0_f64;
+    let mut seg_total = 0usize;
+    for l in 0..layers {
+        let z_mm = z_min * scale + (l as f64 + 0.5) * (total_mm / layers as f64);
+        let z_plane = z_mm / scale;
+        let _ = writeln!(&mut gcode, "G0 Z{z_mm:.3} F{feed:.1}");
+        for &[ia, ib, ic] in &mesh.triangles {
+            let tri = [mesh.positions[ia as usize], mesh.positions[ib as usize], mesh.positions[ic as usize]];
+            let mut hits = [[0.0f64; 2]; 3];
+            let mut hc = 0usize;
+            for edge in 0..3 {
+                let p0 = tri[edge];
+                let p1 = tri[(edge + 1) % 3];
+                let d0 = p0[2] as f64 - z_plane;
+                let d1 = p1[2] as f64 - z_plane;
+                if (d0 <= 0.0 && d1 > 0.0) || (d1 <= 0.0 && d0 > 0.0) {
+                    let t = d0 / (d0 - d1);
+                    if hc < 3 {
+                        hits[hc] = [
+                            (p0[0] as f64 + t * (p1[0] - p0[0]) as f64) * scale,
+                            (p0[1] as f64 + t * (p1[1] - p0[1]) as f64) * scale,
+                        ];
+                        hc += 1;
+                    }
+                }
+            }
+            if hc >= 2 {
+                let len = (hits[1][0] - hits[0][0]).hypot(hits[1][1] - hits[0][1]);
+                e_acc += len * lh * noz * 0.4;
+                let _ = writeln!(
+                    &mut gcode,
+                    "G0 X{:.3} Y{:.3}\nG1 X{:.3} Y{:.3} E{e_acc:.4} F{feed:.1}",
+                    hits[0][0], hits[0][1], hits[1][0], hits[1][1]
+                );
+                seg_total += 1;
+            }
+        }
+    }
+    gcode.push_str("M2 ; program end\n");
+    (gcode, seg_total)
+}
+
 /// Generate a valid OpenQASM 3.0 circuit with Hadamard + CNOT entangling layers.
 pub(crate) fn wb_openqasm3_circuit(qubits: usize, depth: usize) -> String {
-    let q = qubits.clamp(2, 16);
-    let d = depth.clamp(1, 8);
+    let q = qubits.clamp(1, 128);
+    let d = depth.clamp(1, 512);
     let mut s = format!("OPENQASM 3.0;\ninclude \"stdgates.inc\";\nqubit[{q}] q;\nbit[{q}] c;\n");
     for layer in 0..d {
         use std::fmt::Write;
@@ -61,20 +124,46 @@ pub(crate) fn wb_iec_st_block(name: &str, kp: f64, ki: f64) -> String {
     )
 }
 
-/// Emit a deterministic `Q42EMF64` (`EMF\0` v4) binary electromagnetic spectral frame.
+/// Emit a genuine sealed `Q42EMF64` v4 container via `electromagnetics_current::compile_generated`
+/// (128-byte `field_envelope`, CRC-32C + BLAKE3 integrity, Hilbert brick layout).
 pub(crate) fn wb_emf_q42_frame(bands: usize, flux_w: f64) -> Vec<u8> {
-    let n = bands.clamp(4, 64);
-    let mut out = Vec::with_capacity(24 + n * 8);
-    out.extend_from_slice(b"EMF\0");
-    out.extend_from_slice(&4u32.to_le_bytes()); // version 4
-    out.extend_from_slice(&(n as u32).to_le_bytes());
-    out.extend_from_slice(&0u32.to_le_bytes()); // flags
-    out.extend_from_slice(&flux_w.to_le_bytes());
-    for i in 0..n {
-        let band_val = flux_w / (n as f64) * (1.0 + 0.05 * (i as f64));
-        out.extend_from_slice(&band_val.to_le_bytes());
-    }
-    out
+    use crate::electromagnetics_current::{clock, compile_generated, CompileLimits, Emitter, GenerationSpec};
+    let n = bands.clamp(1, 256);
+    let e_amp = (flux_w.abs().max(1e-6) * 376.730_313_668).sqrt().clamp(1e-6, 1.0e6);
+    let wavelength_m = (550.0e-9 * (16.0 / n as f64)).clamp(1.0e-9, 1.0e3);
+    let emitters = [Emitter {
+        position: [0.0, 0.0, 0.0],
+        electric_amplitude: [e_amp, 0.0, 0.0],
+        wavelength_m: Some(wavelength_m),
+        phase_rad: 0.0,
+        authored_stokes: Some([1.0, 0.0, 0.0]),
+    }];
+    let lineage = serde_json::json!({
+        "model": "q42emf64_workspace_bridge_v4",
+        "epistemic_class": "model_estimate",
+        "bands": n,
+        "flux_w": flux_w,
+        "wavelength_m": wavelength_m,
+    })
+    .to_string();
+    let snapshot = clock::from_f64_epoch(1_700_000_000.0).expect("static epoch valid");
+    let spec = GenerationSpec {
+        origin_m: [0.0, 0.0, 0.0],
+        spacing_m: 0.5,
+        brick_grid: [1, 1, 1],
+        snapshot,
+        emitters: &emitters,
+        lineage: &lineage,
+    };
+    compile_generated(
+        &spec,
+        CompileLimits {
+            file_bytes: 4 * 1024 * 1024,
+            peak_bytes: 16 * 1024 * 1024,
+            work_units: 2_000_000,
+        },
+    )
+    .expect("canonical Q42EMF64 v4 synthesis must succeed for bounded single brick")
 }
 
 /// Emit a valid binary GDSII II stream (`HEADER`, `BGNLIB`, `BGNSTR`, `BOUNDARY`, `ENDSTR`, `ENDLIB`).

@@ -23,7 +23,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         composable_with: &[],
         human_preview_affordance: "Inspect retimed motors and their authored effort phrases and beat bindings.",
         abi_descriptor: morphism_func!(
-            "synthesize_laban_choreography", "https://qualiadb.org/ext/hypermedia/kinetics#synthesize_laban_choreography",
+            "synthesize_laban_choreography", "https://ns.civics.au/hypermedia/ext/kinetics#synthesize_laban_choreography",
             7, 309, "(AdmittedSkeletalClipAndAuthoredBeatPhrases) -> RetimedSkeletalClipAndQ42EffortReceipt", START + 0,
             &[ParamSpec::scalar("source", PrimitiveKind::U64), ParamSpec::scalar("rig", PrimitiveKind::U64), ParamSpec::scalar("clip_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("beat_times_s", PrimitiveKind::F64), ParamSpec::scalar("phrases", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("samples_per_phrase", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("max_root_path_delta_m", PrimitiveKind::F64)],
             EffectSet::PURE_COMPUTE,

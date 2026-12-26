@@ -166,8 +166,8 @@ impl AssetHost<'_> {
         out.insert("phloem_osmotic_mpa".into(), Value::F64(munch_osmotic_mpa));
 let meta_report = serde_json::json!({"leaf_psi": leaf_psi_mpa, "plc_pct": plc_pct});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/xylem_phloem", "xylem_phloem", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("xylem_phloem_q42", "https://qualiadb.org/entity/vol3/xylem_phloem", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/xylem_phloem", "xylem_phloem", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("xylem_phloem_q42", "https://ns.civics.au/qualiadb/entity/xylem_phloem", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -187,8 +187,8 @@ let meta_report = serde_json::json!({"leaf_psi": leaf_psi_mpa, "plc_pct": plc_pc
         out.insert("rooting_depth_m".into(), Value::F64(rooting_depth_m));
 let meta_report = serde_json::json!({"depth_m": rooting_depth_m, "elong_cm_day": elong_cm_day});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/root_arch", "root_arch", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("root_arch_q42", "https://qualiadb.org/entity/vol3/root_arch", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/root_arch", "root_arch", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("root_arch_q42", "https://ns.civics.au/qualiadb/entity/root_arch", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -215,8 +215,8 @@ let meta_report = serde_json::json!({"depth_m": rooting_depth_m, "elong_cm_day":
         out.insert("phenology_stage".into(), Value::String(stage.into()));
 let meta_report = serde_json::json!({"stage": stage, "gdd": gdd});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/phenology", "phenology", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("phenology_q42", "https://qualiadb.org/entity/vol3/phenology", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/phenology", "phenology", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("phenology_q42", "https://ns.civics.au/qualiadb/entity/phenology", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -237,8 +237,8 @@ let meta_report = serde_json::json!({"stage": stage, "gdd": gdd});
         out.insert("reaction_eccentricity".into(), Value::F64(reaction_wood_eccentricity));
 let meta_report = serde_json::json!({"dbh_cm": dbh_cm, "eccentricity": reaction_wood_eccentricity});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/wood_rings", "wood_rings", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("wood_rings_q42", "https://qualiadb.org/entity/vol3/wood_rings", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/wood_rings", "wood_rings", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("wood_rings_q42", "https://ns.civics.au/qualiadb/entity/wood_rings", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -257,8 +257,8 @@ let meta_report = serde_json::json!({"dbh_cm": dbh_cm, "eccentricity": reaction_
         out.insert("mean_dispersal_m".into(), Value::F64(mean_dispersal_m));
 let meta_report = serde_json::json!({"mean_dispersal_m": mean_dispersal_m});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/seed_dispersal", "seed_dispersal", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("seed_dispersal_q42", "https://qualiadb.org/entity/vol3/seed_dispersal", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/seed_dispersal", "seed_dispersal", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("seed_dispersal_q42", "https://ns.civics.au/qualiadb/entity/seed_dispersal", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -279,8 +279,8 @@ let meta_report = serde_json::json!({"mean_dispersal_m": mean_dispersal_m});
         out.insert("limb_diam_mm".into(), Value::F64(limb_diam_mm));
 let meta_report = serde_json::json!({"clade": clade, "bmr_w": bmr_w, "limb_mm": limb_diam_mm});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/bauplan", "bauplan", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("bauplan_q42", "https://qualiadb.org/entity/vol3/bauplan", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/bauplan", "bauplan", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("bauplan_q42", "https://ns.civics.au/qualiadb/entity/bauplan", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -302,8 +302,8 @@ let meta_report = serde_json::json!({"clade": clade, "bmr_w": bmr_w, "limb_mm": 
         out.insert("repro_alloc_j_d".into(), Value::F64(repro_alloc_j_d));
 let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_d": repro_alloc_j_d});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/kooijman_deb", "kooijman_deb", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("kooijman_deb_q42", "https://qualiadb.org/entity/vol3/kooijman_deb", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/kooijman_deb", "kooijman_deb", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("kooijman_deb_q42", "https://ns.civics.au/qualiadb/entity/kooijman_deb", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -333,7 +333,7 @@ let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_
         let wav = wb_audio_encode_container(&samples, 48_000, false);
         let (h_wav, _) = self.wb_store_binary("locomotion_wav", "wav", "wav", wav)?;
         let (h_aud, digest) = self.wb_commit_audio(48_000, samples)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("locomotion_q42", "https://qualiadb.org/entity/vol3/locomotion", &[("telemetry", meta_report)])?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("locomotion_q42", "https://ns.civics.au/qualiadb/entity/locomotion", &[("telemetry", meta_report)])?;
         out.insert("wav_handle".into(), h_wav);
         out.insert("cborld_handle".into(), h_q42);
         Self::wb_finish_record(out, h_aud, digest)
@@ -357,8 +357,8 @@ let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_
         out.insert("acuity_cpd".into(), Value::F64(acuity_cpd));
 let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, max_nm]});
         let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://qualiadb.org/entity/vol3/umwelt", "umwelt", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("umwelt_q42", "https://qualiadb.org/entity/vol3/umwelt", &[("telemetry", meta_report)])?;
+        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/umwelt", "umwelt", 4.0)?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("umwelt_q42", "https://ns.civics.au/qualiadb/entity/umwelt", &[("telemetry", meta_report)])?;
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         out.insert("cborld_handle".into(), h_q42);
@@ -397,7 +397,7 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
         let wav = wb_audio_encode_container(&samples, 48_000, false);
         let (h_wav, _) = self.wb_store_binary("syrinx_biolum_wav", "wav", "wav", wav)?;
         let (h_aud, digest) = self.wb_commit_audio(48_000, samples)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("syrinx_biolum_q42", "https://qualiadb.org/entity/vol3/syrinx_biolum", &[("telemetry", meta_report)])?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("syrinx_biolum_q42", "https://ns.civics.au/qualiadb/entity/syrinx_biolum", &[("telemetry", meta_report)])?;
         out.insert("wav_handle".into(), h_wav);
         out.insert("cborld_handle".into(), h_q42);
         Self::wb_finish_record(out, h_aud, digest)

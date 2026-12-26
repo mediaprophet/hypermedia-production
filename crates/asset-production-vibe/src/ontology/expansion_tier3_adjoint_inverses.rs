@@ -31,7 +31,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Recovered SVBRDF albedo lattice & displaced .10d solid",
         abi_descriptor: morphism_func!(
             "solve_full_prb_svbrdf_and_sdf_inverse",
-            "https://qualiadb.org/ext/hypermedia/radiance#solve_full_prb_svbrdf_and_sdf_inverse",
+            "https://ns.civics.au/hypermedia/ext/radiance#solve_full_prb_svbrdf_and_sdf_inverse",
             4,
             488,
             "(MultiViewHdrObs, PrbParams) -> (Scene10dHolo, RecoveredAlbedoRgba, ConvergenceReceipt)",
@@ -70,7 +70,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Optimized 3D AVM-FDTD dielectric .10d solid & FOM convergence report",
         abi_descriptor: morphism_func!(
             "solve_3d_avm_fdtd_topology_inverse",
-            "https://qualiadb.org/ext/hypermedia/electromagnetics#solve_3d_avm_fdtd_topology_inverse",
+            "https://ns.civics.au/hypermedia/ext/electromagnetics#solve_3d_avm_fdtd_topology_inverse",
             9,
             489,
             "(EmfTargetFom, YeeGridSpec) -> (Scene10dHolo, AdjointFieldReport)",
@@ -109,7 +109,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Separated audio stem, SIR dB & inverted 3D acoustic room .10d",
         abi_descriptor: morphism_func!(
             "separate_convolutive_ilrma_and_3d_rir_inverse",
-            "https://qualiadb.org/ext/hypermedia/acoustics#separate_convolutive_ilrma_and_3d_rir_inverse",
+            "https://ns.civics.au/hypermedia/ext/acoustics#separate_convolutive_ilrma_and_3d_rir_inverse",
             8,
             490,
             "(ReverberantArraySpec) -> (SeparatedAudio, AcousticRoom10d, SirReceipt)",
@@ -146,7 +146,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Checkpointed 3D flow & frictional NCP adjoint convergence receipt",
         abi_descriptor: morphism_func!(
             "solve_3d_navier_stokes_and_contact_adjoint",
-            "https://qualiadb.org/ext/hypermedia/kinetics#solve_3d_navier_stokes_and_contact_adjoint",
+            "https://ns.civics.au/hypermedia/ext/kinetics#solve_3d_navier_stokes_and_contact_adjoint",
             7,
             491,
             "(FlowAndContactAdjointSpec) -> (AdjointTrajectoryJson, NcpConvergenceReceipt)",
@@ -185,7 +185,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inverted 3D viscoelastic .m64 STRATA lithology & L-BFGS misfit receipt",
         abi_descriptor: morphism_func!(
             "solve_3d_viscoelastic_fwi_tomography",
-            "https://qualiadb.org/ext/hypermedia/geodesy#solve_3d_viscoelastic_fwi_tomography",
+            "https://ns.civics.au/hypermedia/ext/geodesy#solve_3d_viscoelastic_fwi_tomography",
             10,
             492,
             "(SeismicContinuationSpec) -> (M64StrataLithology, FwiMisfitReceipt)",
@@ -223,7 +223,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "SIMP lightweighted .10d solid, compliance & eigenmode report",
         abi_descriptor: morphism_func!(
             "optimize_structural_simp_and_eigenmode_adjoint",
-            "https://qualiadb.org/ext/hypermedia/kinetics#optimize_structural_simp_and_eigenmode_adjoint",
+            "https://ns.civics.au/hypermedia/ext/kinetics#optimize_structural_simp_and_eigenmode_adjoint",
             7,
             493,
             "(SimpDesignDomainSpec) -> (Scene10dHolo, WorkspaceMesh, StructuralReceipt)",
@@ -263,7 +263,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Resynthesized timbre audio & inverted 10-tube vocal-tract JSON",
         abi_descriptor: morphism_func!(
             "invert_synthesizer_patch_and_articulatory_tract",
-            "https://qualiadb.org/ext/hypermedia/acoustics#invert_synthesizer_patch_and_articulatory_tract",
+            "https://ns.civics.au/hypermedia/ext/acoustics#invert_synthesizer_patch_and_articulatory_tract",
             8,
             494,
             "(TargetTimbreSpec) -> (ResynthesizedAudio, PatchTractJson, SpectralConvergenceReceipt)",
@@ -301,7 +301,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Inverted Murray allometry & space-colonization .10d branch graph",
         abi_descriptor: morphism_func!(
             "invert_procedural_grammar_and_allometry",
-            "https://qualiadb.org/ext/hypermedia/manifold#invert_procedural_grammar_and_allometry",
+            "https://ns.civics.au/hypermedia/ext/manifold#invert_procedural_grammar_and_allometry",
             2,
             495,
             "(BranchPointCloudSpec) -> (BranchGraph10dHolo, AllometryPosteriorReceipt)",
@@ -339,7 +339,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "As-machined 5-axis CNC .10d solid & rapid gouge audit report",
         abi_descriptor: morphism_func!(
             "reconstruct_5axis_cnc_and_dexel_swept_volume",
-            "https://qualiadb.org/ext/hypermedia/fabrication#reconstruct_5axis_cnc_and_dexel_swept_volume",
+            "https://ns.civics.au/hypermedia/ext/fabrication#reconstruct_5axis_cnc_and_dexel_swept_volume",
             50,
             496,
             "(Iso6983Gcode, CutterSpec) -> (AsMachined10dHolo, WorkspaceMesh, GougeAuditReceipt)",
@@ -376,7 +376,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Fitted harmonic/RESP force field & Arrhenius/MM kinetics JSON",
         abi_descriptor: morphism_func!(
             "fit_ab_initio_forcefield_and_reaction_kinetics",
-            "https://qualiadb.org/ext/qualia/chemistry#fit_ab_initio_forcefield_and_reaction_kinetics",
+            "https://ns.civics.au/qualia/ext/chemistry#fit_ab_initio_forcefield_and_reaction_kinetics",
             63,
             497,
             "(DftEnergyScanAndKineticsObs) -> (ForceFieldKineticsJson, FitReceipt)",
@@ -413,7 +413,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "RNEA joint moments CSV & Crowninshield skeletal safety factor report",
         abi_descriptor: morphism_func!(
             "invert_motion_capture_to_pga_dynamics",
-            "https://qualiadb.org/ext/hypermedia/kinetics#invert_motion_capture_to_pga_dynamics",
+            "https://ns.civics.au/hypermedia/ext/kinetics#invert_motion_capture_to_pga_dynamics",
             7,
             498,
             "(PoseKinematicsAndMass) -> (InverseDynamicsCsv, CrowninshieldSafetyReceipt)",
@@ -451,7 +451,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "CMA-ES optimized procedural material graph JSON & RGBA8 swatch",
         abi_descriptor: morphism_func!(
             "inverse_cook_material_graph_params",
-            "https://qualiadb.org/ext/hypermedia/surface#inverse_cook_material_graph_params",
+            "https://ns.civics.au/hypermedia/ext/surface#inverse_cook_material_graph_params",
             3,
             499,
             "(TargetMaterialObservation, CmaEsSpec) -> (MaterialGraphJson, PreviewRgba, LossReceipt)",

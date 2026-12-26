@@ -146,7 +146,7 @@ impl AssetHost<'_> {
         let meta_report = serde_json::json!({"activated": activated, "groups": scan_rows});
         let samples = wb_audio_synth_osc(880.0, 48_000, 512, false);
         let (h_aud, digest) = self.wb_commit_audio(48_000, samples)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("gaze_switch_scan_q42", "https://qualiadb.org/entity/vol3/gaze_switch_scan", &[("telemetry", meta_report)])?;
+        let (h_q42, _) = self.wb_commit_cborld_q42("gaze_switch_scan_q42", "https://ns.civics.au/qualiadb/entity/gaze_switch_scan", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);
         Self::wb_finish_record(out, h_aud, digest)
     }
@@ -352,7 +352,7 @@ impl AssetHost<'_> {
         out.insert("fastcdc_chunk_count".into(), Value::I64(chunks as i64));
         out.insert("blake3_bao_digest".into(), Value::String(bao_hex));
         let (h_rs, _) = self.wb_store_binary("nvme_zns_log_rs", "rs", "reed_solomon", parity)?;
-        let (h_q42, digest) = self.wb_commit_cborld_q42("nvme_zns_log", "https://qualiadb.org/entity/vol3/nvme_zns_log", &[("telemetry", meta_report)])?;
+        let (h_q42, digest) = self.wb_commit_cborld_q42("nvme_zns_log", "https://ns.civics.au/qualiadb/entity/nvme_zns_log", &[("telemetry", meta_report)])?;
         out.insert("rs_parity_handle".into(), h_rs);
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -377,7 +377,7 @@ impl AssetHost<'_> {
         out.insert("fastcdc_chunk_count".into(), Value::I64(chunks as i64));
         out.insert("blake3_bao_digest".into(), Value::String(bao_hex));
         let (h_rs, _) = self.wb_store_binary("reed_solomon_lrc_rs", "rs", "reed_solomon", parity)?;
-        let (h_q42, digest) = self.wb_commit_cborld_q42("reed_solomon_lrc", "https://qualiadb.org/entity/vol3/reed_solomon_lrc", &[("telemetry", meta_report)])?;
+        let (h_q42, digest) = self.wb_commit_cborld_q42("reed_solomon_lrc", "https://ns.civics.au/qualiadb/entity/reed_solomon_lrc", &[("telemetry", meta_report)])?;
         out.insert("rs_parity_handle".into(), h_rs);
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -400,7 +400,7 @@ impl AssetHost<'_> {
         out.insert("fastcdc_chunk_count".into(), Value::I64(chunks as i64));
         out.insert("blake3_bao_digest".into(), Value::String(bao_hex));
         let (h_rs, _) = self.wb_store_binary("bao_bitrot_heal_rs", "rs", "reed_solomon", parity)?;
-        let (h_q42, digest) = self.wb_commit_cborld_q42("bao_bitrot_heal", "https://qualiadb.org/entity/vol3/bao_bitrot_heal", &[("telemetry", meta_report)])?;
+        let (h_q42, digest) = self.wb_commit_cborld_q42("bao_bitrot_heal", "https://ns.civics.au/qualiadb/entity/bao_bitrot_heal", &[("telemetry", meta_report)])?;
         out.insert("rs_parity_handle".into(), h_rs);
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -425,7 +425,7 @@ impl AssetHost<'_> {
         out.insert("fastcdc_chunk_count".into(), Value::I64(chunks as i64));
         out.insert("blake3_bao_digest".into(), Value::String(bao_hex));
         let (h_rs, _) = self.wb_store_binary("century_optical_archive_rs", "rs", "reed_solomon", parity)?;
-        let (h_q42, digest) = self.wb_commit_cborld_q42("century_optical_archive", "https://qualiadb.org/entity/vol3/century_optical_archive", &[("telemetry", meta_report)])?;
+        let (h_q42, digest) = self.wb_commit_cborld_q42("century_optical_archive", "https://ns.civics.au/qualiadb/entity/century_optical_archive", &[("telemetry", meta_report)])?;
         out.insert("rs_parity_handle".into(), h_rs);
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)

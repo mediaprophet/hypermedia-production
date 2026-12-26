@@ -9,6 +9,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 pub(crate) mod audio_media;
+pub(crate) mod codecs;
 pub(crate) mod imaging;
 pub(crate) mod manifold;
 pub(crate) mod scientific;
@@ -170,21 +171,36 @@ pub(crate) fn wb_seal_mesh_10d(
     .map_err(|e| format!("HOLO 0x0306 upgrade failed: {e:?}"))
 }
 
-/// Encode deterministic W3C CBOR-LD (`0xD9 0x05 0x01` tag prefix + CBOR body) bytes.
+/// Encode deterministic W3C CBOR-LD (`0xD9 0x05 0x01` tag prefix + CBOR body) bytes
+/// using canonical `WCTS-0002` `https://ns.civics.au/*` context.
 pub(crate) fn wb_encode_cborld(
     subject_iri: &str,
     entries: &[(&str, serde_json::Value)],
 ) -> Result<Vec<u8>, String> {
+    let (canonical_subj, rewritten) = codecs::normalize_civics_iri(subject_iri);
     let mut map = serde_json::Map::new();
-    map.insert("@id".into(), serde_json::Value::String(subject_iri.into()));
-    map.insert(
-        "@context".into(),
-        serde_json::Value::String("https://qualiadb.org/context/q42-v2.jsonld".into()),
-    );
+    map.insert("@id".into(), serde_json::Value::String(canonical_subj));
+    map.insert("@context".into(), codecs::canonical_wcts_cborld_context());
+    let has_type = entries.iter().any(|(k, _)| *k == "@type");
+    if !has_type {
+        map.insert(
+            "@type".into(),
+            serde_json::Value::String("hm:MorphismTelemetryEnvelope".into()),
+        );
+    }
+    if rewritten {
+        map.insert(
+            "dct:identifier".into(),
+            serde_json::Value::String(subject_iri.to_string()),
+        );
+    }
     for (k, v) in entries {
+        if *k == "owl:sameAs" || *k == "owl:Thing" {
+            return Err(format!("CBOR-LD envelope rejects prohibited term '{k}'"));
+        }
         map.insert((*k).to_string(), v.clone());
     }
-    let mut bytes = vec![0xD9, 0x05, 0x01];
+    let mut bytes = codecs::CBORLD_PREFIX.to_vec();
     ciborium::into_writer(&serde_json::Value::Object(map), &mut bytes)
         .map_err(|e| format!("CBOR-LD encode failed: {e}"))?;
     Ok(bytes)
@@ -212,7 +228,8 @@ impl AssetHost<'_> {
         Ok((handle, digest))
     }
 
-    /// Ingest an optional `Artifact::Rgba` handle or synthesize a calibrated deterministic `Rgba` buffer.
+    /// Ingest an optional `Artifact::Rgba` (or `Image`/`Rgba16`) handle at full resolution,
+    /// or synthesize a calibrated deterministic `Rgba` buffer bounded by `self.limits.resource_bytes`.
     pub(crate) fn wb_rgba_or_synth(
         &self,
         args: &Args,
@@ -221,10 +238,48 @@ impl AssetHost<'_> {
         default_h: u32,
     ) -> Result<Rgba, String> {
         if let Some(val) = args.get(key) {
-            return Ok(self.rgba(val)?.clone());
+            return match self.workspace.get(val)? {
+                Artifact::Rgba(rgba) => Ok(rgba.clone()),
+                Artifact::Image(r) => {
+                    let pixels = r
+                        .rgb
+                        .chunks_exact(3)
+                        .map(|c| [c[0], c[1], c[2], 255])
+                        .collect();
+                    Ok(Rgba {
+                        width: r.width,
+                        height: r.height,
+                        pixels,
+                    })
+                }
+                Artifact::Rgba16(r16) => {
+                    let pixels = r16
+                        .pixels
+                        .iter()
+                        .map(|p| {
+                            [
+                                (p[0] >> 8) as u8,
+                                (p[1] >> 8) as u8,
+                                (p[2] >> 8) as u8,
+                                (p[3] >> 8) as u8,
+                            ]
+                        })
+                        .collect();
+                    Ok(Rgba {
+                        width: r16.width,
+                        height: r16.height,
+                        pixels,
+                    })
+                }
+                _ => Err(format!("argument '{key}' must be an rgba/image handle")),
+            };
         }
-        let w = default_w.clamp(2, 128);
-        let h = default_h.clamp(2, 128);
+        let max_px = (self.limits.resource_bytes / 4).max(16);
+        let w = default_w.clamp(2, 8_192);
+        let h = default_h.clamp(2, 8_192);
+        if (w as usize).saturating_mul(h as usize) > max_px {
+            return Err("Requested synthetic RGBA dimensions exceed resource_bytes limit".into());
+        }
         let mut pixels = Vec::with_capacity((w * h) as usize);
         for y in 0..h {
             for x in 0..w {
@@ -338,7 +393,8 @@ impl AssetHost<'_> {
             }
         }
         let rate = default_rate.clamp(8_000, 192_000);
-        let n = default_frames.clamp(64, 48_000);
+        let max_frames = (self.limits.resource_bytes / 4).clamp(64, 1_920_000);
+        let n = default_frames.clamp(64, max_frames);
         let mut samples = Vec::with_capacity(n);
         for i in 0..n {
             let t = i as f64 / rate as f64;

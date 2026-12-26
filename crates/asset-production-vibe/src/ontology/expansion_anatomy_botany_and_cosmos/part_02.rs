@@ -1,0 +1,103 @@
+//! Reviewed production adapters appended without moving existing NQuin spans.
+//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+
+use super::super::{AgenticMorphismSpec, DEFAULT_ENVELOPE};
+use vibescript_abi::{DeterminismGuarantee, EffectSet, FuncDescriptor, ParamSpec, PrimitiveKind, ReversibilityKind, StableFuncId};
+
+pub(super) const START: usize = super::super::expansion_continuum_acoustics_and_codecs::START + super::super::expansion_continuum_acoustics_and_codecs::BATCH.len();
+
+#[allow(long_running_const_eval)]
+pub(super) const PART: &[AgenticMorphismSpec] = &[
+    AgenticMorphismSpec {
+        id: "hypermedia.manifold.export_step_ap242_brep",
+        aliases: &[],
+        category: "manifold",
+        morphism: "export_step_ap242_brep",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Encode an admitted convex triangulated solid as an AP242 faceted STEP part, with geometry readback.",
+        domain: "AdmittedConvexFacetedMesh",
+        codomain: "FacetedAp242AndReceipt",
+        morphism_kind: "Functor",
+        teleology: "Encode an admitted convex triangulated solid as an AP242 faceted STEP part, with geometry readback.",
+        units_and_frames: "Metre mesh and STEP SI length context.",
+        arguments: "mesh or source_10d, part_iri, optional brep_chord_tol_m.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect exact facet count, exported volume and STEP digest.",
+        abi_descriptor: morphism_func!(
+            "export_step_ap242_brep", "https://ns.civics.au/hypermedia/ext/manifold#export_step_ap242_brep",
+            2, 331, "(AdmittedConvexFacetedMesh) -> FacetedAp242AndReceipt", START + 18,
+            &[ParamSpec::scalar("mesh", PrimitiveKind::U64), ParamSpec::scalar("part_iri", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("brep_chord_tol_m", PrimitiveKind::F64)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.surface.simulate_weathering_and_wear",
+        aliases: &[],
+        category: "surface",
+        morphism: "simulate_weathering_and_wear",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Apply bounded local patina formation and abrasive recession to tagged RGBA16 material maps.",
+        domain: "TaggedPbrMapsAndAuthoredExposure",
+        codomain: "WeatheredPbrMapsAndWearField",
+        morphism_kind: "Functor",
+        teleology: "Apply bounded local patina formation and abrasive recession to tagged RGBA16 material maps.",
+        units_and_frames: "Linear exposure mask, authored years and two field planes for fraction and metres.",
+        arguments: "mode=local_patina_atlas, maps, exposure, years, material.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect weathered color and roughness maps and the underlying state field.",
+        abi_descriptor: morphism_func!(
+            "simulate_weathering_and_wear", "https://ns.civics.au/hypermedia/ext/surface#simulate_weathering_and_wear",
+            3, 221, "(TaggedPbrMapsAndAuthoredExposure) -> WeatheredPbrMapsAndWearField", START + 19,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("maps", PrimitiveKind::Utf8Bytes), ParamSpec::scalar("exposure", PrimitiveKind::F64), ParamSpec::scalar("years", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.interchange.transcode_openusd_openvdb_alembic",
+        aliases: &[],
+        category: "interchange",
+        morphism: "transcode_openusd_openvdb_alembic",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Convert authored caller-decoded OpenVDB level-set leaf arrays into a retained SDFB v3 field and sealed 10D.",
+        domain: "CallerDecodedVdbLeavesAndTenDCarrier",
+        codomain: "SdfbV3AndSealedTenD",
+        morphism_kind: "Functor",
+        teleology: "Convert authored caller-decoded OpenVDB level-set leaf arrays into a retained SDFB v3 field and sealed 10D.",
+        units_and_frames: "Z-fast input, X-fast distance samples, unchanged Z-fast active mask, metre distances.",
+        arguments: "mode=openvdb_levelset_leaf_arrays, 10D carrier, grid metadata and 8-cubed leaf fields with activity masks.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect leaf counts, quantization bounds and the sealed field.",
+        abi_descriptor: morphism_func!(
+            "transcode_openusd_openvdb_alembic", "https://ns.civics.au/hypermedia/ext/interchange#transcode_openusd_openvdb_alembic",
+            44, 321, "(CallerDecodedVdbLeavesAndTenDCarrier) -> SdfbV3AndSealedTenD", START + 20,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+    AgenticMorphismSpec {
+        id: "hypermedia.fabrication.reconstruct_toolpath_to_solid",
+        aliases: &[],
+        category: "fabrication",
+        morphism: "reconstruct_toolpath_to_solid",
+        owner: "QualiaDB and Hypermedia Production",
+        summary: "Reconstruct an admitted normalized offline FFF deposition fragment as a sampled circular-bead solid.",
+        domain: "BoundedOfflineFffDeposition",
+        codomain: "SampledDepositionSolidAndReceipt",
+        morphism_kind: "Functor",
+        teleology: "Reconstruct an admitted normalized offline FFF deposition fragment as a sampled circular-bead solid.",
+        units_and_frames: "Machine coordinates in millimetres, output SDF distances in metres.",
+        arguments: "mode=fff_circular_bead, retained normalized fragment and voxel and bead settings.",
+        composable_with: &[],
+        human_preview_affordance: "Inspect the watertightness gate, voxel spacing and sampled volume.",
+        abi_descriptor: morphism_func!(
+            "reconstruct_toolpath_to_solid", "https://ns.civics.au/hypermedia/ext/fabrication#reconstruct_toolpath_to_solid",
+            50, 335, "(BoundedOfflineFffDeposition) -> SampledDepositionSolidAndReceipt", START + 21,
+            &[ParamSpec::scalar("mode", PrimitiveKind::Utf8Bytes)],
+            EffectSet::PURE_COMPUTE,
+            DeterminismGuarantee::DeterministicTolerance, ReversibilityKind::PureNoState,
+        ),
+    },
+];

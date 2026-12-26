@@ -33,7 +33,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "VibeScript pulse/aura transition trace & NQuin48 parity receipt",
         abi_descriptor: morphism_func!(
             "step_deterministic_pulse_comm_and_aura_state_automaton",
-            "https://qualiadb.org/ext/qualia/vibe#step_deterministic_pulse_comm_and_aura_state_automaton",
+            "https://ns.civics.au/qualia/ext/vibe#step_deterministic_pulse_comm_and_aura_state_automaton",
             35,
             576,
             "(CurrentAuraQ42, InboundPulse, TickBudget) -> (NextAuraQ42, NQuinParityReceipt)",
@@ -64,7 +64,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Neuromorphic LIF/Izhikevich spike train, firing rate & STDP weight report",
         abi_descriptor: morphism_func!(
             "step_neuromorphic_snn_lif_izhikevich_p64_topology",
-            "https://qualiadb.org/ext/qualia/ai#step_neuromorphic_snn_lif_izhikevich_p64_topology",
+            "https://ns.civics.au/qualia/ext/ai#step_neuromorphic_snn_lif_izhikevich_p64_topology",
             61,
             577,
             "(SnnP64Topology, SpikeInputCurrent, StdpRule) -> (OutputSpikeTrainJson, SynapticWeightReceipt)",
@@ -95,7 +95,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Conformal + SHACL + QUDT neuro-symbolic admission verdict",
         abi_descriptor: morphism_func!(
             "bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding",
-            "https://qualiadb.org/ext/qualia/ai#bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding",
+            "https://ns.civics.au/qualia/ext/ai#bridge_neurosymbolic_latent_to_verified_q42_nquin_grounding",
             61,
             578,
             "(LatentConfidence, QudtBounds, ShaclGate) -> (GroundedNQuinQ42, AdmissionVerdict)",
@@ -126,7 +126,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Anvil FPGA LUT6 utilization, static timing slack & WCET proof",
         abi_descriptor: morphism_func!(
             "synthesize_and_verify_fpga_rtl_bitstream_and_wcet",
-            "https://qualiadb.org/ext/qualia/anvil#synthesize_and_verify_fpga_rtl_bitstream_and_wcet",
+            "https://ns.civics.au/qualia/ext/anvil#synthesize_and_verify_fpga_rtl_bitstream_and_wcet",
             56,
             579,
             "(RtlKernelSpec, FpgaArch, TimingConstraintNs) -> (FpgaBitstream, StaticTimingWcetProof)",
@@ -157,7 +157,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "OpenQASM 3.0 validation & heterogeneous silicon dispatch receipt",
         abi_descriptor: morphism_func!(
             "compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu",
-            "https://qualiadb.org/ext/qualia/anvil#compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu",
+            "https://ns.civics.au/qualia/ext/anvil#compile_openqasm3_pulse_and_route_heterogeneous_npu_dsp_qpu",
             56,
             580,
             "(OpenQasm3Source, HeterogeneousDagSpec) -> (SiliconDispatchBundle, AttestationReceipt)",
@@ -188,7 +188,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Synthetic DNA FASTA oligo pool, exact 50% GC & lossless decode receipt",
         abi_descriptor: morphism_func!(
             "encode_decode_synthetic_dna_quaternary_fountain_archive",
-            "https://qualiadb.org/ext/qualia/storage#encode_decode_synthetic_dna_quaternary_fountain_archive",
+            "https://ns.civics.au/qualia/ext/storage#encode_decode_synthetic_dna_quaternary_fountain_archive",
             57,
             581,
             "(ArchivePayload, PrimerId) -> (BalancedDnaFasta, RoundTripBioConstraintsReceipt)",
@@ -219,7 +219,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "5D fused-silica voxel layout & Analog Rosetta Microetch Gerber plate",
         abi_descriptor: morphism_func!(
             "layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch",
-            "https://qualiadb.org/ext/qualia/storage#layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch",
+            "https://ns.civics.au/qualia/ext/storage#layout_5d_femtosecond_fused_silica_quartz_and_rosetta_microetch",
             57,
             582,
             "(ArchiveSizeKib, QuartzWaferSpec) -> (RosettaMicroetchGerber, Voxel5dLayoutReceipt)",
@@ -250,7 +250,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
         human_preview_affordance: "Zero-dependency <32 KiB millennial bootstrap proof & 9-format golden vectors",
         abi_descriptor: morphism_func!(
             "verify_zero_dependency_millennial_bootstrap_decoder_chain",
-            "https://qualiadb.org/ext/qualia/storage#verify_zero_dependency_millennial_bootstrap_decoder_chain",
+            "https://ns.civics.au/qualia/ext/storage#verify_zero_dependency_millennial_bootstrap_decoder_chain",
             57,
             583,
             "(MillennialArchiveCapsule) -> (SelfContainmentProof, GoldenVectorsReceipt)",
