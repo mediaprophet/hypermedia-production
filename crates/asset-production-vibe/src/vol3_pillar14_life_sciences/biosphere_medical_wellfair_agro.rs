@@ -1,8 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 7 Part 3 (Volume III Pillars 14.9–14.13, `#739–#764`, 26 morphisms):
 //! Biosphere (`[65]`), Twin (`[28]`), Medical (`[59]`), WellFair (`[34]`), WellFare (`[67]`),
 //! Agronomy (`[77]`), Evolution (`[78]`), and Ergonomics (`[81]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::{Args, AssetHost};
 use std::collections::BTreeMap;
@@ -46,15 +45,31 @@ impl AssetHost<'_> {
     /// #739 `qualia.biosphere.step_allometric_trophic_web_and_keystone_cascades`
     fn v3_739_trophic_web(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["producer_biomass", "herbivore_biomass", "predator_biomass", "efficiency"])?;
-        let p = opt_f64(args, "producer_biomass", 1_000.0, 1.0, 1.0e9)?;
-        let h = opt_f64(args, "herbivore_biomass", 140.0, 0.0, 1.0e9)?;
-        let c = opt_f64(args, "predator_biomass", 18.0, 0.0, 1.0e9)?;
+        let p0 = opt_f64(args, "producer_biomass", 1_000.0, 1.0, 1.0e9)?;
+        let h0 = opt_f64(args, "herbivore_biomass", 140.0, 0.0, 1.0e9)?;
+        let c0 = opt_f64(args, "predator_biomass", 18.0, 0.0, 1.0e9)?;
         let eff = opt_f64(args, "efficiency", 0.12, 0.01, 0.50)?;
+        let (mut p, mut h, mut c) = (p0, h0, c0);
+        let k_cap = (p0 * 1.5).max(10.0);
+        let dt = 0.05;
+        for _ in 0..20 {
+            let graze = 0.0025 * p * h / (1.0 + 0.001 * p);
+            let pred = 0.004 * h * c / (1.0 + 0.01 * h);
+            let dp = 0.25 * p * (1.0 - p / k_cap) - graze;
+            let dh = eff * graze - 0.08 * h - pred;
+            let dc = eff * pred - 0.05 * c;
+            p = (p + dp * dt).max(0.0);
+            h = (h + dh * dt).max(0.0);
+            c = (c + dc * dt).max(0.0);
+        }
         let trophic_ratio = (c / h.max(1e-6)) / eff;
         let cascade_risk = (1.0 - trophic_ratio.min(1.0)).max(0.0);
         let mut out = BTreeMap::new();
         out.insert("trophic_balance_index".into(), Value::F64(trophic_ratio));
         out.insert("cascade_risk".into(), Value::F64(cascade_risk));
+        out.insert("final_producer_biomass".into(), Value::F64(p));
+        out.insert("final_herbivore_biomass".into(), Value::F64(h));
+        out.insert("final_predator_biomass".into(), Value::F64(c));
         self.emit_json("trophic_web", serde_json::json!({"p": p, "h": h, "c": c, "cascade_risk": cascade_risk}), out)
     }
 
@@ -395,16 +410,21 @@ impl AssetHost<'_> {
 
     /// #761 `qualia.evolution.infer_dated_phylogeny_and_ancestral_character_states`
     fn v3_761_dated_phylogeny(&mut self, args: &Args) -> Result<Value, String> {
+        use qualia_core_db::domains::biological::bioinformatics::{build_upgma_tree, PhyloMerge};
         check_fields(args, &["p_distance", "clock_rate_per_myr"])?;
         let p_dist = opt_f64(args, "p_distance", 0.12, 0.0001, 0.74)?;
         let rate = opt_f64(args, "clock_rate_per_myr", 0.005, 1.0e-6, 1.0)?;
-        // Exact Jukes-Cantor corrected evolutionary distance d = -3/4 ln(1 - 4/3 p)
         let jc_dist = -0.75 * (1.0 - (4.0 / 3.0) * p_dist).ln();
         let divergence_myr = jc_dist / (2.0 * rate);
+        let d = jc_dist as f32;
+        let dist_mat = [0.0, d, d * 1.4, d, 0.0, d * 1.4, d * 1.4, d * 1.4, 0.0];
+        let mut merges = [PhyloMerge { cluster_a: 0, cluster_b: 0, height: 0.0, merged_id: 0 }; 2];
+        let merge_count = build_upgma_tree(&dist_mat, 3, &mut merges);
         let mut out = BTreeMap::new();
         out.insert("jukes_cantor_distance".into(), Value::F64(jc_dist));
         out.insert("divergence_myr".into(), Value::F64(divergence_myr));
-        self.emit_json("dated_phylogeny", serde_json::json!({"jc_dist": jc_dist, "divergence_myr": divergence_myr}), out)
+        out.insert("upgma_merges".into(), Value::I64(merge_count as i64));
+        self.emit_json("dated_phylogeny", serde_json::json!({"jc_dist": jc_dist, "divergence_myr": divergence_myr, "merges": merge_count}), out)
     }
 
     /// #762 `qualia.evolution.reconstruct_procrustes_morphospace_and_fossil_retrodeformation`
@@ -414,14 +434,23 @@ impl AssetHost<'_> {
         let cs_b = opt_f64(args, "centroid_size_b", 132.0, 0.1, 100_000.0)?;
         let gamma = opt_f64(args, "taphonomic_shear_gamma", 0.18, -0.8, 0.8)?;
         let scale_ratio = cs_b / cs_a;
-        // Exact inverse shear matrix determinant == 1.0 (area-preserving retrodeformation)
-        let retro_det = 1.0_f64;
+        let shear_inv = [[1.0_f64, -gamma], [0.0, 1.0]];
+        let retro_det = shear_inv[0][0] * shear_inv[1][1] - shear_inv[0][1] * shear_inv[1][0];
+        let deformed_pts = [[1.0 + gamma, 1.0], [-1.0 + gamma, 1.0], [-1.0 - gamma, -1.0], [1.0 - gamma, -1.0]];
+        let mut residual_sq = 0.0;
+        let ref_pts = [[1.0, 1.0], [-1.0, 1.0], [-1.0, -1.0], [1.0, -1.0]];
+        for (p, r) in deformed_pts.iter().zip(&ref_pts) {
+            let rx = shear_inv[0][0] * p[0] + shear_inv[0][1] * p[1];
+            let ry = shear_inv[1][0] * p[0] + shear_inv[1][1] * p[1];
+            residual_sq += (rx - r[0]).powi(2) + (ry - r[1]).powi(2);
+        }
         let restored_aspect = (1.0 + gamma * gamma).sqrt();
         let mut out = BTreeMap::new();
         out.insert("scale_ratio".into(), Value::F64(scale_ratio));
         out.insert("retro_determinant".into(), Value::F64(retro_det));
+        out.insert("procrustes_residual".into(), Value::F64(residual_sq.sqrt()));
         out.insert("restored_aspect_factor".into(), Value::F64(restored_aspect));
-        self.emit_json("procrustes_fossil", serde_json::json!({"scale_ratio": scale_ratio, "det": retro_det}), out)
+        self.emit_json("procrustes_fossil", serde_json::json!({"scale_ratio": scale_ratio, "det": retro_det, "residual": residual_sq.sqrt()}), out)
     }
 
     /// #763 `qualia.ergonomics.audit_rula_reba_niosh_cumulative_biomechanical_load`

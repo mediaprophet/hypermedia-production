@@ -1,10 +1,10 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 7 (Volume III Pillar 14, `#691–#764`, 74 morphisms, 690 -> 764):
 //! Multi-Kingdom Life Sciences, Genomics, Anatomy, Neuro, Botany, Zoology, Microbiology,
 //! Biosphere, Twin, Medical, WellFair/WellFare, Agronomy, Evolution & Ergonomics.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 mod biosphere_medical_wellfair_agro;
+mod meshes;
 mod molecular_genomics_bio_anatomy;
 mod neuro_botany_zoology_micro;
 #[cfg(test)]

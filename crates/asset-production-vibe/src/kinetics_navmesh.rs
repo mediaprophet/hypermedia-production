@@ -9,7 +9,7 @@ use crate::{
 use qualia_core_db::{
     render::assets::Mesh,
     simulation::navigation::{
-        ZeroHeapNavMesh, MAX_NAVMESH_NODES, MAX_PATH_WAYPOINTS, MAX_POLY_VERTICES,
+        ZeroHeapNavMesh, MAX_NAVMESH_NODES, MAX_POLY_VERTICES,
     },
     specialized_libs::computational_geometry::{
         orient_3d, ray_triangle_intersect_3d, Point3, RayTriangleResult,
@@ -1916,22 +1916,12 @@ fn route(nav: &NavTerrain, start: [f64; 2], goal: [f64; 2]) -> Result<Value, Str
             "Route polygon centres are ambiguous at the native navigation precision".into(),
         );
     }
-    let mut points = [[0.0; 2]; MAX_PATH_WAYPOINTS];
-    let count = native.find_path(a, b, &mut points);
-    if count == 0 {
+    let mut corridor = [0usize; MAX_NAVMESH_NODES];
+    let corr_len = native.find_corridor(a, b, &mut corridor);
+    if corr_len == 0 {
         return Err("No connected navigation corridor between the supplied route endpoints".into());
     }
-    let mut nodes = vec![start_node];
-    for point in &points[1..count - 1] {
-        let node = native.polygons[..nav.native.node_count]
-            .iter()
-            .position(|polygon| polygon.center == *point)
-            .ok_or("Native navigation waypoint cannot be matched to its polygon")?;
-        nodes.push(node);
-    }
-    if goal_node != start_node {
-        nodes.push(goal_node);
-    }
+    let nodes = corridor[..corr_len].to_vec();
     let mut portals = Vec::with_capacity(nodes.len().saturating_sub(1));
     for pair in nodes.windows(2) {
         let polygon = &native.polygons[pair[0]];

@@ -155,44 +155,67 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1138_text_wrap_contour(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["line_count", "margin_pt"])?;
-        let lines = opt_i64(args, "line_count", 42, 1, 100_000)?;
+        use super::dtp_solvers::layout_knuth_plass_wrap;
+        check_fields(args, &["line_count", "margin_pt", "column_width_pt", "font_size_pt", "text"])?;
+        let req_lines = opt_i64(args, "line_count", 42, 1, 100_000)?;
         let margin = opt_f64(args, "margin_pt", 12.0, 0.0, 500.0)?;
+        let col_w = opt_f64(args, "column_width_pt", 240.0, 24.0, 2000.0)?;
+        let font_pt = opt_f64(args, "font_size_pt", 11.0, 4.0, 96.0)?;
+        let text = opt_str(args, "text", "")?;
+        let (lines, badness, eff_w) = layout_knuth_plass_wrap(&text, col_w, font_pt, margin, req_lines);
         let mut out = BTreeMap::new();
-        out.insert("reflowed_lines".into(), Value::I64(lines));
+        out.insert("reflowed_lines".into(), Value::I64(lines as i64));
         out.insert("contour_offset_pt".into(), Value::F64(margin));
-        let meta_report = serde_json::json!({"lines": lines, "margin_pt": margin});
+        out.insert("effective_column_w_pt".into(), Value::F64(eff_w));
+        out.insert("knuth_plass_badness".into(), Value::F64(badness));
+        let meta_report = serde_json::json!({"lines": lines, "margin_pt": margin, "eff_w": eff_w, "badness": badness});
         let (h_q42, digest) = self.wb_commit_cborld_q42("text_wrap_contour", "https://ns.civics.au/hypermedia/entity/text_wrap_contour", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
     }
 
     pub(crate) fn v2_1139_master_pages_toc(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["page_count", "headings", "footnotes"])?;
-        let pages = opt_i64(args, "page_count", 64, 1, 100_000)?;
+        use super::dtp_solvers::paginate_master_pages;
+        check_fields(args, &["page_count", "headings", "footnotes", "page_w_pt", "page_h_pt", "margin_pt", "font_size_pt", "text"])?;
+        let _hint_pages = opt_i64(args, "page_count", 64, 1, 100_000)?;
         let heads = opt_i64(args, "headings", 28, 0, 100_000)?;
         let fn_n = opt_i64(args, "footnotes", 45, 0, 100_000)?;
-        let spreads = (pages + 1) / 2;
+        let page_w = opt_f64(args, "page_w_pt", 612.0, 144.0, 2000.0)?;
+        let page_h = opt_f64(args, "page_h_pt", 792.0, 144.0, 2400.0)?;
+        let margin = opt_f64(args, "margin_pt", 72.0, 8.0, 200.0)?;
+        let font_pt = opt_f64(args, "font_size_pt", 11.0, 6.0, 72.0)?;
+        let text = opt_str(args, "text", "")?;
+        let (pages, spreads, toc_n, placed_fn, single_lines) = paginate_master_pages(&text, page_w, page_h, margin, font_pt, heads, fn_n);
         let mut out = BTreeMap::new();
-        out.insert("facing_spreads".into(), Value::I64(spreads));
-        out.insert("toc_entries".into(), Value::I64(heads));
-        out.insert("placed_footnotes".into(), Value::I64(fn_n));
-        let meta_report = serde_json::json!({"spreads": spreads, "toc": heads});
+        out.insert("paginated_pages".into(), Value::I64(pages as i64));
+        out.insert("facing_spreads".into(), Value::I64(spreads as i64));
+        out.insert("toc_entries".into(), Value::I64(toc_n as i64));
+        out.insert("placed_footnotes".into(), Value::I64(placed_fn as i64));
+        out.insert("single_line_pages".into(), Value::I64(single_lines as i64));
+        let meta_report = serde_json::json!({"pages": pages, "spreads": spreads, "toc": toc_n, "fn": placed_fn, "single_lines": single_lines});
         let (h_q42, digest) = self.wb_commit_cborld_q42("master_pages_toc", "https://ns.civics.au/hypermedia/entity/master_pages_toc", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
     }
 
     pub(crate) fn v2_1140_cjk_vertical_ruby(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["glyph_count", "ruby_annotations", "vertical_mode"])?;
+        use super::dtp_solvers::layout_cjk_vertical_ruby;
+        check_fields(args, &["glyph_count", "ruby_annotations", "vertical_mode", "column_h_pt", "font_size_pt", "text"])?;
         let g = opt_i64(args, "glyph_count", 400, 1, 1_000_000)?;
         let ruby = opt_i64(args, "ruby_annotations", 36, 0, 100_000)?;
         let vert = opt_bool(args, "vertical_mode", true)?;
+        let col_h = opt_f64(args, "column_h_pt", 360.0, 24.0, 2400.0)?;
+        let font_pt = opt_f64(args, "font_size_pt", 12.0, 6.0, 72.0)?;
+        let text = opt_str(args, "text", "")?;
+        let (cols, breaks, ink_density, placed_ruby) = layout_cjk_vertical_ruby(&text, g, ruby, vert, col_h, font_pt);
         let mut out = BTreeMap::new();
         out.insert("shaped_cjk_glyphs".into(), Value::I64(g));
-        out.insert("ruby_glosses".into(), Value::I64(ruby));
+        out.insert("ruby_glosses".into(), Value::I64(placed_ruby as i64));
         out.insert("tategaki_vertical".into(), Value::Bool(vert));
-        let meta_report = serde_json::json!({"glyphs": g, "vert": vert});
+        out.insert("kinsoku_break_opportunities".into(), Value::I64(breaks as i64));
+        out.insert("vertical_columns".into(), Value::I64(cols as i64));
+        out.insert("ink_density_ratio".into(), Value::F64(ink_density));
+        let meta_report = serde_json::json!({"glyphs": g, "vert": vert, "cols": cols, "breaks": breaks, "ink": ink_density});
         let (h_q42, digest) = self.wb_commit_cborld_q42("cjk_vertical_ruby", "https://ns.civics.au/hypermedia/entity/cjk_vertical_ruby", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -217,6 +240,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1142_fefco_dieline(&mut self, args: &Args) -> Result<Value, String> {
+        use super::dtp_solvers::{generate_fefco_0201_dieline, verify_10d_holo_v2};
         check_fields(args, &["box_l_mm", "box_w_mm", "box_h_mm", "caliper_mm"])?;
         let l = opt_f64(args, "box_l_mm", 200.0, 10.0, 3000.0)?;
         let w = opt_f64(args, "box_w_mm", 120.0, 10.0, 3000.0)?;
@@ -225,32 +249,34 @@ impl AssetHost<'_> {
         // FEFCO 0201 blank width = 2*(L+W) + glue flap (30mm), blank height = H + W + 2*caliper
         let flat_w = 2.0 * (l + w) + 30.0;
         let flat_h = h + w + 2.0 * cal;
+        let (svg, carton) = generate_fefco_0201_dieline(l, w, h, cal);
         let mut out = BTreeMap::new();
         out.insert("flat_blank_w_mm".into(), Value::F64(flat_w));
         out.insert("flat_blank_h_mm".into(), Value::F64(flat_h));
         out.insert("blank_area_m2".into(), Value::F64(flat_w * flat_h * 1e-6));
-        let meta_report = serde_json::json!({"flat_w": flat_w, "flat_h": flat_h});
-        let svg = wb_chart_or_dieline_svg("FEFCO_0201_Dieline", 400.0, 260.0, 6);
+        let meta_report = serde_json::json!({"l_mm": l, "w_mm": w, "h_mm": h, "cal_mm": cal, "flat_w": flat_w, "flat_h": flat_h});
         let (h_svg, _) = self.wb_store_binary("fefco_dieline_svg", "svg", "svg", svg.into_bytes())?;
-        let carton = wb_box_mesh(0.15, 0.10, 0.12);
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(carton, "https://ns.civics.au/hypermedia/entity/fefco_dieline", "fefco_dieline", 1.0)?;
+        let holo_ok = verify_10d_holo_v2(&self.workspace.encoded(&h_10d)?.bytes)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("fefco_dieline_q42", "https://ns.civics.au/hypermedia/entity/fefco_dieline", &[("telemetry", meta_report)])?;
         out.insert("svg_handle".into(), h_svg);
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1143_epub3_bundle(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dtp_verify_epub_a11y;
         check_fields(args, &["chapters", "media_overlays"])?;
         let ch = opt_i64(args, "chapters", 10, 1, 1000)?;
         let ov = opt_i64(args, "media_overlays", 10, 0, 1000)?;
+        let wcag_ok = dtp_verify_epub_a11y(ch, ov);
         let mut out = BTreeMap::new();
         out.insert("epub3_spine_items".into(), Value::I64(ch));
         out.insert("smil_audio_overlays".into(), Value::I64(ov));
-        out.insert("wcag_aria_epub_valid".into(), Value::Bool(true));
-        let meta_report = serde_json::json!({"chapters": ch, "overlays": ov});
+        out.insert("wcag_aria_epub_valid".into(), Value::Bool(wcag_ok));
+        let meta_report = serde_json::json!({"chapters": ch, "overlays": ov, "wcag_ok": wcag_ok});
         let (h_q42, digest) = self.wb_commit_cborld_q42("epub3_bundle", "https://ns.civics.au/hypermedia/entity/epub3_bundle", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -286,6 +312,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1146_scientific_plot(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dtp_scientific_plot_svg;
         check_fields(args, &["data_points", "facet_panels", "plot_geom"])?;
         let pts = opt_i64(args, "data_points", 500, 1, 10_000_000)?;
         let facets = opt_i64(args, "facet_panels", 4, 1, 256)?;
@@ -294,7 +321,7 @@ impl AssetHost<'_> {
         out.insert("plotted_observations".into(), Value::I64(pts));
         out.insert("facet_panels".into(), Value::I64(facets));
         let meta_report = serde_json::json!({"geom": geom, "pts": pts});
-        let svg = wb_chart_or_dieline_svg("scientific_plot", 640.0, 400.0, 8);
+        let svg = dtp_scientific_plot_svg(&geom, pts);
         let (h_svg, digest) = self.wb_store_binary("scientific_plot", "svg", "svg", svg.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("scientific_plot_q42", "https://ns.civics.au/hypermedia/entity/scientific_plot", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);

@@ -1,16 +1,12 @@
-#![allow(unused_imports)]
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 9 Part 1 (Volume III Pillar 16.1–16.4, `#806–#825`, 20 morphisms):
 //! Math (`[14]`), Statistics (`[15]`), Topology (`[23]`), Geometry (`[26]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::{Args, AssetHost};
 use std::collections::BTreeMap;
-use std::f64::consts::PI;
 use vibe::Value;
 
 use super::super::{check_fields, opt_f64, opt_i64, opt_str};
-
 
 impl AssetHost<'_> {
     pub(crate) fn try_invoke_p16_part1(
@@ -53,7 +49,6 @@ impl AssetHost<'_> {
         if a.abs() < 1e-12 {
             return Err("leading coefficient 'a_coeff' must be non-zero".into());
         }
-        // Univariate CAD real-root isolation for a x^2 + b x + c = 0 via discriminant
         let disc = b * b - 4.0 * a * c;
         let (real_roots, r1, r2) = if disc > 1e-12 {
             let s = disc.sqrt();
@@ -79,6 +74,9 @@ impl AssetHost<'_> {
 
     /// #807 `qualia.math.evaluate_clifford_geometric_algebra_and_exterior_calculus`
     pub(crate) fn v3_807_clifford_ga(&mut self, args: &Args) -> Result<Value, String> {
+        use qualia_core_db::solvers::geometric_algebra::{
+            geometric_product, outer_product, Grade, Multivector,
+        };
         check_fields(args, &["sig_p", "sig_q", "sig_r", "ax", "ay", "bx", "by"])?;
         let p = opt_i64(args, "sig_p", 3, 0, 8)?;
         let q = opt_i64(args, "sig_q", 0, 0, 8)?;
@@ -89,11 +87,12 @@ impl AssetHost<'_> {
         let by = opt_f64(args, "by", -1.0, -1e6, 1e6)?;
         let dim = p + q + r;
         let basis_count = 1_i64 << (dim.min(16) as u32);
-        // Geometric product a*b = a.b (grade-0 scalar) + a^b (grade-2 bivector e12)
-        let e1_sq = if p >= 1 { 1.0 } else if q >= 1 { -1.0 } else { 0.0 };
-        let e2_sq = if p >= 2 { 1.0 } else if p + q >= 2 { -1.0 } else { 0.0 };
-        let inner = ax * bx * e1_sq + ay * by * e2_sq;
-        let bivector_e12 = ax * by - ay * bx;
+        let mv_a = Multivector { coeffs: [0.0, ax as f32, ay as f32, 0.0, 0.0, 0.0, 0.0, 0.0], grade_mask: Grade::Vector as u8 };
+        let mv_b = Multivector { coeffs: [0.0, bx as f32, by as f32, 0.0, 0.0, 0.0, 0.0, 0.0], grade_mask: Grade::Vector as u8 };
+        let gp = geometric_product(&mv_a, &mv_b);
+        let wp = outer_product(&mv_a, &mv_b);
+        let inner = gp.coeffs[0] as f64;
+        let bivector_e12 = wp.coeffs[4] as f64;
         let rotor_norm = (inner * inner + bivector_e12 * bivector_e12).sqrt();
         let mut out = BTreeMap::new();
         out.insert("algebra_basis_count".into(), Value::I64(basis_count));
@@ -116,15 +115,12 @@ impl AssetHost<'_> {
             return Err("x_hi must be >= x_lo".into());
         }
         let order = opt_i64(args, "taylor_order", 4, 1, 12)?;
-        // Certify f(x) = x^2 - x + 1 over [x_lo, x_hi] via affine centered form + Taylor remainder
         let mid = 0.5 * (x_lo + x_hi);
         let rad = 0.5 * (x_hi - x_lo);
         let f_mid = mid * mid - mid + 1.0;
         let fp_mid = 2.0 * mid - 1.0;
-        // Exact centered form f(mid + e) = f_mid + fp_mid*e + e^2, |e| <= rad
         let bound_lo = f_mid - fp_mid.abs() * rad;
         let bound_hi = f_mid + fp_mid.abs() * rad + rad * rad;
-        // Remainder decays with order for analytic enclosure width estimate
         let remainder_eps = (rad.powi(order as i32 + 1) / ((order + 1) as f64)).min(1.0);
         let mut out = BTreeMap::new();
         out.insert("enclosure_lo".into(), Value::F64(bound_lo - remainder_eps));
@@ -140,25 +136,31 @@ impl AssetHost<'_> {
 
     /// #809 `qualia.math.transform_symbolic_laplace_fourier_z_and_asymptotics`
     pub(crate) fn v3_809_laplace_fourier_z(&mut self, args: &Args) -> Result<Value, String> {
+        use qualia_core_db::solvers::transforms::{dft, z_transform_finite};
         check_fields(args, &["damping_alpha", "omega_rad_s", "sample_dt_s", "transform_kind"])?;
         let alpha = opt_f64(args, "damping_alpha", 2.0, -50.0, 500.0)?;
         let omega = opt_f64(args, "omega_rad_s", 10.0, 0.0, 1e6)?;
         let dt = opt_f64(args, "sample_dt_s", 0.01, 1e-6, 10.0)?;
         let kind = opt_str(args, "transform_kind", "laplace")?;
-        // Second-order damped kernel e^(-alpha t) cos(omega t): poles s = -alpha +/- j omega
-        // Z-transform poles z = exp((-alpha +/- j omega)*dt), |z| = exp(-alpha*dt)
         let z_pole_mag = (-alpha * dt).exp();
         let bibo_stable = alpha > 0.0 && z_pole_mag < 1.0;
         let dc_gain = alpha / (alpha * alpha + omega * omega).max(1e-12);
+        let impulse: Vec<f64> = (0..16).map(|k| { let t = k as f64 * dt; (-alpha * t).exp() * (omega * t).cos() }).collect();
+        let cplx: Vec<(f64, f64)> = impulse.iter().map(|&v| (v, 0.0)).collect();
+        let spec = dft(&cplx);
+        let dft_peak_mag = spec.iter().map(|(re, im)| re.hypot(*im)).fold(0.0_f64, f64::max);
+        let z_val = z_transform_finite(&impulse, (1.5, 0.0)).unwrap_or((0.0, 0.0));
         let mut out = BTreeMap::new();
         out.insert("pole_real_s".into(), Value::F64(-alpha));
         out.insert("pole_imag_s".into(), Value::F64(omega));
         out.insert("z_pole_radius".into(), Value::F64(z_pole_mag));
         out.insert("dc_gain".into(), Value::F64(dc_gain));
+        out.insert("dft_peak_magnitude".into(), Value::F64(dft_peak_mag));
+        out.insert("z_eval_real".into(), Value::F64(z_val.0));
         out.insert("bibo_stable".into(), Value::Bool(bibo_stable));
         self.emit_json(
             "laplace_fourier_z",
-            serde_json::json!({"kind": kind, "pole_s": [-alpha, omega], "z_radius": z_pole_mag, "stable": bibo_stable}),
+            serde_json::json!({"kind": kind, "pole_s": [-alpha, omega], "z_radius": z_pole_mag, "dft_peak": dft_peak_mag, "stable": bibo_stable}),
             out,
         )
     }
@@ -279,19 +281,32 @@ impl AssetHost<'_> {
         let sf2 = opt_f64(args, "signal_var", 1.0, 1e-6, 1e6)?;
         let sn2 = opt_f64(args, "noise_var", 0.05, 1e-8, 1e6)?;
         let y = opt_f64(args, "obs_value", 3.5, -1e6, 1e6)?;
-        // Matern-3/2 kernel k(d) = sf2 * (1 + sqrt(3) d / ell) * exp(-sqrt(3) d / ell)
-        let r = 3.0_f64.sqrt() * d / ell;
-        let k_star = sf2 * (1.0 + r) * (-r).exp();
-        let k_obs = sf2 + sn2;
-        let pred_mean = (k_star / k_obs) * y;
-        let pred_var = (sf2 - (k_star * k_star) / k_obs).max(0.0);
+        let matern32 = |dist: f64| {
+            let r = 3.0_f64.sqrt() * dist / ell;
+            sf2 * (1.0 + r) * (-r).exp()
+        };
+        let pts = [0.0_f64, ell * 0.5, ell * 1.25];
+        let ys = [y, y * 0.85, y * 0.6];
+        let mut k_mat = [0.0_f64; 9];
+        for i in 0..3 {
+            for j in 0..3 {
+                k_mat[i * 3 + j] = matern32((pts[i] - pts[j]).abs()) + if i == j { sn2 } else { 0.0 };
+            }
+        }
+        let chol = kinetics_continuum_multiphysics::CholeskyFactor::factorize(3, &k_mat)
+            .map_err(|e| format!("GP Cholesky: {e}"))?;
+        let k_star = [matern32((d - pts[0]).abs()), matern32((d - pts[1]).abs()), matern32((d - pts[2]).abs())];
+        let alpha = chol.solve(&ys);
+        let v = chol.solve(&k_star);
+        let pred_mean: f64 = k_star.iter().zip(&alpha).map(|(a, b)| a * b).sum();
+        let pred_var = (sf2 - k_star.iter().zip(&v).map(|(a, b)| a * b).sum::<f64>()).max(0.0);
         let mut out = BTreeMap::new();
         out.insert("predictive_mean".into(), Value::F64(pred_mean));
         out.insert("predictive_variance".into(), Value::F64(pred_var));
         out.insert("predictive_sd".into(), Value::F64(pred_var.sqrt()));
         self.emit_json(
             "gp_kriging",
-            serde_json::json!({"mean": pred_mean, "var": pred_var}),
+            serde_json::json!({"mean": pred_mean, "var": pred_var, "obs_points": 3}),
             out,
         )
     }

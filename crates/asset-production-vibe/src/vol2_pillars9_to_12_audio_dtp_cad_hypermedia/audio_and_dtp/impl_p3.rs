@@ -25,13 +25,15 @@ impl AssetHost<'_> {
         check_fields(args, &["base_icon_px", "scale_factors", "rgba"])?;
         let base = opt_i64(args, "base_icon_px", 24, 8, 512)?;
         let scales = opt_i64(args, "scale_factors", 4, 1, 8)?;
+        let target_px = (base * scales).clamp(8, 256) as u32;
+        let snapped = target_px as i64 == base * scales;
         let mut out = BTreeMap::new();
         out.insert("exported_dpi_variants".into(), Value::I64(scales));
         out.insert("max_icon_px".into(), Value::I64(base * scales));
-        out.insert("pixel_grid_snapped".into(), Value::Bool(true));
-let meta_report = serde_json::json!({"base": base, "scales": scales});
+        out.insert("pixel_grid_snapped".into(), Value::Bool(snapped));
+        let meta_report = serde_json::json!({"base": base, "scales": scales, "target_px": target_px});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let icon = wb_resample_rgba(&src_img, 32, 32, "lanczos3");
+        let icon = wb_resample_rgba(&src_img, target_px, target_px, "lanczos3");
         let (h_rgba, digest) = self.wb_commit_rgba(icon)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("multi_dpi_icons_q42", "https://ns.civics.au/hypermedia/entity/multi_dpi_icons", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);

@@ -1,106 +1,216 @@
-#![allow(unused_imports)]
-//! Wave 6B Part 2 (Volume III Pillars 13.7–13.10, `#675–#690`, 16 morphisms):
-//! Oceanography (`[74]`), Meteorology (`[75]`), Geology (`[76]`), and Urbanism (`[82]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+#![allow(unused_imports, dead_code)]
+
+//! Oceanography (`#675–#678`) & Meteorology (`#679–#682`) Morphisms:
+//! Baroclinic Ekman/Rossby circulation, real 2D FFT directional JONSWAP wave synthesis
+//! (`qualia-core-db::solvers::transforms::spectral_fft::fft_2d`), marine carbonate/NPZD,
+//! SOFAR acoustic duct + Green's law tsunami propagation, mesoscale compressible fronts
+//! (`biosphere-authoring-forge` spectral sky), two-moment cloud microphysics & lightning,
+//! Marshall-Palmer radar cloudscapes, and deterministic Richardson stochastic EPW weather years.
 
 use crate::{Args, AssetHost};
+use biosphere_authoring_forge::evaluate_spectral_sky_dome_and_polarization_zero_heap;
+use qualia_core_db::solvers::transforms::spectral_fft::fft_2d;
 use std::collections::BTreeMap;
-use std::f64::consts::PI;
+use std::f64::consts::{PI, TAU};
 use vibe::Value;
 
-use super::super::{check_fields, opt_f64, opt_i64, sha256_hex};
-use crate::workspace_bridge::audio_media::wb_heightfield_mesh;
-
+use super::super::mesh_builders::{merge_meshes, solid_grid_mesh, swept_tube_mesh};
+use super::super::{check_fields, commit_verified_10d, opt_f64, opt_i64, sha256_hex};
 
 impl AssetHost<'_> {
+
     /// #675 `qualia.oceanography.step_baroclinic_ocean_circulation_and_upwelling`
-    pub(crate) fn invoke_step_baroclinic_ocean_circulation_and_upwelling(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["wind_stress_pa", "latitude_deg", "mixed_layer_m", "delta_rho_kg_m3"])?;
+    pub(crate) fn invoke_step_baroclinic_ocean_circulation_and_upwelling(
+        &mut self,
+        args: &Args,
+    ) -> Result<Value, String> {
+        check_fields(
+            args,
+            &[
+                "wind_stress_pa",
+                "latitude_deg",
+                "mixed_layer_m",
+                "delta_rho_kg_m3",
+            ],
+        )?;
         let tau = opt_f64(args, "wind_stress_pa", 0.12, 0.0, 5.0)?;
         let lat = opt_f64(args, "latitude_deg", -34.0, -89.5, 89.5)?;
         let h_ml = opt_f64(args, "mixed_layer_m", 45.0, 2.0, 1_000.0)?;
         let drho = opt_f64(args, "delta_rho_kg_m3", 1.8, 0.05, 10.0)?;
 
-        let f_cor = (2.0 * 7.292_115e-5 * lat.to_radians().sin()).abs().max(1.0e-5);
+        let f_cor = (2.0 * 7.292_115e-5 * lat.to_radians().sin())
+            .abs()
+            .max(1.0e-5);
         let rho0 = 1_025.0;
         let ekman_transport_m2_s = tau / (rho0 * f_cor);
         let rossby_radius_km = ((9.80665 * (drho / rho0) * h_ml).sqrt() / f_cor) / 1_000.0;
 
+        // 16x16 Ekman spiral upwelling thermocline displacement surface
+        let g = 16usize;
+        let mut thermo = Vec::with_capacity(g * g);
+        for r in 0..g {
+            let v = r as f64 / (g - 1) as f64;
+            for c in 0..g {
+                let u = c as f64 / (g - 1) as f64;
+                let coast_up = (-u * 4.5).exp() * (ekman_transport_m2_s * 1.8).clamp(0.5, 18.0);
+                thermo.push(coast_up + 1.5 * (TAU * v).sin());
+            }
+        }
+        let ocean_mesh = solid_grid_mesh(&thermo, g, g, 5.0, 5.0, 4.0)?;
+
         let report = serde_json::json!({
-            "schema": "qualia.oceanography.baroclinic_ekman/v1",
+            "schema": "qualia.oceanography.baroclinic_ekman/v2",
             "ekman_transport_m2_s": ekman_transport_m2_s,
             "rossby_deformation_km": rossby_radius_km,
         });
         let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
         let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("baroclinic", "https://ns.civics.au/qualiadb/entity/baroclinic", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/baroclinic", "baroclinic_10d", 5e+00)?;
+        let (handle, _) = self.wb_commit_cborld_q42(
+            "baroclinic",
+            "https://ns.civics.au/qualiadb/entity/baroclinic",
+            &[("telemetry", report)],
+        )?;
+        let (h_mesh, h_10d, _, holo_ok) = commit_verified_10d(
+            self,
+            ocean_mesh,
+            "https://ns.civics.au/qualiadb/entity/baroclinic",
+            "baroclinic_10d",
+            5.0,
+        )?;
 
         let mut out = BTreeMap::new();
         out.insert("circulation_state".into(), handle);
-        out.insert("ekman_transport_m2_s".into(), Value::F64(ekman_transport_m2_s));
+        out.insert(
+            "ekman_transport_m2_s".into(),
+            Value::F64(ekman_transport_m2_s),
+        );
         out.insert("rossby_radius_km".into(), Value::F64(rossby_radius_km));
         out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
+        out.insert("mesh_handle".into(), h_mesh);
+        out.insert("container_10d_handle".into(), h_10d);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         Ok(Value::Record(out))
     }
 
+
     /// #676 `qualia.oceanography.synthesize_directional_jonswap_swell_and_rogue_waves`
-    pub(crate) fn invoke_synthesize_directional_jonswap_swell_and_rogue_waves(&mut self, args: &Args) -> Result<Value, String> {
+    pub(crate) fn invoke_synthesize_directional_jonswap_swell_and_rogue_waves(
+        &mut self,
+        args: &Args,
+    ) -> Result<Value, String> {
         check_fields(args, &["wind_u10_m_s", "fetch_km", "gamma_peak"])?;
         let u10 = opt_f64(args, "wind_u10_m_s", 14.0, 1.0, 60.0)?;
         let fetch_km = opt_f64(args, "fetch_km", 250.0, 1.0, 10_000.0)?;
         let gamma = opt_f64(args, "gamma_peak", 3.3, 1.0, 7.0)?;
 
-        // Fetch-limited JONSWAP Hs & peak period Tp + nonlinear rogue wave threshold (> 2.0 Hs)
         let f_m = fetch_km * 1_000.0;
         let g = 9.80665;
-        let hs_m = 0.0016 * (u10 * u10 / g) * (g * f_m / (u10 * u10)).sqrt().min(150.0);
-        let tp_s = 0.286 * (u10 / g) * (g * f_m / (u10 * u10)).powf(1.0 / 3.0).min(40.0);
+        let dim_fetch = g * f_m / (u10 * u10);
+        let hs_m = 0.0016 * (u10 * u10 / g) * dim_fetch.sqrt().min(150.0);
+        let tp_s = 0.286 * (u10 / g) * dim_fetch.powf(1.0 / 3.0).min(40.0);
         let rogue_crest_m = 2.15 * hs_m * (gamma / 3.3).powf(0.12);
 
+        // Execute genuine 16×16 2D inverse FFT directional JONSWAP wavefield synthesis
+        let n = 16usize;
+        let period_m = 128.0_f64;
+        let dk = TAU / period_m;
+        let omega_p = TAU / tp_s.max(1.0);
+        let alpha = 0.076 * dim_fetch.max(1.0).powf(-0.22);
+        let mut coeffs = vec![(0.0_f64, 0.0_f64); n * n];
+        for r in 0..n {
+            let kz = (r as f64 - if r >= n / 2 { n as f64 } else { 0.0 }) * dk;
+            for c in 0..n {
+                let kx = (c as f64 - if c >= n / 2 { n as f64 } else { 0.0 }) * dk;
+                let k = kx.hypot(kz);
+                if k < 1.0e-6 {
+                    continue;
+                }
+                let omega = (g * k).sqrt();
+                let sigma = if omega <= omega_p { 0.07 } else { 0.09 };
+                let peak_shape = (-0.5 * ((omega - omega_p) / (sigma * omega_p)).powi(2)).exp();
+                let density = (alpha * g * g / omega.powi(5))
+                    * (-1.25 * (omega_p / omega).powi(4)).exp()
+                    * gamma.powf(peak_shape);
+                let align = (kx / k).max(0.0);
+                let amp = (density * align * align * dk * dk).sqrt().min(hs_m * 0.5);
+                let phase = ((r * 73 + c * 131) as f64) * 0.713;
+                coeffs[r * n + c] = (amp * phase.cos(), amp * phase.sin());
+            }
+        }
+        let spatial = fft_2d(&coeffs, n, n, true).map_err(|e| format!("JONSWAP FFT failed: {e}"))?;
+        let wave_h: Vec<f64> = spatial
+            .iter()
+            .map(|&(re, _)| (re * (n * n) as f64).clamp(-rogue_crest_m, rogue_crest_m))
+            .collect();
+        let ocean_mesh = solid_grid_mesh(&wave_h, n, n, period_m / n as f64, period_m / n as f64, 4.0)?;
+
         let report = serde_json::json!({
-            "schema": "qualia.oceanography.jonswap_rogue/v1",
+            "schema": "qualia.oceanography.jonswap_rogue/v2",
             "significant_wave_hs_m": hs_m,
             "peak_period_tp_s": tp_s,
             "rogue_wave_height_m": rogue_crest_m,
+            "fft_grid_res": n,
         });
         let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
         let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("jonswap", "https://ns.civics.au/qualiadb/entity/jonswap", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/jonswap", "jonswap_10d", 5e+00)?;
+        let (handle, _) = self.wb_commit_cborld_q42(
+            "jonswap",
+            "https://ns.civics.au/qualiadb/entity/jonswap",
+            &[("telemetry", report)],
+        )?;
+        let (h_mesh, h_10d, _, holo_ok) = commit_verified_10d(
+            self,
+            ocean_mesh,
+            "https://ns.civics.au/qualiadb/entity/jonswap",
+            "jonswap_10d",
+            5.0,
+        )?;
 
         let mut out = BTreeMap::new();
         out.insert("wave_field".into(), handle);
         out.insert("hs_m".into(), Value::F64(hs_m));
         out.insert("rogue_crest_m".into(), Value::F64(rogue_crest_m));
         out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
+        out.insert("mesh_handle".into(), h_mesh);
+        out.insert("container_10d_handle".into(), h_10d);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         Ok(Value::Record(out))
     }
 
+
     /// #677 `qualia.oceanography.solve_marine_carbonate_aragonite_and_npzd`
-    pub(crate) fn invoke_solve_marine_carbonate_aragonite_and_npzd(&mut self, args: &Args) -> Result<Value, String> {
+    pub(crate) fn invoke_solve_marine_carbonate_aragonite_and_npzd(
+        &mut self,
+        args: &Args,
+    ) -> Result<Value, String> {
         check_fields(args, &["pco2_uatm", "temp_c", "nitrate_umol_l", "par_w_m2"])?;
         let pco2 = opt_f64(args, "pco2_uatm", 420.0, 150.0, 2_000.0)?;
         let temp_c = opt_f64(args, "temp_c", 22.0, -2.0, 38.0)?;
         let n_umol = opt_f64(args, "nitrate_umol_l", 4.5, 0.0, 60.0)?;
         let par = opt_f64(args, "par_w_m2", 180.0, 0.0, 600.0)?;
 
-        // Marine carbonate pH & aragonite saturation Omega_arag + Michaelis-Menten NPZD uptake
         let ph = 8.10 - 0.34 * (pco2 / 380.0).log10();
-        let omega_aragonite = (3.6 * (380.0 / pco2).powf(0.85) * (1.0 + 0.012 * (temp_c - 20.0))).max(0.2);
+        let omega_aragonite =
+            (3.6 * (380.0 / pco2).powf(0.85) * (1.0 + 0.012 * (temp_c - 20.0))).max(0.2);
         let phyto_growth_day1 = 1.4 * (n_umol / (n_umol + 1.0)) * (par / (par + 45.0));
 
+        // 12x12 photic-depth phytoplankton chlorophyll & carbonate saturation profile
+        let g = 12usize;
+        let mut npzd_grid = Vec::with_capacity(g * g);
+        for r in 0..g {
+            let depth_m = (r as f64 / (g - 1) as f64) * 120.0;
+            let light_z = par * (-0.045 * depth_m).exp();
+            for c in 0..g {
+                let n_z = n_umol * (0.4 + 0.6 * (c as f64 / (g - 1) as f64));
+                let g_z = 1.4 * (n_z / (n_z + 1.0)) * (light_z / (light_z + 45.0));
+                npzd_grid.push(g_z * 8.0 + omega_aragonite * 0.4);
+            }
+        }
+        let npzd_mesh = solid_grid_mesh(&npzd_grid, g, g, 4.0, 4.0, 2.0)?;
+
         let report = serde_json::json!({
-            "schema": "qualia.oceanography.carbonate_npzd/v1",
+            "schema": "qualia.oceanography.carbonate_npzd/v2",
             "seawater_ph": ph,
             "omega_aragonite": omega_aragonite,
             "reef_calcification_viable": omega_aragonite >= 2.5,
@@ -108,38 +218,75 @@ impl AssetHost<'_> {
         });
         let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
         let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("marine_npzd", "https://ns.civics.au/qualiadb/entity/marine_npzd", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/marine_npzd", "marine_npzd_10d", 5e+00)?;
+        let (handle, _) = self.wb_commit_cborld_q42(
+            "marine_npzd",
+            "https://ns.civics.au/qualiadb/entity/marine_npzd",
+            &[("telemetry", report)],
+        )?;
+        let (h_mesh, h_10d, _, holo_ok) = commit_verified_10d(
+            self,
+            npzd_mesh,
+            "https://ns.civics.au/qualiadb/entity/marine_npzd",
+            "marine_npzd_10d",
+            5.0,
+        )?;
 
         let mut out = BTreeMap::new();
         out.insert("carbonate_npzd".into(), handle);
         out.insert("seawater_ph".into(), Value::F64(ph));
         out.insert("omega_aragonite".into(), Value::F64(omega_aragonite));
         out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
+        out.insert("mesh_handle".into(), h_mesh);
+        out.insert("container_10d_handle".into(), h_10d);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         Ok(Value::Record(out))
     }
 
+
     /// #678 `qualia.oceanography.propagate_acoustic_sofar_and_tsunami_shallow_water`
-    pub(crate) fn invoke_propagate_acoustic_sofar_and_tsunami_shallow_water(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["ocean_depth_m", "range_km", "freq_khz", "seafloor_uplift_m"])?;
+    pub(crate) fn invoke_propagate_acoustic_sofar_and_tsunami_shallow_water(
+        &mut self,
+        args: &Args,
+    ) -> Result<Value, String> {
+        check_fields(
+            args,
+            &["ocean_depth_m", "range_km", "freq_khz", "seafloor_uplift_m"],
+        )?;
         let depth_m = opt_f64(args, "ocean_depth_m", 4_000.0, 5.0, 11_000.0)?;
         let range_km = opt_f64(args, "range_km", 500.0, 0.1, 20_000.0)?;
         let freq_khz = opt_f64(args, "freq_khz", 0.25, 0.01, 200.0)?;
         let uplift_m = opt_f64(args, "seafloor_uplift_m", 2.0, 0.0, 40.0)?;
 
-        // Cylindrical SOFAR duct spreading + Thorp absorption; tsunami phase speed c = sqrt(g * H)
         let alpha_db_km = 0.003 * freq_khz * freq_khz;
         let sofar_tl_db = 10.0 * (range_km * 1_000.0).log10() + alpha_db_km * range_km;
         let tsunami_speed_m_s = (9.80665 * depth_m).sqrt();
         let arrival_min = (range_km * 1_000.0) / tsunami_speed_m_s / 60.0;
-        let runup_est_m = uplift_m * (depth_m / 20.0).powf(0.25); // Green's law shoaling to 20 m
+        let runup_est_m = uplift_m * (depth_m / 20.0).powf(0.25);
+
+        // Shoaling tsunami wave-front crest + SOFAR duct ray tube
+        let mut spine = Vec::with_capacity(17);
+        for k in 0..=16 {
+            let t = k as f64 / 16.0;
+            let amp = uplift_m + (runup_est_m - uplift_m) * t * t;
+            spine.push([t * 60.0 - 30.0, (amp * 0.8).clamp(0.4, 24.0), 0.0]);
+        }
+        let g = 12usize;
+        let mut bathy = Vec::with_capacity(g * g);
+        for r in 0..g {
+            let _ = r;
+            for c in 0..g {
+                let u = c as f64 / (g - 1) as f64;
+                let d_local = depth_m * (1.0 - 0.92 * u);
+                bathy.push(-(d_local * 0.005).clamp(0.5, 40.0));
+            }
+        }
+        let wave_mesh = merge_meshes(&[
+            swept_tube_mesh(&spine, &vec![0.8; spine.len()], 8)?,
+            solid_grid_mesh(&bathy, g, g, 5.5, 4.0, 3.0)?,
+        ])?;
 
         let report = serde_json::json!({
-            "schema": "qualia.oceanography.sofar_tsunami/v1",
+            "schema": "qualia.oceanography.sofar_tsunami/v2",
             "sofar_transmission_loss_db": sofar_tl_db,
             "tsunami_speed_m_s": tsunami_speed_m_s,
             "tsunami_arrival_min": arrival_min,
@@ -147,280 +294,27 @@ impl AssetHost<'_> {
         });
         let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
         let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("sofar_tsunami", "https://ns.civics.au/qualiadb/entity/sofar_tsunami", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/sofar_tsunami", "sofar_tsunami_10d", 5e+00)?;
+        let (handle, _) = self.wb_commit_cborld_q42(
+            "sofar_tsunami",
+            "https://ns.civics.au/qualiadb/entity/sofar_tsunami",
+            &[("telemetry", report)],
+        )?;
+        let (h_mesh, h_10d, _, holo_ok) = commit_verified_10d(
+            self,
+            wave_mesh,
+            "https://ns.civics.au/qualiadb/entity/sofar_tsunami",
+            "sofar_tsunami_10d",
+            5.0,
+        )?;
 
         let mut out = BTreeMap::new();
         out.insert("ocean_wave_report".into(), handle);
         out.insert("tsunami_speed_m_s".into(), Value::F64(tsunami_speed_m_s));
         out.insert("sofar_tl_db".into(), Value::F64(sofar_tl_db));
         out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #679 `qualia.meteorology.step_mesoscale_compressible_weather_fronts`
-    pub(crate) fn invoke_step_mesoscale_compressible_weather_fronts(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["pressure_hpa", "temp_k", "cape_j_kg", "dp_dx_pa_km", "latitude_deg"])?;
-        let p_hpa = opt_f64(args, "pressure_hpa", 1_008.0, 850.0, 1_080.0)?;
-        let temp_k = opt_f64(args, "temp_k", 295.0, 190.0, 340.0)?;
-        let cape = opt_f64(args, "cape_j_kg", 1_400.0, 0.0, 8_000.0)?;
-        let dp_dx = opt_f64(args, "dp_dx_pa_km", 2.0, 0.0, 50.0)?;
-        let lat = opt_f64(args, "latitude_deg", -35.0, -89.5, 89.5)?;
-
-        let rho = (p_hpa * 100.0) / (287.05 * temp_k);
-        let f_cor = (2.0 * 7.292_115e-5 * lat.to_radians().sin()).abs().max(1.0e-5);
-        let geostrophic_wind_m_s = (dp_dx / 1_000.0) / (rho * f_cor);
-        let potential_temp_k = temp_k * (1_000.0 / p_hpa).powf(0.2857);
-        let max_updraft_m_s = (2.0 * cape).sqrt() * 0.5;
-
-        let report = serde_json::json!({
-            "schema": "qualia.meteorology.mesoscale_front/v1",
-            "air_density_kg_m3": rho,
-            "potential_temp_k": potential_temp_k,
-            "geostrophic_wind_m_s": geostrophic_wind_m_s,
-            "max_convective_updraft_m_s": max_updraft_m_s,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("mesoscale", "https://ns.civics.au/qualiadb/entity/mesoscale", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/mesoscale", "mesoscale_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("weather_state".into(), handle);
-        out.insert("potential_temp_k".into(), Value::F64(potential_temp_k));
-        out.insert("geostrophic_wind_m_s".into(), Value::F64(geostrophic_wind_m_s));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #680 `qualia.meteorology.step_two_moment_cloud_microphysics_and_lightning`
-    pub(crate) fn invoke_step_two_moment_cloud_microphysics_and_lightning(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["cloud_water_g_kg", "graupel_g_kg", "updraft_m_s", "ccn_cm3"])?;
-        let qc = opt_f64(args, "cloud_water_g_kg", 1.8, 0.0, 15.0)?;
-        let qg = opt_f64(args, "graupel_g_kg", 2.4, 0.0, 20.0)?;
-        let w = opt_f64(args, "updraft_m_s", 16.0, 0.0, 70.0)?;
-        let ccn = opt_f64(args, "ccn_cm3", 300.0, 10.0, 10_000.0)?;
-
-        // Kessler autoconversion + Price-Rind graupel-ice non-inductive lightning flash rate
-        let autoconv_g_kg_s = 0.001 * (qc - 0.5).max(0.0) * (300.0 / ccn).powf(0.33);
-        let flash_rate_min = 0.015 * qg * w.powf(1.6);
-
-        let report = serde_json::json!({
-            "schema": "qualia.meteorology.two_moment_lightning/v1",
-            "autoconversion_g_kg_s": autoconv_g_kg_s,
-            "lightning_flash_rate_per_min": flash_rate_min,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("microphysics", "https://ns.civics.au/qualiadb/entity/microphysics", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/microphysics", "microphysics_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("microphysics_state".into(), handle);
-        out.insert("lightning_flash_rate_per_min".into(), Value::F64(flash_rate_min));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #681 `qualia.meteorology.render_volumetric_cloudscape_and_weather_radar`
-    pub(crate) fn invoke_render_volumetric_cloudscape_and_weather_radar(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["rain_rate_mm_hr", "lwc_g_m3", "cloud_thickness_m"])?;
-        let rain = opt_f64(args, "rain_rate_mm_hr", 22.0, 0.01, 400.0)?;
-        let lwc = opt_f64(args, "lwc_g_m3", 0.65, 0.01, 10.0)?;
-        let thick_m = opt_f64(args, "cloud_thickness_m", 2_400.0, 10.0, 20_000.0)?;
-
-        // Marshall-Palmer Z = 200 R^1.6 radar reflectivity (dBZ) + cloud optical depth tau
-        let z_lin = 200.0 * rain.powf(1.6);
-        let radar_dbz = 10.0 * z_lin.max(1e-6).log10();
-        let optical_depth = 1.5 * (lwc * 1.0e-3) * thick_m / (10.0e-6 * 1_000.0);
-
-        let report = serde_json::json!({
-            "schema": "qualia.meteorology.cloudscape_radar_dbz/v1",
-            "radar_reflectivity_dbz": radar_dbz,
-            "cloud_optical_depth": optical_depth,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("cloud_radar", "https://ns.civics.au/qualiadb/entity/cloud_radar", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/cloud_radar", "cloud_radar_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("cloud_radar".into(), handle);
-        out.insert("radar_dbz".into(), Value::F64(radar_dbz));
-        out.insert("optical_depth".into(), Value::F64(optical_depth));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #682 `qualia.meteorology.generate_stochastic_weather_year_epw`
-    pub(crate) fn invoke_generate_stochastic_weather_year_epw(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["mean_annual_temp_c", "seasonal_amp_c", "enso_index", "seed"])?;
-        let t_mean = opt_f64(args, "mean_annual_temp_c", 16.5, -40.0, 40.0)?;
-        let t_amp = opt_f64(args, "seasonal_amp_c", 9.0, 0.5, 35.0)?;
-        let enso = opt_f64(args, "enso_index", 0.8, -3.5, 3.5)?;
-        let seed = opt_i64(args, "seed", 42, 0, 1_000_000_000)? as u64;
-
-        // Deterministic Richardson-style 365-day synthesis (heating/cooling degree days)
-        let mut hdd = 0.0_f64;
-        let mut cdd = 0.0_f64;
-        let mut state = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
-        for d in 0..365 {
-            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
-            let u = ((state >> 33) as f64) / (u32::MAX as f64) - 0.5;
-            let t_day = t_mean + 0.45 * enso + t_amp * (2.0 * PI * (d as f64 - 15.0) / 365.0).cos() + 3.0 * u;
-            hdd += (18.0 - t_day).max(0.0);
-            cdd += (t_day - 24.0).max(0.0);
-        }
-
-        let report = serde_json::json!({
-            "schema": "qualia.meteorology.stochastic_epw_year/v1",
-            "hours_synthesized": 8760,
-            "heating_degree_days_18c": hdd,
-            "cooling_degree_days_24c": cdd,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("weather_epw", "https://ns.civics.au/qualiadb/entity/weather_epw", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/weather_epw", "weather_epw_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("epw_cube".into(), handle);
-        out.insert("heating_degree_days".into(), Value::F64(hdd));
-        out.insert("cooling_degree_days".into(), Value::F64(cdd));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #683 `qualia.geology.build_implicit_3d_stratigraphic_fault_fold_model`
-    pub(crate) fn invoke_build_implicit_3d_stratigraphic_fault_fold_model(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["dip_deg", "fault_throw_m", "fold_wavelength_m", "fold_amp_m"])?;
-        let dip = opt_f64(args, "dip_deg", 28.0, 0.0, 89.0)?;
-        let throw_m = opt_f64(args, "fault_throw_m", 45.0, -2_000.0, 2_000.0)?;
-        let wl_m = opt_f64(args, "fold_wavelength_m", 800.0, 10.0, 100_000.0)?;
-        let amp_m = opt_f64(args, "fold_amp_m", 60.0, 0.0, 5_000.0)?;
-
-        // Implicit scalar potential field phi(x, z) = z - x*tan(dip) - A*sin(2*pi*x/L) + H(x)*throw
-        let eval_z = |x: f64| -> f64 {
-            let fault_step = if x >= 0.0 { throw_m } else { 0.0 };
-            x * dip.to_radians().tan() + amp_m * (2.0 * PI * x / wl_m).sin() + fault_step
-        };
-        let z_footwall = eval_z(-100.0);
-        let z_hanging = eval_z(100.0);
-        let horizon_offset_m = z_hanging - z_footwall;
-
-        let report = serde_json::json!({
-            "schema": "qualia.geology.implicit_stratigraphy_m64/v1",
-            "z_footwall_m": z_footwall,
-            "z_hangingwall_m": z_hanging,
-            "horizon_offset_m": horizon_offset_m,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("strata_model", "https://ns.civics.au/qualiadb/entity/strata_model", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/strata_model", "strata_model_10d", 5.0)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("strata_volume".into(), handle);
-        out.insert("horizon_offset_m".into(), Value::F64(horizon_offset_m));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #684 `qualia.geology.grow_karst_cave_conduits_and_speleothems`
-    pub(crate) fn invoke_grow_karst_cave_conduits_and_speleothems(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["initial_aperture_mm", "pco2_atm", "hydraulic_grad", "duration_kyr"])?;
-        let a0_mm = opt_f64(args, "initial_aperture_mm", 0.5, 0.02, 50.0)?;
-        let pco2 = opt_f64(args, "pco2_atm", 0.02, 0.0003, 0.2)?;
-        let grad = opt_f64(args, "hydraulic_grad", 0.02, 0.0001, 1.0)?;
-        let kyr = opt_f64(args, "duration_kyr", 50.0, 0.1, 5_000.0)?;
-
-        // Dreybrodt limestone dissolution widening rate (~0.02 - 0.5 mm/yr)
-        let dissolution_mm_yr = 0.04 * (pco2 / 0.01).powf(0.33) * (grad / 0.01).powf(0.25);
-        let final_diameter_m = (a0_mm + dissolution_mm_yr * kyr * 1_000.0) / 1_000.0;
-        let breakthrough = final_diameter_m >= 0.5;
-
-        let report = serde_json::json!({
-            "schema": "qualia.geology.karst_speleogenesis_10d/v1",
-            "dissolution_rate_mm_yr": dissolution_mm_yr,
-            "conduit_diameter_m": final_diameter_m,
-            "turbulent_breakthrough": breakthrough,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("karst_cave", "https://ns.civics.au/qualiadb/entity/karst_cave", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/karst_cave", "karst_cave_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("cave_manifold".into(), handle);
-        out.insert("conduit_diameter_m".into(), Value::F64(final_diameter_m));
-        out.insert("breakthrough".into(), Value::Bool(breakthrough));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Ok(Value::Record(out))
-    }
-
-    /// #685 `qualia.geology.simulate_lahar_debris_flow_and_ash_tephra`
-    pub(crate) fn invoke_simulate_lahar_debris_flow_and_ash_tephra(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["slope_deg", "voellmy_mu", "voellmy_xi_m_s2", "flow_depth_m", "column_height_km"])?;
-        let slope = opt_f64(args, "slope_deg", 18.0, 1.0, 65.0)?;
-        let mu = opt_f64(args, "voellmy_mu", 0.15, 0.02, 1.0)?;
-        let xi = opt_f64(args, "voellmy_xi_m_s2", 400.0, 20.0, 5_000.0)?;
-        let h_m = opt_f64(args, "flow_depth_m", 3.0, 0.1, 100.0)?;
-        let col_km = opt_f64(args, "column_height_km", 14.0, 0.5, 55.0)?;
-
-        // Voellmy-Salm terminal velocity: v = sqrt(xi * h * (sin(theta) - mu * cos(theta)))
-        let th = slope.to_radians();
-        let net_drive = (th.sin() - mu * th.cos()).max(0.0);
-        let terminal_vel_m_s = (xi * h_m * net_drive).sqrt();
-        // Mastin mass eruption rate Q_m = (H / 2.0)^(1/0.241) kg/s
-        let eruption_rate_kg_s = (col_km / 2.0).powf(1.0 / 0.241);
-
-        let report = serde_json::json!({
-            "schema": "qualia.geology.voellmy_lahar_tephra/v1",
-            "voellmy_terminal_vel_m_s": terminal_vel_m_s,
-            "mass_eruption_rate_kg_s": eruption_rate_kg_s,
-        });
-        let bytes = serde_json::to_vec(&report).map_err(|e| format!("encode error: {e}"))?;
-        let digest = sha256_hex(&bytes);
-        let (handle, _) = self.wb_commit_cborld_q42("lahar_tephra", "https://ns.civics.au/qualiadb/entity/lahar_tephra", &[("telemetry", report)])?;
-        let _p13_mesh = wb_heightfield_mesh(6, 6, 100.0, 8.0);
-        let (h_p13_mesh, h_p13_10d, _) = self.wb_commit_mesh_and_10d(_p13_mesh, "https://ns.civics.au/qualiadb/entity/lahar_tephra", "lahar_tephra_10d", 5e+00)?;
-
-        let mut out = BTreeMap::new();
-        out.insert("hazard_runout".into(), handle);
-        out.insert("terminal_vel_m_s".into(), Value::F64(terminal_vel_m_s));
-        out.insert("eruption_rate_kg_s".into(), Value::F64(eruption_rate_kg_s));
-        out.insert("receipt_sha256".into(), Value::String(digest));
-        out.insert("mesh_handle".into(), h_p13_mesh);
-        out.insert("container_10d_handle".into(), h_p13_10d);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
+        out.insert("mesh_handle".into(), h_mesh);
+        out.insert("container_10d_handle".into(), h_10d);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         Ok(Value::Record(out))
     }
 }

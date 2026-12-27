@@ -83,8 +83,12 @@ pub fn fill_lakes(
                     let ny = y as i32 + dy;
                     if nx >= 0 && nx < width as i32 && ny >= 0 && ny < height as i32 {
                         let n_idx = (ny as usize) * width + (nx as usize);
-                        sum_surf += water_surface[n_idx];
-                        count += 1.0;
+                        let n_rock = heights[n_idx];
+                        let n_surf = water_surface[n_idx];
+                        if n_surf > n_rock || n_rock < cur_surf {
+                            sum_surf += n_surf;
+                            count += 1.0;
+                        }
                     }
                 }
 

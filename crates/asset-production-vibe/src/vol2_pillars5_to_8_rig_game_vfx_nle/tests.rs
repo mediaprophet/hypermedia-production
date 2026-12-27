@@ -295,3 +295,87 @@ fn vol2_wave13_m3_bvh_wgsl_exr_and_cborld_verified() {
         panic!("expected Record for #1111 strobe test");
     }
 }
+
+#[test]
+fn vol2_wave13_input_variation_and_real_solvers() {
+    use crate::Artifact;
+    let limits = ToolLimits::default();
+    let cancel = AtomicBool::new(false);
+    let mut host = AssetHost {
+        workspace: AssetWorkspace::default(),
+        inputs: &[],
+        limits: &limits,
+        cancel: &cancel,
+        work: 0,
+    };
+    let rec = |pairs: &[(&str, Value)]| -> Value {
+        Value::Record(pairs.iter().map(|(k, v)| ((*k).to_string(), v.clone())).collect())
+    };
+    let get_rec = |v: Value| -> BTreeMap<String, Value> {
+        match v {
+            Value::Record(m) => m,
+            _ => panic!("expected record"),
+        }
+    };
+
+    // #1035 DQS/PSD RBF angle changes BVH & 10D receipt
+    let p1 = get_rec(host.invoke("hypermedia.kinetics.solve_pose_space_corrective_sculpt_rbf", &rec(&[("pose_angle_deg", Value::F64(15.0))])).unwrap());
+    let p2 = get_rec(host.invoke("hypermedia.kinetics.solve_pose_space_corrective_sculpt_rbf", &rec(&[("pose_angle_deg", Value::F64(85.0))])).unwrap());
+    assert_ne!(p1.get("receipt_sha256"), p2.get("receipt_sha256"));
+    assert_eq!(p1.get("holo_v2_sealed"), Some(&Value::Bool(true)));
+    if let (Artifact::Encoded(b1), Artifact::Encoded(b2)) = (
+        host.workspace.get(p1.get("bvh_handle").unwrap()).unwrap(),
+        host.workspace.get(p2.get("bvh_handle").unwrap()).unwrap(),
+    ) {
+        assert_ne!(b1.bytes, b2.bytes);
+    } else {
+        panic!("expected encoded BVH handles for #1035");
+    }
+
+    // #1041 FABRIK IK height retargeting
+    let ik1 = get_rec(host.invoke("hypermedia.kinetics.retarget_proportion_aware_interaction", &rec(&[("target_height_m", Value::F64(1.4))])).unwrap());
+    let ik2 = get_rec(host.invoke("hypermedia.kinetics.retarget_proportion_aware_interaction", &rec(&[("target_height_m", Value::F64(2.1))])).unwrap());
+    assert_ne!(ik1.get("receipt_sha256"), ik2.get("receipt_sha256"));
+    assert!(matches!(ik1.get("fabrik_end_effector_err_m"), Some(Value::F64(e)) if *e >= 0.0 && *e < 0.05));
+
+    // #1042 Motion matching chooses different clips by velocity & heading
+    let mm_idle = get_rec(host.invoke("hypermedia.kinetics.author_motion_matching_database", &rec(&[("query_vel_m_s", Value::F64(0.1)), ("query_heading_deg", Value::F64(0.0))])).unwrap());
+    let mm_sprint = get_rec(host.invoke("hypermedia.kinetics.author_motion_matching_database", &rec(&[("query_vel_m_s", Value::F64(6.2)), ("query_heading_deg", Value::F64(0.0))])).unwrap());
+    let mm_strafe = get_rec(host.invoke("hypermedia.kinetics.author_motion_matching_database", &rec(&[("query_vel_m_s", Value::F64(2.0)), ("query_heading_deg", Value::F64(90.0))])).unwrap());
+    assert_ne!(mm_idle.get("matched_clip_index"), mm_sprint.get("matched_clip_index"));
+    assert_ne!(mm_sprint.get("matched_clip_index"), mm_strafe.get("matched_clip_index"));
+    assert_ne!(mm_idle.get("receipt_sha256"), mm_sprint.get("receipt_sha256"));
+
+    // #1043 ORCA crowd genuinely computes collision-free flag
+    let dense = get_rec(host.invoke("hypermedia.kinetics.simulate_crowd_flocking_and_formations", &rec(&[("agent_count", Value::I64(16)), ("neighbor_radius_m", Value::F64(0.25)), ("max_speed_m_s", Value::F64(2.0)), ("step_count", Value::I64(1))])).unwrap());
+    let clear = get_rec(host.invoke("hypermedia.kinetics.simulate_crowd_flocking_and_formations", &rec(&[("agent_count", Value::I64(6)), ("neighbor_radius_m", Value::F64(8.0)), ("max_speed_m_s", Value::F64(0.2)), ("step_count", Value::I64(2))])).unwrap());
+    assert_eq!(dense.get("orca_collision_free"), Some(&Value::Bool(false)));
+    assert_eq!(clear.get("orca_collision_free"), Some(&Value::Bool(true)));
+
+    // #1044 Volume-preserving squash & smear
+    let sq1 = get_rec(host.invoke("hypermedia.kinetics.deform_squash_stretch_and_motion_smear", &rec(&[("stretch_y", Value::F64(0.6)), ("vel_x", Value::F64(0.0))])).unwrap());
+    let sq2 = get_rec(host.invoke("hypermedia.kinetics.deform_squash_stretch_and_motion_smear", &rec(&[("stretch_y", Value::F64(1.8)), ("vel_x", Value::F64(12.0))])).unwrap());
+    assert_ne!(sq1.get("receipt_sha256"), sq2.get("receipt_sha256"));
+    if let Some(Value::F64(j)) = sq2.get("volume_det") {
+        assert!((*j - 1.0).abs() < 1e-9);
+    } else {
+        panic!("missing volume_det");
+    }
+
+    // #1051 Pacejka tire carcass deformation & HOLO v2 check
+    let t1 = get_rec(host.invoke("hypermedia.kinetics.simulate_wheeled_raycast_and_pacejka_vehicle", &rec(&[("slip_ratio", Value::F64(0.02)), ("normal_load_n", Value::F64(2000.0))])).unwrap());
+    let t2 = get_rec(host.invoke("hypermedia.kinetics.simulate_wheeled_raycast_and_pacejka_vehicle", &rec(&[("slip_ratio", Value::F64(0.25)), ("normal_load_n", Value::F64(9000.0))])).unwrap());
+    assert_ne!(t1.get("receipt_sha256"), t2.get("receipt_sha256"));
+    assert_ne!(t1.get("sealed_mesh_volume_m3"), t2.get("sealed_mesh_volume_m3"));
+    assert_eq!(t2.get("holo_v2_sealed"), Some(&Value::Bool(true)));
+
+    // #1101 Kinetic typography wired to vfx_kinetic_text_eval
+    let k1 = get_rec(host.invoke("hypermedia.chronicle.animate_kinetic_typography_and_lower_thirds", &rec(&[("grapheme_count", Value::I64(16)), ("progress", Value::F64(0.2))])).unwrap());
+    let k2 = get_rec(host.invoke("hypermedia.chronicle.animate_kinetic_typography_and_lower_thirds", &rec(&[("grapheme_count", Value::I64(16)), ("progress", Value::F64(0.9))])).unwrap());
+    assert_ne!(k1.get("receipt_sha256"), k2.get("receipt_sha256"));
+    assert_eq!(k1.get("evaluated_graphemes"), Some(&Value::I64(16)));
+
+    // Negative fail-closed check on malformed .10d bytes
+    assert!(super::rig_and_game_engine::ops_rig_game::verify_10d_holo_v2(b"corrupt").is_err());
+}
+

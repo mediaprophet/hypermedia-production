@@ -159,12 +159,9 @@ fn read_u32_le(bytes: &[u8], off: usize) -> Result<u32, AssetUpgradeError> {
 }
 
 pub(crate) fn ieee_crc32(data: &[u8]) -> u32 {
-    let mut crc = 0xffff_ffffu32;
-    for &b in data {
-        crc ^= u32::from(b);
-        for _ in 0..8 { crc = (crc >> 1) ^ (0xedb8_8320u32 & (crc & 1).wrapping_neg()); }
-    }
-    !crc
+    let mut h = crc32fast::Hasher::new();
+    h.update(data);
+    h.finalize()
 }
 
 fn checked_zip_add(base: usize, delta: usize, label: &str) -> Result<usize, AssetUpgradeError> {
@@ -261,8 +258,29 @@ fn extract_legacy_zip_bounded(bytes: &[u8]) -> Result<Vec<(String, String, Vec<u
         let extracted = match method {
             0 if comp_slice.len() == uncomp_size => comp_slice.to_vec(),
             0 => return Err(AssetUpgradeError::CorruptContainer("ZIP store length mismatch".into())),
+            8 => {
+                use std::io::Read;
+                let mut decoder = flate2::read::DeflateDecoder::new(comp_slice);
+                let mut decomp = Vec::with_capacity(uncomp_size.min(1024 * 1024));
+                decoder
+                    .by_ref()
+                    .take((uncomp_size as u64).saturating_add(1))
+                    .read_to_end(&mut decomp)
+                    .map_err(|e| {
+                        AssetUpgradeError::CorruptContainer(format!(
+                            "ZIP Deflate decompression failed on '{raw_name}': {e}"
+                        ))
+                    })?;
+                if decomp.len() != uncomp_size {
+                    return Err(AssetUpgradeError::CorruptContainer(format!(
+                        "ZIP Deflate length mismatch on '{raw_name}': expected {uncomp_size}, got {}",
+                        decomp.len()
+                    )));
+                }
+                decomp
+            }
             other => return Err(AssetUpgradeError::UnsupportedFormat(format!(
-                "unsupported ZIP compression method {other} (store method 0 supported without external deflate codec)"
+                "unsupported ZIP compression method {other} (store method 0 and deflate method 8 supported)"
             ))),
         };
         if ieee_crc32(&extracted) != expected_crc {

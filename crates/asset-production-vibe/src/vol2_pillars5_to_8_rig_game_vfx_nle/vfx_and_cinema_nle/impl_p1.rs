@@ -143,6 +143,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1075_camera_matchmove(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_detect_matchmove_corners;
         check_fields(
             args,
             &["frames", "tracked_features", "solve_err_px", "rgba"],
@@ -150,13 +151,14 @@ impl AssetHost<'_> {
         let frames = opt_i64(args, "frames", 240, 2, 1_000_000)?;
         let feats = opt_i64(args, "tracked_features", 640, 8, 10_000_000)?;
         let err = opt_f64(args, "solve_err_px", 0.38, 0.001, 50.0)?;
+        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
+        let (out_img, detected) = vfx_detect_matchmove_corners(&src_img, feats.min(64) as usize);
         let mut out = BTreeMap::new();
         out.insert("solved_camera_frames".into(), Value::I64(frames));
         out.insert("bundle_reproj_err_px".into(), Value::F64(err));
         out.insert("pointcloud_3d_count".into(), Value::I64(feats));
-        let meta_report = serde_json::json!({"frames": frames, "err_px": err});
-        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, 0.0, 1.0, 0.01);
+        out.insert("detected_shi_tomasi_corners".into(), Value::I64(detected as i64));
+        let meta_report = serde_json::json!({"frames": frames, "err_px": err, "detected": detected});
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "camera_matchmove_q42",
@@ -204,6 +206,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1077_planar_roto(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_planar_warp;
         check_fields(
             args,
             &["spline_count", "frames", "motion_blur_shutter_deg", "rgba"],
@@ -216,7 +219,7 @@ impl AssetHost<'_> {
         out.insert("active_roto_splines".into(), Value::I64(splines));
         let meta_report = serde_json::json!({"splines": splines, "shutter_deg": shut});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, 0.0, 1.0, 0.01);
+        let out_img = vfx_planar_warp(&src_img, shut / 3600.0);
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "planar_roto_q42",
@@ -228,6 +231,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1078_stabilize_rolling(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_planar_warp;
         check_fields(
             args,
             &["readout_ms", "frame_ms", "crop_margin_frac", "rgba"],
@@ -241,7 +245,7 @@ impl AssetHost<'_> {
         out.insert("stabilize_zoom_scale".into(), Value::F64(1.0 + 2.0 * crop));
         let meta_report = serde_json::json!({"skew": skew_ratio, "crop": crop});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, 0.0, 1.0, 0.01);
+        let out_img = vfx_planar_warp(&src_img, -skew_ratio * 0.15);
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "stabilize_rolling_q42",

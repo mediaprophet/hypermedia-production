@@ -6,3 +6,4 @@
 mod impl_p1;
 mod impl_p2;
 mod impl_p3;
+pub(super) mod ops_vfx_nle;

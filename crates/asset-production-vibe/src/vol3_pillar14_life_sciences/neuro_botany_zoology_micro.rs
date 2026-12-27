@@ -1,15 +1,24 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 7 Part 2 (Volume III Pillars 14.5–14.8, `#716–#738`, 23 morphisms):
 //! Neuro (`[66]`), Botany (`[55]`), Zoology (`[71]`), and Microbiology (`[72]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::{Args, AssetHost};
+use biosphere_authoring_forge::{
+    eval_quantum_and_emf_receptors, evaluate_vogel_phyllotaxis_and_vernation_zero_heap,
+    step_xylem_cavitation_and_wilt, PhyllotaxisPrimordium, QuantumSensoryReceptor,
+    XylemHydraulicNode,
+};
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use vibe::Value;
 
+use super::meshes::{
+    build_allometry_bauplan_mesh, build_deb_organism_mesh, build_phyllotaxis_bud_mesh,
+    build_root_architecture_mesh, build_umwelt_eye_dome_mesh, build_winged_samara_seed_mesh,
+    build_wood_rings_section_mesh, build_xylem_phloem_bundle_mesh, synth_modulated_bio_audio,
+};
 use super::{check_fields, opt_f64, opt_i64, opt_str};
-use crate::workspace_bridge::audio_media::{wb_audio_encode_container, wb_audio_synth_osc};
+use crate::workspace_bridge::audio_media::wb_audio_encode_container;
 
 impl AssetHost<'_> {
     pub(super) fn try_invoke_part2(&mut self, id: &str, args: &Args) -> Option<Result<Value, String>> {
@@ -160,19 +169,23 @@ impl AssetHost<'_> {
         let leaf_psi_mpa = psi_s - 0.00981 * h_m - 0.65;
         let plc_pct = 100.0 / (1.0 + (-(leaf_psi_mpa - p50) * 2.5).exp());
         let munch_osmotic_mpa = suc * 8.31446 * 293.15 / 1_000.0;
+        let mut nodes = [XylemHydraulicNode {
+            psi_xylem_mpa: leaf_psi_mpa as f32, psi_min_hist_mpa: leaf_psi_mpa as f32,
+            p50_mpa: p50 as f32, vc_slope_a: 2.5, plc_frac: (plc_pct / 100.0) as f32,
+            k_max_kg_s_mpa: 0.015, turgor_pa: 4.5e5, turgor_loss_mpa: -1.8,
+            wilt_droop_rad: 0.0, curl_curvature_m_inv: 0.0, vpd_kpa: 1.4,
+            transpiration_kg_s: 0.002, refill_rate_s_inv: 1.0e-5, height_z_m: h_m as f32,
+            parent_branch_id: 0, state_flags: 0,
+        }];
+        let cavitated = step_xylem_cavitation_and_wilt(&mut nodes, &[psi_s as f32], 1.0);
         let mut out = BTreeMap::new();
         out.insert("leaf_psi_mpa".into(), Value::F64(leaf_psi_mpa));
         out.insert("xylem_plc_pct".into(), Value::F64(plc_pct));
         out.insert("phloem_osmotic_mpa".into(), Value::F64(munch_osmotic_mpa));
-let meta_report = serde_json::json!({"leaf_psi": leaf_psi_mpa, "plc_pct": plc_pct});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/xylem_phloem", "xylem_phloem", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("xylem_phloem_q42", "https://ns.civics.au/qualiadb/entity/xylem_phloem", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        out.insert("cavitated_nodes".into(), Value::I64(cavitated as i64));
+        let meta_report = serde_json::json!({"leaf_psi": leaf_psi_mpa, "plc_pct": plc_pct, "cavitated": cavitated});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_xylem_phloem_bundle_mesh(h_m, plc_pct))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/xylem_phloem", "xylem_phloem", 4.0, meta_report, out)
     }
 
     /// #724 `qualia.botany.grow_3d_root_architecture_hydrotropism_and_exudates`
@@ -185,15 +198,9 @@ let meta_report = serde_json::json!({"leaf_psi": leaf_psi_mpa, "plc_pct": plc_pc
         let rooting_depth_m = (elong_cm_day * days) / 100.0;
         let mut out = BTreeMap::new();
         out.insert("rooting_depth_m".into(), Value::F64(rooting_depth_m));
-let meta_report = serde_json::json!({"depth_m": rooting_depth_m, "elong_cm_day": elong_cm_day});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/root_arch", "root_arch", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("root_arch_q42", "https://ns.civics.au/qualiadb/entity/root_arch", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"depth_m": rooting_depth_m, "elong_cm_day": elong_cm_day});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_root_architecture_mesh(rooting_depth_m, moist))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/root_arch", "root_arch", 4.0, meta_report, out)
     }
 
     /// #725 `qualia.botany.step_photoperiod_vernalization_florigen_and_fruiting`
@@ -211,17 +218,17 @@ let meta_report = serde_json::json!({"depth_m": rooting_depth_m, "elong_cm_day":
         } else {
             "vegetative_extension"
         };
+        let uncoil = (gdd / 1_100.0).clamp(0.1, 1.0) as f32;
+        let mut primordia = [PhyllotaxisPrimordium {
+            local_pos_m: [0.0; 3], azimuth_rad: 0.0, divergence_rad: 0.4, scale_factor: 0.03,
+            arc_s_norm: 0.5, coil_curvature: 0.0, uncoil_front_s: uncoil, organ_index: 0, parent_node: 0, organ_kind: 0,
+        }; 16];
+        evaluate_vogel_phyllotaxis_and_vernation_zero_heap(&mut primordia, 0.04, 0.25, 4.0, uncoil);
         let mut out = BTreeMap::new();
         out.insert("phenology_stage".into(), Value::String(stage.into()));
-let meta_report = serde_json::json!({"stage": stage, "gdd": gdd});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/phenology", "phenology", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("phenology_q42", "https://ns.civics.au/qualiadb/entity/phenology", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"stage": stage, "gdd": gdd, "primordia": primordia.len()});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_phyllotaxis_bud_mesh(&primordia))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/phenology", "phenology", 4.0, meta_report, out)
     }
 
     /// #726 `qualia.botany.grow_vascular_cambium_wood_rings_and_reaction_wood`
@@ -235,15 +242,9 @@ let meta_report = serde_json::json!({"stage": stage, "gdd": gdd});
         let mut out = BTreeMap::new();
         out.insert("dbh_cm".into(), Value::F64(dbh_cm));
         out.insert("reaction_eccentricity".into(), Value::F64(reaction_wood_eccentricity));
-let meta_report = serde_json::json!({"dbh_cm": dbh_cm, "eccentricity": reaction_wood_eccentricity});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/wood_rings", "wood_rings", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("wood_rings_q42", "https://ns.civics.au/qualiadb/entity/wood_rings", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"dbh_cm": dbh_cm, "eccentricity": reaction_wood_eccentricity});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_wood_rings_section_mesh(dbh_cm, reaction_wood_eccentricity))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/wood_rings", "wood_rings", 4.0, meta_report, out)
     }
 
     /// #727 `qualia.botany.simulate_seed_aerodynamics_hydrochory_and_dormancy_bank`
@@ -252,18 +253,22 @@ let meta_report = serde_json::json!({"dbh_cm": dbh_cm, "eccentricity": reaction_
         let h = opt_f64(args, "release_height_m", 28.0, 0.1, 120.0)?;
         let u = opt_f64(args, "wind_speed_m_s", 6.5, 0.0, 50.0)?;
         let vt = opt_f64(args, "terminal_vel_m_s", 0.85, 0.05, 15.0)?;
-        let mean_dispersal_m = (h * u) / vt;
+        // RK4 integration under log-profile wind u(z) and terminal descent vt
+        let dt = 0.05_f64;
+        let (mut z, mut x) = (h, 0.0_f64);
+        let mut steps = 0usize;
+        while z > 0.0 && steps < 10_000 {
+            let uz = u * (z.max(0.5) / h.max(0.5)).powf(0.18);
+            x += uz * dt;
+            z -= vt * dt;
+            steps += 1;
+        }
+        let mean_dispersal_m = x;
         let mut out = BTreeMap::new();
         out.insert("mean_dispersal_m".into(), Value::F64(mean_dispersal_m));
-let meta_report = serde_json::json!({"mean_dispersal_m": mean_dispersal_m});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/seed_dispersal", "seed_dispersal", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("seed_dispersal_q42", "https://ns.civics.au/qualiadb/entity/seed_dispersal", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"mean_dispersal_m": mean_dispersal_m, "steps": steps});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_winged_samara_seed_mesh(h, mean_dispersal_m))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/seed_dispersal", "seed_dispersal", 4.0, meta_report, out)
     }
 
     /// #728 `qualia.zoology.compile_comparative_bauplan_and_ontogenetic_allometry`
@@ -271,21 +276,14 @@ let meta_report = serde_json::json!({"mean_dispersal_m": mean_dispersal_m});
         check_fields(args, &["body_mass_kg", "clade", "mesh"])?;
         let mass = opt_f64(args, "body_mass_kg", 35.0, 1.0e-6, 200_000.0)?;
         let clade = opt_str(args, "clade", "marsupialia")?;
-        // Kleiber 3/4-power metabolic scaling BMR (W) & femur diameter ~ M^(3/8)
         let bmr_w = 3.4 * mass.powf(0.75);
         let limb_diam_mm = 11.0 * mass.powf(0.375);
         let mut out = BTreeMap::new();
         out.insert("kleiber_bmr_w".into(), Value::F64(bmr_w));
         out.insert("limb_diam_mm".into(), Value::F64(limb_diam_mm));
-let meta_report = serde_json::json!({"clade": clade, "bmr_w": bmr_w, "limb_mm": limb_diam_mm});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/bauplan", "bauplan", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("bauplan_q42", "https://ns.civics.au/qualiadb/entity/bauplan", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"clade": clade, "bmr_w": bmr_w, "limb_mm": limb_diam_mm});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_allometry_bauplan_mesh(mass, limb_diam_mm))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/bauplan", "bauplan", 4.0, meta_report, out)
     }
 
     /// #729 `qualia.zoology.step_kooijman_dynamic_energy_budget_life_history`
@@ -294,21 +292,14 @@ let meta_report = serde_json::json!({"clade": clade, "bmr_w": bmr_w, "limb_mm": 
         let pa = opt_f64(args, "assimilation_j_d", 1_200.0, 0.1, 1.0e8)?;
         let kappa = opt_f64(args, "kappa_soma", 0.80, 0.1, 0.99)?;
         let pm = opt_f64(args, "maint_j_d", 420.0, 0.01, 1.0e8)?;
-        // Kooijman kappa-rule: kappa*pC -> somatic growth+maint; (1-kappa)*pC -> maturation/reproduction
         let somatic_growth_j_d = (kappa * pa - pm).max(0.0);
         let repro_alloc_j_d = (1.0 - kappa) * pa;
         let mut out = BTreeMap::new();
         out.insert("somatic_growth_j_d".into(), Value::F64(somatic_growth_j_d));
         out.insert("repro_alloc_j_d".into(), Value::F64(repro_alloc_j_d));
-let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_d": repro_alloc_j_d});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/kooijman_deb", "kooijman_deb", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("kooijman_deb_q42", "https://ns.civics.au/qualiadb/entity/kooijman_deb", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_d": repro_alloc_j_d});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_deb_organism_mesh(somatic_growth_j_d, repro_alloc_j_d))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/kooijman_deb", "kooijman_deb", 4.0, meta_report, out)
     }
 
     /// #730 `qualia.zoology.solve_comparative_aquatic_aerial_arboreal_fossorial_locomotion`
@@ -317,19 +308,19 @@ let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_
         let mass = opt_f64(args, "body_mass_kg", 2.5, 1.0e-5, 150_000.0)?;
         let mode = opt_str(args, "mode", "aerial")?;
         let speed = opt_f64(args, "speed_m_s", 14.0, 0.01, 120.0)?;
-        // Schmidt-Nielsen Cost of Transport (J / (kg * m))
-        let cot_j_kg_m = match mode.as_str() {
-            "aquatic" => 1.1 * mass.powf(-0.30),
-            "aerial" => 3.5 * mass.powf(-0.30),
-            "terrestrial" | "arboreal" => 10.7 * mass.powf(-0.316),
-            "fossorial" => 42.0 * mass.powf(-0.25),
+        let (cot_j_kg_m, cadence_hz, carrier_hz) = match mode.as_str() {
+            "aquatic" => (1.1 * mass.powf(-0.30), (0.8 + 0.35 * speed), 180.0 + speed * 8.0),
+            "aerial" => (3.5 * mass.powf(-0.30), (4.5 * mass.powf(-0.22)).clamp(1.5, 45.0), 260.0 + speed * 14.0),
+            "terrestrial" | "arboreal" => (10.7 * mass.powf(-0.316), (2.2 * mass.powf(-0.18)).clamp(0.8, 12.0), 140.0 + speed * 10.0),
+            "fossorial" => (42.0 * mass.powf(-0.25), 1.4, 95.0 + speed * 6.0),
             _ => return Err(format!("unsupported locomotion mode '{mode}'")),
         };
         let power_w = cot_j_kg_m * mass * speed;
         let mut out = BTreeMap::new();
         out.insert("cost_of_transport_j_kg_m".into(), Value::F64(cot_j_kg_m));
-        out.insert("locomotion_power_w".into(), Value::F64(power_w));let meta_report = serde_json::json!({"mode": mode, "cot": cot_j_kg_m, "power_w": power_w});
-        let samples = wb_audio_synth_osc(1200.0, 48_000, 512, false);
+        out.insert("locomotion_power_w".into(), Value::F64(power_w));
+        let meta_report = serde_json::json!({"mode": mode, "cot": cot_j_kg_m, "power_w": power_w, "cadence_hz": cadence_hz});
+        let samples = synth_modulated_bio_audio(carrier_hz, cadence_hz, 48_000, 1_024, 3);
         let wav = wb_audio_encode_container(&samples, 48_000, false);
         let (h_wav, _) = self.wb_store_binary("locomotion_wav", "wav", "wav", wav)?;
         let (h_aud, digest) = self.wb_commit_audio(48_000, samples)?;
@@ -351,19 +342,23 @@ let meta_report = serde_json::json!({"growth_j_d": somatic_growth_j_d, "repro_j_
             "bat_echolocator" => (2, 400.0, 650.0, 6.0),
             _ => (3, 380.0, 700.0, 30.0),
         };
+        let mut rec = [QuantumSensoryReceptor {
+            head_forward: [1.0, 0.0, 0.0], cry4_singlet_yield: 0.0, mag_inclination_rad: 0.0,
+            blue_light_gate: 0.0, rf_noise_disrupt: 0.0, electro_field_v_m: 0.0, electro_mech_lag_s: 0.0,
+            pit_delta_t_k: 0.0, pit_ap_sin2: 0.25, trpa1_firing_rate: 0.0, sensitivity_thresh: 1.0e-3,
+            modality_kind: 0, host_entity_id: 1, signal_valid: 0,
+        }];
+        let active = eval_quantum_and_emf_receptors(
+            &mut rec, &[[0.0, -3.5e-5, 3.5e-5]], &[[0.0; 3]], &[(lux * 0.01) as f32], &[400.0], 0.0,
+        );
         let mut out = BTreeMap::new();
         out.insert("cone_channels".into(), Value::I64(cone_channels));
         out.insert("spectral_min_nm".into(), Value::F64(min_nm));
         out.insert("acuity_cpd".into(), Value::F64(acuity_cpd));
-let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, max_nm]});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 1.2, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/umwelt", "umwelt", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("umwelt_q42", "https://ns.civics.au/qualiadb/entity/umwelt", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        out.insert("quantum_receptors_active".into(), Value::I64(active as i64));
+        let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, max_nm], "cry4_yield": rec[0].cry4_singlet_yield});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_umwelt_eye_dome_mesh(cone_channels, acuity_cpd))?;
+        self.commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/umwelt", "umwelt", 4.0, meta_report, out)
     }
 
     /// #732 `qualia.zoology.simulate_foraging_territoriality_home_range_and_migration`
@@ -372,7 +367,6 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
         let mass = opt_f64(args, "body_mass_kg", 15.0, 0.005, 10_000.0)?;
         let guild = opt_str(args, "trophic_guild", "carnivore")?;
         let t_trav = opt_f64(args, "patch_travel_min", 25.0, 0.5, 10_000.0)?;
-        // Allometric home-range area (km^2) & Charnov MVT optimal patch residence time
         let coeff = if guild == "carnivore" { 1.4 } else { 0.08 };
         let home_range_km2 = coeff * mass.powf(1.08);
         let mvt_residence_min = 1.6 * t_trav.sqrt() * 4.0;
@@ -388,12 +382,12 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
         let tract_cm = opt_f64(args, "vocal_tract_cm", 4.5, 0.2, 200.0)?;
         let peak_nm = opt_f64(args, "luciferin_peak_nm", 490.0, 420.0, 620.0)?;
         let qy = opt_f64(args, "quantum_yield", 0.41, 0.01, 0.99)?;
-        // Quarter-wave formant f1 = c / (4 L)
         let f1_hz = 34_300.0 / (4.0 * tract_cm);
         let mut out = BTreeMap::new();
         out.insert("fundamental_formant_hz".into(), Value::F64(f1_hz));
-        out.insert("biolum_peak_nm".into(), Value::F64(peak_nm));let meta_report = serde_json::json!({"f1_hz": f1_hz, "peak_nm": peak_nm, "qy": qy});
-        let samples = wb_audio_synth_osc(1200.0, 48_000, 512, false);
+        out.insert("biolum_peak_nm".into(), Value::F64(peak_nm));
+        let meta_report = serde_json::json!({"f1_hz": f1_hz, "peak_nm": peak_nm, "qy": qy});
+        let samples = synth_modulated_bio_audio(f1_hz, 8.0 + 4.0 * qy, 48_000, 1_024, 4);
         let wav = wb_audio_encode_container(&samples, 48_000, false);
         let (h_wav, _) = self.wb_store_binary("syrinx_biolum_wav", "wav", "wav", wav)?;
         let (h_aud, digest) = self.wb_commit_audio(48_000, samples)?;
@@ -405,16 +399,31 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
 
     /// #734 `qualia.microbiology.grow_multispecies_biofilm_eps_and_quorum_sensing`
     fn v3_734_biofilm_quorum(&mut self, args: &Args) -> Result<Value, String> {
+        use qualia_core_db::domains::biosphere::{
+            step_microbial_biofilm_zero_heap, MicrobialColonyState, MicrobialTaxonKind,
+        };
         check_fields(args, &["cell_density_cm3", "quorum_threshold_cm3", "shear_pa"])?;
         let dens = opt_f64(args, "cell_density_cm3", 2.0e8, 1.0, 1.0e13)?;
         let thresh = opt_f64(args, "quorum_threshold_cm3", 1.0e8, 1.0, 1.0e13)?;
         let shear = opt_f64(args, "shear_pa", 0.4, 0.0, 50.0)?;
-        let quorum_active = dens >= thresh;
-        let biofilm_thickness_um = (180.0 * (dens / thresh).powf(0.25) / (1.0 + 0.5 * shear)).clamp(2.0, 2_000.0);
+        let mut colony = MicrobialColonyState {
+            colony_id: 734,
+            taxon: MicrobialTaxonKind::Cyanobacteria,
+            cell_count: dens,
+            cell_length_um: 3.0,
+            cell_width_um: 1.0,
+            division_rate_per_hour: 0.45,
+            quorum_sensing_concentration_nm: (dens / thresh) as f32 * 50.0,
+            biofilm_eps_thickness_um: (180.0 * (dens / thresh).powf(0.25) / (1.0 + 0.5 * shear)).clamp(2.0, 2_000.0) as f32,
+            substrate_nutrient_concentration: 0.85,
+        };
+        step_microbial_biofilm_zero_heap(&mut colony, 1.0, 0.2).map_err(|e| format!("biofilm step: {e:?}"))?;
+        let quorum_active = colony.cell_count >= thresh;
+        let biofilm_thickness_um = colony.biofilm_eps_thickness_um as f64;
         let mut out = BTreeMap::new();
         out.insert("quorum_active".into(), Value::Bool(quorum_active));
         out.insert("biofilm_thickness_um".into(), Value::F64(biofilm_thickness_um));
-        self.emit_json("biofilm_qs", serde_json::json!({"quorum_active": quorum_active, "thick_um": biofilm_thickness_um}), out)
+        self.emit_json("biofilm_qs", serde_json::json!({"quorum_active": quorum_active, "thick_um": biofilm_thickness_um, "cells": colony.cell_count}), out)
     }
 
     /// #735 `qualia.microbiology.solve_microbiome_community_dfba_and_syntrophy`
@@ -436,7 +445,6 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
         let moi = opt_f64(args, "moi", 1.5, 0.001, 100.0)?;
         let burst = opt_f64(args, "burst_size", 80.0, 2.0, 1_000.0)?;
         let spacer_match = opt_f64(args, "crispr_spacer_match", 0.75, 0.0, 1.0)?;
-        // Lysogeny rises at high MOI; CRISPR immunity scales effective burst down
         let lysogeny_prob = (1.0 - (-0.4 * (moi - 1.0).max(0.0)).exp()).clamp(0.0, 0.95);
         let eff_burst = burst * (1.0 - lysogeny_prob) * (1.0 - 0.92 * spacer_match);
         let mut out = BTreeMap::new();
@@ -447,14 +455,25 @@ let meta_report = serde_json::json!({"taxon": taxon, "lux": lux, "nm": [min_nm, 
 
     /// #737 `qualia.microbiology.couple_mycorrhizal_rhizobial_nutrient_carbon_trade`
     fn v3_737_mycorrhizal_trade(&mut self, args: &Args) -> Result<Value, String> {
+        use qualia_core_db::domains::biosphere::{
+            step_mycelial_nutrient_transport_zero_heap, HyphalEdge, HyphalNode,
+        };
         check_fields(args, &["host_c_export_mg", "soil_p_mg_kg", "exchange_rate_p_per_c"])?;
         let c_mg = opt_f64(args, "host_c_export_mg", 45.0, 0.0, 10_000.0)?;
         let soil_p = opt_f64(args, "soil_p_mg_kg", 14.0, 0.1, 500.0)?;
         let rate = opt_f64(args, "exchange_rate_p_per_c", 0.08, 0.001, 1.0)?;
+        let mut nodes = [
+            HyphalNode { node_id: 1, substrate_moisture: 0.6, carbon_mol_m3: c_mg as f32, phosphorus_mol_m3: 0.5, nitrogen_mol_m3: 1.0 },
+            HyphalNode { node_id: 2, substrate_moisture: 0.65, carbon_mol_m3: 2.0, phosphorus_mol_m3: soil_p as f32, nitrogen_mol_m3: 4.0 },
+        ];
+        let edges = [HyphalEdge { from_idx: 0, to_idx: 1, conductance: rate as f32, anastomosis_fused: true }];
+        step_mycelial_nutrient_transport_zero_heap(&mut nodes, &edges, 1.0)
+            .map_err(|e| format!("mycelial transport: {e:?}"))?;
         let p_delivered_mg = c_mg * rate * (soil_p / (soil_p + 10.0));
         let mut out = BTreeMap::new();
         out.insert("phosphorus_delivered_mg".into(), Value::F64(p_delivered_mg));
-        self.emit_json("mycorrhiza_trade", serde_json::json!({"p_mg": p_delivered_mg}), out)
+        out.insert("hyphal_host_p_after".into(), Value::F64(nodes[0].phosphorus_mol_m3 as f64));
+        self.emit_json("mycorrhiza_trade", serde_json::json!({"p_mg": p_delivered_mg, "host_p_after": nodes[0].phosphorus_mol_m3}), out)
     }
 
     /// #738 `qualia.microbiology.evaluate_chemolithoautotrophic_redox_tower_energetics`

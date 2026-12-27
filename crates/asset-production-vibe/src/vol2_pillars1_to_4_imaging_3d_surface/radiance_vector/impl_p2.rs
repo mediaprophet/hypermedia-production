@@ -50,22 +50,25 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_977_pixel_art_rotsprite(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_imaging::img_rotate_affine;
         check_fields(args, &["sprite_w", "sprite_h", "palette_size", "rot_deg", "rgba"])?;
-        let _w = opt_i64(args, "sprite_w", 32, 4, 1024)?;
-        let _h = opt_i64(args, "sprite_h", 32, 4, 1024)?;
+        let w = opt_i64(args, "sprite_w", 32, 4, 1024)? as u32;
+        let h = opt_i64(args, "sprite_h", 32, 4, 1024)? as u32;
         let pal = opt_i64(args, "palette_size", 16, 2, 256)?;
-        let _rot = opt_f64(args, "rot_deg", 30.0, -360.0, 360.0)?;
+        let rot = opt_f64(args, "rot_deg", 30.0, -360.0, 360.0)?;
+        let src_img = self.wb_rgba_or_synth(args, "rgba", w.min(64), h.min(64))?;
+        let rotated = img_rotate_affine(&src_img, rot, 1.0);
+        let (res, pal_n) = wb_quantize_dither_rgba(&rotated, pal as usize, false);
         let mut out = BTreeMap::new();
         out.insert("indexed_palette_size".into(), Value::I64(pal));
         out.insert("rotsprite_oversample_factor".into(), Value::I64(8));
-        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let (res, pal_n) = wb_quantize_dither_rgba(&src_img, pal as usize, false);
         out.insert("indexed_palette_used".into(), Value::I64(pal_n as i64));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
 
     pub(crate) fn v2_978_sprite_atlas_9slice(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_imaging::img_pack_sprite_atlas;
         check_fields(args, &["sprite_count", "sprite_size_px", "padding_px", "rgba"])?;
         let n = opt_i64(args, "sprite_count", 24, 1, 10_000)?;
         let s = opt_i64(args, "sprite_size_px", 64, 4, 2048)?;
@@ -73,12 +76,12 @@ impl AssetHost<'_> {
         let cell = s + 2 * pad;
         let cols = (n as f64).sqrt().ceil() as i64;
         let atlas_side = ((cols * cell) as u64).next_power_of_two() as i64;
-        let occupancy = (n * s * s) as f64 / (atlas_side * atlas_side) as f64;
+        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
+        let (atlas, packed_side, occupancy) = img_pack_sprite_atlas(&src_img, n, pad);
         let mut out = BTreeMap::new();
         out.insert("atlas_side_px".into(), Value::I64(atlas_side));
+        out.insert("packed_atlas_side_px".into(), Value::I64(packed_side));
         out.insert("packing_occupancy".into(), Value::F64(occupancy));
-        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let atlas = wb_resample_rgba(&src_img, 32, 32, "mitchell");
         let (h_rgba, digest) = self.wb_commit_rgba(atlas)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -98,6 +101,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_980_lookdev_turntable(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_imaging::img_apply_cdl;
         check_fields(args, &["frames", "hdri_count", "include_macbeth", "rgba"])?;
         let frames = opt_i64(args, "frames", 72, 4, 720)?;
         let hdris = opt_i64(args, "hdri_count", 3, 1, 32)?;
@@ -108,7 +112,8 @@ impl AssetHost<'_> {
         out.insert("step_deg_per_frame".into(), Value::F64(deg_per_frame));
         out.insert("macbeth_chrome_grey_spheres".into(), Value::Bool(macbeth));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, 0.0, 1.0, 0.02);
+        let slope = 1.0 + 0.02 * (hdris as f64).min(5.0);
+        let graded = img_apply_cdl(&src_img, [slope, slope, slope], [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], 1.0);
         let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }

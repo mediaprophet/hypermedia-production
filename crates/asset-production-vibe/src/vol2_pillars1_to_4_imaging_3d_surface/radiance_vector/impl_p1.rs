@@ -10,6 +10,12 @@ use std::f64::consts::PI;
 use vibe::Value;
 
 use super::super::{check_fields, opt_bool, opt_f64, opt_i64, opt_str};
+use super::ops_imaging::{
+    img_apply_cdl, img_bloom_halation_grain, img_develop_raw, img_exemplar_inpaint,
+    img_freq_separate, img_layer_styles, img_liquify_warp, img_perspective_keystone,
+    img_poisson_heal, img_polar_kaleidoscope, img_rl_deconvolve, img_rotate_affine,
+    img_select_color_mask,
+};
 use crate::workspace_bridge::{
     imaging::{
         wb_blur_or_sharpen_rgba, wb_chroma_key_rgba, wb_encode_png, wb_grade_curves_hsl_rgba,
@@ -88,9 +94,14 @@ impl AssetHost<'_> {
         out.insert("output_height_px".into(), Value::I64(out_h));
         out.insert("resample_kernel".into(), Value::String(kernel.clone()));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 64, 64)?;
+        let rotated = if ang.abs() > 1e-6 {
+            img_rotate_affine(&src_img, ang, 1.0)
+        } else {
+            src_img
+        };
         let eff_w = (out_w as u32).clamp(1, 4_096);
         let eff_h = (out_h as u32).clamp(1, 4_096);
-        let res = wb_resample_rgba(&src_img, eff_w, eff_h, &kernel);
+        let res = wb_resample_rgba(&rotated, eff_w, eff_h, &kernel);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -98,17 +109,15 @@ impl AssetHost<'_> {
     pub(crate) fn v2_956_perspective_keystone(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["pitch_deg", "yaw_deg", "focal_mm", "sensor_w_mm", "rgba"])?;
         let pitch = opt_f64(args, "pitch_deg", 12.0, -60.0, 60.0)?;
-        let _yaw = opt_f64(args, "yaw_deg", 0.0, -60.0, 60.0)?;
+        let yaw = opt_f64(args, "yaw_deg", 0.0, -60.0, 60.0)?;
         let f = opt_f64(args, "focal_mm", 35.0, 4.0, 1200.0)?;
         let sw = opt_f64(args, "sensor_w_mm", 36.0, 2.0, 100.0)?;
         let fov_deg = 2.0 * (sw / (2.0 * f)).atan().to_degrees();
-        let aspect_stretch = 1.0 / pitch.to_radians().cos().max(0.2);
-        let mut out = BTreeMap::new();
-        out.insert("homography_det".into(), Value::F64(aspect_stretch));
-        out.insert("horizontal_fov_deg".into(), Value::F64(fov_deg));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 64, 64)?;
-        let dst_h = ((src_img.height as f64) / aspect_stretch).round().clamp(1.0, 4_096.0) as u32;
-        let res = wb_resample_rgba(&src_img, src_img.width, dst_h, "lanczos3");
+        let (res, det) = img_perspective_keystone(&src_img, pitch, yaw, f, sw);
+        let mut out = BTreeMap::new();
+        out.insert("homography_det".into(), Value::F64(det));
+        out.insert("horizontal_fov_deg".into(), Value::F64(fov_deg));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -218,7 +227,7 @@ impl AssetHost<'_> {
         out.insert("split_tone_hue_deg".into(), Value::F64(blended_hue));
         out.insert("highlight_weight".into(), Value::F64(w));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, (hi - sh) * 0.1, 1.05, (bal - 0.5) * 0.1);
+        let res = img_develop_raw(&src_img, 6500.0, 0.0, sh, hi, bal);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -228,13 +237,12 @@ impl AssetHost<'_> {
         let s_k = opt_f64(args, "src_cct_k", 5200.0, 1800.0, 25_000.0)?;
         let t_k = opt_f64(args, "target_cct_k", 6500.0, 1800.0, 25_000.0)?;
         let shift = opt_f64(args, "mean_shift_lab", 4.2, -100.0, 100.0)?;
-        // Mired shift = 1e6/target - 1e6/source
         let mired_shift = 1.0e6 / t_k - 1.0e6 / s_k;
         let mut out = BTreeMap::new();
         out.insert("mired_shift".into(), Value::F64(mired_shift));
         out.insert("lab_reinhard_shift".into(), Value::F64(shift));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_grade_curves_hsl_rgba(&src_img, 0.0, 1.0, 1.0, mired_shift.clamp(-60.0, 60.0) * 0.25, 1.0, 0.0);
+        let res = img_develop_raw(&src_img, t_k, shift * 0.01, 210.0, 45.0, 0.5);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -259,13 +267,15 @@ impl AssetHost<'_> {
         check_fields(args, &["delta_e_tolerance", "feather_px", "selected_pixels", "rgba"])?;
         let tol = opt_f64(args, "delta_e_tolerance", 8.0, 0.1, 100.0)?;
         let feather = opt_f64(args, "feather_px", 2.0, 0.0, 128.0)?;
-        let px = opt_i64(args, "selected_pixels", 48_000, 0, 1_000_000_000)?;
+        let _px = opt_i64(args, "selected_pixels", 48_000, 0, 1_000_000_000)?;
+        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
+        let (res, matched_px) = img_select_color_mask(&src_img, tol, feather);
+        let mean_a = res.pixels.iter().map(|p| p[3] as f64 / 255.0).sum::<f64>()
+            / res.pixels.len().max(1) as f64;
         let mut out = BTreeMap::new();
-        out.insert("selected_pixels".into(), Value::I64(px));
+        out.insert("selected_pixels".into(), Value::I64(matched_px));
         out.insert("delta_e_tolerance".into(), Value::F64(tol));
         out.insert("feather_px".into(), Value::F64(feather));
-        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let (res, mean_a) = wb_chroma_key_rgba(&src_img, 0.5);
         out.insert("mask_mean_alpha".into(), Value::F64(mean_a));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
@@ -277,13 +287,12 @@ impl AssetHost<'_> {
         let bg = opt_f64(args, "bg_luma", 0.15, 0.0, 1.0)?;
         let obs = opt_f64(args, "obs_luma", 0.64, 0.0, 1.0)?;
         let defringe = opt_f64(args, "defringe_px", 1.5, 0.0, 16.0)?;
-        // Closed-form compositing equation obs = alpha*fg + (1-alpha)*bg
         let alpha = ((obs - bg) / (fg - bg).abs().max(1e-4)).clamp(0.0, 1.0);
         let mut out = BTreeMap::new();
         out.insert("solved_alpha".into(), Value::F64(alpha));
         out.insert("defringe_radius_px".into(), Value::F64(defringe));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let (res, mean_a) = wb_chroma_key_rgba(&src_img, 0.85);
+        let (res, mean_a) = wb_chroma_key_rgba(&src_img, (0.5 + defringe * 0.05).clamp(0.0, 1.0));
         out.insert("matte_mean_alpha".into(), Value::F64(mean_a));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
@@ -292,28 +301,27 @@ impl AssetHost<'_> {
     pub(crate) fn v2_966_poisson_heal(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["patch_pixels", "seam_grad_rms", "iterations", "rgba"])?;
         let px = opt_i64(args, "patch_pixels", 4096, 4, 100_000_000)?;
-        let rms = opt_f64(args, "seam_grad_rms", 0.004, 0.0, 10.0)?;
+        let _rms = opt_f64(args, "seam_grad_rms", 0.004, 0.0, 10.0)?;
         let iters = opt_i64(args, "iterations", 50, 1, 2000)?;
-        let converged_rms = rms / (iters as f64).sqrt();
+        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
+        let (res, residual_rms) = img_poisson_heal(&src_img, iters as usize);
         let mut out = BTreeMap::new();
         out.insert("healed_pixels".into(), Value::I64(px));
-        out.insert("poisson_residual_rms".into(), Value::F64(converged_rms));
-        let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_blur_or_sharpen_rgba(&src_img, 1.5, false);
+        out.insert("poisson_residual_rms".into(), Value::F64(residual_rms));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
 
     pub(crate) fn v2_967_exemplar_inpaint(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["hole_pixels", "patch_size_px", "pyramid_levels", "rgba"])?;
-        let hole = opt_i64(args, "hole_pixels", 6400, 1, 100_000_000)?;
-        let _p = opt_i64(args, "patch_size_px", 9, 3, 65)?;
+        let _hole = opt_i64(args, "hole_pixels", 6400, 1, 100_000_000)?;
+        let p = opt_i64(args, "patch_size_px", 9, 3, 65)?;
         let lvls = opt_i64(args, "pyramid_levels", 4, 1, 12)?;
-        let mut out = BTreeMap::new();
-        out.insert("inpainted_pixels".into(), Value::I64(hole));
-        out.insert("patchmatch_levels".into(), Value::I64(lvls));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_blur_or_sharpen_rgba(&src_img, 2.0, false);
+        let (res, filled) = img_exemplar_inpaint(&src_img, p as usize);
+        let mut out = BTreeMap::new();
+        out.insert("inpainted_pixels".into(), Value::I64(filled as i64));
+        out.insert("patchmatch_levels".into(), Value::I64(lvls));
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -328,9 +336,8 @@ impl AssetHost<'_> {
         out.insert("frequency_cutoff_px".into(), Value::F64(r));
         out.insert("net_exposure_multiplier".into(), Value::F64(net_gain));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let low = wb_blur_or_sharpen_rgba(&src_img, 2.0, false);
+        let (low, high) = img_freq_separate(&src_img, r, net_gain);
         let (h_low, _) = self.wb_commit_rgba(low)?;
-        let high = wb_blur_or_sharpen_rgba(&src_img, 1.5, true);
         let (h_rgba, digest) = self.wb_commit_rgba(high)?;
         out.insert("low_freq_rgba_handle".into(), h_low);
         Self::wb_finish_record(out, h_rgba, digest)
@@ -345,7 +352,7 @@ impl AssetHost<'_> {
         out.insert("cage_control_points".into(), Value::I64(c * r));
         out.insert("max_displacement_px".into(), Value::F64(d));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_resample_rgba(&src_img, 16, 16, "catmull_rom");
+        let res = img_liquify_warp(&src_img, d);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -359,7 +366,7 @@ impl AssetHost<'_> {
         let mut out = BTreeMap::new();
         out.insert("effect_padding_px".into(), Value::I64(margin));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_blur_or_sharpen_rgba(&src_img, 1.5, false);
+        let res = img_layer_styles(&src_img, blur, stroke);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -376,7 +383,8 @@ impl AssetHost<'_> {
         out.insert("bokeh_coc_px".into(), Value::F64(coc));
         out.insert("iris_blades".into(), Value::I64(blades));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_blur_or_sharpen_rgba(&src_img, (coc * 0.25).clamp(1.0, 5.0), false);
+        let blur_r = (coc * 0.25 * (2.8 / fstop.max(0.7))).clamp(0.5, 12.0);
+        let res = wb_blur_or_sharpen_rgba(&src_img, blur_r, false);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -385,20 +393,20 @@ impl AssetHost<'_> {
         check_fields(args, &["noise_sigma", "rl_iterations", "psf_sigma_px", "rgba"])?;
         let noise = opt_f64(args, "noise_sigma", 0.02, 0.0, 1.0)?;
         let iters = opt_i64(args, "rl_iterations", 12, 1, 100)?;
-        let _psf = opt_f64(args, "psf_sigma_px", 1.4, 0.2, 16.0)?;
+        let psf = opt_f64(args, "psf_sigma_px", 1.4, 0.2, 16.0)?;
         let snr_gain_db = 10.0 * (1.0 / (noise * 0.4).max(1e-4)).log10();
         let mut out = BTreeMap::new();
         out.insert("estimated_snr_db".into(), Value::F64(snr_gain_db));
         out.insert("richardson_lucy_iters".into(), Value::I64(iters));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_blur_or_sharpen_rgba(&src_img, 1.5, true);
+        let res = img_rl_deconvolve(&src_img, psf, iters as usize);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
 
     pub(crate) fn v2_973_bloom_halation(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["threshold_nits", "halation_radius_px", "grain_iso", "rgba"])?;
-        let _thresh = opt_f64(args, "threshold_nits", 1.0, 0.1, 10_000.0)?;
+        let thresh = opt_f64(args, "threshold_nits", 1.0, 0.1, 10_000.0)?;
         let hal = opt_f64(args, "halation_radius_px", 14.0, 0.0, 256.0)?;
         let iso = opt_i64(args, "grain_iso", 400, 25, 25_600)?;
         let rms_grain = 0.008 * ((iso as f64) / 100.0).sqrt();
@@ -406,8 +414,7 @@ impl AssetHost<'_> {
         out.insert("halation_radius_px".into(), Value::F64(hal));
         out.insert("film_grain_rms".into(), Value::F64(rms_grain));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let glow = wb_blur_or_sharpen_rgba(&src_img, 2.0, false);
-        let res = wb_grade_curves_hsl_rgba(&glow, 0.0, 1.0, 1.05, 0.0, 1.1, 0.03);
+        let res = img_bloom_halation_grain(&src_img, (thresh * 0.5).clamp(0.1, 0.95), hal, rms_grain);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -421,7 +428,7 @@ impl AssetHost<'_> {
         out.insert("kaleidoscope_sector_deg".into(), Value::F64(sector_deg));
         out.insert("polar_radius_px".into(), Value::F64(r));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let res = wb_resample_rgba(&src_img, 16, 16, "kaiser");
+        let res = img_polar_kaleidoscope(&src_img, folds);
         let (h_rgba, digest) = self.wb_commit_rgba(res)?;
         Self::wb_finish_record(out, h_rgba, digest)
     }
@@ -432,7 +439,7 @@ impl AssetHost<'_> {
         let ao_r = opt_f64(args, "ao_radius_px", 16.0, 1.0, 256.0)?;
         let tile = opt_bool(args, "tileable", true)?;
         let mut out = BTreeMap::new();
-        out.insert("maps_generated".into(), Value::I64(4)); // normal, height, roughness, ao
+        out.insert("maps_generated".into(), Value::I64(4));
         out.insert("seamless_tiled".into(), Value::Bool(tile));
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
         let norm_ao = wb_sobel_normal_ao_rgba(&src_img, (hs * 40.0 + ao_r * 0.05).clamp(0.5, 4.0));

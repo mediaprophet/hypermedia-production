@@ -6,10 +6,14 @@
 
 pub mod catalog;
 pub mod compiler;
+pub mod vertical_slice_compile;
+pub mod vertical_slice_mesh;
 pub mod yaml_lite;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod vertical_slice_tests;
 
 pub use catalog::{
     load_ecopunk_hero_catalog, scan_prohibited_vocabulary, validate_catalog,
@@ -19,7 +23,7 @@ pub use catalog::{
     VerticalSliceCohort, DEFAULT_ECOPUNK_FAMILIES, MIN_HERO_MATERIALS,
 };
 pub use compiler::{
-    compile_hero_material_batch, compile_hero_material_to_hmc, compile_phase3_vertical_slice_hmc,
-    CompiledHeroBatch, CompiledHeroMaterialHmc, CompiledVerticalSliceHmc, FrozenCohortDescriptor,
-    HeroCompileOptions,
+    compile_hero_material_batch, compile_hero_material_to_hmc, CompiledHeroBatch,
+    CompiledHeroMaterialHmc, CompiledVerticalSliceHmc, FrozenCohortDescriptor, HeroCompileOptions,
 };
+pub use vertical_slice_compile::compile_phase3_vertical_slice_hmc;

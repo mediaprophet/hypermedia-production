@@ -283,7 +283,9 @@ fn compiles_and_validates_phase3_reference_vertical_slice_cohorts_qac_and_therma
     let on_disk = std::fs::read(&hmc_path).expect("read slice hmc");
 
     let mut counting = CountingByteRangeReader::new(on_disk.as_slice());
-    let read = read_ontological_index_via_range(&mut counting, 32_768).expect("range read slice");
+    // Real KTX2 SVT texture parcels across 7 materials enlarge the QBDL footer beyond 32 KiB;
+    // keep a tight 128 KiB cap (32x below the 4 MiB HMC discovery budget).
+    let read = read_ontological_index_via_range(&mut counting, 131_072).expect("range read slice");
     assert_eq!(read.index.structural_cohorts.len(), 5);
     assert!(!read.index.select_meronymy_for_micro_lens(50.0).is_empty());
     assert!(!read.index.select_meronymy_for_micro_lens(2.0e-3).is_empty());

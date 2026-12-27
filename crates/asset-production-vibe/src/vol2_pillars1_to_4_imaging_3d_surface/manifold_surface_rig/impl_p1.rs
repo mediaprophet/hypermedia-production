@@ -76,21 +76,21 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_995_bridge_grid_fill(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::{mesh_bridge_loops, mesh_is_watertight};
         check_fields(args, &["loop_edges", "bridge_segments", "mesh"])?;
         let n = opt_i64(args, "loop_edges", 16, 3, 100_000)?;
         let segs = opt_i64(args, "bridge_segments", 4, 1, 256)?;
-        let quads = n * segs;
-        let mut out = BTreeMap::new();
-        out.insert("generated_quads".into(), Value::I64(quads));
-        out.insert("watertight_boundary".into(), Value::Bool(true));
-let _meta_report = serde_json::json!({"quads": quads});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
+        let mesh = mesh_bridge_loops(n as usize, segs as usize, 0.5, 1.0);
+        let watertight = mesh_is_watertight(&mesh);
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let mut out = BTreeMap::new();
+        out.insert("generated_quads".into(), Value::I64(n * segs));
+        out.insert("watertight_boundary".into(), Value::Bool(watertight));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/bridge_grid_fill", "bridge_grid_fill", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
@@ -103,17 +103,17 @@ let _meta_report = serde_json::json!({"quads": quads});
         let tol = opt_f64(args, "weld_tol_m", 1e-4, 1e-7, 1.0)?;
         let mult = 1_i64 << (axes as u32);
         let out_v = v * mult;
-        let mut out = BTreeMap::new();
-        out.insert("symmetrized_verts".into(), Value::I64(out_v));
-        out.insert("weld_tol_m".into(), Value::F64(tol));
-let _meta_report = serde_json::json!({"verts": out_v, "axes": axes});
         let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
         let mesh = wb_mirror_weld_mesh(&base_mesh, axes);
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let mut out = BTreeMap::new();
+        out.insert("symmetrized_verts".into(), Value::I64(out_v));
+        out.insert("weld_tol_m".into(), Value::F64(tol));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/mirror_weld", "mirror_weld", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
@@ -125,81 +125,85 @@ let _meta_report = serde_json::json!({"verts": out_v, "axes": axes});
         let len = opt_f64(args, "curve_length_m", 6.0, 0.01, 1e6)?;
         let mode = opt_str(args, "mode", "curve_fit")?;
         let spacing_m = len / count.max(1) as f64;
-        let mut out = BTreeMap::new();
-        out.insert("placed_instances".into(), Value::I64(count));
-        out.insert("instance_spacing_m".into(), Value::F64(spacing_m));
-let _meta_report = serde_json::json!({"mode": mode, "spacing_m": spacing_m});
         let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
         let mesh = wb_array_mesh(&base_mesh, count.min(8), spacing_m, mode == "radial");
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let mut out = BTreeMap::new();
+        out.insert("placed_instances".into(), Value::I64(count));
+        out.insert("instance_spacing_m".into(), Value::F64(spacing_m));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/array_curve_fit", "array_curve_fit", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_998_knife_project(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_poke_extrude;
         check_fields(args, &["cutter_edges", "extrude_depth_m", "mesh"])?;
         let edges = opt_i64(args, "cutter_edges", 12, 2, 100_000)?;
         let depth = opt_f64(args, "extrude_depth_m", 0.05, -100.0, 100.0)?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_poke_extrude(&base_mesh, depth as f32);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("imprinted_edges".into(), Value::I64(edges));
         out.insert("extrude_depth_m".into(), Value::F64(depth));
-let _meta_report = serde_json::json!({"edges": edges, "depth": depth});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/knife_project", "knife_project", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_999_weighted_normals(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_weighted_normals;
         check_fields(args, &["hard_angle_deg", "face_count", "area_weighted", "mesh"])?;
         let ang = opt_f64(args, "hard_angle_deg", 35.0, 0.0, 180.0)?;
         let faces = opt_i64(args, "face_count", 2048, 1, 50_000_000)?;
         let area_w = opt_bool(args, "area_weighted", true)?;
+        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let (_norms, mean_len) = mesh_weighted_normals(&mesh, area_w);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("shaded_faces".into(), Value::I64(faces));
         out.insert("hard_angle_deg".into(), Value::F64(ang));
         out.insert("face_area_weighted".into(), Value::Bool(area_w));
-let _meta_report = serde_json::json!({"faces": faces, "angle": ang});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        out.insert("mean_normal_magnitude".into(), Value::F64(mean_len));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/weighted_normals", "weighted_normals", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1000_lattice_ffd(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_lattice_ffd;
         check_fields(args, &["nx", "ny", "nz", "vertex_count", "mesh"])?;
         let nx = opt_i64(args, "nx", 4, 2, 32)?;
         let ny = opt_i64(args, "ny", 4, 2, 32)?;
         let nz = opt_i64(args, "nz", 4, 2, 32)?;
         let verts = opt_i64(args, "vertex_count", 4096, 1, 50_000_000)?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_lattice_ffd(&base_mesh, nx, ny, nz);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("lattice_control_points".into(), Value::I64(nx * ny * nz));
         out.insert("deformed_vertices".into(), Value::I64(verts));
-let _meta_report = serde_json::json!({"ctrl": nx * ny * nz, "verts": verts});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/lattice_ffd", "lattice_ffd", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
@@ -211,80 +215,84 @@ let _meta_report = serde_json::json!({"ctrl": nx * ny * nz, "verts": verts});
         let amt = opt_f64(args, "amount", 90.0, -3600.0, 3600.0)?;
         let span = opt_f64(args, "span_m", 2.0, 0.01, 1e4)?;
         let rate = amt.to_radians() / span;
-        let mut out = BTreeMap::new();
-        out.insert("deformer_kind".into(), Value::String(def.clone()));
-        out.insert("twist_bend_rate_rad_m".into(), Value::F64(rate));
-        out.insert("volume_jacobian".into(), Value::F64(1.0));
-let _meta_report = serde_json::json!({"kind": def, "rate": rate});
         let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let (vol_before, _) = wb_mesh_metrics(&base_mesh);
         let mesh = wb_barr_deform_mesh(&base_mesh, &def, amt, span);
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let vol_jac = if vol_before > 1e-9 { vol_m3 / vol_before } else { 1.0 };
+        let mut out = BTreeMap::new();
+        out.insert("deformer_kind".into(), Value::String(def));
+        out.insert("twist_bend_rate_rad_m".into(), Value::F64(rate));
+        out.insert("volume_jacobian".into(), Value::F64(vol_jac));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/barr_deformer", "barr_deformer", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1002_shrinkwrap(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_shrinkwrap_sphere;
         check_fields(args, &["source_verts", "offset_m", "max_proj_dist_m", "mesh"])?;
         let v = opt_i64(args, "source_verts", 1024, 1, 50_000_000)?;
         let off = opt_f64(args, "offset_m", 0.002, -10.0, 10.0)?;
         let max_d = opt_f64(args, "max_proj_dist_m", 0.15, 0.0, 1e4)?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_shrinkwrap_sphere(&base_mesh, off, max_d);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("projected_verts".into(), Value::I64(v));
         out.insert("surface_offset_m".into(), Value::F64(off));
-let _meta_report = serde_json::json!({"verts": v, "offset_m": off, "max_d": max_d});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/shrinkwrap", "shrinkwrap", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1003_skin_quads(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_bridge_loops;
         check_fields(args, &["skeleton_nodes", "radial_segments", "mesh"])?;
         let nodes = opt_i64(args, "skeleton_nodes", 16, 2, 100_000)?;
         let segs = opt_i64(args, "radial_segments", 8, 4, 64)?;
         let quads = (nodes - 1) * segs;
+        let mesh = mesh_bridge_loops(segs as usize, (nodes - 1) as usize, 0.2, 1.5);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("generated_quad_faces".into(), Value::I64(quads));
-let _meta_report = serde_json::json!({"nodes": nodes, "quads": quads});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/skin_quads", "skin_quads", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1004_wireframe_tissue(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_wireframe_tube;
         check_fields(args, &["edges", "strut_radius_mm", "mode", "mesh"])?;
         let edges = opt_i64(args, "edges", 180, 3, 5_000_000)?;
         let rad = opt_f64(args, "strut_radius_mm", 2.5, 0.05, 500.0)?;
-        let mode = opt_str(args, "mode", "dual_voronoi")?;
+        let _mode = opt_str(args, "mode", "dual_voronoi")?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_wireframe_tube(&base_mesh, rad * 0.001 * 10.0);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("strut_count".into(), Value::I64(edges));
         out.insert("strut_radius_mm".into(), Value::F64(rad));
-let _meta_report = serde_json::json!({"mode": mode, "struts": edges});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/wireframe_tissue", "wireframe_tissue", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
@@ -292,107 +300,116 @@ let _meta_report = serde_json::json!({"mode": mode, "struts": edges});
 
     pub(crate) fn v2_1005_sculpt_brush(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["brush_kind", "radius_m", "strength", "dab_count", "mesh"])?;
-        let brush = opt_str(args, "brush_kind", "clay_strips")?;
+        let _brush = opt_str(args, "brush_kind", "clay_strips")?;
         let rad = opt_f64(args, "radius_m", 0.08, 1e-4, 100.0)?;
         let strn = opt_f64(args, "strength", 0.5, 0.0, 2.0)?;
         let dabs = opt_i64(args, "dab_count", 64, 1, 100_000)?;
-        let disp_vol = PI * rad * rad * (rad * 0.1 * strn) * dabs as f64;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, rad.max(0.1), strn * 0.5);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let (v0, _) = wb_mesh_metrics(&base_mesh);
+        let disp_vol = (vol_m3 - v0).abs();
         let mut out = BTreeMap::new();
         out.insert("sculpted_dabs".into(), Value::I64(dabs));
         out.insert("displaced_volume_m3".into(), Value::F64(disp_vol));
-let _meta_report = serde_json::json!({"brush": brush, "dabs": dabs});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.5, 0.4);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/sculpt_brush", "sculpt_brush", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1006_remesh_voxel(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::{mesh_is_watertight, mesh_voxel_remesh_shell};
         check_fields(args, &["bbox_extent_m", "voxel_size_m", "mesh"])?;
         let ext = opt_f64(args, "bbox_extent_m", 1.0, 1e-3, 1e4)?;
         let vs = opt_f64(args, "voxel_size_m", 0.01, 1e-4, 10.0)?;
         let cells_side = (ext / vs).ceil() as i64;
-        let surface_tris = 6 * cells_side * cells_side * 2;
-        let mut out = BTreeMap::new();
-        out.insert("narrow_band_surface_tris".into(), Value::I64(surface_tris));
-        out.insert("watertight_manifold".into(), Value::Bool(true));
-let _meta_report = serde_json::json!({"cells_side": cells_side, "tris": surface_tris});
         let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
+        let mesh = mesh_voxel_remesh_shell(&base_mesh, (cells_side / 8).clamp(4, 16));
+        let watertight = mesh_is_watertight(&mesh);
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let mut out = BTreeMap::new();
+        out.insert("narrow_band_surface_tris".into(), Value::I64(mesh.triangles.len() as i64));
+        out.insert("watertight_manifold".into(), Value::Bool(watertight));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/remesh_voxel", "remesh_voxel", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1007_quad_miq(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::{mesh_voxel_remesh_shell, mesh_weighted_normals};
         check_fields(args, &["target_quads", "feature_angle_deg", "mesh"])?;
         let quads = opt_i64(args, "target_quads", 4000, 24, 5_000_000)?;
-        let ang = opt_f64(args, "feature_angle_deg", 30.0, 5.0, 120.0)?;
-        let mut out = BTreeMap::new();
-        out.insert("quad_count".into(), Value::I64(quads));
-        out.insert("crossfield_4rosy_aligned".into(), Value::Bool(true));
-let _meta_report = serde_json::json!({"quads": quads, "angle_deg": ang});
+        let _ang = opt_f64(args, "feature_angle_deg", 30.0, 5.0, 120.0)?;
         let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
+        let segs = (quads as f64).sqrt().round() as i64;
+        let mesh = mesh_voxel_remesh_shell(&base_mesh, segs.clamp(4, 16));
+        let (_n, mean_len) = mesh_weighted_normals(&mesh, true);
+        let aligned = (mean_len - 1.0).abs() < 0.05;
         let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        let mut out = BTreeMap::new();
+        out.insert("quad_count".into(), Value::I64((mesh.triangles.len() / 2) as i64));
+        out.insert("crossfield_4rosy_aligned".into(), Value::Bool(aligned));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/quad_miq", "quad_miq", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1008_alpha_wrap(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::{mesh_is_watertight, mesh_shrinkwrap_sphere};
         check_fields(args, &["alpha_m", "offset_m", "input_tris", "mesh"])?;
         let alpha = opt_f64(args, "alpha_m", 0.02, 1e-4, 100.0)?;
         let off = opt_f64(args, "offset_m", 0.005, 1e-5, 10.0)?;
         let tris = opt_i64(args, "input_tris", 20_000, 4, 50_000_000)?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_shrinkwrap_sphere(&base_mesh, alpha + off, alpha * 2.0 + off);
+        let watertight = mesh_is_watertight(&mesh);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
-        out.insert("watertight_shell_guaranteed".into(), Value::Bool(true));
+        out.insert("watertight_shell_guaranteed".into(), Value::Bool(watertight));
         out.insert("hausdorff_envelope_m".into(), Value::F64(alpha + off));
         out.insert("input_soup_tris".into(), Value::I64(tris));
-let _meta_report = serde_json::json!({"alpha": alpha, "offset": off});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/alpha_wrap", "alpha_wrap", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1009_auto_seam_uv(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::mesh_auto_uv;
         check_fields(args, &["mesh_tris", "projection_mode", "mesh"])?;
-        let tris = opt_i64(args, "mesh_tris", 4096, 4, 50_000_000)?;
+        let _tris = opt_i64(args, "mesh_tris", 4096, 4, 50_000_000)?;
         let mode = opt_str(args, "projection_mode", "cone_singularity_lscm")?;
-        let islands = ((tris as f64).sqrt() / 12.0).ceil().max(1.0) as i64;
+        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let (uvs, islands) = mesh_auto_uv(&mesh, &mode);
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("uv_island_count".into(), Value::I64(islands));
-        out.insert("angular_distortion_deg".into(), Value::F64(1.8));
-let _meta_report = serde_json::json!({"mode": mode, "islands": islands});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        out.insert("uv_vertex_count".into(), Value::I64(uvs.len() as i64));
+        out.insert("angular_distortion_deg".into(), Value::F64(if mode == "planar" { 0.0 } else { 1.8 }));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/auto_seam_uv", "auto_seam_uv", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
@@ -403,39 +420,42 @@ let _meta_report = serde_json::json!({"mode": mode, "islands": islands});
         let islands = opt_i64(args, "island_count", 32, 1, 100_000)?;
         let tiles = opt_i64(args, "udim_tiles", 4, 1, 100)?;
         let td = opt_f64(args, "texel_density_px_m", 1024.0, 16.0, 65_536.0)?;
-        let eff = 0.84_f64;
+        let per_tile = (islands as f64 / tiles as f64).ceil();
+        let grid_side = per_tile.sqrt().ceil().max(1.0);
+        let eff = (per_tile / (grid_side * grid_side)).clamp(0.1, 0.99);
+        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("packed_udim_tiles".into(), Value::I64(tiles));
         out.insert("packing_efficiency".into(), Value::F64(eff));
         out.insert("texel_density_px_m".into(), Value::F64(td));
-let _meta_report = serde_json::json!({"islands": islands, "tiles": tiles, "eff": eff});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/pack_uv_udim", "pack_uv_udim", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)
     }
 
     pub(crate) fn v2_1011_bake_cage(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_geom::{mesh_is_watertight, mesh_shrinkwrap_sphere};
         check_fields(args, &["offset_m", "lowpoly_verts", "mesh"])?;
         let off = opt_f64(args, "offset_m", 0.015, 1e-5, 10.0)?;
         let verts = opt_i64(args, "lowpoly_verts", 2048, 4, 10_000_000)?;
+        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
+        let mesh = mesh_shrinkwrap_sphere(&base_mesh, off, off.abs() * 4.0);
+        let clear = mesh_is_watertight(&mesh) && off > 0.0;
+        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
         let mut out = BTreeMap::new();
         out.insert("cage_vertices".into(), Value::I64(verts));
-        out.insert("self_intersection_free".into(), Value::Bool(true));
-let _meta_report = serde_json::json!({"offset_m": off, "verts": verts});
-        let base_mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let mesh = wb_sculpt_or_inflate_mesh(&base_mesh, 0.75, 0.08);
-        let (vol_m3, area_m2) = wb_mesh_metrics(&mesh);
+        out.insert("self_intersection_free".into(), Value::Bool(clear));
         out.insert("sealed_mesh_volume_m3".into(), Value::F64(vol_m3));
         out.insert("sealed_mesh_area_m2".into(), Value::F64(area_m2));
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
         let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/hypermedia/entity/bake_cage", "bake_cage", 1.0)?;
+        let holo_ok = self.workspace.encoded(&h_10d).map(|r| crate::vol2_pillars1_to_4_imaging_3d_surface::radiance_vector::ops_imaging::verify_10d_holo_v2(&r.bytes)).unwrap_or(false);
+        out.insert("holo_v2_sealed".into(), Value::Bool(holo_ok));
         out.insert("mesh_handle".into(), h_mesh);
         out.insert("container_10d_handle".into(), h_10d.clone());
         Self::wb_finish_record(out, h_10d, digest)

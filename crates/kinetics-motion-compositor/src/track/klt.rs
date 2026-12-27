@@ -66,9 +66,9 @@ pub fn detect_shi_tomasi_corners(
     let mut scores = vec![0.0f64; w * h];
     let mut max_score = 0.0f64;
 
-    // Window size 3x3
-    for y in 1..h - 1 {
-        for x in 1..w - 1 {
+    // Window size 3x3 with 1-px central-difference apron (requires 2-px border).
+    for y in 2..h - 2 {
+        for x in 2..w - 2 {
             let mut gxx = 0.0f64;
             let mut gyy = 0.0f64;
             let mut gxy = 0.0f64;
@@ -99,11 +99,15 @@ pub fn detect_shi_tomasi_corners(
         }
     }
 
+    if max_score <= 0.0 {
+        return Vec::new();
+    }
+
     let thresh = max_score * min_quality;
     let mut candidates = Vec::new();
 
-    for y in 1..h - 1 {
-        for x in 1..w - 1 {
+    for y in 2..h - 2 {
+        for x in 2..w - 2 {
             let score = scores[y * w + x];
             if score >= thresh {
                 candidates.push(FeaturePoint {
@@ -115,8 +119,8 @@ pub fn detect_shi_tomasi_corners(
         }
     }
 
-    // Sort by score descending
-    candidates.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap());
+    // Sort by score descending (NaN-safe total ordering)
+    candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
 
     // Non-maximum suppression by distance
     let mut selected: Vec<FeaturePoint> = Vec::new();
@@ -269,4 +273,54 @@ fn sample_bilinear(img: &GrayImage, x: f64, y: f64) -> f64 {
     let p11 = img.get(x0 + 1, y0 + 1) as f64;
 
     (1.0 - fx) * (1.0 - fy) * p00 + fx * (1.0 - fy) * p10 + (1.0 - fx) * fy * p01 + fx * fy * p11
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flat_zero_contrast_image_returns_no_corners() {
+        let img = GrayImage::new(16, 16);
+        assert!(detect_shi_tomasi_corners(&img, 32, 0.01, 2.0).is_empty());
+
+        let mut constant = GrayImage::new(16, 16);
+        constant.data.fill(0.5);
+        assert!(detect_shi_tomasi_corners(&constant, 32, 0.01, 2.0).is_empty());
+    }
+
+    #[test]
+    fn minimum_5x5_image_handles_bounds_without_underflow() {
+        let mut img = GrayImage::new(5, 5);
+        img.data[2 * 5 + 2] = 1.0;
+        let corners = detect_shi_tomasi_corners(&img, 8, 0.01, 1.0);
+        for c in &corners {
+            assert_eq!(c.x, 2.0);
+            assert_eq!(c.y, 2.0);
+            assert!(c.score.is_finite());
+        }
+        assert!(detect_shi_tomasi_corners(&GrayImage::new(4, 4), 8, 0.01, 1.0).is_empty());
+    }
+
+    #[test]
+    fn checkerboard_produces_deterministic_interior_corners() {
+        let w = 24usize;
+        let h = 24usize;
+        let mut img = GrayImage::new(w, h);
+        for y in 0..h {
+            for x in 0..w {
+                let cell = ((x / 4) + (y / 4)) % 2;
+                img.data[y * w + x] = if cell == 0 { 0.0 } else { 1.0 };
+            }
+        }
+        let first = detect_shi_tomasi_corners(&img, 16, 0.1, 3.0);
+        let second = detect_shi_tomasi_corners(&img, 16, 0.1, 3.0);
+        assert!(!first.is_empty());
+        assert_eq!(first, second);
+        for c in &first {
+            assert!(c.x >= 2.0 && c.x < (w - 2) as f64);
+            assert!(c.y >= 2.0 && c.y < (h - 2) as f64);
+            assert!(c.score > 0.0);
+        }
+    }
 }

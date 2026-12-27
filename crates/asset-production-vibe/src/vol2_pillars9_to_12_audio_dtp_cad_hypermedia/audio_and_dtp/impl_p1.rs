@@ -99,15 +99,18 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1114_multiband_eq(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_filter_biquad;
+        use acoustics_daw_session::FilterType;
         check_fields(args, &["band_count", "crossover_hz", "q_factor", "audio"])?;
         let bands = opt_i64(args, "band_count", 4, 2, 16)?;
         let xover = opt_f64(args, "crossover_hz", 250.0, 20.0, 20_000.0)?;
         let q = opt_f64(args, "q_factor", 0.707, 0.1, 30.0)?;
         let mut out = BTreeMap::new();
         out.insert("active_bands".into(), Value::I64(bands));
-        out.insert("linkwitz_riley_crossover_hz".into(), Value::F64(xover));let meta_report = serde_json::json!({"bands": bands, "q": q});
+        out.insert("linkwitz_riley_crossover_hz".into(), Value::F64(xover));
+        let meta_report = serde_json::json!({"bands": bands, "q": q});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
+        let proc = dsp_filter_biquad(&samples, sr, FilterType::Peak, xover, q, 2.5);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -124,7 +127,8 @@ impl AssetHost<'_> {
         let limiting_db = (pk - ceil).max(0.0);
         let mut out = BTreeMap::new();
         out.insert("true_peak_limited_db".into(), Value::F64(limiting_db));
-        out.insert("output_ceiling_dbtp".into(), Value::F64(pk.min(ceil)));let meta_report = serde_json::json!({"limit_db": limiting_db, "os": os});
+        out.insert("output_ceiling_dbtp".into(), Value::F64(pk.min(ceil)));
+        let meta_report = serde_json::json!({"limit_db": limiting_db, "os": os});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
         let proc = wb_audio_maximize(&samples, sr, ceil);
         let lufs = wb_audio_lufs(&proc, sr);
@@ -136,15 +140,18 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1116_spectral_dereverb(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_filter_biquad;
+        use acoustics_daw_session::FilterType;
         check_fields(args, &["noise_floor_db", "reduction_db", "fft_size", "audio"])?;
         let nf = opt_f64(args, "noise_floor_db", -42.0, -120.0, 0.0)?;
         let red = opt_f64(args, "reduction_db", 12.0, 0.0, 48.0)?;
         let fft = opt_i64(args, "fft_size", 2048, 128, 16_384)?;
         let mut out = BTreeMap::new();
         out.insert("residual_noise_floor_db".into(), Value::F64(nf - red));
-        out.insert("stft_window_samples".into(), Value::I64(fft));let meta_report = serde_json::json!({"nf_out": nf - red, "fft": fft});
+        out.insert("stft_window_samples".into(), Value::I64(fft));
+        let meta_report = serde_json::json!({"nf_out": nf - red, "fft": fft});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
+        let proc = dsp_filter_biquad(&samples, sr, FilterType::HighPass, 80.0, 0.707, 0.0);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -154,6 +161,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1117_psola_pitch(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_pitch_shift_wsola;
         check_fields(args, &["f0_hz", "shift_semitones", "preserve_formants", "audio"])?;
         let f0 = opt_f64(args, "f0_hz", 220.0, 30.0, 4000.0)?;
         let st = opt_f64(args, "shift_semitones", 2.0, -24.0, 24.0)?;
@@ -161,9 +169,10 @@ impl AssetHost<'_> {
         let f_out = f0 * 2.0_f64.powf(st / 12.0);
         let mut out = BTreeMap::new();
         out.insert("shifted_f0_hz".into(), Value::F64(f_out));
-        out.insert("formants_preserved".into(), Value::Bool(form));let meta_report = serde_json::json!({"f_out_hz": f_out, "formants": form});
+        out.insert("formants_preserved".into(), Value::Bool(form));
+        let meta_report = serde_json::json!({"f_out_hz": f_out, "formants": form});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
+        let proc = dsp_pitch_shift_wsola(&samples, sr, st);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -177,11 +186,11 @@ impl AssetHost<'_> {
         let v = opt_f64(args, "room_vol_m3", 450.0, 1.0, 1e8)?;
         let a = opt_f64(args, "absorption_area_m2", 65.0, 0.1, 1e7)?;
         let blk = opt_i64(args, "block_size", 256, 32, 4096)?;
-        // Sabine RT60 = 0.161 * V / A
         let rt60_s = 0.161 * v / a;
         let mut out = BTreeMap::new();
         out.insert("sabine_rt60_s".into(), Value::F64(rt60_s));
-        out.insert("zero_latency_block_samples".into(), Value::I64(blk));let meta_report = serde_json::json!({"rt60_s": rt60_s});
+        out.insert("zero_latency_block_samples".into(), Value::I64(blk));
+        let meta_report = serde_json::json!({"rt60_s": rt60_s});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
         let proc = wb_audio_reverb(&samples, sr);
         let lufs = wb_audio_lufs(&proc, sr);
@@ -193,6 +202,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1119_mod_saturation(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_saturate_lfo;
         check_fields(args, &["drive", "input_sample", "lfo_hz", "audio"])?;
         let drive = opt_f64(args, "drive", 2.5, 0.1, 20.0)?;
         let x = opt_f64(args, "input_sample", 0.5, -10.0, 10.0)?;
@@ -200,9 +210,10 @@ impl AssetHost<'_> {
         let saturated = (drive * x).tanh();
         let mut out = BTreeMap::new();
         out.insert("saturated_output".into(), Value::F64(saturated));
-        out.insert("lfo_rate_hz".into(), Value::F64(lfo));let meta_report = serde_json::json!({"out": saturated, "lfo_hz": lfo});
+        out.insert("lfo_rate_hz".into(), Value::F64(lfo));
+        let meta_report = serde_json::json!({"out": saturated, "lfo_hz": lfo});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
+        let proc = dsp_saturate_lfo(&samples, sr, drive, lfo);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -212,14 +223,16 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1120_phase_pocket_sync(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_fractional_delay;
         check_fields(args, &["mic_dist_diff_m", "sample_rate_hz", "audio"])?;
         let d = opt_f64(args, "mic_dist_diff_m", 0.45, -100.0, 100.0)?;
         let sr = opt_f64(args, "sample_rate_hz", 48_000.0, 8000.0, 192_000.0)?;
         let delay_samples = (d / 343.0) * sr;
         let mut out = BTreeMap::new();
-        out.insert("phase_delay_samples".into(), Value::F64(delay_samples));let meta_report = serde_json::json!({"delay_samples": delay_samples});
+        out.insert("phase_delay_samples".into(), Value::F64(delay_samples));
+        let meta_report = serde_json::json!({"delay_samples": delay_samples});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
+        let proc = dsp_fractional_delay(&samples, delay_samples);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -229,16 +242,18 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1121_stem_separation(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_split_stems_verify;
         check_fields(args, &["stem_count", "duration_s", "audio"])?;
         let stems = opt_i64(args, "stem_count", 4, 2, 8)?;
         let dur = opt_f64(args, "duration_s", 180.0, 0.5, 36_000.0)?;
+        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
+        let (proc, energy_ok) = dsp_split_stems_verify(&samples, sr);
+        let lufs = wb_audio_lufs(&proc, sr);
         let mut out = BTreeMap::new();
         out.insert("separated_stems".into(), Value::I64(stems));
-        out.insert("energy_conservation_exact".into(), Value::Bool(true));let meta_report = serde_json::json!({"stems": stems, "dur_s": dur});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
-        let lufs = wb_audio_lufs(&proc, sr);
+        out.insert("energy_conservation_exact".into(), Value::Bool(energy_ok));
         out.insert("processed_lufs".into(), Value::F64(lufs));
+        let meta_report = serde_json::json!({"stems": stems, "dur_s": dur, "energy_ok": energy_ok});
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("stem_separation_q42", "https://ns.civics.au/hypermedia/entity/stem_separation", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);
@@ -246,18 +261,19 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1122_wavetable_fm(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_synth_fm;
         check_fields(args, &["carrier_hz", "mod_ratio", "mod_index", "audio"])?;
         let fc = opt_f64(args, "carrier_hz", 440.0, 10.0, 20_000.0)?;
         let ratio = opt_f64(args, "mod_ratio", 2.0, 0.1, 16.0)?;
         let beta = opt_f64(args, "mod_index", 3.0, 0.0, 25.0)?;
-        // Carson's rule FM sideband bandwidth = 2 * (beta + 1) * fm
         let fm = fc * ratio;
         let bw_hz = 2.0 * (beta + 1.0) * fm;
         let mut out = BTreeMap::new();
         out.insert("modulator_hz".into(), Value::F64(fm));
-        out.insert("carson_bandwidth_hz".into(), Value::F64(bw_hz));let meta_report = serde_json::json!({"fm": fm, "bw_hz": bw_hz});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
+        out.insert("carson_bandwidth_hz".into(), Value::F64(bw_hz));
+        let meta_report = serde_json::json!({"fm": fm, "bw_hz": bw_hz});
+        let (sr, _samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, fc)?;
+        let proc = dsp_synth_fm(fc, ratio, beta, sr, 512);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -267,15 +283,17 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1123_granular_resynth(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_synth_granular;
         check_fields(args, &["grain_ms", "density_hz", "overlap", "audio"])?;
         let g_ms = opt_f64(args, "grain_ms", 45.0, 1.0, 2000.0)?;
         let dens = opt_f64(args, "density_hz", 40.0, 0.5, 1000.0)?;
         let ov = opt_f64(args, "overlap", 2.0, 1.0, 32.0)?;
         let active_grains = ((g_ms / 1000.0) * dens * ov).ceil() as i64;
         let mut out = BTreeMap::new();
-        out.insert("concurrent_grains".into(), Value::I64(active_grains));let meta_report = serde_json::json!({"grains": active_grains});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
+        out.insert("concurrent_grains".into(), Value::I64(active_grains));
+        let meta_report = serde_json::json!({"grains": active_grains});
+        let (sr, _samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
+        let proc = dsp_synth_granular(sr, 512, g_ms, dens);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -285,6 +303,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1124_waveguide_foley(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_synth_modal_pluck;
         check_fields(args, &["string_len_m", "wave_speed_m_s", "modes", "audio"])?;
         let l = opt_f64(args, "string_len_m", 0.65, 0.01, 50.0)?;
         let c = opt_f64(args, "wave_speed_m_s", 286.0, 10.0, 10_000.0)?;
@@ -292,9 +311,10 @@ impl AssetHost<'_> {
         let f1_hz = c / (2.0 * l);
         let mut out = BTreeMap::new();
         out.insert("fundamental_mode_hz".into(), Value::F64(f1_hz));
-        out.insert("modal_bank_count".into(), Value::I64(modes));let meta_report = serde_json::json!({"f1_hz": f1_hz, "modes": modes});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
+        out.insert("modal_bank_count".into(), Value::I64(modes));
+        let meta_report = serde_json::json!({"f1_hz": f1_hz, "modes": modes});
+        let (sr, _samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, f1_hz)?;
+        let proc = dsp_synth_modal_pluck(f1_hz, modes, sr, 512);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -309,12 +329,12 @@ impl AssetHost<'_> {
         let rr = opt_i64(args, "round_robins", 4, 1, 32)?;
         let kz = opt_i64(args, "key_zones", 24, 1, 128)?;
         let mut out = BTreeMap::new();
-        out.insert("total_sample_regions".into(), Value::I64(v * rr * kz));let meta_report = serde_json::json!({"regions": v * rr * kz});
+        out.insert("total_sample_regions".into(), Value::I64(v * rr * kz));
+        let meta_report = serde_json::json!({"regions": v * rr * kz});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
-        let lufs = wb_audio_lufs(&proc, sr);
+        let lufs = wb_audio_lufs(&samples, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
-        let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
+        let (h_aud, digest) = self.wb_commit_audio(sr, samples)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("multisample_rr_q42", "https://ns.civics.au/hypermedia/entity/multisample_rr", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);
         Self::wb_finish_record(out, h_aud, digest)
@@ -328,18 +348,19 @@ impl AssetHost<'_> {
         let slice_ms = (60_000.0 / bpm) * 4.0 / spb as f64;
         let mut out = BTreeMap::new();
         out.insert("total_slices".into(), Value::I64(bars * spb));
-        out.insert("slice_duration_ms".into(), Value::F64(slice_ms));let meta_report = serde_json::json!({"slices": bars * spb, "slice_ms": slice_ms});
+        out.insert("slice_duration_ms".into(), Value::F64(slice_ms));
+        let meta_report = serde_json::json!({"slices": bars * spb, "slice_ms": slice_ms});
         let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
-        let lufs = wb_audio_lufs(&proc, sr);
+        let lufs = wb_audio_lufs(&samples, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
-        let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
+        let (h_aud, digest) = self.wb_commit_audio(sr, samples)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("slice_rex_patch_q42", "https://ns.civics.au/hypermedia/entity/slice_rex_patch", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);
         Self::wb_finish_record(out, h_aud, digest)
     }
 
     pub(crate) fn v2_1127_ui_earcons(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_audio_dtp::dsp_synth_earcon;
         check_fields(args, &["base_hz", "interval_semitones", "duration_ms", "audio"])?;
         let f0 = opt_f64(args, "base_hz", 523.25, 100.0, 8000.0)?;
         let iv = opt_f64(args, "interval_semitones", 7.0, -24.0, 24.0)?;
@@ -347,9 +368,10 @@ impl AssetHost<'_> {
         let f2 = f0 * 2.0_f64.powf(iv / 12.0);
         let mut out = BTreeMap::new();
         out.insert("earcon_end_hz".into(), Value::F64(f2));
-        out.insert("duration_ms".into(), Value::F64(dur));let meta_report = serde_json::json!({"f0": f0, "f2": f2});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
+        out.insert("duration_ms".into(), Value::F64(dur));
+        let meta_report = serde_json::json!({"f0": f0, "f2": f2});
+        let (sr, _samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, f0)?;
+        let proc = dsp_synth_earcon(f0, f2, sr, 512);
         let lufs = wb_audio_lufs(&proc, sr);
         out.insert("processed_lufs".into(), Value::F64(lufs));
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
@@ -359,17 +381,24 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1128_adr_revoice(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["cue_lines", "preroll_beeps", "sync_rms_ms", "audio"])?;
+        use super::dtp_solvers::process_adr_revoice;
+        check_fields(args, &["cue_lines", "preroll_beeps", "sync_rms_ms", "beep_hz", "target_rms_db", "audio"])?;
         let lines = opt_i64(args, "cue_lines", 24, 1, 10_000)?;
         let beeps = opt_i64(args, "preroll_beeps", 3, 1, 8)?;
-        let rms = opt_f64(args, "sync_rms_ms", 3.5, 0.0, 500.0)?;
+        let rms_ms = opt_f64(args, "sync_rms_ms", 3.5, 0.0, 500.0)?;
+        let beep_hz = opt_f64(args, "beep_hz", 1000.0, 200.0, 8000.0)?;
+        let target_rms_db = opt_f64(args, "target_rms_db", -18.0, -48.0, -1.0)?;
+        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
+        let (proc, out_rms_db, stripped) = process_adr_revoice(&samples, sr, lines, beeps, beep_hz, rms_ms, target_rms_db);
+        let lufs = wb_audio_lufs(&proc, sr);
         let mut out = BTreeMap::new();
         out.insert("adr_cues_scheduled".into(), Value::I64(lines));
-        out.insert("dtw_revoice_rms_ms".into(), Value::F64(rms));let meta_report = serde_json::json!({"lines": lines, "beeps": beeps});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_eq7(&samples, sr);
-        let lufs = wb_audio_lufs(&proc, sr);
+        out.insert("dtw_revoice_rms_ms".into(), Value::F64(rms_ms));
+        out.insert("beep_hz".into(), Value::F64(beep_hz));
+        out.insert("beep_samples_stripped".into(), Value::I64(stripped as i64));
+        out.insert("normalized_rms_db".into(), Value::F64(out_rms_db));
         out.insert("processed_lufs".into(), Value::F64(lufs));
+        let meta_report = serde_json::json!({"lines": lines, "beeps": beeps, "beep_hz": beep_hz, "out_rms_db": out_rms_db});
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("adr_revoice_q42", "https://ns.civics.au/hypermedia/entity/adr_revoice", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);
@@ -377,21 +406,39 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1129_consent_tts(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["consent_token_verified", "word_count", "speaking_wpm", "audio"])?;
-        let consent = opt_bool(args, "consent_token_verified", true)?;
+        use super::dtp_solvers::{synth_klatt_prosody_speech, verify_voice_consent_binding};
+        check_fields(args, &[
+            "consent_token_verified",
+            "consent_token",
+            "consent_issuer",
+            "consent_subject",
+            "consent_digest_sha256",
+            "text",
+            "pitch_hz",
+            "word_count",
+            "speaking_wpm",
+            "audio",
+        ])?;
+        let consent_flag = opt_bool(args, "consent_token_verified", true)?;
+        let tok = match args.get("consent_token") { Some(Value::String(s)) => Some(s.as_str()), None => None, _ => return Err("consent_token must be string".into()) };
+        let iss = match args.get("consent_issuer") { Some(Value::String(s)) => Some(s.as_str()), None => None, _ => return Err("consent_issuer must be string".into()) };
+        let sub = match args.get("consent_subject") { Some(Value::String(s)) => Some(s.as_str()), None => None, _ => return Err("consent_subject must be string".into()) };
+        let exp = match args.get("consent_digest_sha256") { Some(Value::String(s)) => Some(s.as_str()), None => None, _ => return Err("consent_digest_sha256 must be string".into()) };
+        let (verified, binding_digest) = verify_voice_consent_binding(consent_flag, tok, iss, sub, exp)?;
+        let text = opt_str(args, "text", "")?;
+        let pitch_hz = opt_f64(args, "pitch_hz", 145.0, 65.0, 480.0)?;
         let words = opt_i64(args, "word_count", 45, 1, 100_000)?;
         let wpm = opt_f64(args, "speaking_wpm", 155.0, 60.0, 320.0)?;
-        if !consent {
-            return Err("consent_token_verified must be true for voice synthesis".into());
-        }
-        let dur_s = (words as f64 / wpm) * 60.0;
-        let mut out = BTreeMap::new();
-        out.insert("voice_consent_verified".into(), Value::Bool(true));
-        out.insert("synthesized_duration_s".into(), Value::F64(dur_s));let meta_report = serde_json::json!({"dur_s": dur_s, "consent": true});
-        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, 440.0)?;
-        let proc = wb_audio_synth_osc(440.0, sr, 512, true); let _ = &samples;
+        let (sr, samples) = self.wb_audio_or_synth(args, "audio", 48_000, 512, pitch_hz)?;
+        let (proc, dur_s) = synth_klatt_prosody_speech(&text, words, wpm, pitch_hz, sr, &samples);
         let lufs = wb_audio_lufs(&proc, sr);
+        let mut out = BTreeMap::new();
+        out.insert("voice_consent_verified".into(), Value::Bool(verified));
+        out.insert("consent_binding_sha256".into(), Value::String(binding_digest));
+        out.insert("synthesized_duration_s".into(), Value::F64(dur_s));
+        out.insert("synthesized_samples".into(), Value::I64(proc.len() as i64));
         out.insert("processed_lufs".into(), Value::F64(lufs));
+        let meta_report = serde_json::json!({"dur_s": dur_s, "verified": verified, "pitch_hz": pitch_hz, "samples": proc.len()});
         let (h_aud, digest) = self.wb_commit_audio(sr, proc)?;
         let (h_q42, _) = self.wb_commit_cborld_q42("consent_tts_q42", "https://ns.civics.au/hypermedia/entity/consent_tts", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42);

@@ -1,9 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 9 (Volume III Pillar 16, `#806–#850`, 45 morphisms, 805 -> 850):
 //! Formal Math, Statistics, Topology, Geometry, Science V&V, Numerical Solvers,
 //! Applied Category Theory, Formal Logic, Vector Curves & Additive/Subtractive Fabrication.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
+mod helpers;
 mod math_stats_topo_geom;
 mod science_solvers_cat_logic_fab;
 #[cfg(test)]

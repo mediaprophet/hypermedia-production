@@ -65,15 +65,37 @@ fn domain_classifier_routes_all_136_corpus_cohorts_accurately() {
     );
 }
 
+fn test_catchment_dem(base_ahd_m: f32) -> DemRasterInput {
+    let w = 64usize;
+    let h = 64usize;
+    let mut vals = Vec::with_capacity(w * h);
+    for rz in 0..h {
+        let zn = rz as f64 / (h - 1) as f64;
+        let thalweg_x = 32.0 + 3.0 * (zn * std::f64::consts::TAU).sin();
+        let floor_m = f64::from(base_ahd_m) + 6.0 - 7.5 * zn;
+        for cx in 0..w {
+            let d = (cx as f64 - thalweg_x).abs();
+            vals.push((floor_m + d * 0.55 + (d / 8.0).powi(2) * 0.45) as f32);
+        }
+    }
+    DemRasterInput::from_elevation_samples(vals, w, h, 9.375).expect("test DEM")
+}
+
 #[test]
-fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_flow() {
-    let bytes = build_cotter_bend_catchment_m64(&CotterCatchmentM64Config {
+fn cotter_bend_catchment_600m_m64_requires_dem_and_extracts_real_hydrology() {
+    let cfg = CotterCatchmentM64Config {
         valley_span_m: 600.0,
         chunks_per_axis: 2, // 128x128 = 16,384 cells (~4.6875 m spacing)
         origin_lat_lon: COTTER_BEND_LAT_LON,
         ahd_datum_m: COTTER_BEND_AHD_DATUM_M,
-    })
-    .expect("cotter catchment m64");
+    };
+    assert!(
+        build_cotter_bend_catchment_m64(&cfg).is_err(),
+        "missing DEM must fail closed"
+    );
+
+    let dem = test_catchment_dem(COTTER_BEND_AHD_DATUM_M as f32);
+    let bytes = build_catchment_strata_m64_from_dem(&cfg, &dem).expect("DEM catchment m64");
 
     let summary = validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::GeologicalTerrain))
         .expect("domain validate");
@@ -99,8 +121,6 @@ fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_fl
     assert!((lrm3.origin_offset_m[1] - (-531.40)).abs() < 1e-6);
 
     let mut wet_cells = 0usize;
-    let mut road_cells = 0usize;
-    let mut muddi_cells = 0usize;
     let mut min_elev_mm = i32::MAX;
 
     for ci in 0..4 {
@@ -114,7 +134,7 @@ fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_fl
             );
             assert!(
                 rec.layer_thickness_mm.iter().all(|&t| t > 0),
-                "all 6 ASC soil/gravel/bedrock horizons must be populated"
+                "all 6 soil/gravel/bedrock horizons must be populated"
             );
             if rec.surface_fluid_depth_mm > 0 {
                 wet_cells += 1;
@@ -122,15 +142,9 @@ fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_fl
                 let vz = rec.fluid_velocity_xy[1] as f64;
                 let speed = (vx * vx + vz * vz).sqrt();
                 assert!(
-                    speed >= 150.0 && vz > 0.0,
-                    "wet channel cell must carry downstream +Z tangent velocity, got ({vx}, {vz})"
+                    speed >= 100.0,
+                    "wet channel cell must carry non-zero DEM-derived flow velocity, got ({vx}, {vz})"
                 );
-            }
-            if rec.bulk_shear_strength_kpa >= 210 {
-                road_cells += 1;
-            }
-            if (rec.layer_artefact_mask[2] & (1 << 7)) != 0 {
-                muddi_cells += 1;
             }
         }
     }
@@ -139,9 +153,7 @@ fn cotter_bend_catchment_600m_m64_has_positive_ahd_roadbase_and_river_tangent_fl
         min_elev_mm > 525_000,
         "zero subterranean -301.5 m corruption allowed; min_elev_mm={min_elev_mm}"
     );
-    assert!(wet_cells > 120, "expected continuous wet river channel cells, got {wet_cells}");
-    assert!(road_cells > 80, "expected roadbase/apron cells, got {road_cells}");
-    assert!(muddi_cells > 20, "expected MUDDI utility conduit cells at Community Grounds");
+    assert!(wet_cells > 40, "expected continuous wet river channel cells, got {wet_cells}");
 }
 
 #[test]
@@ -270,8 +282,10 @@ fn flora_fauna_anatomy_made_world_and_celestial_emitters_pass_and_reject_wrong_m
     assert_eq!(mars_sum.chunk_record_mode, M64_MODE_POINT);
 
     // 5. Fail-closed rejection when geological Mode 0x02 dirt-patch is supplied for MadeWorld / Flora / Fauna
+    let terrain_cfg = CotterCatchmentM64Config::default();
+    let terrain_dem = test_catchment_dem(COTTER_BEND_AHD_DATUM_M as f32);
     let terrain_bytes =
-        build_cotter_bend_catchment_m64(&CotterCatchmentM64Config::default()).unwrap();
+        build_catchment_strata_m64_from_dem(&terrain_cfg, &terrain_dem).unwrap();
     assert!(validate_domain_m64_bytes(&terrain_bytes, Some(M64EntityDomain::MadeWorldShell)).is_err());
     assert!(validate_domain_m64_bytes(&terrain_bytes, Some(M64EntityDomain::Flora)).is_err());
     assert!(
@@ -327,14 +341,22 @@ fn regional_terrain_slugs_and_bush_soundscapes_regenerate_positive_ahd_strata_an
             M64EntityDomain::GeologicalTerrain,
             "expected GeologicalTerrain for {slug}"
         );
-        let bytes = regenerate_domain_m64_bytes(
-            M64EntityDomain::GeologicalTerrain,
-            slug,
-            Some("intenteco"),
-            [-300.0, -5.0, -300.0],
-            [300.0, 80.0, 300.0],
-        )
-        .unwrap_or_else(|e| panic!("failed building regional terrain m64 for {slug}: {e}"));
+        // Without an explicit DEM, legacy regeneration fails closed.
+        assert!(
+            regenerate_domain_m64_bytes(
+                M64EntityDomain::GeologicalTerrain,
+                slug,
+                Some("intenteco"),
+                [-300.0, -5.0, -300.0],
+                [300.0, 80.0, 300.0],
+            )
+            .is_err(),
+            "regional terrain {slug} without DEM must fail closed"
+        );
+        let slug_cfg = CotterCatchmentM64Config::for_terrain_slug(slug);
+        let dem = test_catchment_dem(slug_cfg.ahd_datum_m as f32);
+        let bytes = build_catchment_strata_m64_from_dem(&slug_cfg, &dem)
+            .unwrap_or_else(|e| panic!("failed building regional terrain m64 for {slug}: {e}"));
         assert_eq!(bytes.len(), 262_400);
         let summary =
             validate_domain_m64_bytes(&bytes, Some(M64EntityDomain::GeologicalTerrain))

@@ -13,9 +13,12 @@ pub mod tiles;
 pub mod wkb;
 
 pub use formats::{
-    AlignmentElement, CivilAlignment, FileGdbShapeType, KmlPlacemark, LasHeader, LasPoint,
-    MapInfoDataset, MifColumn, TinSurface, parse_filegdb_geometry, parse_kml, parse_landxml,
-    parse_las_header, parse_las_points, parse_mif_mid, serialize_kml,
+    AlignmentElement, CivilAlignment, FileGdbShapeType, KmlPlacemark, LASZIP_RECORD_ID,
+    LASZIP_USER_ID, LasHeader, LasPoint, LasVlr, MapInfoDataset, MifColumn, TinSurface,
+    decode_laz_points_checked, encode_las14_points, encode_laz_points, parse_filegdb_geometry,
+    parse_kml, parse_landxml, parse_las_crs_wkt, parse_las_header,
+    parse_las_or_laz_points_checked, parse_las_points, parse_las_vlrs, parse_laszip_vlr,
+    parse_mif_mid, serialize_kml,
 };
 pub use geometry::{Geometry, Point2D, Point3D, Polygon2D};
 pub use telemetry::{
@@ -23,9 +26,15 @@ pub use telemetry::{
     decode_adsb_packet, decode_aivdm_sentence, decode_cpr_global,
 };
 pub use tiles::{
-    Compression, MvtFeature, MvtGeomType, PmTilesEntry, PmTilesHeader, TileType,
-    decode_mvt_geometry, decode_pmtiles_directory, decode_zigzag, parse_pmtiles_header,
-    zxy_to_tile_id,
+    Compression, DEFAULT_MAX_DECOMPRESSED_BYTES, DEFAULT_MVT_EXTENT, MAX_PMTILES_DIR_ENTRIES,
+    MvtFeature, MvtGeomType, MvtLayer, MvtTile, MvtValue, PmTilesEntry, PmTilesHeader,
+    PmTilesWriteOptions, TileType, compress_pmtiles_gzip, decode_mvt_geometry,
+    decode_mvt_geometry_scaled, decode_mvt_tile, decode_pmtiles_directory,
+    decode_pmtiles_directory_checked, decode_zigzag, decompress_pmtiles_payload,
+    encode_mvt_geometry, encode_mvt_geometry_scaled, encode_mvt_tile, encode_pmtiles_directory,
+    encode_pmtiles_header, encode_zigzag, find_pmtiles_entry, parse_pmtiles_header,
+    read_pmtiles_metadata, read_pmtiles_tile, read_pmtiles_tile_by_id, shoelace_signed_area,
+    tile_id_to_zxy, write_pmtiles_v3_archive, write_pmtiles_v3_zxy, zxy_to_tile_id,
 };
 pub use wkb::{decode_wkb, encode_wkb};
 

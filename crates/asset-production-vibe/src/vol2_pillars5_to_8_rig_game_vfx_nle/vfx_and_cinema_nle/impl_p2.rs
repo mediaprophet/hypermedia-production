@@ -21,6 +21,7 @@ use crate::workspace_bridge::imaging::{
 
 impl AssetHost<'_> {
     pub(crate) fn v2_1087_project_360(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_project_360;
         check_fields(args, &["equirect_w_px", "target_proj", "rgba"])?;
         let w = opt_i64(args, "equirect_w_px", 4096, 64, 32_768)?;
         let tgt = opt_str(args, "target_proj", "cubemap")?;
@@ -30,7 +31,7 @@ impl AssetHost<'_> {
         out.insert("target_projection".into(), Value::String(tgt.clone()));
         let meta_report = serde_json::json!({"face_px": face_px, "tgt": tgt});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_resample_rgba(&src_img, 16, 16, "lanczos3");
+        let out_img = vfx_project_360(&src_img, &tgt);
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "project_360_q42",
@@ -42,6 +43,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1088_stereo_disparity(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_stereo_shift;
         check_fields(
             args,
             &["interaxial_mm", "convergence_m", "focal_mm", "rgba"],
@@ -49,13 +51,12 @@ impl AssetHost<'_> {
         let ia = opt_f64(args, "interaxial_mm", 63.5, 1.0, 500.0)?;
         let conv = opt_f64(args, "convergence_m", 3.0, 0.2, 1000.0)?;
         let focal = opt_f64(args, "focal_mm", 35.0, 8.0, 500.0)?;
-        // Infinity disparity on sensor = (interaxial * focal) / (convergence * 1000)
         let inf_disp_mm = (ia * focal) / (conv * 1000.0);
         let mut out = BTreeMap::new();
         out.insert("infinity_disparity_mm".into(), Value::F64(inf_disp_mm));
         let meta_report = serde_json::json!({"disp_mm": inf_disp_mm});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_resample_rgba(&src_img, 16, 16, "lanczos3");
+        let out_img = vfx_stereo_shift(&src_img, inf_disp_mm);
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "stereo_disparity_q42",
@@ -67,6 +68,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1089_anamorphic_flare(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_anamorphic_flare;
         check_fields(
             args,
             &["squeeze_ratio", "optical_elements", "streak_gain", "rgba"],
@@ -74,14 +76,13 @@ impl AssetHost<'_> {
         let sq = opt_f64(args, "squeeze_ratio", 2.0, 1.0, 3.0)?;
         let els = opt_i64(args, "optical_elements", 7, 1, 24)?;
         let gain = opt_f64(args, "streak_gain", 0.65, 0.0, 10.0)?;
-        // Number of two-bounce internal ghost reflections = N*(N-1)/2
         let ghosts = els * (els - 1) / 2;
         let mut out = BTreeMap::new();
         out.insert("ghost_reflection_count".into(), Value::I64(ghosts));
         out.insert("anamorphic_squeeze".into(), Value::F64(sq));
         let meta_report = serde_json::json!({"ghosts": ghosts, "gain": gain});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let out_img = wb_blur_or_sharpen_rgba(&src_img, 2.0, false);
+        let out_img = vfx_anamorphic_flare(&src_img, gain);
         let (h_rgba, digest) = self.wb_commit_rgba(out_img)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "anamorphic_flare_q42",
@@ -154,6 +155,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1092_cinema_raw_aces(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_aces_cdl_grade;
         check_fields(args, &["iso", "exposure_ev", "camera_idt", "rgba"])?;
         let iso = opt_i64(args, "iso", 800, 50, 102_400)?;
         let ev = opt_f64(args, "exposure_ev", 0.5, -8.0, 8.0)?;
@@ -164,7 +166,7 @@ impl AssetHost<'_> {
         out.insert("iso_rating".into(), Value::I64(iso));
         let meta_report = serde_json::json!({"idt": idt, "gain": linear_gain});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.01, 0.99, 1.05, 0.0, 1.05, 0.01);
+        let graded = vfx_aces_cdl_grade(&src_img, ev, 1.05);
         let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "cinema_raw_aces_q42",
@@ -184,7 +186,6 @@ impl AssetHost<'_> {
         let delta = opt_i64(args, "trim_delta_frames", -12, -1_000_000, 1_000_000)?;
         let mode = opt_str(args, "edit_mode", "ripple")?;
         let new_dur = (dur + delta).max(1);
-        // 1 frame at 24 fps = 29_400_000 flicks (705_600_000 flicks/s)
         let flicks = new_dur * 29_400_000;
         let mut out = BTreeMap::new();
         out.insert("trimmed_frames".into(), Value::I64(new_dur));
@@ -270,17 +271,17 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1097_editorial_transition(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_aces_cdl_grade;
         check_fields(args, &["progress", "transition_kind", "rgba"])?;
         let t = opt_f64(args, "progress", 0.5, 0.0, 1.0)?;
         let kind = opt_str(args, "transition_kind", "cross_dissolve")?;
-        // Smoothstep easing 3t^2 - 2t^3
         let blend = t * t * (3.0 - 2.0 * t);
         let mut out = BTreeMap::new();
         out.insert("eased_blend_weight".into(), Value::F64(blend));
         out.insert("transition_kind".into(), Value::String(kind.clone()));
         let meta_report = serde_json::json!({"kind": kind, "blend": blend});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.01, 0.99, 1.05, 0.0, 1.05, 0.01);
+        let graded = vfx_aces_cdl_grade(&src_img, (blend - 0.5) * 0.5, 1.0);
         let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "editorial_transition_q42",
@@ -292,6 +293,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1098_secondary_hsl_grade(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_secondary_hsl_qualify;
         check_fields(
             args,
             &["hue_center_deg", "hue_width_deg", "softness", "rgba"],
@@ -304,7 +306,7 @@ impl AssetHost<'_> {
         out.insert("qualifier_hue_width_deg".into(), Value::F64(w));
         let meta_report = serde_json::json!({"c": c, "w": w, "soft": soft});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.01, 0.99, 1.05, 0.0, 1.05, 0.01);
+        let graded = vfx_secondary_hsl_qualify(&src_img, c, w);
         let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "secondary_hsl_grade_q42",
@@ -316,10 +318,10 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1099_dolby_pq_trim(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_pq_trim_grade;
         check_fields(args, &["max_cll_nits", "target_peak_nits", "rgba"])?;
         let cll = opt_f64(args, "max_cll_nits", 1000.0, 100.0, 10_000.0)?;
         let tgt = opt_f64(args, "target_peak_nits", 100.0, 48.0, 4000.0)?;
-        // ST 2084 PQ knee compression ratio
         let compression_stops = (cll / tgt).max(1.0).log2();
         let mut out = BTreeMap::new();
         out.insert(
@@ -329,7 +331,7 @@ impl AssetHost<'_> {
         out.insert("target_peak_nits".into(), Value::F64(tgt));
         let meta_report = serde_json::json!({"stops": compression_stops, "tgt": tgt});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.01, 0.99, 1.05, 0.0, 1.05, 0.01);
+        let graded = vfx_pq_trim_grade(&src_img, cll, tgt);
         let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "dolby_pq_trim_q42",
@@ -363,15 +365,25 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1101_kinetic_typography(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["grapheme_count", "stagger_ms", "duration_ms"])?;
+        use super::ops_vfx_nle::vfx_kinetic_text_eval;
+        check_fields(args, &["grapheme_count", "stagger_ms", "duration_ms", "progress"])?;
         let g = opt_i64(args, "grapheme_count", 24, 1, 10_000)?;
         let stag = opt_f64(args, "stagger_ms", 35.0, 0.0, 5000.0)?;
         let dur = opt_f64(args, "duration_ms", 400.0, 10.0, 60_000.0)?;
+        let prog = opt_f64(args, "progress", 0.5, 0.0, 1.0)?;
         let total_ms = dur + (g - 1) as f64 * stag;
+        let evaluated = vfx_kinetic_text_eval(g, prog) as i64;
         let mut out = BTreeMap::new();
         out.insert("animated_graphemes".into(), Value::I64(g));
+        out.insert("evaluated_graphemes".into(), Value::I64(evaluated));
+        out.insert("animator_progress".into(), Value::F64(prog));
         out.insert("total_reveal_ms".into(), Value::F64(total_ms));
-        let meta_report = serde_json::json!({"graphemes": g, "total_ms": total_ms});
+        let meta_report = serde_json::json!({
+            "graphemes": g,
+            "evaluated": evaluated,
+            "progress": prog,
+            "total_ms": total_ms
+        });
         let (h_q42, digest) = self.wb_commit_cborld_q42(
             "kinetic_typography",
             "https://ns.civics.au/hypermedia/entity/kinetic_typography",

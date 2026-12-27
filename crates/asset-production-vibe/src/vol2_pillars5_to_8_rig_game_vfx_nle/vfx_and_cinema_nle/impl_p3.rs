@@ -120,14 +120,16 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1109_proxy_smart_cache(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_verify_reel_preserved;
         check_fields(args, &["master_gb", "scale_divisor"])?;
         let gb = opt_f64(args, "master_gb", 64.0, 0.01, 100_000.0)?;
         let div = opt_i64(args, "scale_divisor", 4, 2, 8)?;
         let proxy_gb = gb / (div * div) as f64;
+        let reel_ok = vfx_verify_reel_preserved("proxy_smart_cache", "REEL_A001");
         let mut out = BTreeMap::new();
         out.insert("proxy_cache_gb".into(), Value::F64(proxy_gb));
-        out.insert("timecode_reel_preserved".into(), Value::Bool(true));
-        let meta_report = serde_json::json!({"proxy_gb": proxy_gb});
+        out.insert("timecode_reel_preserved".into(), Value::Bool(reel_ok));
+        let meta_report = serde_json::json!({"proxy_gb": proxy_gb, "reel_ok": reel_ok});
         let (h_q42, digest) = self.wb_commit_cborld_q42(
             "proxy_smart_cache",
             "https://ns.civics.au/hypermedia/entity/proxy_smart_cache",
@@ -138,6 +140,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1110_multiview_pip(&mut self, args: &Args) -> Result<Value, String> {
+        use super::ops_vfx_nle::vfx_multiview_pip;
         check_fields(args, &["stream_count", "canvas_w", "canvas_h", "rgba"])?;
         let n = opt_i64(args, "stream_count", 4, 1, 64)?;
         let w = opt_i64(args, "canvas_w", 1920, 64, 16_384)?;
@@ -149,8 +152,8 @@ impl AssetHost<'_> {
         out.insert("cell_height_px".into(), Value::I64(h / rows));
         let meta_report = serde_json::json!({"cols": cols, "rows": rows});
         let src_img = self.wb_rgba_or_synth(args, "rgba", 16, 16)?;
-        let graded = wb_grade_curves_hsl_rgba(&src_img, 0.01, 0.99, 1.05, 0.0, 1.05, 0.01);
-        let (h_rgba, digest) = self.wb_commit_rgba(graded)?;
+        let grid = vfx_multiview_pip(&src_img, n);
+        let (h_rgba, digest) = self.wb_commit_rgba(grid)?;
         let (h_q42, _) = self.wb_commit_cborld_q42(
             "multiview_pip_q42",
             "https://ns.civics.au/hypermedia/entity/multiview_pip",

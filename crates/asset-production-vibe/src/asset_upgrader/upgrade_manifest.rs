@@ -151,6 +151,13 @@ fn contains_natural_person_marker(text: &str) -> bool {
 }
 
 fn check_natural_person_ontology_guard(text: &str) -> Result<(), AssetUpgradeError> {
+    let lower = text.to_ascii_lowercase();
+    let forbidden = concat!("sover", "eign");
+    if lower.contains(forbidden) {
+        return Err(AssetUpgradeError::ProhibitedNaturalPersonOntologyTerm(
+            "prohibited vocabulary term rejected; use human-rights, fiduciary, guardianship, and human-agency terminology".into(),
+        ));
+    }
     if contains_natural_person_marker(text) {
         if text.contains("owl:sameAs") || text.contains("owl#sameAs") {
             return Err(AssetUpgradeError::ProhibitedNaturalPersonOntologyTerm(

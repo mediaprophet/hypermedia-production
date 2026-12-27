@@ -17,9 +17,9 @@ pub mod domain_modes;
 mod tests;
 
 pub use catchment_strata::{
-    build_cotter_bend_catchment_m64, cotter_channel_half_width, cotter_channel_tangent_xz,
-    cotter_river_x, cotter_terrain_height, cotter_water_surface_y, CotterCatchmentM64Config,
-    COTTER_BEND_AHD_DATUM_M, COTTER_BEND_LAT_LON,
+    build_catchment_strata_m64_from_dem, build_cotter_bend_catchment_m64, extract_dem_hydrology,
+    CotterCatchmentM64Config, DemRasterInput, HydrologyNetwork, ThalwegStation,
+    COTTER_BEND_AHD_DATUM_M, COTTER_BEND_LAT_LON, MAX_DEM_CELLS,
 };
 pub use domain_modes::{
     build_celestial_point_m64, build_fauna_or_anatomy_bio_tissue_m64, build_flora_holo_m64,

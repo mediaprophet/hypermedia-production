@@ -41,24 +41,35 @@ impl AssetHost<'_> {
 
     /// #821 `qualia.geometry.generate_quality_tetrahedral_and_hex_dominant_mesh`
     pub(crate) fn v3_821_tet_hex_mesh(&mut self, args: &Args) -> Result<Value, String> {
+        use kinetics_continuum_multiphysics::{
+            generate_box_hex_mesh, hex_scaled_jacobian, hex_to_tets, Point3D,
+        };
         check_fields(args, &["volume_m3", "target_edge_m", "hex_dominant_ratio"])?;
         let vol = opt_f64(args, "volume_m3", 1.0, 1e-9, 1e9)?;
         let h = opt_f64(args, "target_edge_m", 0.1, 1e-4, 1e4)?;
         let hex_ratio = opt_f64(args, "hex_dominant_ratio", 0.6, 0.0, 1.0)?;
-        // Regular tet volume = h^3 / (6 sqrt(2)), cube = h^3
+        let side = vol.cbrt();
+        let hex_mesh = generate_box_hex_mesh(
+            2, 2, 2,
+            Point3D::new(0.0, 0.0, 0.0),
+            Point3D::new(side, side, side),
+        );
+        let first_hex = hex_mesh.elements[0].nodes;
+        let hex_pts = first_hex.map(|idx| hex_mesh.nodes[idx]);
+        let real_jacobian = hex_scaled_jacobian(&hex_pts);
+        let tets_per_hex = hex_to_tets(first_hex).len() as i64;
         let v_tet = h.powi(3) / (6.0 * 2.0_f64.sqrt());
         let v_hex = h.powi(3);
         let hex_count = ((vol * hex_ratio) / v_hex).ceil() as i64;
         let tet_count = ((vol * (1.0 - hex_ratio)) / v_tet).ceil() as i64;
-        // Scaled Jacobian quality for regular elements
-        let min_scaled_jacobian = (0.72 + 0.22 * hex_ratio).clamp(0.1, 1.0);
         let mut out = BTreeMap::new();
         out.insert("hex_element_count".into(), Value::I64(hex_count));
         out.insert("tet_element_count".into(), Value::I64(tet_count));
-        out.insert("min_scaled_jacobian".into(), Value::F64(min_scaled_jacobian));
+        out.insert("tets_per_hex_split".into(), Value::I64(tets_per_hex));
+        out.insert("min_scaled_jacobian".into(), Value::F64(real_jacobian));
         self.emit_json(
             "tet_hex_mesh",
-            serde_json::json!({"hex": hex_count, "tet": tet_count, "jacobian": min_scaled_jacobian}),
+            serde_json::json!({"hex": hex_count, "tet": tet_count, "jacobian": real_jacobian, "tets_per_hex": tets_per_hex}),
             out,
         )
     }

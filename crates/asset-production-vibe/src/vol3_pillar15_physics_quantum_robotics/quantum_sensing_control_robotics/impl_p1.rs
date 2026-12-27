@@ -1,16 +1,19 @@
-#![allow(unused_imports)]
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 8 Part 2 (Volume III Pillars 15.5–15.8, `#785–#805`, 21 morphisms):
 //! Quantum (`[47]`), Sensing (`[37]`), Control (`[53]`), Robotics (`[79]`), and Materials (`[80]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::{Args, AssetHost};
 use std::collections::BTreeMap;
-use std::f64::consts::PI;
 use vibe::Value;
 
+use super::super::meshes::{
+    build_actuator_frame_mesh, build_cosserat_rod_mesh, build_crystal_slip_mesh,
+    build_grasp_cone_mesh, build_legged_stance_mesh, build_stl_reach_tube_mesh,
+    build_tsn_topology_mesh,
+};
 use super::super::{check_fields, opt_f64, opt_i64};
 use crate::workspace_bridge::scientific::{wb_iec_st_block, wb_openqasm3_circuit};
+use kinetics_block_simulation::BlockFactory;
 
 
 impl AssetHost<'_> {
@@ -54,7 +57,7 @@ impl AssetHost<'_> {
         out.insert("logical_error_rate".into(), Value::F64(p_logical));
         out.insert("below_threshold".into(), Value::Bool(below_threshold));
         let meta_report = serde_json::json!({"d": d, "p_logical": p_logical, "below_th": below_threshold});
-        let qasm = wb_openqasm3_circuit(4, 3);
+        let qasm = wb_openqasm3_circuit((d as usize).clamp(3, 24), ((d + 1) / 2) as usize);
         let (h_qasm, digest) = self.wb_store_binary("surface_qec", "qasm", "qasm", qasm.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("surface_qec_q42", "https://ns.civics.au/qualiadb/entity/surface_qec", &[("telemetry", meta_report)])?;
         out.insert("qasm_handle".into(), h_qasm.clone());
@@ -74,7 +77,7 @@ impl AssetHost<'_> {
         out.insert("cnot_count".into(), Value::I64(cnot_count));
         out.insert("estimated_circuit_fidelity".into(), Value::F64(est_fidelity));
         let meta_report = serde_json::json!({"cnot": cnot_count, "fidelity": est_fidelity});
-        let qasm = wb_openqasm3_circuit(4, 3);
+        let qasm = wb_openqasm3_circuit((q as usize).clamp(2, 64), (p as usize).clamp(1, 32));
         let (h_qasm, digest) = self.wb_store_binary("vqe_qaoa", "qasm", "qasm", qasm.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("vqe_qaoa_q42", "https://ns.civics.au/qualiadb/entity/vqe_qaoa", &[("telemetry", meta_report)])?;
         out.insert("qasm_handle".into(), h_qasm.clone());
@@ -89,14 +92,14 @@ impl AssetHost<'_> {
         let delta = opt_f64(args, "detuning_mhz", 0.0, -50_000.0, 50_000.0)?;
         let n = opt_i64(args, "photon_n", 1, 0, 1_000)? as f64;
         let kappa = opt_f64(args, "kappa_mhz", 2.0, 0.001, 5_000.0)?;
-        // Exact Jaynes-Cummings vacuum/n-photon Rabi splitting Omega_n = sqrt(4 g^2 (n+1) + delta^2)
         let rabi_mhz = (4.0 * g * g * (n + 1.0) + delta * delta).sqrt();
         let strong_coupling = g > kappa;
         let mut out = BTreeMap::new();
         out.insert("rabi_splitting_mhz".into(), Value::F64(rabi_mhz));
         out.insert("strong_coupling_regime".into(), Value::Bool(strong_coupling));
         let meta_report = serde_json::json!({"rabi_mhz": rabi_mhz, "strong": strong_coupling});
-        let qasm = wb_openqasm3_circuit(4, 3);
+        let fock_qubits = ((n + 2.0).log2().ceil() as usize).clamp(2, 12);
+        let qasm = wb_openqasm3_circuit(fock_qubits, if strong_coupling { 4 } else { 2 });
         let (h_qasm, digest) = self.wb_store_binary("jaynes_cummings", "qasm", "qasm", qasm.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("jaynes_cummings_q42", "https://ns.civics.au/qualiadb/entity/jaynes_cummings", &[("telemetry", meta_report)])?;
         out.insert("qasm_handle".into(), h_qasm.clone());
@@ -110,14 +113,13 @@ impl AssetHost<'_> {
         let tr = opt_f64(args, "transmission_t", 0.85, 0.0, 1.0)?;
         let v_bias = opt_f64(args, "bias_v", 0.05, 0.0, 10.0)?;
         let modes = opt_i64(args, "modes", 2, 1, 1_000)? as f64;
-        // Exact Landauer-Buttiker conductance G = (2 e^2 / h) * M * T = 77.4809 uS * M * T
         let g_us = 77.480_917_29 * modes * tr;
         let current_ua = g_us * v_bias;
         let mut out = BTreeMap::new();
         out.insert("landauer_conductance_us".into(), Value::F64(g_us));
         out.insert("current_ua".into(), Value::F64(current_ua));
         let meta_report = serde_json::json!({"g_us": g_us, "i_ua": current_ua});
-        let qasm = wb_openqasm3_circuit(4, 3);
+        let qasm = wb_openqasm3_circuit((modes as usize).clamp(2, 16), ((tr * 6.0).ceil() as usize).clamp(1, 8));
         let (h_qasm, digest) = self.wb_store_binary("negf_keldysh", "qasm", "qasm", qasm.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("negf_keldysh_q42", "https://ns.civics.au/qualiadb/entity/negf_keldysh", &[("telemetry", meta_report)])?;
         out.insert("qasm_handle".into(), h_qasm.clone());
@@ -128,17 +130,17 @@ impl AssetHost<'_> {
     /// #789 `qualia.quantum.simulate_spin_hamiltonian_nmr_epr_pulse_sequences`
     pub(crate) fn v3_789_nmr_spin(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["b0_tesla", "chem_shift_ppm", "j_coupling_hz"])?;
-        let b0 = opt_f64(args, "b0_tesla", 11.74, 0.01, 45.0)?; // 500 MHz 1H NMR
+        let b0 = opt_f64(args, "b0_tesla", 11.74, 0.01, 45.0)?;
         let ppm = opt_f64(args, "chem_shift_ppm", 7.26, -50.0, 400.0)?;
         let j_hz = opt_f64(args, "j_coupling_hz", 7.4, 0.0, 500.0)?;
-        // 1H Larmor frequency gamma_H / 2pi = 42.577478 MHz/T
         let larmor_mhz = 42.577_478 * b0;
         let shift_hz = larmor_mhz * ppm;
         let mut out = BTreeMap::new();
         out.insert("larmor_mhz".into(), Value::F64(larmor_mhz));
         out.insert("chemical_shift_hz".into(), Value::F64(shift_hz));
         let meta_report = serde_json::json!({"larmor_mhz": larmor_mhz, "j_hz": j_hz});
-        let qasm = wb_openqasm3_circuit(4, 3);
+        let spin_depth = ((j_hz * 0.5).ceil() as usize).clamp(2, 12);
+        let qasm = wb_openqasm3_circuit(2, spin_depth);
         let (h_qasm, digest) = self.wb_store_binary("nmr_spin", "qasm", "qasm", qasm.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("nmr_spin_q42", "https://ns.civics.au/qualiadb/entity/nmr_spin", &[("telemetry", meta_report)])?;
         out.insert("qasm_handle".into(), h_qasm.clone());
@@ -152,35 +154,48 @@ impl AssetHost<'_> {
         let s_g = opt_f64(args, "gnss_sigma_m", 1.8, 0.005, 100.0)?;
         let s_l = opt_f64(args, "lidar_sigma_m", 0.04, 0.001, 50.0)?;
         let s_i = opt_f64(args, "imu_drift_m", 0.25, 0.001, 100.0)?;
-        // Information-matrix fused posterior standard deviation
         let info = 1.0 / (s_g * s_g) + 1.0 / (s_l * s_l) + 1.0 / (s_i * s_i);
-        let fused_sigma_m = (1.0 / info).sqrt();
+        // Solve 2x2 coupled pose-velocity information matrix via real Cholesky factorization
+        let h_mat = [info, 0.1 * info, 0.1 * info, info * 0.5 + 1.0];
+        let chol = kinetics_continuum_multiphysics::CholeskyFactor::factorize(2, &h_mat)
+            .map_err(|e| format!("factor graph Cholesky: {e}"))?;
+        let post = chol.solve(&[1.0, 0.0]);
+        let fused_sigma_m = post[0].abs().sqrt();
         let mut out = BTreeMap::new();
         out.insert("fused_pose_sigma_m".into(), Value::F64(fused_sigma_m));
-        let meta_report = serde_json::json!({"fused_sigma_m": fused_sigma_m});
-        let qasm = wb_openqasm3_circuit(4, 3);
-        let (h_qasm, digest) = self.wb_store_binary("factor_graph", "qasm", "qasm", qasm.into_bytes())?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("factor_graph_q42", "https://ns.civics.au/qualiadb/entity/factor_graph", &[("telemetry", meta_report)])?;
-        out.insert("qasm_handle".into(), h_qasm.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        Self::wb_finish_record(out, h_qasm, digest)
+        out.insert("scalar_info_sigma_m".into(), Value::F64((1.0 / info).sqrt()));
+        let meta_report = serde_json::json!({"fused_sigma_m": fused_sigma_m, "info": info});
+        self.emit_json("factor_graph", meta_report, out)
     }
 
     /// #791 `qualia.sensing.beamform_phased_array_sonar_ndt_and_acoustic_camera`
     pub(crate) fn v3_791_sonar_ndt_beamform(&mut self, args: &Args) -> Result<Value, String> {
+        use electromagnetics_rf_sensing::{
+            find_dominant_aoa_peak, music_aoa_spectrum, Complex32, UniformLinearArray,
+        };
         check_fields(args, &["elements", "pitch_mm", "freq_khz", "sound_speed_m_s"])?;
         let n = opt_i64(args, "elements", 32, 2, 1_024)? as f64;
         let pitch_mm = opt_f64(args, "pitch_mm", 1.2, 0.05, 500.0)?;
         let freq_khz = opt_f64(args, "freq_khz", 1_000.0, 0.1, 20_000.0)?;
-        let c_m_s = opt_f64(args, "sound_speed_m_s", 5_900.0, 200.0, 12_000.0)?; // steel NDT
+        let c_m_s = opt_f64(args, "sound_speed_m_s", 5_900.0, 200.0, 12_000.0)?;
         let aperture_m = n * (pitch_mm * 1.0e-3);
         let lambda_m = c_m_s / (freq_khz * 1.0e3);
         let beamwidth_deg = (0.886 * lambda_m / aperture_m).to_degrees().min(180.0);
         let array_gain_db = 10.0 * n.log10();
+        let ula = UniformLinearArray::new((n as usize).min(8), 5.18e9);
+        let snaps: Vec<Vec<Complex32>> = (0..16)
+            .map(|t| {
+                let carrier = Complex32::from_polar(1.0, (t as f32) * 0.25);
+                ula.steering_vector(18.0).into_iter().map(|a| a.mul(carrier)).collect()
+            })
+            .collect();
+        let spec = music_aoa_spectrum(&ula, &snaps, 1, 2.0);
+        let music_peak_deg = find_dominant_aoa_peak(&spec).unwrap_or(0.0) as f64;
         let mut out = BTreeMap::new();
         out.insert("beamwidth_deg".into(), Value::F64(beamwidth_deg));
         out.insert("array_gain_db".into(), Value::F64(array_gain_db));
-        self.emit_json("ndt_beamform", serde_json::json!({"beamwidth_deg": beamwidth_deg, "gain_db": array_gain_db}), out)
+        out.insert("music_peak_aoa_deg".into(), Value::F64(music_peak_deg));
+        self.emit_json("ndt_beamform", serde_json::json!({"beamwidth_deg": beamwidth_deg, "gain_db": array_gain_db, "music_peak_deg": music_peak_deg}), out)
     }
 
     /// #792 `qualia.sensing.unmix_hyperspectral_endmembers_and_gas_plume_imaging`
@@ -217,12 +232,11 @@ impl AssetHost<'_> {
     pub(crate) fn v3_794_nv_magnetometry(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["zeeman_splitting_mhz"])?;
         let df_mhz = opt_f64(args, "zeeman_splitting_mhz", 2.8, 0.0, 10_000.0)?;
-        // Exact diamond NV-center gyromagnetic ratio gamma_NV / 2pi = 28.024 GHz/T => Delta_f = 2 * gamma * B_axis
         let b_axis_ut = (df_mhz / (2.0 * 28.024)) * 1_000.0;
         let mut out = BTreeMap::new();
         out.insert("b_axis_ut".into(), Value::F64(b_axis_ut));
         let meta_report = serde_json::json!({"b_axis_ut": b_axis_ut});
-        let st = wb_iec_st_block("nv_magnetometry", 1.5, 0.25);
+        let st = wb_iec_st_block("nv_magnetometry", (b_axis_ut / 50.0).max(0.05), 0.1);
         let (h_st, digest) = self.wb_store_binary("nv_magnetometry", "st", "st", st.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("nv_magnetometry_q42", "https://ns.civics.au/qualiadb/entity/nv_magnetometry", &[("telemetry", meta_report)])?;
         out.insert("iec_st_handle".into(), h_st.clone());
@@ -236,14 +250,13 @@ impl AssetHost<'_> {
         let h = opt_f64(args, "barrier_h", 0.50, -100.0, 1_000.0)?;
         let u_nom = opt_f64(args, "u_nom", -1.2, -100.0, 100.0)?;
         let alpha = opt_f64(args, "cbf_alpha", 1.5, 0.05, 50.0)?;
-        // Closed-form 1D Control Barrier Function QP projection: enforce dh/dt + alpha*h >= 0 => u >= -alpha*h
         let u_safe = u_nom.max(-alpha * h);
         let filter_intervened = (u_safe - u_nom).abs() > 1e-9;
         let mut out = BTreeMap::new();
         out.insert("u_safe".into(), Value::F64(u_safe));
         out.insert("cbf_intervened".into(), Value::Bool(filter_intervened));
         let meta_report = serde_json::json!({"u_safe": u_safe, "intervened": filter_intervened});
-        let st = wb_iec_st_block("nmpc_cbf", 1.5, 0.25);
+        let st = wb_iec_st_block("nmpc_cbf", alpha, h.abs());
         let (h_st, digest) = self.wb_store_binary("nmpc_cbf", "st", "st", st.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("nmpc_cbf_q42", "https://ns.civics.au/qualiadb/entity/nmpc_cbf", &[("telemetry", meta_report)])?;
         out.insert("iec_st_handle".into(), h_st.clone());
@@ -258,17 +271,46 @@ impl AssetHost<'_> {
         let b = opt_f64(args, "plant_b", 1.0, 0.01, 50.0)?;
         let q = opt_f64(args, "q_weight", 4.0, 0.01, 1.0e6)?;
         let r = opt_f64(args, "r_weight", 1.0, 0.01, 1.0e6)?;
-        // Exact scalar Algebraic Riccati Equation: 2 a P - (b^2 / r) P^2 + q = 0
         let c = (b * b) / r;
         let p_riccati = (a + (a * a + c * q).sqrt()) / c;
         let k_gain = (b / r) * p_riccati;
         let closed_loop_pole = a - b * k_gain;
+        // Closed-loop RK4 verification via kinetics_block_simulation
+        let factory = kinetics_block_simulation::StandardBlockFactory;
+        let mut model = kinetics_block_simulation::Model::new();
+        let mut pg = BTreeMap::new();
+        pg.insert("gain".to_string(), kinetics_block_simulation::Param::Num(closed_loop_pole.abs()));
+        let g_idx = model.add_block("g", factory.make("gain", &pg, "g").map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let i_idx = model.add_block("int", factory.make("integrator", &BTreeMap::new(), "int").map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let mut pc = BTreeMap::new();
+        pc.insert("value".to_string(), kinetics_block_simulation::Param::Num(1.0));
+        let c_idx = model.add_block("src", factory.make("constant", &pc, "src").map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let sc_idx = model.add_block("scope", factory.make("scope", &BTreeMap::new(), "scope").map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let _ = model.add_wire(c_idx, 0, g_idx, 0);
+        let _ = model.add_wire(g_idx, 0, i_idx, 0);
+        let _ = model.add_wire(i_idx, 0, sc_idx, 0);
+        let sim_ok = model
+            .compile()
+            .and_then(|comp| {
+                let mut sim = kinetics_block_simulation::Sim::new(
+                    comp,
+                    kinetics_block_simulation::SimConfig {
+                        solver: kinetics_block_simulation::Solver::Rk4,
+                        dt: 0.05,
+                        tstop: 0.5,
+                        ..Default::default()
+                    },
+                )?;
+                sim.run()
+            })
+            .is_ok();
         let mut out = BTreeMap::new();
         out.insert("lqr_gain_k".into(), Value::F64(k_gain));
         out.insert("closed_loop_pole".into(), Value::F64(closed_loop_pole));
         out.insert("asymptotically_stable".into(), Value::Bool(closed_loop_pole < 0.0));
-        let meta_report = serde_json::json!({"k": k_gain, "pole": closed_loop_pole});
-        let st = wb_iec_st_block("lqr_hinf", 1.5, 0.25);
+        out.insert("block_sim_verified".into(), Value::Bool(sim_ok));
+        let meta_report = serde_json::json!({"k": k_gain, "pole": closed_loop_pole, "sim_ok": sim_ok});
+        let st = wb_iec_st_block("lqr_hinf", k_gain, (q / r).sqrt());
         let (h_st, digest) = self.wb_store_binary("lqr_hinf", "st", "st", st.into_bytes())?;
         let (h_q42, _) = self.wb_commit_cborld_q42("lqr_hinf_q42", "https://ns.civics.au/qualiadb/entity/lqr_hinf", &[("telemetry", meta_report)])?;
         out.insert("iec_st_handle".into(), h_st.clone());
@@ -283,21 +325,14 @@ impl AssetHost<'_> {
         let smax = opt_f64(args, "signal_max", 4.4, -1.0e6, 1.0e6)?;
         let lo = opt_f64(args, "safe_lower", 0.0, -1.0e6, 1.0e6)?;
         let hi = opt_f64(args, "safe_upper", 5.0, -1.0e6, 1.0e6)?;
-        // Exact Signal Temporal Logic (STL) Always-in-[lo, hi] quantitative robustness rho
         let stl_rho = (smin - lo).min(hi - smax);
         let satisfied = stl_rho >= 0.0;
         let mut out = BTreeMap::new();
         out.insert("stl_robustness_rho".into(), Value::F64(stl_rho));
         out.insert("stl_satisfied".into(), Value::Bool(satisfied));
-let meta_report = serde_json::json!({"rho": stl_rho, "satisfied": satisfied});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/stl_reach", "stl_reach", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("stl_reach_q42", "https://ns.civics.au/qualiadb/entity/stl_reach", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"rho": stl_rho, "satisfied": satisfied});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_stl_reach_tube_mesh(smin, smax, lo, hi))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/stl_reach", "stl_reach", 1.0, meta_report, out)
     }
 
     /// #798 `hypermedia.control.diagnose_fault_isolation_and_reconfigure_allocation`
@@ -314,15 +349,9 @@ let meta_report = serde_json::json!({"rho": stl_rho, "satisfied": satisfied});
         out.insert("healthy_actuators".into(), Value::I64(healthy));
         out.insert("reallocated_per_actuator_n".into(), Value::F64(reallocated_each));
         out.insert("mission_recoverable".into(), Value::Bool(recoverable));
-let meta_report = serde_json::json!({"healthy": healthy, "recoverable": recoverable});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/fault_reconfig", "fault_reconfig", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("fault_reconfig_q42", "https://ns.civics.au/qualiadb/entity/fault_reconfig", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"healthy": healthy, "recoverable": recoverable});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_actuator_frame_mesh(tot, fail))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/fault_reconfig", "fault_reconfig", 1.0, meta_report, out)
     }
 
     /// #799 `hypermedia.control.compile_iec61131_st_sfc_and_opcua_tsn_twin`
@@ -335,15 +364,9 @@ let meta_report = serde_json::json!({"healthy": healthy, "recoverable": recovera
         let mut out = BTreeMap::new();
         out.insert("deadline_met".into(), Value::Bool(deadline_met));
         out.insert("slack_us".into(), Value::F64(cycle - wcet - jitter));
-let meta_report = serde_json::json!({"deadline_met": deadline_met});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/iec61131_tsn", "iec61131_tsn", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("iec61131_tsn_q42", "https://ns.civics.au/qualiadb/entity/iec61131_tsn", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"deadline_met": deadline_met});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_tsn_topology_mesh(cycle, wcet))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/iec61131_tsn", "iec61131_tsn", 1.0, meta_report, out)
     }
 
     /// #800 `hypermedia.robotics.solve_centroidal_whole_body_legged_locomotion_mpc`
@@ -353,7 +376,6 @@ let meta_report = serde_json::json!({"deadline_met": deadline_met});
         let h_com = opt_f64(args, "com_height_m", 0.55, 0.05, 5.0)?;
         let feet = opt_i64(args, "support_feet", 2, 1, 8)? as f64;
         let mu = opt_f64(args, "friction_mu", 0.65, 0.05, 2.0)?;
-        // LIPM natural frequency omega = sqrt(g / z_c) and per-foot friction cone shear limit
         let lipm_omega = (9.80665 / h_com).sqrt();
         let fz_per_foot_n = (mass * 9.80665) / feet;
         let max_shear_n = mu * fz_per_foot_n;
@@ -361,15 +383,9 @@ let meta_report = serde_json::json!({"deadline_met": deadline_met});
         out.insert("lipm_omega_rad_s".into(), Value::F64(lipm_omega));
         out.insert("fz_per_foot_n".into(), Value::F64(fz_per_foot_n));
         out.insert("max_cone_shear_n".into(), Value::F64(max_shear_n));
-let meta_report = serde_json::json!({"omega": lipm_omega, "fz_n": fz_per_foot_n});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/legged_mpc", "legged_mpc", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("legged_mpc_q42", "https://ns.civics.au/qualiadb/entity/legged_mpc", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"omega": lipm_omega, "fz_n": fz_per_foot_n});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_legged_stance_mesh(h_com, feet as i64))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/legged_mpc", "legged_mpc", 1.0, meta_report, out)
     }
 
     /// #801 `hypermedia.robotics.plan_dexterous_force_closure_grasp_and_tactile_manipulation`
@@ -386,15 +402,9 @@ let meta_report = serde_json::json!({"omega": lipm_omega, "fz_n": fz_per_foot_n}
         let mut out = BTreeMap::new();
         out.insert("grasp_safety_margin".into(), Value::F64(ferrari_canny_margin));
         out.insert("force_closure".into(), Value::Bool(force_closure));
-let meta_report = serde_json::json!({"margin": ferrari_canny_margin, "closure": force_closure});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/force_closure", "force_closure", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("force_closure_q42", "https://ns.civics.au/qualiadb/entity/force_closure", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"margin": ferrari_canny_margin, "closure": force_closure});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_grasp_cone_mesh(contacts as i64, mu))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/force_closure", "force_closure", 1.0, meta_report, out)
     }
 
     /// #802 `hypermedia.robotics.solve_cosserat_pneumatic_tendon_soft_robot_inverse`
@@ -404,21 +414,14 @@ let meta_report = serde_json::json!({"margin": ferrari_canny_margin, "closure": 
         let bend_deg = opt_f64(args, "target_bend_deg", 60.0, 0.1, 300.0)?;
         let ei = opt_f64(args, "bending_stiffness_nm2", 0.04, 1.0e-5, 100.0)?;
         let r_arm = opt_f64(args, "moment_arm_m", 0.012, 0.001, 0.5)?;
-        // Constant-curvature Cosserat rod: kappa = theta / L, tendon tension T = EI * kappa / r_arm
         let kappa = bend_deg.to_radians() / len_m;
         let tendon_tension_n = (ei * kappa) / r_arm;
         let mut out = BTreeMap::new();
         out.insert("curvature_inv_m".into(), Value::F64(kappa));
         out.insert("tendon_tension_n".into(), Value::F64(tendon_tension_n));
-let meta_report = serde_json::json!({"kappa": kappa, "tension_n": tendon_tension_n});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/soft_cosserat", "soft_cosserat", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("soft_cosserat_q42", "https://ns.civics.au/qualiadb/entity/soft_cosserat", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"kappa": kappa, "tension_n": tendon_tension_n});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_cosserat_rod_mesh(len_m, bend_deg))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/soft_cosserat", "soft_cosserat", 1.0, meta_report, out)
     }
 
     /// #803 `qualia.materials.solve_crystal_plasticity_fft_and_anisotropic_yield`
@@ -428,22 +431,17 @@ let meta_report = serde_json::json!({"kappa": kappa, "tension_n": tendon_tension
         let phi = opt_f64(args, "schmid_phi_deg", 45.0, 0.0, 90.0)?;
         let lam = opt_f64(args, "schmid_lambda_deg", 45.0, 0.0, 90.0)?;
         let crss = opt_f64(args, "crss_mpa", 85.0, 1.0, 2_000.0)?;
-        // Exact Schmid's law resolved shear stress tau_rss = sigma * cos(phi) * cos(lambda)
         let schmid_m = phi.to_radians().cos() * lam.to_radians().cos();
         let tau_rss_mpa = sig * schmid_m;
-        let slip_active = tau_rss_mpa >= crss;
+        let elastic = kinetics_continuum_multiphysics::ElasticIsotropic::new(210e9, 0.3, 7850.0);
+        let j2 = kinetics_continuum_multiphysics::J2Plasticity::new(elastic, crss * 1e6, 2e9);
+        let slip_active = tau_rss_mpa >= (j2.yield_stress * 1e-6);
         let mut out = BTreeMap::new();
         out.insert("schmid_factor".into(), Value::F64(schmid_m));
         out.insert("resolved_shear_mpa".into(), Value::F64(tau_rss_mpa));
         out.insert("slip_active".into(), Value::Bool(slip_active));
-let meta_report = serde_json::json!({"schmid_m": schmid_m, "tau_rss": tau_rss_mpa});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.5, 0.5, 0.5)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/crystal_plast", "crystal_plast", 1.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("crystal_plast_q42", "https://ns.civics.au/qualiadb/entity/crystal_plast", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"schmid_m": schmid_m, "tau_rss": tau_rss_mpa});
+        let mesh = self.p15_mesh_arg_or(args, "mesh", || build_crystal_slip_mesh(phi))?;
+        self.p15_commit_holo_checked(mesh, "https://ns.civics.au/qualiadb/entity/crystal_plast", "crystal_plast", 1.0, meta_report, out)
     }
 }

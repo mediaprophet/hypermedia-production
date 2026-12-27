@@ -8,6 +8,11 @@ rust-version = "1.95"
 
 [dependencies]
 serde = { workspace = true }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+brotli-decompressor = { version = "4", default-features = false, features = ["std"] }
+ruzstd = { version = "0.7", default-features = false, features = ["std"] }
+crc32fast = "1"
+laz = { version = "0.14", default-features = false }
 
 [lints.rust]
 unsafe_code = "forbid"

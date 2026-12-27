@@ -183,3 +183,128 @@ fn vol2_wave14_m3_audio_wav_flac_fefco_bim_ifc_verified() {
         }
     }
 }
+
+#[test]
+fn vol2_wave14_input_variation_and_real_solvers() {
+    use crate::{workspace_bridge::wb_sha256_hex, Artifact};
+    let limits = ToolLimits::default();
+    let cancel = AtomicBool::new(false);
+    let mut host = AssetHost {
+        workspace: AssetWorkspace::default(),
+        inputs: &[],
+        limits: &limits,
+        cancel: &cancel,
+        work: 0,
+    };
+    let rec = |pairs: &[(&str, Value)]| -> Value {
+        Value::Record(pairs.iter().map(|(k, v)| ((*k).to_string(), v.clone())).collect())
+    };
+    let get_rec = |v: Value| -> BTreeMap<String, Value> {
+        match v {
+            Value::Record(m) => m,
+            _ => panic!("expected record"),
+        }
+    };
+
+    // #1128 ADR revoice sync/beep/RMS normalization
+    let adr1 = get_rec(host.invoke("hypermedia.acoustics.orchestrate_adr_cue_streamers_and_revoice_sync", &rec(&[("beep_hz", Value::F64(440.0)), ("sync_rms_ms", Value::F64(2.0)), ("target_rms_db", Value::F64(-24.0))])).unwrap());
+    let adr2 = get_rec(host.invoke("hypermedia.acoustics.orchestrate_adr_cue_streamers_and_revoice_sync", &rec(&[("beep_hz", Value::F64(2000.0)), ("sync_rms_ms", Value::F64(25.0)), ("target_rms_db", Value::F64(-10.0))])).unwrap());
+    assert_ne!(adr1.get("receipt_sha256"), adr2.get("receipt_sha256"));
+    assert!(matches!(adr1.get("beep_samples_stripped"), Some(Value::I64(n)) if *n > 0));
+    if let (Some(Value::F64(r1)), Some(Value::F64(r2))) = (adr1.get("normalized_rms_db"), adr2.get("normalized_rms_db")) {
+        assert!(r2 > r1, "expected higher target RMS db to raise output RMS: {r1} vs {r2}");
+    } else {
+        panic!("missing normalized_rms_db");
+    }
+
+    // #1129 Consent-bound Klatt TTS: unverified by default without token, fails closed on bad binding
+    let unverified = get_rec(host.invoke("hypermedia.acoustics.synthesize_consent_gated_expressive_tts_voice", &rec(&[])).unwrap());
+    assert_eq!(unverified.get("voice_consent_verified"), Some(&Value::Bool(false)));
+    assert!(host.invoke("hypermedia.acoustics.synthesize_consent_gated_expressive_tts_voice", &rec(&[("consent_token", Value::String("".into()))])).is_err());
+    assert!(host.invoke("hypermedia.acoustics.synthesize_consent_gated_expressive_tts_voice", &rec(&[
+        ("consent_token", Value::String("tok-123".into())),
+        ("consent_issuer", Value::String("issuer-a".into())),
+        ("consent_subject", Value::String("subject-1".into())),
+        ("consent_digest_sha256", Value::String("0".repeat(64))),
+    ])).is_err());
+    let good_digest = wb_sha256_hex(b"webizen.voice.consent.v1|issuer-a|subject-1|tok-123");
+    let tts1 = get_rec(host.invoke("hypermedia.acoustics.synthesize_consent_gated_expressive_tts_voice", &rec(&[
+        ("consent_token", Value::String("tok-123".into())),
+        ("consent_issuer", Value::String("issuer-a".into())),
+        ("consent_subject", Value::String("subject-1".into())),
+        ("consent_digest_sha256", Value::String(good_digest.clone())),
+        ("text", Value::String("hello world".into())),
+        ("pitch_hz", Value::F64(130.0)),
+    ])).unwrap());
+    let tts2 = get_rec(host.invoke("hypermedia.acoustics.synthesize_consent_gated_expressive_tts_voice", &rec(&[
+        ("consent_token", Value::String("tok-123".into())),
+        ("consent_issuer", Value::String("issuer-a".into())),
+        ("consent_subject", Value::String("subject-1".into())),
+        ("consent_digest_sha256", Value::String(good_digest)),
+        ("text", Value::String("aurora prism resonance field".into())),
+        ("pitch_hz", Value::F64(240.0)),
+    ])).unwrap());
+    assert_eq!(tts1.get("voice_consent_verified"), Some(&Value::Bool(true)));
+    assert_ne!(tts1.get("receipt_sha256"), tts2.get("receipt_sha256"));
+    assert_ne!(tts1.get("synthesized_samples"), tts2.get("synthesized_samples"));
+
+    // #1138 Knuth-Plass wrap varies with width/font/margin
+    let w_wide = get_rec(host.invoke("hypermedia.layout.wrap_text_around_contour_and_alpha", &rec(&[("column_width_pt", Value::F64(400.0)), ("font_size_pt", Value::F64(10.0)), ("text", Value::String("one two three four five six seven eight nine ten eleven twelve thirteen fourteen".into()))])).unwrap());
+    let w_narrow = get_rec(host.invoke("hypermedia.layout.wrap_text_around_contour_and_alpha", &rec(&[("column_width_pt", Value::F64(120.0)), ("font_size_pt", Value::F64(14.0)), ("text", Value::String("one two three four five six seven eight nine ten eleven twelve thirteen fourteen".into()))])).unwrap());
+    assert_ne!(w_wide.get("receipt_sha256"), w_narrow.get("receipt_sha256"));
+    if let (Some(Value::I64(l1)), Some(Value::I64(l2))) = (w_wide.get("reflowed_lines"), w_narrow.get("reflowed_lines")) {
+        assert!(l2 > l1, "narrow column should produce more lines: {l1} vs {l2}");
+    }
+
+    // #1139 Master pages pagination varies with font size & page height
+    let mp1 = get_rec(host.invoke("hypermedia.layout.compose_master_pages_footnotes_sidenotes_toc", &rec(&[("headings", Value::I64(6)), ("page_h_pt", Value::F64(792.0)), ("font_size_pt", Value::F64(10.0))])).unwrap());
+    let mp2 = get_rec(host.invoke("hypermedia.layout.compose_master_pages_footnotes_sidenotes_toc", &rec(&[("headings", Value::I64(6)), ("page_h_pt", Value::F64(260.0)), ("font_size_pt", Value::F64(18.0))])).unwrap());
+    assert_ne!(mp1.get("receipt_sha256"), mp2.get("receipt_sha256"));
+    if let (Some(Value::I64(p1)), Some(Value::I64(p2))) = (mp1.get("paginated_pages"), mp2.get("paginated_pages")) {
+        assert!(p2 > p1, "smaller page with larger font should produce more pages: {p1} vs {p2}");
+    }
+
+    // #1140 CJK Kinsoku & vertical ruby layout
+    let cjk_v = get_rec(host.invoke("hypermedia.glyph.typeset_cjk_vertical_ruby_and_hanging_punctuation", &rec(&[("vertical_mode", Value::Bool(true)), ("column_h_pt", Value::F64(120.0))])).unwrap());
+    let cjk_h = get_rec(host.invoke("hypermedia.glyph.typeset_cjk_vertical_ruby_and_hanging_punctuation", &rec(&[("vertical_mode", Value::Bool(false)), ("column_h_pt", Value::F64(360.0))])).unwrap());
+    assert_ne!(cjk_v.get("receipt_sha256"), cjk_h.get("receipt_sha256"));
+    assert_ne!(cjk_v.get("vertical_columns"), cjk_h.get("vertical_columns"));
+
+    // #1142 Parameterized FEFCO 0201 SVG dieline + 3D box mesh
+    let f1 = get_rec(host.invoke("hypermedia.discourse.author_packaging_dieline_fefco_and_3d_fold", &rec(&[("box_l_mm", Value::F64(180.0)), ("box_w_mm", Value::F64(100.0)), ("box_h_mm", Value::F64(60.0)), ("caliper_mm", Value::F64(1.2))])).unwrap());
+    let f2 = get_rec(host.invoke("hypermedia.discourse.author_packaging_dieline_fefco_and_3d_fold", &rec(&[("box_l_mm", Value::F64(320.0)), ("box_w_mm", Value::F64(200.0)), ("box_h_mm", Value::F64(140.0)), ("caliper_mm", Value::F64(3.0))])).unwrap());
+    assert_ne!(f1.get("receipt_sha256"), f2.get("receipt_sha256"));
+    if let (Artifact::Encoded(s1), Artifact::Encoded(s2)) = (
+        host.workspace.get(f1.get("svg_handle").unwrap()).unwrap(),
+        host.workspace.get(f2.get("svg_handle").unwrap()).unwrap(),
+    ) {
+        assert_ne!(s1.bytes, s2.bytes);
+        let t2 = std::str::from_utf8(&s2.bytes).unwrap();
+        assert!(t2.contains("stroke=\"#dc2626\"") && t2.contains("stroke=\"#2563eb\""));
+    } else {
+        panic!("expected encoded SVGs for #1142");
+    }
+
+    // #1159 Fillet G1 continuity dot-product varies with segments
+    let sharp = get_rec(host.invoke("hypermedia.manifold.fillet_and_chamfer_brep_variable_radius", &rec(&[("segments", Value::I64(1)), ("r_start_mm", Value::F64(2.0)), ("r_end_mm", Value::F64(4.0))])).unwrap());
+    let smooth = get_rec(host.invoke("hypermedia.manifold.fillet_and_chamfer_brep_variable_radius", &rec(&[("segments", Value::I64(8)), ("r_start_mm", Value::F64(4.0)), ("r_end_mm", Value::F64(10.0))])).unwrap());
+    assert_eq!(sharp.get("g1_tangent_continuous"), Some(&Value::Bool(false)));
+    assert_ne!(sharp.get("receipt_sha256"), smooth.get("receipt_sha256"));
+    if let (Some(Value::F64(d1)), Some(Value::F64(d2))) = (sharp.get("min_adjacent_normal_dot"), smooth.get("min_adjacent_normal_dot")) {
+        assert!(d2 > d1, "smooth fillet should raise worst adjacent normal dot product: {d1} vs {d2}");
+    }
+
+    // #1160 Shell draft volume & mold release check
+    let sh_no = get_rec(host.invoke("hypermedia.manifold.shell_draft_and_rib_brep_solid", &rec(&[("draft_angle_deg", Value::F64(0.1)), ("wall_thickness_mm", Value::F64(2.0))])).unwrap());
+    let sh_ok = get_rec(host.invoke("hypermedia.manifold.shell_draft_and_rib_brep_solid", &rec(&[("draft_angle_deg", Value::F64(4.0)), ("wall_thickness_mm", Value::F64(5.0))])).unwrap());
+    assert_eq!(sh_no.get("mold_release_clear"), Some(&Value::Bool(false)));
+    assert_eq!(sh_ok.get("mold_release_clear"), Some(&Value::Bool(true)));
+    assert_ne!(sh_no.get("sealed_part_volume_m3"), sh_ok.get("sealed_part_volume_m3"));
+
+    // #1178 SHA-256 master lineage check
+    let lin_ok = get_rec(host.invoke("qualia.container.adapt_responsive_multi_embodiment_recipe", &rec(&[("target_embodiments", Value::I64(3))])).unwrap());
+    assert_eq!(lin_ok.get("master_lineage_preserved"), Some(&Value::Bool(true)));
+    let lin_bad = get_rec(host.invoke("qualia.container.adapt_responsive_multi_embodiment_recipe", &rec(&[("target_embodiments", Value::I64(3)), ("expected_parent_sha256", Value::String("f".repeat(64)))])).unwrap());
+    assert_eq!(lin_bad.get("master_lineage_preserved"), Some(&Value::Bool(false)));
+}
+

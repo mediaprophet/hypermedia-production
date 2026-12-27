@@ -86,10 +86,12 @@ base64 = "0.22"
 bytemuck = "1.14"
 blake3 = { version = "1.8", default-features = false }
 sha2 = "0.10"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+crc32fast = "1"
 etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge", default-features = false, features = ["std", "wgsl"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "e0f119916f502fce00786ebaa9516d675bf77478" }
+etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0" }
 
 [lints]
 workspace = true

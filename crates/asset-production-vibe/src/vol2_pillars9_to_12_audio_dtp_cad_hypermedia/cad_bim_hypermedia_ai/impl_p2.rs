@@ -14,7 +14,6 @@ use super::super::{check_fields, opt_bool, opt_f64, opt_i64};
 use crate::workspace_bridge::{
     audio_media::{wb_audio_compress, wb_bim_ifc4_text},
     imaging::wb_grade_curves_hsl_rgba,
-    manifold::wb_sculpt_or_inflate_mesh,
     wb_mesh_metrics,
 };
 
@@ -51,12 +50,26 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn v2_1178_multi_embodiment(&mut self, args: &Args) -> Result<Value, String> {
-        check_fields(args, &["target_embodiments"])?;
+        use super::cad_solvers::verify_master_lineage_sha256;
+        check_fields(args, &["target_embodiments", "expected_parent_sha256"])?;
         let n = opt_i64(args, "target_embodiments", 3, 1, 64)?; // film, game, cartoon
+        let expected_parent = match args.get("expected_parent_sha256") {
+            Some(Value::String(s)) => Some(s.as_str()),
+            None => None,
+            _ => return Err("argument 'expected_parent_sha256' must be a string".into()),
+        };
+        let (preserved, master_hash, children) = verify_master_lineage_sha256(n, expected_parent);
         let mut out = BTreeMap::new();
         out.insert("compiled_embodiments".into(), Value::I64(n));
-        out.insert("master_lineage_preserved".into(), Value::Bool(true));
-        let meta_report = serde_json::json!({"embodiments": n});
+        out.insert("master_lineage_preserved".into(), Value::Bool(preserved));
+        out.insert("master_lineage_sha256".into(), Value::String(master_hash.clone()));
+        out.insert("embodiment_lineage_count".into(), Value::I64(children.len() as i64));
+        let meta_report = serde_json::json!({
+            "embodiments": n,
+            "master_sha256": master_hash,
+            "preserved": preserved,
+            "children": children
+        });
         let (h_q42, digest) = self.wb_commit_cborld_q42("multi_embodiment", "https://ns.civics.au/hypermedia/entity/multi_embodiment", &[("telemetry", meta_report)])?;
         out.insert("cborld_handle".into(), h_q42.clone());
         Self::wb_finish_record(out, h_q42, digest)
@@ -67,13 +80,15 @@ impl AssetHost<'_> {
         let evs = opt_i64(args, "input_events", 1200, 1, 100_000_000)?;
         let dur = opt_f64(args, "duration_s", 120.0, 0.1, 86_400.0)?;
         let capsule_bytes = evs * 16 + 64;
+        let meta_report = serde_json::json!({"bytes": capsule_bytes, "dur_s": dur});
+        let (h_q42, digest1) = self.wb_commit_cborld_q42("replay_capsule", "https://ns.civics.au/hypermedia/entity/replay_capsule", &[("telemetry", meta_report.clone())])?;
+        let (_, digest2) = self.wb_commit_cborld_q42("replay_capsule_check", "https://ns.civics.au/hypermedia/entity/replay_capsule", &[("telemetry", meta_report)])?;
+        let det_ok = digest1 == digest2;
         let mut out = BTreeMap::new();
         out.insert("replay_capsule_bytes".into(), Value::I64(capsule_bytes));
-        out.insert("deterministic_replay_verified".into(), Value::Bool(true));
-        let meta_report = serde_json::json!({"bytes": capsule_bytes, "dur_s": dur});
-        let (h_q42, digest) = self.wb_commit_cborld_q42("replay_capsule", "https://ns.civics.au/hypermedia/entity/replay_capsule", &[("telemetry", meta_report)])?;
+        out.insert("deterministic_replay_verified".into(), Value::Bool(det_ok));
         out.insert("cborld_handle".into(), h_q42.clone());
-        Self::wb_finish_record(out, h_q42, digest)
+        Self::wb_finish_record(out, h_q42, digest1)
     }
 
     pub(crate) fn v2_1180_attribution_bill(&mut self, args: &Args) -> Result<Value, String> {

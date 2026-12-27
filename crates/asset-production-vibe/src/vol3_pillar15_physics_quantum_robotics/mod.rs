@@ -1,9 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 8 (Volume III Pillar 15, `#765–#805`, 41 morphisms, 764 -> 805):
 //! Electromagnetics, Physics, Matter, Chemistry, Quantum, Sensing, Control, Robotics & Materials.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 mod em_physics_matter_chem;
+mod meshes;
 mod quantum_sensing_control_robotics;
 #[cfg(test)]
 mod tests;

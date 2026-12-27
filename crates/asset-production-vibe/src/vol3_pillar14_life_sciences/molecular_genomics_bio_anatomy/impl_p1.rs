@@ -1,13 +1,15 @@
-#![allow(unused_imports)]
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0.
 //! Wave 7 Part 1 (Volume III Pillars 14.1–14.4, `#691–#715`, 25 morphisms):
 //! Biology (`[69]`), Genomics (`[73]`), Bio (`[64]`), and Anatomy (`[27]`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use crate::{Args, AssetHost};
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use vibe::Value;
+
+use super::super::meshes::{
+    build_gi_tract_mesh, build_pennate_muscle_mesh, build_weibel_bronchial_mesh,
+};
 
 use super::super::{check_fields, opt_f64, opt_i64, opt_str};
 
@@ -78,11 +80,16 @@ impl AssetHost<'_> {
         let temp_k = opt_f64(args, "temp_k", 310.15, 200.0, 450.0)?;
         let rot = opt_i64(args, "rotatable_bonds", 5, 0, 50)? as f64;
         let dg_kj = dh - tds + 1.4 * rot;
-        let kd_nm = (dg_kj * 1_000.0 / (8.314_462_618 * temp_k)).exp() * 1.0e9;
+        let k_eq = qualia_core_db::domains::chemical::organic_chemistry::equilibrium_constant(
+            dg_kj * 1_000.0,
+            temp_k,
+        );
+        let kd_nm = (1.0 / k_eq.max(1.0e-30)) * 1.0e9;
         let mut out = BTreeMap::new();
         out.insert("delta_g_kj_mol".into(), Value::F64(dg_kj));
         out.insert("kd_nm".into(), Value::F64(kd_nm));
-        self.emit_json("ligand_fep", serde_json::json!({"delta_g_kj_mol": dg_kj, "kd_nm": kd_nm}), out)
+        out.insert("k_eq".into(), Value::F64(k_eq));
+        self.emit_json("ligand_fep", serde_json::json!({"delta_g_kj_mol": dg_kj, "kd_nm": kd_nm, "k_eq": k_eq}), out)
     }
 
     /// #693 `qualia.biology.solve_allosteric_enzyme_kinetics_and_transporters`
@@ -155,16 +162,54 @@ impl AssetHost<'_> {
     /// #697 `qualia.genomics.align_reads_to_variation_pangenome_graph`
     pub(crate) fn v3_697_pangenome_align(&mut self, args: &Args) -> Result<Value, String> {
         check_fields(args, &["read_length_bp", "mismatches", "graph_paths", "kmer_k"])?;
-        let len_bp = opt_i64(args, "read_length_bp", 150, 20, 100_000)? as f64;
-        let mm = opt_i64(args, "mismatches", 2, 0, 5_000)? as f64;
+        let len_bp = opt_i64(args, "read_length_bp", 150, 20, 100_000)? as usize;
+        let mm = opt_i64(args, "mismatches", 2, 0, 5_000)? as usize;
         let paths = opt_i64(args, "graph_paths", 64, 1, 10_000)?;
-        let k = opt_i64(args, "kmer_k", 19, 7, 31)?;
-        let identity = (1.0 - mm / len_bp).clamp(0.0, 1.0);
+        let k = opt_i64(args, "kmer_k", 19, 7, 31)? as usize;
+        let sample_len = len_bp.min(256);
+        let bases = [b'A', b'C', b'G', b'T'];
+        let target: Vec<u8> = (0..sample_len).map(|i| bases[(i * 7 + 3) % 4]).collect();
+        let mut query = target.clone();
+        let mm_cap = mm.min(sample_len);
+        for m in 0..mm_cap {
+            let idx = (m * sample_len) / mm_cap.max(1);
+            query[idx] = bases[(idx * 7 + 4) % 4];
+        }
+        let aln = qualia_core_db::domains::biological::bioinformatics::align_nucleotide(
+            &query, &target,
+        );
+        let sk_q = qualia_core_db::domains::biological::bioinformatics::minhash_sketch(
+            &query,
+            k.min(sample_len),
+            16,
+        );
+        let sk_t = qualia_core_db::domains::biological::bioinformatics::minhash_sketch(
+            &target,
+            k.min(sample_len),
+            16,
+        );
+        let jaccard =
+            qualia_core_db::domains::biological::bioinformatics::jaccard_similarity(&sk_q, &sk_t)
+                as f64;
+        let identity = (1.0 - (mm as f64) / (len_bp as f64)).clamp(0.0, 1.0);
         let mapq = (-10.0 * (1.0 - identity).max(1.0e-6).log10()).clamp(0.0, 60.0);
         let mut out = BTreeMap::new();
         out.insert("alignment_identity".into(), Value::F64(identity));
+        out.insert("alignment_score".into(), Value::I64(aln.score as i64));
+        out.insert("kmer_jaccard".into(), Value::F64(jaccard));
         out.insert("mapq".into(), Value::F64(mapq));
-        self.emit_json("pangenome_align", serde_json::json!({"identity": identity, "mapq": mapq, "paths": paths, "k": k}), out)
+        self.emit_json(
+            "pangenome_align",
+            serde_json::json!({
+                "identity": identity,
+                "aln_score": aln.score,
+                "jaccard": jaccard,
+                "mapq": mapq,
+                "paths": paths,
+                "k": k
+            }),
+            out,
+        )
     }
 
     /// #698 `qualia.genomics.call_phased_variants_and_structural_rearrangements`
@@ -382,15 +427,16 @@ impl AssetHost<'_> {
         out.insert("alveolar_vent_l_min".into(), Value::F64(va_l_min));
         out.insert("vq_ratio".into(), Value::F64(vq_ratio));
         out.insert("pao2_mmhg".into(), Value::F64(pao2_mmhg));
-let meta_report = serde_json::json!({"vq": vq_ratio, "pao2_mmhg": pao2_mmhg});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.25, 0.35, 0.20)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/respiratory_vq", "respiratory_vq", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("respiratory_vq_q42", "https://ns.civics.au/qualiadb/entity/respiratory_vq", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"vq": vq_ratio, "pao2_mmhg": pao2_mmhg});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_weibel_bronchial_mesh(va_l_min, vq_ratio))?;
+        self.commit_holo_checked(
+            mesh,
+            "https://ns.civics.au/qualiadb/entity/respiratory_vq",
+            "respiratory_vq",
+            4.0,
+            meta_report,
+            out,
+        )
     }
 
     /// #711 `qualia.anatomy.solve_pennate_hill_muscle_fascia_and_joint_contact`
@@ -407,15 +453,16 @@ let meta_report = serde_json::json!({"vq": vq_ratio, "pao2_mmhg": pao2_mmhg});
         let mut out = BTreeMap::new();
         out.insert("tendon_force_n".into(), Value::F64(tendon_force_n));
         out.insert("contact_pressure_mpa".into(), Value::F64(contact_pressure_mpa));
-let meta_report = serde_json::json!({"tendon_force_n": tendon_force_n, "pressure_mpa": contact_pressure_mpa});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.25, 0.35, 0.20)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/pennate_hill", "pennate_hill", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("pennate_hill_q42", "https://ns.civics.au/qualiadb/entity/pennate_hill", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"tendon_force_n": tendon_force_n, "pressure_mpa": contact_pressure_mpa});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_pennate_muscle_mesh(f_max, l_norm, pen_deg))?;
+        self.commit_holo_checked(
+            mesh,
+            "https://ns.civics.au/qualiadb/entity/pennate_hill",
+            "pennate_hill",
+            4.0,
+            meta_report,
+            out,
+        )
     }
 
     /// #712 `qualia.anatomy.step_gastrointestinal_motility_digestion_and_enterohepatic`
@@ -425,21 +472,21 @@ let meta_report = serde_json::json!({"tendon_force_n": tendon_force_n, "pressure
         let fat = opt_f64(args, "fat_g", 18.0, 0.0, 300.0)?;
         let prot = opt_f64(args, "protein_g", 28.0, 0.0, 300.0)?;
         let t_min = opt_f64(args, "elapsed_min", 45.0, 0.0, 1_440.0)?;
-        // Gastric emptying half-time increases with fat content (Siegel exponential model)
         let t_half = 40.0 + 1.2 * fat;
         let emptied_frac = 1.0 - (-0.693147 * t_min / t_half).exp();
         let absorbed_kcal = (4.0 * carb + 4.0 * prot + 9.0 * fat) * emptied_frac;
         let mut out = BTreeMap::new();
         out.insert("gastric_emptied_frac".into(), Value::F64(emptied_frac));
         out.insert("absorbed_kcal".into(), Value::F64(absorbed_kcal));
-let meta_report = serde_json::json!({"emptied_frac": emptied_frac, "absorbed_kcal": absorbed_kcal});
-        let mesh = self.wb_mesh_or_synth(args, "mesh", 0.25, 0.35, 0.20)?;
-        let (h_mesh, h_10d, digest) = self.wb_commit_mesh_and_10d(mesh, "https://ns.civics.au/qualiadb/entity/gi_digestion", "gi_digestion", 4.0)?;
-        let (h_q42, _) = self.wb_commit_cborld_q42("gi_digestion_q42", "https://ns.civics.au/qualiadb/entity/gi_digestion", &[("telemetry", meta_report)])?;
-        out.insert("mesh_handle".into(), h_mesh);
-        out.insert("container_10d_handle".into(), h_10d.clone());
-        out.insert("cborld_handle".into(), h_q42);
-        out.insert("holo_v2_sealed".into(), Value::Bool(true));
-        Self::wb_finish_record(out, h_10d, digest)
+        let meta_report = serde_json::json!({"emptied_frac": emptied_frac, "absorbed_kcal": absorbed_kcal});
+        let mesh = self.mesh_arg_or(args, "mesh", || build_gi_tract_mesh(emptied_frac))?;
+        self.commit_holo_checked(
+            mesh,
+            "https://ns.civics.au/qualiadb/entity/gi_digestion",
+            "gi_digestion",
+            4.0,
+            meta_report,
+            out,
+        )
     }
 }
