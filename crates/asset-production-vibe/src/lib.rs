@@ -175,7 +175,10 @@ pub use cad_brep_and_sculpting::{
     validate_impostor_rayquery_wgsl, BakedEmfImpostorV2, FoliageAggregateLodResult,
     OrganComponentClass, OrganMaterialEmf, IMPOSTOR_ORTHO_RAYQUERY_WGSL,
 };
-pub use manifold_ops::bind_wave_matter_preset_to_mat5;
+pub use manifold_ops::{
+    bind_wave_matter_preset_to_mat5, compile_10d_impostor_lod, compile_10d_slim_wire,
+    compile_10d_two_tier,
+};
 pub use manifold_topology::compute_smooth_normals;
 pub use operations_catalog::OPERATIONS;
 pub use surface_procedural_and_bake::{

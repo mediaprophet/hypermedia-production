@@ -7,13 +7,18 @@ use vibe::Value;
 pub(super) mod production_simplify;
 
 mod boolean_and_simplify;
+pub mod compile_10d_impostor_lod;
 mod compile_10d_pbr;
 mod compile_10d_pbr_mat5;
 pub use compile_10d_pbr_mat5::bind_wave_matter_preset_to_mat5;
 mod compile_10d_pbr_meshlet;
+pub mod compile_10d_slim_wire;
+pub mod compile_10d_two_tier;
 mod dxf_and_mesh_import;
 mod loft_and_densify;
 
+#[cfg(test)]
+mod compile_10d_sota12_tests;
 #[cfg(test)]
 mod tests;
 

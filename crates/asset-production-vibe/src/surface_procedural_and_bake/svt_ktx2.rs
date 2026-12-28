@@ -71,6 +71,8 @@ pub struct SvtKtx2HeaderInfo {
     pub udim_rows: u32,
     pub kvd: BTreeMap<String, String>,
     pub level_byte_lengths: Vec<u64>,
+    pub level_byte_offsets: Vec<u64>,
+    pub smallest_mip_first: bool,
 }
 
 fn validate_svt_metadata(meta: &SvtKtx2Metadata) -> Result<(), String> {
@@ -349,6 +351,7 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
     let metadata_end = dfd_end.max(kvd_end) as u64;
 
     let mut level_byte_lengths = Vec::with_capacity(level_count as usize);
+    let mut level_byte_offsets = Vec::with_capacity(level_count as usize);
     let mut level_ranges: Vec<(u64, u64)> = Vec::with_capacity(level_count as usize);
     for (lvl, &(mw, mh)) in expected_dims.iter().enumerate() {
         let base = 80 + lvl * 24;
@@ -372,7 +375,12 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
             .filter(|&e| e <= bytes.len() as u64)
             .ok_or_else(|| format!("KTX2 mip level {lvl} byte range out of bounds"))?;
         level_byte_lengths.push(len);
+        level_byte_offsets.push(off);
         level_ranges.push((off, end));
+    }
+    let smallest_mip_first = level_byte_offsets.windows(2).all(|w| w[0] > w[1]);
+    if !smallest_mip_first {
+        return Err("KTX2 mip levels must be ordered smallest-mip-first for Range streaming".into());
     }
     level_ranges.sort_by_key(|&(start, _)| start);
     for pair in level_ranges.windows(2) {
@@ -455,5 +463,7 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
         udim_rows,
         kvd,
         level_byte_lengths,
+        level_byte_offsets,
+        smallest_mip_first,
     })
 }

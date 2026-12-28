@@ -39,10 +39,18 @@ impl AssetHost<'_> {
                 "meshlet_dag",
                 "cohort_ids",
                 "cohort_count",
+                "impostor_atlas",
+                "impostor_grid",
+                "impostor_view_resolution",
+                "runtime_slim",
+                "emit_open_master_manifest",
             ],
         )?;
         let topology = boolean(a, "topology", true)?;
         let spatial_index = boolean(a, "spatial_index", true)?;
+        let impostor_atlas = boolean(a, "impostor_atlas", false)?;
+        let runtime_slim = boolean(a, "runtime_slim", false)?;
+        let emit_open_master = boolean(a, "emit_open_master_manifest", false)?;
 
         let mesh = {
             let Artifact::Mesh(m) = self.workspace.get(required(a, "mesh")?)? else {
@@ -513,7 +521,70 @@ impl AssetHost<'_> {
         )
         .map_err(|e| format!("10D PBR semantic sealing: {e:?}"))?;
         let sealed = super::compile_10d_pbr_meshlet::maybe_attach_mshl_v2_dag(a, &mesh, sealed)?;
-        let mut result = self.encode("10d", sealed)?;
+        let sealed = if impostor_atlas {
+            let grid = match a.get("impostor_grid") {
+                Some(v) => u16::try_from(integer(v, "impostor_grid")?)
+                    .map_err(|_| "impostor_grid exceeds u16")?,
+                None => 4,
+            };
+            let vres = match a.get("impostor_view_resolution") {
+                Some(v) => u16::try_from(integer(v, "impostor_view_resolution")?)
+                    .map_err(|_| "impostor_view_resolution exceeds u16")?,
+                None => 16,
+            };
+            super::compile_10d_impostor_lod::attach_impostor_atlas_v2_section(
+                &sealed, &mesh, grid, vres,
+            )?
+        } else {
+            sealed
+        };
+        let (final_bytes, offline_sidecar_val, open_master_val, slim_metrics) = if runtime_slim {
+            let split = super::compile_10d_slim_wire::split_10d_slim_wire(&sealed, true)?;
+            let manifest_handle = if emit_open_master {
+                let manifest = super::compile_10d_slim_wire::emit_open_master_manifest(
+                    &super::compile_10d_slim_wire::OpenMasterManifestInput {
+                        asset_uri: &entity_iri,
+                        quality_profile: "production16",
+                        spdx_license: "CC-BY-NC-ND-4.0",
+                        creator: "Timothy Charles Holborn",
+                        attribution_notice: "Copyright (c) 2026 Timothy Charles Holborn",
+                        runtime_10d_filename: "asset.runtime.10d",
+                        offline_master_filename: "asset.10d.offline-master",
+                        runtime_10d_bytes: &split.runtime_10d,
+                        offline_master_bytes: &split.offline_master_sidecar,
+                        open_master_bytes: &sealed,
+                        metrics: &split.metrics,
+                    },
+                )?;
+                let mbytes = serde_json::to_vec_pretty(&manifest)
+                    .map_err(|e| format!("Open-master manifest JSON encode failed: {e}"))?;
+                Some(self.encode("json", mbytes)?)
+            } else {
+                None
+            };
+            let sidecar_handle = self.encode("10d", split.offline_master_sidecar)?;
+            (
+                split.runtime_10d,
+                Some(sidecar_handle),
+                manifest_handle,
+                Some(split.metrics),
+            )
+        } else {
+            (sealed, None, None, None)
+        };
+        let mut result = self.encode("10d", final_bytes)?;
+        if let Value::Record(ref mut handle) = result {
+            if let Some(sidecar) = offline_sidecar_val {
+                handle.insert("offline_master_sidecar".into(), sidecar);
+            }
+            if let Some(manifest) = open_master_val {
+                handle.insert("open_master_manifest".into(), manifest);
+            }
+            if let Some(m) = slim_metrics {
+                handle.insert("wire_reduction_ratio".into(), Value::F64(m.wire_reduction_ratio));
+                handle.insert("non_render_ratio".into(), Value::F64(m.non_render_ratio));
+            }
+        }
         let mut textures = authored_textures;
         if let Some(data) = imported {
             for dependency in &data.texture_dependencies {

@@ -11,7 +11,7 @@ gpu-vbd-contact = ["qualia-core-db/gpu-runtime"]
 
 [dependencies]
 qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial" }
-qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false }
+qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["vibe-host-full"] }
 qualia-cooperative-core = { path = "../../../qualiaDB/crates/qualia-cooperative-core" }
 qualia-seal-10d = { path = "../../../qualiaDB/crates/qualia-seal-10d" }
 wellfare-core = { path = "../../../qualiaDB/crates/wellfare-core" }

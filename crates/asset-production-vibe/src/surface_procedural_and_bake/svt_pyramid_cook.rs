@@ -4,12 +4,33 @@
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use super::svt_dag_cook::{cook_dag_tile, SvtPbrChannel, SvtTileRequest};
-use super::svt_dag_recipe::MaterialDagRecipe;
+use super::svt_dag_recipe::{HardwareDensityTier, MaterialDagRecipe};
 use super::svt_exr::encode_openexr2_rgba16f;
 use super::svt_ktx2::{
-    encode_svt_ktx2, is_valid_svt_tile_size, SvtKtx2Metadata, SVT_MAX_VIRTUAL_DIM,
+    decode_and_validate_svt_ktx2, encode_svt_ktx2, is_valid_svt_tile_size, SvtKtx2HeaderInfo,
+    SvtKtx2Metadata, SVT_MAX_VIRTUAL_DIM,
 };
 use super::u8_from_unit;
+
+/// Canonical ordered `H0..H6` hardware density tier ladder.
+pub const ALL_HARDWARE_DENSITY_TIERS: [HardwareDensityTier; 7] = [
+    HardwareDensityTier::H0,
+    HardwareDensityTier::H1,
+    HardwareDensityTier::H2,
+    HardwareDensityTier::H3,
+    HardwareDensityTier::H4,
+    HardwareDensityTier::H5,
+    HardwareDensityTier::H6,
+];
+
+/// Validated smallest-mip-first KTX2 pyramid cooked for one hardware density tier (`H0..H6`).
+#[derive(Debug, Clone)]
+pub struct CookedTierKtx2Pyramid {
+    pub tier: HardwareDensityTier,
+    pub channel: SvtPbrChannel,
+    pub bytes: Vec<u8>,
+    pub header: SvtKtx2HeaderInfo,
+}
 
 fn downsample_rgba8_2x(
     w: u32,
@@ -204,3 +225,45 @@ pub fn cook_exr_16bit_layer(
     }
     encode_openexr2_rgba16f(width, height, &linear)
 }
+
+/// Cook validated smallest-mip-first KTX2 v2.0 SVT pyramids across the supplied `H0..H6`
+/// hardware density tiers (`target_virtual_width`/`height` bound per tier profile).
+pub fn cook_svt_ktx2_tier_pyramid_set(
+    recipe: &MaterialDagRecipe,
+    tiers: &[HardwareDensityTier],
+    base_res: u32,
+    tile_size: u32,
+    channel: SvtPbrChannel,
+) -> Result<Vec<CookedTierKtx2Pyramid>, String> {
+    if tiers.is_empty() {
+        return Err("cook_svt_ktx2_tier_pyramid_set requires at least one hardware density tier".into());
+    }
+    let mut out = Vec::with_capacity(tiers.len());
+    for &tier in tiers {
+        let target_res = tier.target_resolution();
+        let bytes = cook_svt_ktx2_pyramid(
+            recipe,
+            base_res,
+            target_res,
+            target_res,
+            tile_size,
+            tier.tier_profile(),
+            channel,
+        )?;
+        let header = decode_and_validate_svt_ktx2(&bytes)?;
+        if !header.smallest_mip_first {
+            return Err(format!(
+                "Cooked KTX2 pyramid for tier {} violated smallest-mip-first order",
+                tier.as_str()
+            ));
+        }
+        out.push(CookedTierKtx2Pyramid {
+            tier,
+            channel,
+            bytes,
+            header,
+        });
+    }
+    Ok(out)
+}
+

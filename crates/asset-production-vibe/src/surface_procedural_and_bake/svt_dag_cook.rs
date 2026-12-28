@@ -14,7 +14,10 @@ use std::collections::BTreeMap;
 pub use super::svt_dag_recipe::{
     vibe_value_to_json, HardwareDensityTier as SvtDensityTier, MATERIAL_DAG_SCHEMA_V1,
 };
-pub use super::svt_pyramid_cook::{cook_exr_16bit_layer, cook_svt_ktx2_pyramid};
+pub use super::svt_pyramid_cook::{
+    cook_exr_16bit_layer, cook_svt_ktx2_pyramid, cook_svt_ktx2_tier_pyramid_set,
+    CookedTierKtx2Pyramid, ALL_HARDWARE_DENSITY_TIERS,
+};
 
 const MAX_HALO: i32 = 24;
 

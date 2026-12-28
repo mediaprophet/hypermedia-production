@@ -15,11 +15,59 @@ use raster_spatial_operators::{
     distort_rgba8, gaussian_blur_rgba8, DistortTransform, Interpolation, VirtualPixelMode,
 };
 
-/// Check whether an encoded `.10d` byte slice contains a valid `10D` container header
-/// and a `HOLO` (`0x0306`) phase-space section.
+/// Check whether an encoded `.10d` byte slice contains a valid `10D` container header,
+/// section table, whole-file CRC-32C, and structural `MID2` `FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE`
+/// (`0x0306`) payload carrying a verified `HOLO` (`HOLOGRAPHIC_PHASE_TAG`) header and CRC.
 pub(crate) fn verify_10d_holo_v2(bytes: &[u8]) -> bool {
-    bytes.len() >= 64 && qualia_core_db::container_10d::Container10dHeader::parse(bytes).is_ok()
-        && bytes.windows(4).any(|w| w == b"HOLO")
+    use qualia_core_db::container_10d::{
+        crc32c, holographic_phase_encoded_len, integrity::check_whole_file_crc32c,
+        HolographicPhaseHeader, TypedFieldRecord, TypedPayloadResolver,
+        FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE, HOLOGRAPHIC_MAX_RAYMARCH_STEPS,
+        HOLOGRAPHIC_PHASE_HEADER_SIZE, HOLOGRAPHIC_PHASE_TAG, HOLOGRAPHIC_PHASE_VERSION,
+        MANIFOLD_IDENTITY_V2_MAX_FIELDS,
+    };
+
+    if check_whole_file_crc32c(bytes).is_err() {
+        return false;
+    }
+    let mut scratch = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let mut out = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let Ok(resolver) = TypedPayloadResolver::new(bytes, &[], &mut scratch, &mut out) else {
+        return false;
+    };
+    if !resolver.has_manifest() {
+        return false;
+    }
+    let valid = resolver
+        .payloads_of_kind(FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE)
+        .any(|res| {
+            let Ok(tp) = res else {
+                return false;
+            };
+            if tp.bytes.len() < HOLOGRAPHIC_PHASE_HEADER_SIZE {
+                return false;
+            }
+            let hdr: HolographicPhaseHeader =
+                bytemuck::pod_read_unaligned(&tp.bytes[..HOLOGRAPHIC_PHASE_HEADER_SIZE]);
+            if hdr.magic != HOLOGRAPHIC_PHASE_TAG
+                || hdr.version != HOLOGRAPHIC_PHASE_VERSION
+                || hdr.header_crc32c != hdr.compute_header_crc32c()
+                || hdr.max_raymarch_steps == 0
+                || u32::from(hdr.max_raymarch_steps) > HOLOGRAPHIC_MAX_RAYMARCH_STEPS
+            {
+                return false;
+            }
+            let Some(expected_len) = holographic_phase_encoded_len(
+                usize::from(hdr.holo_segment_count),
+                usize::from(hdr.wavefield_count),
+            ) else {
+                return false;
+            };
+            tp.bytes.len() == expected_len
+                && crc32c(&tp.bytes[HOLOGRAPHIC_PHASE_HEADER_SIZE..expected_len])
+                    == hdr.payload_crc32c
+        });
+    valid
 }
 
 /// Apply real affine rotation + crop/scale via `raster_spatial_operators::distort_rgba8`.
@@ -333,3 +381,69 @@ pub(crate) fn img_freq_separate(src: &Rgba, radius_px: f64, net_gain: f64) -> (R
 
 
 pub(crate) use super::ops_imaging_fx::*;
+
+#[cfg(test)]
+mod tests {
+    use super::verify_10d_holo_v2;
+    use qualia_core_db::container_10d::{
+        encode_container, seal_whole_file_crc32c, AlignmentTier, Container10dHeader, SectionInput,
+        SectionType,
+    };
+    use qualia_core_db::render::assets::Mesh;
+    use qualia_core_db::render::compile_10d::{
+        compile_mesh_to_10d, upgrade_legacy_10d_to_holographic_v2,
+    };
+
+    #[test]
+    fn verify_10d_holo_v2_accepts_structural_holo_and_rejects_raw_byte_spoof() {
+        let mesh = Mesh {
+            positions: vec![
+                [0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0],
+                [0.0, 1.0, 0.0],
+                [0.0, 0.0, 1.0],
+            ],
+            triangles: vec![[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
+            min: [0.0, 0.0, 0.0],
+            max: [1.0, 1.0, 1.0],
+        };
+        let legacy = compile_mesh_to_10d(&mesh).expect("compile legacy .10d");
+        assert!(
+            !verify_10d_holo_v2(&legacy),
+            "legacy .10d without MID2/HOLO 0x0306 must fail"
+        );
+
+        let sealed = upgrade_legacy_10d_to_holographic_v2(
+            &legacy,
+            "https://ns.civics.au/qualiadb/test/med-r1",
+            1,
+            [0.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.5],
+        )
+        .expect("upgrade to HOLO v2");
+        assert!(
+            verify_10d_holo_v2(&sealed),
+            "valid HOLO 0x0306 container must pass"
+        );
+
+        // MED-R1 spoof test: valid 10D container carrying raw b"HOLO" bytes in a non-HOLO section
+        // without MID2 FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE (0x0306) must be rejected fail-closed.
+        let spoof_payload = b"SPOOFED_NON_HOLO_SECTION_HOLO_PAYLOAD_BYTES_0123456789ABCDEF";
+        let header = Container10dHeader::proposed();
+        let inputs = [SectionInput {
+            section_type: SectionType::FieldSidecar,
+            alignment_tier: AlignmentTier::Page,
+            stride: 0,
+            element_count: 0,
+            payload: spoof_payload,
+        }];
+        let mut spoofed = vec![0u8; 512];
+        let written = encode_container(&header, &inputs, &mut spoofed).expect("encode spoof");
+        spoofed.truncate(written);
+        seal_whole_file_crc32c(&mut spoofed);
+        assert!(
+            !verify_10d_holo_v2(&spoofed),
+            "raw b\"HOLO\" substring without structural MID2 0x0306 must fail closed"
+        );
+    }
+}
+
