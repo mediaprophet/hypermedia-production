@@ -1,9 +1,0 @@
-[patch."https://github.com/mediaprophet/qualiaDB.git"]
-qualia-geospatial = { path = "../qualiaDB/crates/qualia-geospatial" }
-qualia-core-db = { path = "../qualiaDB/crates/qualia-core-db" }
-vibe = { path = "../qualiaDB/crates/vibe" }
-vibescript-abi = { path = "../qualiaDB/crates/vibescript-abi" }
-qualia-audio = { path = "../qualiaDB/crates/qualia-audio" }
-
-[patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { path = "../qualiaDB/crates/vibescript-abi" }

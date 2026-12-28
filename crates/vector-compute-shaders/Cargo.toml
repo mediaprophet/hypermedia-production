@@ -72,7 +72,7 @@ optional = true
 [dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "e0f119916f502fce00786ebaa9516d675bf77478"
+rev = "6358af57561512fda0751884d4e95d0b9f7b27ee"
 features = ["wgsl-in"]
 optional = true
 default-features = false
@@ -92,7 +92,7 @@ version = "0.4.29"
 [build-dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "e0f119916f502fce00786ebaa9516d675bf77478"
+rev = "6358af57561512fda0751884d4e95d0b9f7b27ee"
 features = ["wgsl-in"]
 default-features = false
 

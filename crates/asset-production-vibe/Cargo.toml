@@ -10,14 +10,14 @@ description = "Application-independent bounded Vibe adapters for shared asset pr
 gpu-vbd-contact = ["qualia-core-db/gpu-runtime"]
 
 [dependencies]
-qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial" }
-qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["vibe-host-full"] }
-qualia-cooperative-core = { path = "../../../qualiaDB/crates/qualia-cooperative-core" }
-qualia-seal-10d = { path = "../../../qualiaDB/crates/qualia-seal-10d" }
-wellfare-core = { path = "../../../qualiaDB/crates/wellfare-core" }
-work-graph = { path = "../../../qualiaDB/crates/work-graph" }
-vibe = { path = "../../../qualiaDB/crates/vibe" }
-vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
+qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8", default-features = false, features = ["vibe-host-full"] }
+qualia-cooperative-core = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+qualia-seal-10d = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+wellfare-core = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+work-graph = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+vibe = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
 serde_json = "1.0"
 ciborium = "0.2.2"
 profile-authoring = { path = "../profile-authoring" }
@@ -80,7 +80,7 @@ kurbo = "0.13.1"
 peniko = "0.6"
 parley = { version = "0.12.0", default-features = false, features = ["std", "complex-scripts"] }
 ttf-parser = "0.25.1"
-qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio" }
+qualia-audio = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
 png = "0.18"
 base64 = "0.22"
 bytemuck = "1.14"
@@ -88,10 +88,10 @@ blake3 = { version = "1.8", default-features = false }
 sha2 = "0.10"
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 crc32fast = "1"
-etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge", default-features = false, features = ["std", "wgsl"] }
+etalon-wgsl-forge = { git = "https://github.com/mediaprophet/etalon.git", rev = "6358af57561512fda0751884d4e95d0b9f7b27ee", default-features = false, features = ["std", "wgsl"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0" }
+etalon = { package = "etalon", version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "6358af57561512fda0751884d4e95d0b9f7b27ee" }
 
 [lints]
 workspace = true
