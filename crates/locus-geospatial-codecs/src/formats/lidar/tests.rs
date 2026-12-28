@@ -3,6 +3,7 @@
 //! spec-compliant pure-Rust LASzip (`laz`) compression.
 
 use super::*;
+#[cfg(feature = "lidar-laz")]
 use std::io::Cursor;
 
 const GDA2020_MGA55_WKT: &str =
@@ -37,6 +38,7 @@ fn sample_points(count: usize) -> Vec<LasPoint> {
 }
 
 /// Builds a genuine 227-byte LAS 1.2 LAZ file (formats 0..=3) directly via `laz` APIs.
+#[cfg(feature = "lidar-laz")]
 fn build_las12_laz_fixture(points: &[LasPoint], base_fmt: u8, chunk_size: u32) -> Vec<u8> {
     let rec_len = min_record_len_for_format(base_fmt).expect("supported format");
     let scale = 0.001f64;
@@ -148,6 +150,7 @@ fn las14_formats_6_7_8_and_crs_wkt_vlr_roundtrip() {
     }
 }
 
+#[cfg(feature = "lidar-laz")]
 #[test]
 fn laz12_formats_0_and_3_real_laszip_vlr_and_roundtrip() {
     let pts = sample_points(95);
@@ -192,6 +195,7 @@ fn laz12_formats_0_and_3_real_laszip_vlr_and_roundtrip() {
     }
 }
 
+#[cfg(feature = "lidar-laz")]
 #[test]
 fn laz14_formats_7_and_8_roundtrip_and_fail_closed_validation() {
     let pts = sample_points(125);

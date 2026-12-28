@@ -64,16 +64,32 @@ pub fn decompress_pmtiles_payload(
             if bytes.is_empty() {
                 return Err("PMTiles brotli payload is empty".into());
             }
-            let dec = brotli_decompressor::Decompressor::new(bytes, 4096);
-            read_bounded(dec, cap, "brotli")
+            #[cfg(feature = "pmtiles-brotli")]
+            {
+                let dec = brotli_decompressor::Decompressor::new(bytes, 4096);
+                read_bounded(dec, cap, "brotli")
+            }
+            #[cfg(not(feature = "pmtiles-brotli"))]
+            {
+                let _ = cap;
+                Err("PMTiles brotli codec disabled (enable feature `pmtiles-brotli`)".into())
+            }
         }
         Compression::Zstd => {
             if bytes.is_empty() {
                 return Err("PMTiles zstd payload is empty".into());
             }
-            let dec = ruzstd::StreamingDecoder::new(bytes)
-                .map_err(|e| format!("PMTiles zstd stream header error: {e:?}"))?;
-            read_bounded(dec, cap, "zstd")
+            #[cfg(feature = "pmtiles-zstd")]
+            {
+                let dec = ruzstd::StreamingDecoder::new(bytes)
+                    .map_err(|e| format!("PMTiles zstd stream header error: {e:?}"))?;
+                read_bounded(dec, cap, "zstd")
+            }
+            #[cfg(not(feature = "pmtiles-zstd"))]
+            {
+                let _ = cap;
+                Err("PMTiles zstd codec disabled (enable feature `pmtiles-zstd`)".into())
+            }
         }
         Compression::Unknown => Err("PMTiles compression codec is Unknown (0)".into()),
     }

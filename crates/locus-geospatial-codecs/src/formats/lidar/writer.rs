@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! ASPRS LAS 1.4 & LAZ compressed writer helpers for round-trip codec verification and tooling.
 
+#[cfg(feature = "lidar-laz")]
 use super::laz::{LASZIP_RECORD_ID, LASZIP_USER_ID, build_laszip_vlr_for_format, compress_laz_stream};
 use super::{LasPoint, min_record_len_for_format};
+#[cfg(feature = "lidar-laz")]
 use std::io::Cursor;
 
 fn write_nul_ascii(s: &str, out: &mut [u8]) {
@@ -203,6 +205,7 @@ pub fn encode_las14_points(
 }
 
 /// Encodes points into a spec-compliant chunked LASzip (`laz`) LAZ 1.4 binary buffer (`point_format` `0–3` or `6–10`).
+#[cfg(feature = "lidar-laz")]
 pub fn encode_laz_points(
     points: &[LasPoint],
     point_format: u8,
@@ -259,4 +262,15 @@ pub fn encode_laz_points(
     cursor.set_position(u64::from(offset_to_points));
     compress_laz_stream(&mut cursor, &raw_pts, laz_vlr)?;
     Ok(cursor.into_inner())
+}
+
+/// Fail-closed guard when `lidar-laz` feature is disabled.
+#[cfg(not(feature = "lidar-laz"))]
+pub fn encode_laz_points(
+    _points: &[LasPoint],
+    _point_format: u8,
+    _chunk_size: u32,
+    _crs_wkt: Option<&str>,
+) -> Result<Vec<u8>, String> {
+    Err("LAZ codec disabled (enable feature `lidar-laz`)".into())
 }

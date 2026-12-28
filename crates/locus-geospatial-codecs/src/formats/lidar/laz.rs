@@ -5,21 +5,32 @@
 //! `RGB12`, `POINT14`, `RGB14`, `RGBNIR14`, `WavePacket*`, and `Byte*` extra bytes) to pure-Rust
 //! [`laz`] while enforcing fail-closed bounds, chunk-table, and item-size validation.
 
+#[cfg(feature = "lidar-laz")]
 use std::io::{Cursor, Seek, SeekFrom, Write};
 
+#[cfg(feature = "lidar-laz")]
 use laz::laszip::ChunkTable;
+#[cfg(feature = "lidar-laz")]
 use laz::{LasZipCompressor, LasZipDecompressor, LazVlr, LazVlrBuilder};
 
-use super::{LasHeader, LasPoint, decode_single_las_record, min_record_len_for_format, parse_las_vlrs};
+#[cfg(feature = "lidar-laz")]
+use super::decode_single_las_record;
+use super::{LasHeader, LasPoint, parse_las_vlrs};
+#[cfg(feature = "lidar-laz")]
+use super::min_record_len_for_format;
 
 /// Standard LASzip VLR user ID.
-pub const LASZIP_USER_ID: &str = LazVlr::USER_ID;
+pub const LASZIP_USER_ID: &str = "laszip encoded";
 /// Standard LASzip VLR record ID.
-pub const LASZIP_RECORD_ID: u16 = LazVlr::RECORD_ID;
+pub const LASZIP_RECORD_ID: u16 = 22204;
 
+#[cfg(feature = "lidar-laz")]
 const MAX_LAZ_CHUNKS: usize = 1_000_000;
+#[cfg(feature = "lidar-laz")]
 const COMPRESSOR_POINTWISE: u16 = 1;
+#[cfg(feature = "lidar-laz")]
 const COMPRESSOR_POINTWISE_CHUNKED: u16 = 2;
+#[cfg(feature = "lidar-laz")]
 const COMPRESSOR_LAYERED_CHUNKED: u16 = 3;
 
 /// Parsed LASzip VLR descriptor (`record_id = 22204`).
@@ -35,11 +46,11 @@ pub struct LaszipVlr {
     pub items: Vec<(u16, u16, u16)>,
 }
 
-/// Parses and validates the `laszip encoded` (`record_id = 22204`) VLR payload via [`laz::LazVlr`].
-pub(crate) fn parse_laszip_vlr_checked(
-    bytes: &[u8],
+/// Parses the `laszip encoded` (`record_id = 22204`) VLR metadata header and returns its raw payload slice.
+fn parse_laszip_vlr_meta<'a>(
+    bytes: &'a [u8],
     header: &LasHeader,
-) -> Result<(LaszipVlr, LazVlr), String> {
+) -> Result<(LaszipVlr, Vec<u8>), String> {
     let vlrs = parse_las_vlrs(bytes, header)?;
     let vlr = vlrs
         .into_iter()
@@ -73,10 +84,6 @@ pub(crate) fn parse_laszip_vlr_checked(
             u16::from_le_bytes([d[off + 4], d[off + 5]]),
         ));
     }
-
-    let laz_vlr = LazVlr::from_buffer(d)
-        .map_err(|e| format!("Invalid LASzip VLR payload (laz): {e}"))?;
-
     Ok((
         LaszipVlr {
             compressor,
@@ -88,16 +95,36 @@ pub(crate) fn parse_laszip_vlr_checked(
             chunk_size,
             items,
         },
-        laz_vlr,
+        vlr.data,
     ))
+}
+
+/// Parses and validates the `laszip encoded` (`record_id = 22204`) VLR payload via [`laz::LazVlr`].
+#[cfg(feature = "lidar-laz")]
+pub(crate) fn parse_laszip_vlr_checked(
+    bytes: &[u8],
+    header: &LasHeader,
+) -> Result<(LaszipVlr, LazVlr), String> {
+    let (meta, raw) = parse_laszip_vlr_meta(bytes, header)?;
+    let laz_vlr = LazVlr::from_buffer(&raw)
+        .map_err(|e| format!("Invalid LASzip VLR payload (laz): {e}"))?;
+    Ok((meta, laz_vlr))
 }
 
 /// Parses the `laszip encoded` (`record_id = 22204`) VLR payload from a LAZ file.
 pub fn parse_laszip_vlr(bytes: &[u8], header: &LasHeader) -> Result<LaszipVlr, String> {
-    parse_laszip_vlr_checked(bytes, header).map(|(meta, _)| meta)
+    #[cfg(feature = "lidar-laz")]
+    {
+        parse_laszip_vlr_checked(bytes, header).map(|(meta, _)| meta)
+    }
+    #[cfg(not(feature = "lidar-laz"))]
+    {
+        parse_laszip_vlr_meta(bytes, header).map(|(meta, _)| meta)
+    }
 }
 
 /// Builds a spec-compliant [`laz::LazVlr`] and serialized record payload for `base_fmt` (`0..=3` or `6..=10`).
+#[cfg(feature = "lidar-laz")]
 pub(crate) fn build_laszip_vlr_for_format(
     base_fmt: u8,
     rec_len: u16,
@@ -129,6 +156,7 @@ pub(crate) fn build_laszip_vlr_for_format(
 ///
 /// The chunk-table offset written at the start of point data is absolute from byte `0` of `dst`,
 /// matching the LASzip specification and `laz::LasZipDecompressor`.
+#[cfg(feature = "lidar-laz")]
 pub(crate) fn compress_laz_stream<W: Write + Seek + Send + Sync>(
     dst: &mut W,
     raw_points: &[u8],
@@ -158,6 +186,7 @@ pub(crate) fn compress_laz_stream<W: Write + Seek + Send + Sync>(
 /// `laz::LasZipDecompressor::new` ignores chunk-table read errors for fixed-size pointwise and
 /// layered streams (for non-seekable readers), so validating the offset pointer, version, chunk
 /// count, and arithmetic-coded byte sums explicitly guarantees fail-closed behavior.
+#[cfg(feature = "lidar-laz")]
 fn validate_chunk_table(
     bytes: &[u8],
     pts_start: usize,
@@ -275,6 +304,7 @@ fn validate_chunk_table(
 }
 
 /// Decodes a LAZ 1.2/1.4 compressed file using pure-Rust [`laz`] with fail-closed validation.
+#[cfg(feature = "lidar-laz")]
 pub fn decode_laz_points_checked(
     bytes: &[u8],
     header: &LasHeader,
@@ -350,4 +380,17 @@ pub fn decode_laz_points_checked(
     }
 
     Ok(points)
+}
+
+/// Fail-closed guard when `lidar-laz` feature is disabled.
+#[cfg(not(feature = "lidar-laz"))]
+pub fn decode_laz_points_checked(
+    _bytes: &[u8],
+    header: &LasHeader,
+    _max_points: usize,
+) -> Result<Vec<LasPoint>, String> {
+    if !header.is_laz_compressed {
+        return Err("Header does not have LAZ compression bit (0x80) set".into());
+    }
+    Err("LAZ codec disabled (enable feature `lidar-laz`)".into())
 }

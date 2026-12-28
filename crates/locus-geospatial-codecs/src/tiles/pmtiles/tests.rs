@@ -6,6 +6,7 @@ use super::*;
 
 /// Authentic RFC 7932 Brotli (`brotli -q 9`) compression of
 /// `b"PMTiles-v3-Brotli-Spec-Fixture:Cotter-River-MVT-Layer!"` repeated 12 times (648 bytes -> 61 bytes).
+#[cfg(all(feature = "pmtiles-brotli", feature = "pmtiles-zstd"))]
 const BROTLI_FIXTURE_648B: &[u8] = &[
     31, 135, 2, 0, 196, 39, 239, 71, 188, 243, 71, 179, 97, 82, 253, 246, 136, 172, 144, 10, 172,
     227, 114, 129, 77, 250, 169, 62, 241, 80, 240, 99, 189, 166, 30, 241, 86, 151, 208, 253, 119,
@@ -13,6 +14,7 @@ const BROTLI_FIXTURE_648B: &[u8] = &[
 ];
 
 /// Builds a valid RFC 8878 Zstandard single-segment frame (Raw_Block or RLE_Block).
+#[cfg(all(feature = "pmtiles-brotli", feature = "pmtiles-zstd"))]
 fn build_zstd_raw_frame(payload: &[u8]) -> Vec<u8> {
     assert!(payload.len() <= 131_072);
     let mut frame = Vec::with_capacity(12 + payload.len());
@@ -31,6 +33,7 @@ fn build_zstd_raw_frame(payload: &[u8]) -> Vec<u8> {
 }
 
 /// Builds a valid 13-byte RFC 8878 Zstandard RLE frame expanding to `repeat_len` copies of `byte`.
+#[cfg(all(feature = "pmtiles-brotli", feature = "pmtiles-zstd"))]
 fn build_zstd_rle_frame(byte: u8, repeat_len: u32) -> Vec<u8> {
     assert!(repeat_len <= 131_072);
     let mut frame = Vec::with_capacity(13);
@@ -152,6 +155,7 @@ fn pmtiles_v3_127b_gzip_archive_with_leaf_directories_roundtrips() {
     assert_eq!(read_pmtiles_tile(&archive, 5, 1, 1).unwrap(), None);
 }
 
+#[cfg(all(feature = "pmtiles-brotli", feature = "pmtiles-zstd"))]
 #[test]
 fn pmtiles_v3_brotli_and_zstd_decompression_and_bomb_caps() {
     // 1. Authentic RFC 7932 Brotli decompression & bomb cap

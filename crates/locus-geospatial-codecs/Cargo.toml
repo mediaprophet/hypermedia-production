@@ -6,13 +6,19 @@ edition = "2024"
 license-file = "../../LICENSE"
 rust-version = "1.95"
 
+[features]
+default = ["pmtiles-brotli", "pmtiles-zstd", "lidar-laz"]
+pmtiles-brotli = ["dep:brotli-decompressor"]
+pmtiles-zstd = ["dep:ruzstd"]
+lidar-laz = ["dep:laz"]
+
 [dependencies]
 serde = { workspace = true }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
-brotli-decompressor = { version = "4", default-features = false, features = ["std"] }
-ruzstd = { version = "0.7", default-features = false, features = ["std"] }
+brotli-decompressor = { version = "4", default-features = false, features = ["std"], optional = true }
+ruzstd = { version = "0.7", default-features = false, features = ["std"], optional = true }
 crc32fast = "1"
-laz = { version = "0.14", default-features = false }
+laz = { version = "0.14", default-features = false, optional = true }
 
 [lints.rust]
 unsafe_code = "forbid"
