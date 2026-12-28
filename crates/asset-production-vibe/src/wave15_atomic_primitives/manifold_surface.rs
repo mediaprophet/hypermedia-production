@@ -131,10 +131,11 @@ impl AssetHost<'_> {
             let m = self.wb_mesh_or_synth(args, "source", 1.0, 1.0, 1.0)?;
             crate::workspace_bridge::wb_seal_mesh_10d(&m, "https://ns.civics.au/hypermedia/entity/verify", 1, 1.0)?
         };
-        let has_magic = bytes.len() >= 16 && (&bytes[..4] == b"10D\0" || &bytes[..4] == b"Q10D" || bytes.windows(4).any(|w| w == b"HOLO"));
+        let has_holo_v2 = crate::compile_10d_slim_wire::has_verified_holo_0x0306(&bytes)
+            .unwrap_or(false);
         let mut out = BTreeMap::new();
         out.insert("size_bytes".into(), Value::I64(bytes.len() as i64));
-        out.insert("holo_v2_present".into(), Value::Bool(has_magic));
+        out.insert("holo_v2_present".into(), Value::Bool(has_holo_v2));
         let (h, d) = self.wb_store_binary("w15_v10d", "10d", "10d", bytes)?;
         finish(out, h, d)
     }

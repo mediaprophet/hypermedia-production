@@ -275,10 +275,19 @@ pub fn split_10d_slim_wire(
         payload_offset: 0,
         payload_length: holo_bytes.len() as u64,
     };
-    let sc_cap = manifold_identity_v2_encoded_len(1)
+    let mut sidecar_fields = vec![sidecar_holo_field];
+    for &f in resolver.fields() {
+        let is_offline_ref = f.payload_section_id == SectionType::Topology as u32
+            || f.payload_section_id == SectionType::SpatialIndex as u32;
+        if is_offline_ref && f.field_id != sidecar_holo_field.field_id {
+            sidecar_fields.push(f);
+        }
+    }
+    sidecar_fields.sort_by_key(|f| f.field_id);
+    let sc_cap = manifold_identity_v2_encoded_len(sidecar_fields.len())
         .map_err(|e| format!("Offline sidecar MID2 size failed: {e:?}"))?;
     let mut sidecar_mid2 = vec![0u8; sc_cap];
-    let sc_len = encode_manifold_identity_v2(&identity, &[sidecar_holo_field], &mut sidecar_mid2)
+    let sc_len = encode_manifold_identity_v2(&identity, &sidecar_fields, &mut sidecar_mid2)
         .map_err(|e| format!("Offline sidecar MID2 encode failed: {e:?}"))?;
     sidecar_mid2.truncate(sc_len);
     offline_inputs.push(SectionInput {
@@ -347,9 +356,9 @@ pub fn rehydrate_master_10d_from_slim_and_sidecar(
     let mut f2 = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
     let r2 = TypedPayloadResolver::new(offline_master_sidecar, &[], &mut s2, &mut f2)
         .map_err(|e| format!("Sidecar MID2 decode failed: {e}"))?;
-    if r1.identity().ok_or("Runtime missing MID2")?.entity_id
-        != r2.identity().ok_or("Sidecar missing MID2")?.entity_id
-    {
+    let id1 = *r1.identity().ok_or("Runtime missing MID2")?;
+    let id2 = *r2.identity().ok_or("Sidecar missing MID2")?;
+    if id1.entity_id != id2.entity_id {
         return Err("Runtime .10d and offline-master sidecar entity_id mismatch".into());
     }
 
@@ -360,14 +369,46 @@ pub fn rehydrate_master_10d_from_slim_and_sidecar(
     let descs2 = parse_section_table(offline_master_sidecar, &hdr2)
         .map_err(|e| format!("Sidecar table: {e}"))?;
 
+    // Restore any MID2 typed-field declarations targeting Topology / SpatialIndex from sidecar.
+    let mut merged_fields: Vec<TypedFieldRecord> = r1.fields().to_vec();
+    let mut restored_any_field = false;
+    for &f in r2.fields() {
+        let is_offline_ref = f.payload_section_id == SectionType::Topology as u32
+            || f.payload_section_id == SectionType::SpatialIndex as u32;
+        if is_offline_ref && !merged_fields.iter().any(|existing| existing.field_id == f.field_id) {
+            merged_fields.push(f);
+            restored_any_field = true;
+        }
+    }
+    let rehydrated_mid2 = if restored_any_field {
+        merged_fields.sort_by_key(|f| f.field_id);
+        let cap = manifold_identity_v2_encoded_len(merged_fields.len())
+            .map_err(|e| format!("Rehydrated MID2 size failed: {e:?}"))?;
+        let mut buf = vec![0u8; cap];
+        let len = encode_manifold_identity_v2(&id1, &merged_fields, &mut buf)
+            .map_err(|e| format!("Rehydrated MID2 encode failed: {e:?}"))?;
+        buf.truncate(len);
+        Some(buf)
+    } else {
+        None
+    };
+
     let mut merged: Vec<SectionInput<'_>> = Vec::with_capacity(descs1.len() + 2);
     for desc in descs1 {
+        let typ = desc.typ().ok_or("Invalid runtime section type")?;
+        let payload = if typ == SectionType::ManifoldIdentityV2 {
+            rehydrated_mid2
+                .as_deref()
+                .unwrap_or(descriptor_slice(runtime_10d, desc)?)
+        } else {
+            descriptor_slice(runtime_10d, desc)?
+        };
         merged.push(SectionInput {
-            section_type: desc.typ().ok_or("Invalid runtime section type")?,
+            section_type: typ,
             alignment_tier: desc.tier().ok_or("Invalid runtime alignment tier")?,
             stride: desc.stride,
             element_count: desc.element_count,
-            payload: descriptor_slice(runtime_10d, desc)?,
+            payload,
         });
     }
     for desc in descs2 {

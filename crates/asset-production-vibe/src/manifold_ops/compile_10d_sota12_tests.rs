@@ -340,3 +340,125 @@ fn sota12_cook_dag_ktx2_pyramids_h0_to_h6_enforce_smallest_mip_first_order() {
         "largest-mip-first KTX2 must fail closed"
     );
 }
+
+#[test]
+fn sota12_rehydration_restores_topology_mid2_record_and_validates_mixed_v1_v2_overrides() {
+    use qualia_core_db::container_10d::{
+        encode_container, encode_manifold_identity_v2, manifold_identity_v2_encoded_len,
+        seal_whole_file_crc32c, AlignmentTier, PhysiologicalEmfOverride8, SectionInput,
+        FIELD_KIND_SCALAR,
+    };
+
+    // 1. MINOR #2: Master with an explicit MID2 record targeting SectionType::Topology.
+    let mesh = specimen_grid_mesh(24, 24, 6.0);
+    let base_master = compile_bloated_master_10d(&mesh, "https://ns.civics.au/taxa/topo-mid2-test");
+    let hdr = Container10dHeader::parse(&base_master).unwrap();
+    let descs = parse_section_table(&base_master, &hdr).unwrap();
+    let mut s = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let mut f = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let resolver = TypedPayloadResolver::new(&base_master, &[], &mut s, &mut f).unwrap();
+    let identity = *resolver.identity().unwrap();
+    let topo_desc = descs.iter().find(|d| d.typ() == Some(SectionType::Topology)).unwrap();
+    let max_fid = resolver.fields().iter().map(|r| r.field_id).max().unwrap_or(0);
+    let topo_field = TypedFieldRecord {
+        field_id: max_fid + 10,
+        kind: FIELD_KIND_SCALAR,
+        flags: 0,
+        unit_id: 0,
+        payload_section_id: SectionType::Topology as u32,
+        payload_offset: 0,
+        payload_length: u64::from(topo_desc.byte_length.min(32)),
+    };
+    let mut all_fields = resolver.fields().to_vec();
+    all_fields.push(topo_field);
+    let cap = manifold_identity_v2_encoded_len(all_fields.len()).unwrap();
+    let mut mid2_buf = vec![0u8; cap];
+    let mid2_len = encode_manifold_identity_v2(&identity, &all_fields, &mut mid2_buf).unwrap();
+    mid2_buf.truncate(mid2_len);
+
+    let mut inputs: Vec<SectionInput<'_>> = descs
+        .iter()
+        .filter(|d| d.typ() != Some(SectionType::ManifoldIdentityV2))
+        .map(|d| SectionInput {
+            section_type: d.typ().unwrap(),
+            alignment_tier: d.tier().unwrap(),
+            stride: d.stride,
+            element_count: d.element_count,
+            payload: &base_master[d.byte_offset as usize..(d.byte_offset + d.byte_length) as usize],
+        })
+        .collect();
+    inputs.push(SectionInput {
+        section_type: SectionType::ManifoldIdentityV2,
+        alignment_tier: AlignmentTier::Page,
+        stride: 0,
+        element_count: 0,
+        payload: &mid2_buf,
+    });
+    let mut clean = hdr;
+    clean.header_crc32c = 0;
+    clean.section_table_offset = 0;
+    clean.section_count = 0;
+    let mut master_with_topo_mid2 = vec![0u8; base_master.len() + 512];
+    let n = encode_container(&clean, &inputs, &mut master_with_topo_mid2).unwrap();
+    master_with_topo_mid2.truncate(n);
+    seal_whole_file_crc32c(&mut master_with_topo_mid2);
+
+    let split = split_10d_slim_wire(&master_with_topo_mid2, true).expect("split with topo MID2");
+    let mut rs = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let mut rf = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let rt_view = TypedPayloadResolver::new(&split.runtime_10d, &[], &mut rs, &mut rf).unwrap();
+    assert!(!rt_view.fields().iter().any(|r| r.field_id == topo_field.field_id));
+
+    let rehydrated =
+        rehydrate_master_10d_from_slim_and_sidecar(&split.runtime_10d, &split.offline_master_sidecar)
+            .expect("rehydrate with topo MID2");
+    let mut rhs = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let mut rhf = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let rh_view = TypedPayloadResolver::new(&rehydrated, &[], &mut rhs, &mut rhf).unwrap();
+    assert!(
+        rh_view.fields().iter().any(|r| *r == topo_field),
+        "rehydration must restore MID2 record targeting Topology"
+    );
+
+    // 2. MINOR #1: Mixed standard v1 + v2 physiology placements validate all overrides.
+    let leaves = [TwoTierArchetypeLeaf {
+        leaf_key: "eucalyptus-mixed.runtime.10d",
+        taxon_or_class_iri: "https://ns.civics.au/taxa/eucalyptus-blakelyi",
+        archetype_10d_bytes: &split.runtime_10d,
+    }];
+    let placements = vec![
+        TwoTierInstancePlacement {
+            archetype_index: 0,
+            entity_iri: "https://ns.civics.au/cotter-bend/mixed/0".into(),
+            position_xyz: [0.0, 0.0, 0.0],
+            pga_motor: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            uniform_scale: 1.0,
+            age_days: 365.0,
+            proc_seed: 101,
+            material_variant: 0,
+            ssm_coeffs: vec![SsmInstanceCoeff { mode_id: 0, sigma_weight: 0.1 }],
+            physiology: None,
+        },
+        TwoTierInstancePlacement {
+            archetype_index: 0,
+            entity_iri: "https://ns.civics.au/cotter-bend/mixed/1".into(),
+            position_xyz: [4.0, 0.0, 1.0],
+            pga_motor: [1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.5, 0.0],
+            uniform_scale: 1.15,
+            age_days: 730.0,
+            proc_seed: 102,
+            material_variant: 1,
+            ssm_coeffs: vec![SsmInstanceCoeff { mode_id: 0, sigma_weight: -0.2 }],
+            physiology: Some(PhysiologicalEmfOverride8::neutral()),
+        },
+    ];
+    let mixed = compile_two_tier_scene_10d(
+        "https://ns.civics.au/cotter-bend/mixed-stand",
+        1,
+        &leaves,
+        &placements,
+    )
+    .expect("mixed v1 + v2 physiology two-tier scene must validate all records");
+    assert_eq!(mixed.instance_count, 2);
+}
+

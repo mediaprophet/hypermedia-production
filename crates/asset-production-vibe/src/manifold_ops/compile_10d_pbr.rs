@@ -44,6 +44,9 @@ impl AssetHost<'_> {
                 "impostor_view_resolution",
                 "runtime_slim",
                 "emit_open_master_manifest",
+                "output_stem",
+                "runtime_10d_filename",
+                "offline_master_filename",
             ],
         )?;
         let topology = boolean(a, "topology", true)?;
@@ -538,7 +541,31 @@ impl AssetHost<'_> {
         } else {
             sealed
         };
-        let (final_bytes, offline_sidecar_val, open_master_val, slim_metrics) = if runtime_slim {
+        let (final_bytes, offline_sidecar_val, open_master_val, slim_meta) = if runtime_slim {
+            let derived_stem = match a.get("output_stem") {
+                Some(v) => text(v)?.to_owned(),
+                None => entity_iri
+                    .rsplit(['/', ':', '#'])
+                    .find(|seg| !seg.is_empty())
+                    .map(|seg| {
+                        seg.chars()
+                            .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+                            .collect::<String>()
+                    })
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| format!("entity_{entity_hash:016x}")),
+            };
+            let runtime_fname = match a.get("runtime_10d_filename") {
+                Some(v) => text(v)?.to_owned(),
+                None => format!("{derived_stem}.runtime.10d"),
+            };
+            let offline_fname = match a.get("offline_master_filename") {
+                Some(v) => text(v)?.to_owned(),
+                None => format!(
+                    "{derived_stem}.10d{}",
+                    super::compile_10d_slim_wire::OFFLINE_MASTER_SIDECAR_SUFFIX
+                ),
+            };
             let split = super::compile_10d_slim_wire::split_10d_slim_wire(&sealed, true)?;
             let manifest_handle = if emit_open_master {
                 let manifest = super::compile_10d_slim_wire::emit_open_master_manifest(
@@ -548,8 +575,8 @@ impl AssetHost<'_> {
                         spdx_license: "CC-BY-NC-ND-4.0",
                         creator: "Timothy Charles Holborn",
                         attribution_notice: "Copyright (c) 2026 Timothy Charles Holborn",
-                        runtime_10d_filename: "asset.runtime.10d",
-                        offline_master_filename: "asset.10d.offline-master",
+                        runtime_10d_filename: &runtime_fname,
+                        offline_master_filename: &offline_fname,
                         runtime_10d_bytes: &split.runtime_10d,
                         offline_master_bytes: &split.offline_master_sidecar,
                         open_master_bytes: &sealed,
@@ -567,7 +594,7 @@ impl AssetHost<'_> {
                 split.runtime_10d,
                 Some(sidecar_handle),
                 manifest_handle,
-                Some(split.metrics),
+                Some((split.metrics, runtime_fname, offline_fname)),
             )
         } else {
             (sealed, None, None, None)
@@ -580,7 +607,9 @@ impl AssetHost<'_> {
             if let Some(manifest) = open_master_val {
                 handle.insert("open_master_manifest".into(), manifest);
             }
-            if let Some(m) = slim_metrics {
+            if let Some((m, rt_name, off_name)) = slim_meta {
+                handle.insert("runtime_10d_filename".into(), Value::String(rt_name));
+                handle.insert("offline_master_filename".into(), Value::String(off_name));
                 handle.insert("wire_reduction_ratio".into(), Value::F64(m.wire_reduction_ratio));
                 handle.insert("non_render_ratio".into(), Value::F64(m.non_render_ratio));
             }

@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Resident SVT KTX2 v2.0 mip pyramid and lossless 16-bit OpenEXR 2.0 layer
 //! cookers backed by bounded `O(tile_size^2)` tiles, wire-compatible with `etalon-render`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use super::svt_dag_cook::{cook_dag_tile, SvtPbrChannel, SvtTileRequest};
 use super::svt_dag_recipe::{HardwareDensityTier, MaterialDagRecipe};

@@ -10,6 +10,7 @@ pub use super::compile_10d_impostor_lod::{
 use super::compile_10d_slim_wire::{encode_sealed_sections, has_verified_holo_0x0306};
 use bytemuck::Zeroable;
 use qualia_core_db::container_10d::{
+    decode_archetype_ref_record, decode_instance_overrides_with_physiology_into,
     encode_archetype_ref_record, encode_holographic_phase_section, encode_instance_batch,
     encode_instance_overrides, encode_instance_overrides_with_physiology,
     encode_manifold_identity_v2, holographic_phase_encoded_len, instance_batch_encoded_len,
@@ -20,9 +21,9 @@ use qualia_core_db::container_10d::{
     StableEntityId, TypedFieldRecord, TypedPayloadResolver, ARCHETYPE_REF_RECORD_SIZE,
     FIELD_KIND_ARCHETYPE_REF, FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE, FIELD_KIND_INSTANCE_BATCH,
     FIELD_KIND_INSTANCE_OVERRIDES, HOLOGRAPHIC_PHASE_TAG, HOLOGRAPHIC_PHASE_VERSION,
-    MANIFOLD_IDENTITY_V2_MAX_FIELDS, OVERRIDE_FLAG_BATCH_NODES, OVERRIDE_FLAG_COORDS_10D,
-    OVERRIDE_FLAG_MATERIAL_VARIANT, OVERRIDE_FLAG_PHYSIOLOGICAL_EMF, OVERRIDE_FLAG_PROC_SEED,
-    OVERRIDE_FLAG_SSM_WEIGHTS,
+    MANIFOLD_IDENTITY_V2_MAX_FIELDS, MAX_INSTANCE_SSM_COEFFS, OVERRIDE_FLAG_BATCH_NODES,
+    OVERRIDE_FLAG_COORDS_10D, OVERRIDE_FLAG_MATERIAL_VARIANT, OVERRIDE_FLAG_PHYSIOLOGICAL_EMF,
+    OVERRIDE_FLAG_PROC_SEED, OVERRIDE_FLAG_SSM_WEIGHTS,
 };
 use qualia_core_db::q42::m64_matter::M64HoloRecord;
 use qualia_core_db::q_hash;
@@ -372,14 +373,50 @@ pub fn compile_two_tier_scene_10d(
     if !has_verified_holo_0x0306(&scene_10d)? {
         return Err("Compiled two-tier scene lost HOLO 0x0306".into());
     }
+    let mut s = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let mut f = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
+    let check = TypedPayloadResolver::new(&scene_10d, &[], &mut s, &mut f)
+        .map_err(|e| format!("Two-tier scene resolve failed: {e}"))?;
     if !any_v2_physiology {
-        let mut s = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
-        let mut f = [TypedFieldRecord::default(); MANIFOLD_IDENTITY_V2_MAX_FIELDS];
-        let check = TypedPayloadResolver::new(&scene_10d, &[], &mut s, &mut f)
-            .map_err(|e| format!("Two-tier scene resolve failed: {e}"))?;
         check
             .validate_instance_overrides()
             .map_err(|e| format!("Two-tier scene AREF/IOVR validation failed: {e}"))?;
+    } else {
+        let pair_count = check
+            .instance_override_count()
+            .map_err(|e| format!("Two-tier scene AREF/IOVR cardinality failed: {e}"))?;
+        if pair_count != placements.len() {
+            return Err(format!(
+                "Two-tier scene AREF/IOVR count {pair_count} != placements {}",
+                placements.len()
+            ));
+        }
+        let mut coeffs = [SsmInstanceCoeff::default(); MAX_INSTANCE_SSM_COEFFS];
+        for (slot, placement) in placements.iter().enumerate() {
+            if placement.physiology.is_none() {
+                check
+                    .instance_override_into(slot, &mut coeffs)
+                    .map_err(|e| format!("Standard override slot {slot} validation failed: {e}"))?;
+            } else {
+                let aref_tp = check
+                    .payloads_of_kind(FIELD_KIND_ARCHETYPE_REF)
+                    .nth(slot)
+                    .ok_or_else(|| format!("Missing AREF at slot {slot}"))?
+                    .map_err(|e| format!("AREF resolve slot {slot} failed: {e}"))?;
+                let rec = decode_archetype_ref_record(aref_tp.bytes)
+                    .map_err(|e| format!("AREF decode slot {slot} failed: {e}"))?;
+                if rec.taxon_or_class_iri_hash == 0 || rec.subresource_key_hash == 0 {
+                    return Err(format!("AREF semantic binding missing at slot {slot}"));
+                }
+                let iovr_tp = check
+                    .payloads_of_kind(FIELD_KIND_INSTANCE_OVERRIDES)
+                    .nth(slot)
+                    .ok_or_else(|| format!("Missing IOVR v2 at slot {slot}"))?
+                    .map_err(|e| format!("IOVR v2 resolve slot {slot} failed: {e}"))?;
+                decode_instance_overrides_with_physiology_into(iovr_tp.bytes, &mut coeffs)
+                    .map_err(|e| format!("IOVR v2 decode slot {slot} failed: {e}"))?;
+            }
+        }
     }
 
     let two_tier_bytes = scene_10d.len();

@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! On-demand target-density Procedural Material DAG tile cooker (`O(tile_size^2)` RAM)
 //! for WP-SOTA-13 Tiled Sparse Virtual Texturing (`512^2`..`16384^2` + UDIM).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use super::svt_dag_eval::{json_f32, EvalCtx};
 use super::svt_dag_recipe::{DagNodeSpec, HardwareDensityTier, MaterialDagRecipe};

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Bounded, composable adapters over the existing production libraries.
 //! This module owns handles and admission, not geometry/image/audio algorithms.
 mod acoustics_discourse_chronicle_ext;

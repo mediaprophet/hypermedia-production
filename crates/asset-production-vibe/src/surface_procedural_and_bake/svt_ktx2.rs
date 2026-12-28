@@ -1,8 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Pure-Rust fail-closed encoder and validator for WP-SOTA-13 Tiled Sparse
 //! Virtual Texturing (`KTX2` v2.0 mip pyramids with `qualia.svt.*` KVD),
 //! wire-compatible with `etalon-render::texture_codec::svt_pyramid`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
 use std::collections::BTreeMap;
 

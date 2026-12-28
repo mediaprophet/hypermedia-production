@@ -77,10 +77,10 @@ impl AssetHost<'_> {
             return Err(".10d payload too short".to_string());
         }
 
-        // Decode through canonical qualia-core-db portal_load_10d
+        // Decode through canonical qualia-core-db portal_load_10d + structural MID2 HOLO 0x0306 check
         let gpu = decode_load_10d(&bytes_owned)?;
-        let has_holo = bytes_owned.windows(4).any(|w| w == b"HOLO")
-            || gpu.field_representation.to_ascii_lowercase().contains("holo");
+        let has_holo = crate::compile_10d_slim_wire::has_verified_holo_0x0306(&bytes_owned)
+            .unwrap_or(false);
         if require_holo_v2 && !has_holo {
             return Err(
                 "Holographic 10D v2 (HOLO 0x0306) section required but missing in .10d container"
@@ -404,14 +404,26 @@ impl AssetHost<'_> {
                     let ch = u16::from_le_bytes([raw[22], raw[23]]) as usize;
                     let sr = u32::from_le_bytes(raw[24..28].try_into().unwrap());
                     let bits = u16::from_le_bytes([raw[34], raw[35]]);
-                    let data_pos = raw
-                        .windows(4)
-                        .position(|w| w == b"data")
-                        .ok_or("WAVE missing 'data' chunk")?;
-                    let data_len =
-                        u32::from_le_bytes(raw[data_pos + 4..data_pos + 8].try_into().unwrap())
-                            as usize;
-                    let pcm_slice = &raw[data_pos + 8..(data_pos + 8 + data_len).min(raw.len())];
+                    let mut chunk_off = 12usize;
+                    let mut found_data: Option<(usize, usize)> = None;
+                    while chunk_off + 8 <= raw.len() {
+                        let cid = &raw[chunk_off..chunk_off + 4];
+                        let clen = u32::from_le_bytes(
+                            raw[chunk_off + 4..chunk_off + 8].try_into().unwrap(),
+                        ) as usize;
+                        let payload_start = chunk_off + 8;
+                        if cid == b"data" {
+                            found_data = Some((payload_start, clen));
+                            break;
+                        }
+                        let padded = clen.saturating_add(clen & 1);
+                        let Some(next) = payload_start.checked_add(padded) else {
+                            break;
+                        };
+                        chunk_off = next;
+                    }
+                    let (data_start, data_len) = found_data.ok_or("WAVE missing 'data' chunk")?;
+                    let pcm_slice = &raw[data_start..data_start.saturating_add(data_len).min(raw.len())];
                     let mut samples = Vec::new();
                     match bits {
                         16 => {
