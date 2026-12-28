@@ -612,7 +612,7 @@ fn domain_source(domain: &str) -> Result<&'static str, String> {
         "core" => Ok(get_core_modalities_shacl_ttl()),
         "math" => Ok(get_computational_maths_shacl_ttl()),
         "specialized_libs" => Ok(get_specialized_libs_shacl_ttl()),
-        "geometry" => Ok(include_str!("../../../../qualiaDB/crates/qualia-core-db/shapes/geometry-asset.shacl.ttl")),
+        "geometry" => Ok(include_str!("../schemas/geometry-asset.shacl.ttl")),
         "infrastructure" => Ok(get_infrastructure_shacl_ttl()),
         _ => Err(format!("Unknown native SHACL domain {domain}")),
     }

@@ -35,7 +35,7 @@ const LICENCE_CONTEXT: &str = "urn:qualia:10d:source-licence:v1";
 const LICENCE_SHAPE: &str =
     "https://ns.webcivics.net/source-asset-licensing/SourceAssetProvenanceShape";
 const LICENCE_ONTOLOGY: &[u8] =
-    include_bytes!("../../../../qualiaDB/core-ontologies/source-asset-licensing.n3");
+    include_bytes!("../schemas/source-asset-licensing.n3");
 const XSD_INT: &str = "http://www.w3.org/2001/XMLSchema#integer";
 const XSD_BOOL: &str = "http://www.w3.org/2001/XMLSchema#boolean";
 const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
