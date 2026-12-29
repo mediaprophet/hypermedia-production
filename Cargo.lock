@@ -5584,7 +5584,7 @@ dependencies = [
 [[package]]
 name = "qualia-app-contract"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "ciborium",
  "serde",
@@ -5595,7 +5595,7 @@ dependencies = [
 [[package]]
 name = "qualia-audio"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "etalon-signal",
 ]
@@ -5603,7 +5603,7 @@ dependencies = [
 [[package]]
 name = "qualia-cooperative-core"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "chrono",
  "hex",
@@ -5617,7 +5617,7 @@ dependencies = [
 [[package]]
 name = "qualia-core-db"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "aead 0.6.1",
  "aes-gcm",
@@ -5742,7 +5742,7 @@ dependencies = [
 [[package]]
 name = "qualia-geospatial"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "bytemuck",
  "qualia-core-db",
@@ -5753,7 +5753,7 @@ dependencies = [
 [[package]]
 name = "qualia-inference-kernel"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "etalon-inference-kernel",
 ]
@@ -5761,7 +5761,7 @@ dependencies = [
 [[package]]
 name = "qualia-seal-10d"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "bytemuck",
  "qualia-core-db",
@@ -7900,7 +7900,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vibe"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "bytemuck",
  "etalon-vibe",
@@ -7911,7 +7911,7 @@ dependencies = [
 [[package]]
 name = "vibescript-abi"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 
 [[package]]
 name = "video-h264-codec"
@@ -8187,7 +8187,7 @@ dependencies = [
 [[package]]
 name = "wellfare-core"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 dependencies = [
  "blake3",
  "chrono",
@@ -8681,7 +8681,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "work-graph"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac#ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
 
 [[package]]
 name = "writeable"
