@@ -28,4 +28,4 @@ debug = 0
 incremental = false
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "0746c3738f65cca76752aebf474e63c77611b8a8" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }

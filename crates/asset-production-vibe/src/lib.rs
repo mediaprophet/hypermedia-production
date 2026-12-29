@@ -26,6 +26,7 @@ mod glyph_layout_diegetic;
 mod graphics;
 mod graphics_pack;
 pub mod hero_materials;
+pub mod mesh_opt_cook;
 mod kinetics_ops;
 mod kinetics_sim;
 mod layout_ops;

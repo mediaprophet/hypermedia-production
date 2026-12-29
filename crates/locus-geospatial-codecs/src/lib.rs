@@ -8,7 +8,10 @@
 
 pub mod formats;
 pub mod geometry;
+pub mod geotiff;
+pub mod jpeg2000;
 pub mod telemetry;
+pub mod tiff;
 pub mod tiles;
 pub mod wkb;
 
@@ -35,6 +38,27 @@ pub use tiles::{
     encode_pmtiles_header, encode_zigzag, find_pmtiles_entry, parse_pmtiles_header,
     read_pmtiles_metadata, read_pmtiles_tile, read_pmtiles_tile_by_id, shoelace_signed_area,
     tile_id_to_zxy, write_pmtiles_v3_archive, write_pmtiles_v3_zxy, zxy_to_tile_id,
+};
+pub use geotiff::{
+    build_geotiff_extra_tags, crs_to_epsg_transform, decode_geotiff, encode_geotiff_cog,
+    epsg_to_lonlat, lonlat_to_epsg, parse_geotiff_metadata, plan_cog_header_probe,
+    plan_cog_http_ranges, resample_grid, ByteRange, CogRangePlan, GeoKeyValue, GeoTiffError,
+    GeoTiffMetadata, GeoTiffRaster, GeoTransform, RasterType, ResampleKernel,
+};
+pub use jpeg2000::{
+    build_jp2_container, decode_j2k, decode_j2k_or_jp2, decode_jp2, encode_j2k, encode_jp2,
+    encode_jp2_with_geojp2, inspect_jp2, parse_gmljp2_xml, parse_j2k_header, parse_jp2_boxes,
+    GmlJp2Metadata, J2kComponent, J2kDecodeOptions, J2kEncodeOptions, J2kError, J2kHeader,
+    J2kImage, Jp2ColorSpace, Jp2Document, ProgressionOrder, WaveletTransform, GEOJP2_UUID,
+    JP2_SIGNATURE,
+};
+pub use tiff::{
+    apply_predictor, compress_deflate, compress_lzw, compress_packbits, decode_ifd,
+    decode_strip_or_tile, decompress_deflate, decompress_lzw, decompress_packbits, decompress_zstd,
+    encode_cog_tiff, encode_tiff_bigtiff, encode_tiff_classic, f16_to_f32, f32_to_f16,
+    parse_tiff, undo_predictor, ByteOrder, CompressionScheme, DecodedSamples, ExtraTag,
+    Photometric, PlanarConfig, Predictor, SampleFormat, TiffDecodeOptions, TiffDecodedImage,
+    TiffDocument, TiffEncodeOptions, TiffError, TiffHeader, TiffIfd, TiffOverviewLevel,
 };
 pub use wkb::{decode_wkb, encode_wkb};
 

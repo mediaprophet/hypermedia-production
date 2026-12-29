@@ -1,17 +1,21 @@
-//! Retained raster and LiDAR ingestion through Qualia's native readers.
-//! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Retained raster and LiDAR ingestion through `locus-geospatial-codecs` and Qualia native readers.
 
 use std::collections::BTreeMap;
 
-use qualia_core_db::domains::geospatial::{
-    decode_geotiff_raster_into,
-    gis_io::lidar_copc_m64::{decode_las_point_format0, parse_las_header},
+use locus_geospatial_codecs::{
+    geotiff::{decode_geotiff, parse_geotiff_metadata, GeoTransform},
+    jpeg2000::{decode_j2k_or_jp2, J2kDecodeOptions},
+    tiff::{parse_tiff, TiffDecodeOptions},
+};
+use qualia_core_db::domains::geospatial::gis_io::lidar_copc_m64::{
+    decode_las_point_format0, parse_las_header,
 };
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
 use super::{lattice, receipt};
-use crate::{Args, AssetHost, Resource, Value, fields, integer, required, text};
+use crate::{fields, integer, required, text, Args, AssetHost, Resource, Value};
 
 const RASTER_CELLS_MAX: usize = 1_048_576;
 const POINTS_MAX: usize = 32_768;
@@ -54,13 +58,14 @@ impl AssetHost<'_> {
         }
 
         let (source_epsg, mut result) = match kind.as_str() {
-            "geotiff" => geotiff(self, source, declared, target)?,
+            "geotiff" | "tiff" | "tif" | "cog" => geotiff(self, source, declared, target)?,
+            "jp2" | "geojp2" | "j2k" | "jpeg2000" => jp2(self, source, declared, target)?,
             "zarr.zip" => zarr(self, source, declared, target)?,
             "netcdf" => netcdf(self, source, declared, target)?,
             "las" => las(self, source, declared, target)?,
             _ => {
                 return Err(
-                    "GIS ingestion supports retained geotiff, zarr.zip, netcdf and las resources"
+                    "GIS ingestion supports retained geotiff/tiff/cog, jp2/geojp2/j2k, zarr.zip, netcdf and las resources"
                         .into(),
                 );
             }
@@ -175,241 +180,160 @@ fn same_raster_crs(actual: u32, declared: Option<u32>, target: u32) -> Result<()
     Ok(())
 }
 
-struct TiffEntry {
-    datatype: u16,
-    count: u32,
-    value: [u8; 4],
-}
-
-impl TiffEntry {
-    fn scalar(&self) -> Option<u32> {
-        if self.count != 1 {
-            return None;
-        }
-        match self.datatype {
-            3 => Some(u32::from(u16::from_le_bytes([
-                self.value[0],
-                self.value[1],
-            ]))),
-            4 => Some(u32::from_le_bytes(self.value)),
-            _ => None,
-        }
-    }
-
-    fn span<'a>(&self, bytes: &'a [u8], word_bytes: usize) -> Option<&'a [u8]> {
-        let offset = u32::from_le_bytes(self.value) as usize;
-        let length = (self.count as usize).checked_mul(word_bytes)?;
-        if length <= self.value.len() {
-            return None;
-        }
-        bytes.get(offset..offset.checked_add(length)?)
-    }
-}
-
-fn tiff_entries(bytes: &[u8]) -> Result<BTreeMap<u16, TiffEntry>, String> {
-    if !bytes.starts_with(b"II\x2a\x00") {
-        return Err("GeoTIFF requires a little-endian classic TIFF header".into());
-    }
-    let offset = u32::from_le_bytes(
-        bytes
-            .get(4..8)
-            .ok_or("Truncated TIFF header")?
-            .try_into()
-            .map_err(|_| "Truncated TIFF header")?,
-    ) as usize;
-    let remaining = bytes.get(offset..).ok_or("TIFF IFD offset outside file")?;
-    let count = u16::from_le_bytes(
-        remaining
-            .get(..2)
-            .ok_or("Truncated TIFF IFD")?
-            .try_into()
-            .map_err(|_| "Truncated TIFF IFD")?,
-    ) as usize;
-    if offset < 8 || count == 0 || count > 256 {
-        return Err("Invalid or oversized TIFF IFD".into());
-    }
-    let mut out = BTreeMap::new();
-    for entry in remaining
-        .get(2..2 + 12 * count)
-        .ok_or("Truncated TIFF IFD")?
-        .chunks_exact(12)
-    {
-        let tag = u16::from_le_bytes([entry[0], entry[1]]);
-        let datatype = u16::from_le_bytes([entry[2], entry[3]]);
-        let count = u32::from_le_bytes(entry[4..8].try_into().map_err(|_| "TIFF count overflow")?);
-        let value = entry[8..12]
-            .try_into()
-            .map_err(|_| "Truncated TIFF value")?;
-        if out
-            .insert(
-                tag,
-                TiffEntry {
-                    datatype,
-                    count,
-                    value,
-                },
-            )
-            .is_some()
-        {
-            return Err("Duplicate TIFF IFD tag".into());
-        }
-    }
-    if remaining.get(2 + 12 * count..6 + 12 * count) != Some(&[0u8; 4][..]) {
-        return Err("GeoTIFF ingestion supports one TIFF image directory".into());
-    }
-    Ok(out)
-}
-
-fn tiff_epsg(entries: &BTreeMap<u16, TiffEntry>, bytes: &[u8]) -> Result<u32, String> {
-    let directory = entries
-        .get(&34735)
-        .filter(|entry| entry.datatype == 3)
-        .and_then(|entry| entry.span(bytes, 2))
-        .ok_or("GeoTIFF lacks a bounded GeoKeyDirectoryTag")?;
-    let mut words = directory
-        .chunks_exact(2)
-        .map(|word| u16::from_le_bytes([word[0], word[1]]));
-    let (Some(1), Some(1), Some(0 | 1), Some(keys)) =
-        (words.next(), words.next(), words.next(), words.next())
-    else {
-        return Err("Unsupported or truncated GeoTIFF GeoKey directory version".into());
-    };
-    if usize::from(keys) > 128 || words.len() != usize::from(keys) * 4 {
-        return Err("GeoTIFF GeoKey extent is inconsistent".into());
-    }
-    let mut codes = BTreeMap::new();
-    for key in directory[8..].chunks_exact(8) {
-        let id = u16::from_le_bytes([key[0], key[1]]);
-        if matches!(id, 1024 | 1025 | 2048 | 3072) {
-            if key[2..6] != [0, 0, 1, 0] {
-                return Err("GeoTIFF CRS keys require inline scalar SHORT values".into());
-            }
-            if codes
-                .insert(id, u16::from_le_bytes([key[6], key[7]]))
-                .is_some()
-            {
-                return Err("Duplicate GeoTIFF CRS key".into());
-            }
-        }
-    }
-    if codes.get(&1025).copied().unwrap_or(1) != 1 {
-        return Err("GeoTIFF ingestion supports PixelIsArea footprints".into());
-    }
-    let crs_key = match codes.get(&1024) {
-        Some(1) => 3072,
-        Some(2) => 2048,
-        _ => return Err("GeoTIFF must identify its projected or geographic CRS model".into()),
-    };
-    codes
-        .get(&crs_key)
-        .copied()
-        .filter(|code| (1..32_767).contains(code))
-        .map(u32::from)
-        .ok_or("GeoTIFF must identify an EPSG CRS".into())
-}
-
 fn geotiff(
     host: &mut AssetHost<'_>,
     source: &Value,
     declared: Option<u32>,
     target: u32,
 ) -> Result<(u32, Args), String> {
-    let bytes = &resource(host, source)?.bytes;
-    let entries = tiff_entries(bytes)?;
-    let crs = tiff_epsg(&entries, bytes)?;
-    same_raster_crs(crs, declared, target)?;
-    let scalar = |tag: u16, default: Option<u32>| -> Result<u32, String> {
-        match entries.get(&tag) {
-            Some(entry) => entry
-                .scalar()
-                .ok_or_else(|| format!("Invalid TIFF scalar tag {tag}")),
-            None => default.ok_or_else(|| format!("Missing TIFF tag {tag}")),
-        }
-    };
-    let width = scalar(256, None)?;
-    let height = scalar(257, None)?;
-    let cells = (width as usize)
-        .checked_mul(height as usize)
+    let bytes = resource(host, source)?.bytes.clone();
+    let doc = parse_tiff(&bytes).map_err(|e| format!("TIFF/BigTIFF parse: {e}"))?;
+    let ifd0 = doc.ifds.first().ok_or("TIFF contains zero IFDs")?;
+    let cells = (ifd0.width as usize)
+        .checked_mul(ifd0.height as usize)
         .filter(|n| (1..=RASTER_CELLS_MAX).contains(n))
         .ok_or("GeoTIFF raster exceeds the bounded cell budget")?;
-    if scalar(259, Some(1))? != 1
-        || scalar(277, Some(1))? != 1
-        || scalar(274, Some(1))? != 1
-        || scalar(284, Some(1))? != 1
-        || scalar(317, Some(1))? != 1
-        || scalar(278, Some(height))? < height
-        || scalar(262, Some(1))? != 1
-        || [322, 323, 324, 325, 330, 338, 34264, 42112, 42113]
-            .iter()
-            .any(|tag| entries.contains_key(tag))
-    {
-        return Err("GeoTIFF requires one unmasked top-left single-band uncompressed strip".into());
-    }
-    let word_bytes = match (scalar(339, None)?, scalar(258, None)?) {
-        (1 | 2, 16) => 2,
-        (3, 32) => 4,
-        _ => return Err("GeoTIFF band must be Float32, Int16 or UInt16".into()),
+    let meta = parse_geotiff_metadata(ifd0, &bytes)
+        .map_err(|e| format!("GeoTIFF metadata parse: {e}"))?;
+    let crs = meta
+        .epsg_code
+        .filter(|c| (1..32_767).contains(c))
+        .ok_or("GeoTIFF must identify an EPSG CRS")?;
+    same_raster_crs(crs, declared, target)?;
+
+    let decode_opts = TiffDecodeOptions {
+        max_chunk_bytes: 64 * 1024 * 1024,
+        max_image_bytes: RASTER_CELLS_MAX * 16 * 8,
     };
-    let offset = scalar(273, None)? as usize;
-    let strip_entry = entries.get(&273).ok_or("Missing TIFF strip offset")?;
-    if u32::from_le_bytes(strip_entry.value) as usize != offset {
-        return Err("TIFF strip offset has nonzero inline padding".into());
-    }
-    if scalar(279, None)? as usize != cells * word_bytes
-        || offset
-            .checked_add(cells * word_bytes)
-            .is_none_or(|end| end > bytes.len())
-    {
-        return Err("GeoTIFF strip extent disagrees with its sample format and shape".into());
-    }
-    let doubles = |tag, count| {
-        entries
-            .get(&tag)
-            .filter(|entry| entry.datatype == 12 && entry.count == count)
-            .and_then(|entry| entry.span(bytes, 8))
-            .ok_or("Missing GeoTIFF scale or tie point")
-    };
-    let scale = doubles(33550, 3)?;
-    let tie = doubles(33922, 6)?;
-    let read =
-        |raw: &[u8], at: usize| f64::from_le_bytes(raw[8 * at..8 * (at + 1)].try_into().unwrap());
-    let (dx, dy) = (read(scale, 0), read(scale, 1));
-    if ![dx, dy].iter().all(|v| (1e-12..=1e12).contains(v))
-        || (0..3).any(|at| read(tie, at) != 0.0)
-        || (3..6).any(|at| !read(tie, at).is_finite())
-    {
-        return Err("GeoTIFF must be a north-up raster with a zero-index finite tie point".into());
-    }
-    let (west, north) = (read(tie, 3), read(tie, 4));
-    let (east, south) = (west + dx * f64::from(width), north - dy * f64::from(height));
-    if !east.is_finite() || !south.is_finite() || west >= east || south >= north {
-        return Err("GeoTIFF bounds are non-finite or degenerate".into());
-    }
     host.charge(cells.saturating_mul(10), cells.saturating_mul(4))?;
-    let mut samples = vec![0.0; cells];
-    let info = decode_geotiff_raster_into(&resource(host, source)?.bytes, &mut samples)
-        .map_err(|error| format!("Native GeoTIFF decode: {error:?}"))?;
-    if info.width != width as usize
-        || info.height != height as usize
-        || info.sample_count != cells
-        || samples.iter().any(|sample| !sample.is_finite())
-    {
-        return Err("Decoded GeoTIFF disagrees with its shape or finite sample domain".into());
+    let raster = decode_geotiff(&bytes, 0, decode_opts)
+        .map_err(|e| format!("GeoTIFF/COG decode: {e}"))?;
+    let spp = usize::from(raster.samples_per_pixel).max(1);
+    let all_f32 = raster.samples.to_f32_vec();
+    let band0: Vec<f32> = if spp == 1 {
+        all_f32
+    } else {
+        all_f32.iter().step_by(spp).copied().collect()
+    };
+    if band0.len() != cells {
+        return Err("Decoded GeoTIFF disagrees with its width x height shape".into());
     }
-    let field = lattice(host, vec![height, width], samples)?;
-    Ok((
-        crs,
-        BTreeMap::from([
-            ("field".into(), field),
-            ("bounds".into(), values([west, south, east, north])),
-            (
-                "sample_origin_xy".into(),
-                values([west + dx * 0.5, north - dy * 0.5]),
-            ),
-            ("sample_step_xy".into(), values([dx, -dy])),
-            ("row_order".into(), Value::String("north_to_south".into())),
-        ]),
-    ))
+    let nodata = raster.metadata.gdal_nodata.map(|v| v as f32);
+    if nodata.is_none() && band0.iter().any(|sample| !sample.is_finite()) {
+        return Err("Decoded GeoTIFF contains non-finite samples without GDAL_NODATA".into());
+    }
+    let bounds = raster.bounds();
+    let gt = raster.transform;
+    let dx = gt.b;
+    let dy = gt.f;
+    let field = lattice(host, vec![raster.height, raster.width], band0)?;
+    let mut out = BTreeMap::from([
+        ("field".into(), field),
+        ("bounds".into(), values(bounds)),
+        (
+            "sample_origin_xy".into(),
+            values([bounds[0] + dx.abs() * 0.5, bounds[3] - dy.abs() * 0.5]),
+        ),
+        ("sample_step_xy".into(), values([dx, dy])),
+        ("row_order".into(), Value::String("north_to_south".into())),
+        ("is_bigtiff".into(), Value::Bool(doc.header.is_bigtiff)),
+        ("is_cog_layout".into(), Value::Bool(raster.is_cog_layout)),
+        ("overview_count".into(), Value::U64(raster.overview_count as u64)),
+        ("samples_per_pixel".into(), Value::U64(u64::from(raster.samples_per_pixel))),
+    ]);
+    if let Some(nd) = raster.metadata.gdal_nodata {
+        out.insert("nodata".into(), Value::F64(nd));
+    }
+    Ok((crs, out))
+}
+
+fn jp2(
+    host: &mut AssetHost<'_>,
+    source: &Value,
+    declared: Option<u32>,
+    target: u32,
+) -> Result<(u32, Args), String> {
+    let bytes = resource(host, source)?.bytes.clone();
+    let img = decode_j2k_or_jp2(
+        &bytes,
+        J2kDecodeOptions {
+            decode_max_res_level: None,
+            max_samples: RASTER_CELLS_MAX * 16,
+        },
+    )
+    .map_err(|e| format!("JPEG 2000 decode: {e}"))?;
+    let cells = (img.width as usize)
+        .checked_mul(img.height as usize)
+        .filter(|n| (1..=RASTER_CELLS_MAX).contains(n))
+        .ok_or("JPEG 2000 raster exceeds the bounded cell budget")?;
+
+    // Resolve CRS and bounds from GeoJP2 UUID box first, then GMLJP2 XML, else authored declaration.
+    let mut bounds: Option<[f64; 4]> = None;
+    let mut step_xy: Option<[f64; 2]> = None;
+    let mut crs_origin = "authored_declaration";
+    let mut crs_opt: Option<u32> = None;
+
+    if let Some(geotiff_bytes) = &img.geojp2_geotiff {
+        if let Ok(doc) = parse_tiff(geotiff_bytes) {
+            if let Some(ifd0) = doc.ifds.first() {
+                if let Ok(meta) = parse_geotiff_metadata(ifd0, geotiff_bytes) {
+                    if let Some(epsg_code) = meta.epsg_code.filter(|c| (1..32_767).contains(c)) {
+                        crs_opt = Some(epsg_code);
+                        crs_origin = "geojp2_uuid";
+                    }
+                    if let Ok(gt) = GeoTransform::from_metadata(&meta) {
+                        let (x0, y0) = gt.pixel_to_crs(0.0, 0.0);
+                        let (x1, y1) = gt.pixel_to_crs(f64::from(img.width), f64::from(img.height));
+                        bounds = Some([x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1)]);
+                        step_xy = Some([gt.b, gt.f]);
+                    }
+                }
+            }
+        }
+    }
+    if crs_opt.is_none() {
+        if let Some(gml) = &img.gmljp2 {
+            if let Some(code) = gml.epsg_code.filter(|c| (1..32_767).contains(c)) {
+                crs_opt = Some(code);
+                crs_origin = "gmljp2_xml";
+            }
+            if bounds.is_none() {
+                if let (Some(lo), Some(hi)) = (gml.lower_corner, gml.upper_corner) {
+                    bounds = Some([lo[0].min(hi[0]), lo[1].min(hi[1]), lo[0].max(hi[0]), lo[1].max(hi[1])]);
+                }
+            }
+            if step_xy.is_none() && gml.offset_vectors.len() >= 2 {
+                step_xy = Some([gml.offset_vectors[0][0], gml.offset_vectors[1][1]]);
+            }
+        }
+    }
+
+    let crs = crs_opt
+        .or(declared)
+        .ok_or("JPEG 2000 ingestion requires GeoJP2, GMLJP2, or declared source EPSG")?;
+    same_raster_crs(crs, declared, target)?;
+    host.charge(cells.saturating_mul(10), cells.saturating_mul(4))?;
+
+    let c0 = img.components.first().ok_or("JPEG 2000 image has zero components")?;
+    let band0: Vec<f32> = c0.samples.iter().map(|&v| v as f32).collect();
+    if band0.len() != cells {
+        return Err("JPEG 2000 component 0 dimensions mismatch".into());
+    }
+    let field = lattice(host, vec![img.height, img.width], band0)?;
+    let mut out = BTreeMap::from([
+        ("field".into(), field),
+        ("crs_origin".into(), Value::String(crs_origin.into())),
+        ("component_count".into(), Value::U64(img.components.len() as u64)),
+        ("decomposition_levels".into(), Value::U64(u64::from(img.decomposition_levels))),
+        ("row_order".into(), Value::String("north_to_south".into())),
+    ]);
+    if let Some(b) = bounds {
+        out.insert("bounds".into(), values(b));
+    }
+    if let Some(s) = step_xy {
+        out.insert("sample_step_xy".into(), values(s));
+    }
+    Ok((crs, out))
 }
 
 fn netcdf(
@@ -454,8 +378,6 @@ fn las(
             .map_err(|_| "LAS legacy point count is truncated")?,
     ));
     let point_count = if header.version_minor == 4 {
-        // ASPRS LAS 1.4 stores the extended point count immediately after
-        // the EVLR count, at byte 247. The legacy count may be zero.
         let extended_count = u64::from_le_bytes(
             bytes
                 .get(247..255)
