@@ -33,4 +33,4 @@ strip = "symbols"
 incremental = false
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "68a45d670209a82e713346accd705334beb42e5d" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "be2a1fc728c4c85f621dddbe462d1b5922711e75" }
