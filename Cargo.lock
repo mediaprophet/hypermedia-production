@@ -351,7 +351,7 @@ dependencies = [
  "discourse-scientific-matlang",
  "drafting-geometry",
  "electromagnetics-rf-sensing",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "etalon-wgsl-forge",
  "flate2",
  "geodesy-spatial-analysis",
@@ -1939,7 +1939,7 @@ dependencies = [
 [[package]]
 name = "etalon"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -1947,42 +1947,14 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "document-features",
- "etalon-core 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon-core",
+ "etalon-hal",
+ "etalon-sync",
+ "etalon-types",
  "hashbrown 0.17.1",
  "js-sys",
  "log",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "profiling",
- "raw-window-handle",
- "smallvec",
- "static_assertions",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "etalon"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "arrayvec",
- "bitflags 2.13.2",
- "bytemuck",
- "cfg-if",
- "cfg_aliases",
- "document-features",
- "etalon-core 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "hashbrown 0.17.1",
- "js-sys",
- "log",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -1995,14 +1967,14 @@ dependencies = [
 [[package]]
 name = "etalon-agent"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "anvil-core",
  "anvil-gpu",
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "etalon-resources",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-types",
  "log",
  "thiserror 2.0.21",
  "windows 0.62.2",
@@ -2011,7 +1983,7 @@ dependencies = [
 [[package]]
 name = "etalon-core"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -2020,57 +1992,22 @@ dependencies = [
  "bytemuck",
  "cfg_aliases",
  "document-features",
- "etalon-core-deps-apple 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-core-deps-emscripten 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-core-deps-linux-android-bsd 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-core-deps-wasm 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-core-deps-windows 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-prism-bridge 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "hashbrown 0.17.1",
- "indexmap",
- "log",
- "num-traits",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "profiling",
- "raw-window-handle",
- "rustc-hash 1.1.0",
- "scopeguard",
- "smallvec",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "etalon-core"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "arrayvec",
- "bit-set 0.11.1",
- "bit-vec 0.10.1",
- "bitflags 2.13.2",
- "bytemuck",
- "cfg_aliases",
- "document-features",
- "etalon-core-deps-apple 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-core-deps-emscripten 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-core-deps-linux-android-bsd 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-core-deps-wasm 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-core-deps-windows 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-prism-bridge 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-core-deps-apple",
+ "etalon-core-deps-emscripten",
+ "etalon-core-deps-linux-android-bsd",
+ "etalon-core-deps-wasm",
+ "etalon-core-deps-windows",
+ "etalon-hal",
+ "etalon-prism-bridge",
+ "etalon-sync",
+ "etalon-types",
  "hashbrown 0.17.1",
  "indexmap",
  "log",
  "macro_rules_attribute",
  "num-traits",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
+ "prism-types",
  "profiling",
  "raw-window-handle",
  "rustc-hash 1.1.0",
@@ -2083,91 +2020,51 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-apple"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-core-deps-apple"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-emscripten"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-core-deps-emscripten"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-linux-android-bsd"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-core-deps-linux-android-bsd"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-wasm"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-core-deps-wasm"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-windows"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-core-deps-windows"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-hal 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-diagnostics"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
  "ciborium",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "pollster 1.0.1",
  "rayon",
  "serde",
@@ -2177,7 +2074,7 @@ dependencies = [
 [[package]]
 name = "etalon-hal"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -2188,9 +2085,9 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "cfg_aliases",
- "etalon-prism-bridge 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon-prism-bridge",
+ "etalon-sync",
+ "etalon-types",
  "glow",
  "glutin_wgl_sys",
  "gpu-allocator",
@@ -2208,60 +2105,8 @@ dependencies = [
  "objc2-metal 0.3.2",
  "objc2-quartz-core 0.3.2",
  "ordered-float",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "profiling",
- "range-alloc",
- "raw-window-handle",
- "raw-window-metal 1.1.0",
- "renderdoc-sys",
- "smallvec",
- "static_assertions",
- "thiserror 2.0.21",
- "wasm-bindgen",
- "wayland-sys",
- "web-sys",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "windows-result 0.4.1",
-]
-
-[[package]]
-name = "etalon-hal"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "android_system_properties",
- "arrayvec",
- "ash",
- "bit-set 0.11.1",
- "bitflags 2.13.2",
- "block2 0.6.2",
- "bytemuck",
- "cfg-if",
- "cfg_aliases",
- "etalon-prism-bridge 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-sync 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "glow",
- "glutin_wgl_sys",
- "gpu-allocator",
- "hashbrown 0.17.1",
- "js-sys",
- "khronos-egl",
- "libc",
- "libloading",
- "log",
- "ndk-sys 0.6.0+11769913",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-foundation 0.3.2",
- "objc2-metal 0.3.2",
- "objc2-quartz-core 0.3.2",
- "ordered-float",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
+ "prism-types",
  "profiling",
  "range-alloc",
  "raw-window-handle",
@@ -2281,10 +2126,10 @@ dependencies = [
 [[package]]
 name = "etalon-inference"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "etalon-inference-kernel",
  "etalon-model",
  "etalon-model-io",
@@ -2301,17 +2146,17 @@ dependencies = [
 [[package]]
 name = "etalon-inference-contract"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 
 [[package]]
 name = "etalon-inference-kernel"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 
 [[package]]
 name = "etalon-inference-lab"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "ciborium",
  "etalon-diagnostics",
@@ -2327,7 +2172,7 @@ dependencies = [
 [[package]]
 name = "etalon-model"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
  "etalon-inference-kernel",
@@ -2338,7 +2183,7 @@ dependencies = [
 [[package]]
 name = "etalon-model-io"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "memmap2",
  "sha2 0.10.9",
@@ -2348,10 +2193,10 @@ dependencies = [
 [[package]]
 name = "etalon-nquin"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "log",
  "thiserror 2.0.21",
 ]
@@ -2359,36 +2204,27 @@ dependencies = [
 [[package]]
 name = "etalon-prism-bridge"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
-]
-
-[[package]]
-name = "etalon-prism-bridge"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon-types",
+ "prism",
 ]
 
 [[package]]
 name = "etalon-render"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "basisu",
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
+ "etalon-types",
  "etalon-wasm",
  "etalon-wgsl-forge",
  "flate2",
  "js-sys",
  "log",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
  "ruzstd 0.9.1",
  "serde",
  "serde_json",
@@ -2400,27 +2236,27 @@ dependencies = [
 [[package]]
 name = "etalon-resources"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "anvil-core",
  "anvil-gpu",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
 ]
 
 [[package]]
 name = "etalon-sense-core"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 
 [[package]]
 name = "etalon-signal"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 
 [[package]]
 name = "etalon-sim"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
  "etalon-render",
@@ -2431,20 +2267,7 @@ dependencies = [
 [[package]]
 name = "etalon-sync"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
-dependencies = [
- "cfg-if",
- "lock_api",
- "once_cell",
- "parking_lot",
- "portable-atomic",
- "portable-atomic-util",
-]
-
-[[package]]
-name = "etalon-sync"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -2457,11 +2280,11 @@ dependencies = [
 [[package]]
 name = "etalon-tensor"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
+ "etalon-types",
  "hashbrown 0.17.1",
  "log",
  "serde",
@@ -2471,30 +2294,14 @@ dependencies = [
 [[package]]
 name = "etalon-types"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "raw-window-handle",
- "static_assertions",
- "web-sys",
-]
-
-[[package]]
-name = "etalon-types"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "bitflags 2.13.2",
- "bytemuck",
- "js-sys",
- "log",
- "macro_rules_attribute",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism-types",
  "raw-window-handle",
  "serde",
  "static_assertions",
@@ -2504,7 +2311,7 @@ dependencies = [
 [[package]]
 name = "etalon-vibe"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "etalon-nquin",
  "etalon-resources",
@@ -2517,11 +2324,11 @@ dependencies = [
 [[package]]
 name = "etalon-wasm"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
- "etalon-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
+ "etalon-types",
  "log",
  "thiserror 2.0.21",
 ]
@@ -2529,12 +2336,12 @@ dependencies = [
 [[package]]
 name = "etalon-wgsl-forge"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "anvil-gpu",
  "blake3",
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "etalon-resources",
  "etalon-signal",
  "futures-channel",
@@ -2542,7 +2349,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "log",
  "pollster 1.0.1",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
  "serde",
  "serde_json",
  "tempfile",
@@ -3082,7 +2889,7 @@ dependencies = [
 name = "gpu-command-profiler"
 version = "0.28.0"
 dependencies = [
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "futures-lite",
  "parking_lot",
  "profiling",
@@ -3097,7 +2904,7 @@ dependencies = [
 name = "gpu-device-context"
 version = "0.10.0"
 dependencies = [
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "futures-intrusive",
 ]
 
@@ -5223,7 +5030,7 @@ name = "pixel-buffer-output"
 version = "0.17.2"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "pollster 0.4.0",
  "raw-window-handle",
  "thiserror 2.0.21",
@@ -5412,7 +5219,7 @@ dependencies = [
 [[package]]
 name = "prism"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -5427,32 +5234,7 @@ dependencies = [
  "log",
  "num-traits",
  "once_cell",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
- "rustc-hash 1.1.0",
- "spirv",
- "thiserror 2.0.21",
- "unicode-ident",
-]
-
-[[package]]
-name = "prism"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
-dependencies = [
- "arrayvec",
- "bit-set 0.11.1",
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "log",
- "num-traits",
- "once_cell",
- "prism-types 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism-types",
  "rustc-hash 1.1.0",
  "spirv",
  "thiserror 2.0.21",
@@ -5462,18 +5244,7 @@ dependencies = [
 [[package]]
 name = "prism-types"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee"
-dependencies = [
- "bytemuck",
- "hashbrown 0.17.1",
- "indexmap",
- "rustc-hash 1.1.0",
-]
-
-[[package]]
-name = "prism-types"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=25eabc9567dcddc8736a7d27d493e6c1674315d8#25eabc9567dcddc8736a7d27d493e6c1674315d8"
 dependencies = [
  "bytemuck",
  "hashbrown 0.17.1",
@@ -5584,7 +5355,7 @@ dependencies = [
 [[package]]
 name = "qualia-app-contract"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "ciborium",
  "serde",
@@ -5595,7 +5366,7 @@ dependencies = [
 [[package]]
 name = "qualia-audio"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "etalon-signal",
 ]
@@ -5603,7 +5374,7 @@ dependencies = [
 [[package]]
 name = "qualia-cooperative-core"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "chrono",
  "hex",
@@ -5617,7 +5388,7 @@ dependencies = [
 [[package]]
 name = "qualia-core-db"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "aead 0.6.1",
  "aes-gcm",
@@ -5640,7 +5411,7 @@ dependencies = [
  "csv",
  "dashmap",
  "ed25519-dalek",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "etalon",
  "etalon-agent",
  "etalon-diagnostics",
  "etalon-inference",
@@ -5692,7 +5463,7 @@ dependencies = [
  "oxiri",
  "png 0.17.16",
  "pollster 1.0.1",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589)",
+ "prism",
  "qualia-audio",
  "qualia-cooperative-core",
  "qualia-inference-kernel",
@@ -5742,7 +5513,7 @@ dependencies = [
 [[package]]
 name = "qualia-geospatial"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "bytemuck",
  "qualia-core-db",
@@ -5753,7 +5524,7 @@ dependencies = [
 [[package]]
 name = "qualia-inference-kernel"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "etalon-inference-kernel",
 ]
@@ -5761,7 +5532,7 @@ dependencies = [
 [[package]]
 name = "qualia-seal-10d"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "bytemuck",
  "qualia-core-db",
@@ -7660,7 +7431,7 @@ name = "vector-compute-renderer"
 version = "0.11.0"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "futures-intrusive",
  "gpu-command-profiler",
  "log",
@@ -7679,7 +7450,7 @@ version = "0.11.0"
 dependencies = [
  "bytemuck",
  "log",
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "prism",
  "thiserror 2.0.21",
  "vello_encoding",
 ]
@@ -7716,7 +7487,7 @@ version = "0.15.0"
 dependencies = [
  "anyrender",
  "debug_timer",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "futures-channel",
  "gpu-device-context",
  "kurbo",
@@ -7733,7 +7504,7 @@ version = "0.11.0"
 dependencies = [
  "anyrender",
  "debug_timer",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "futures-channel",
  "glifo",
  "gpu-device-context",
@@ -7751,7 +7522,7 @@ name = "vector-hybrid-renderer"
 version = "0.3.0"
 dependencies = [
  "bytemuck",
- "etalon 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "etalon",
  "glifo",
  "hashbrown 0.17.1",
  "js-sys",
@@ -7769,7 +7540,7 @@ dependencies = [
 name = "vector-hybrid-shaders"
 version = "0.3.0"
 dependencies = [
- "prism 0.0.3 (git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee)",
+ "prism",
  "wesl",
  "wesl-macros",
  "wgsl-parse",
@@ -7900,7 +7671,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vibe"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "bytemuck",
  "etalon-vibe",
@@ -7911,7 +7682,7 @@ dependencies = [
 [[package]]
 name = "vibescript-abi"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 
 [[package]]
 name = "video-h264-codec"
@@ -8187,7 +7958,7 @@ dependencies = [
 [[package]]
 name = "wellfare-core"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 dependencies = [
  "blake3",
  "chrono",
@@ -8681,7 +8452,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "work-graph"
 version = "0.0.41"
-source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=b7bd0c44b4c59048d353811f2df85ee7b15a6e62#b7bd0c44b4c59048d353811f2df85ee7b15a6e62"
+source = "git+https://github.com/mediaprophet/qualiaDB.git?rev=50aa44d4671f1827f80ecd1500fc988b46a5b17d#50aa44d4671f1827f80ecd1500fc988b46a5b17d"
 
 [[package]]
 name = "writeable"

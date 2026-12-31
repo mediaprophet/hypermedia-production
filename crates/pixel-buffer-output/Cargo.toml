@@ -65,7 +65,7 @@ version = "0.10"
 package = "etalon"
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "6358af57561512fda0751884d4e95d0b9f7b27ee"
+rev = "25eabc9567dcddc8736a7d27d493e6c1674315d8"
 
 [dev-dependencies.winit]
 version = "0.30"
@@ -77,5 +77,5 @@ version = "0.4"
 package = "etalon"
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "6358af57561512fda0751884d4e95d0b9f7b27ee"
+rev = "25eabc9567dcddc8736a7d27d493e6c1674315d8"
 features = ["webgl"]
