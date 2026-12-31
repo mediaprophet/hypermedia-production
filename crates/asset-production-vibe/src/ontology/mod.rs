@@ -315,12 +315,26 @@ const ALL_MORPHISMS: [AgenticMorphismSpec; BASE_MORPHISM_COUNT + EXPANSION.len()
 /// Complete ontological & agentic utility specification for all admitted morphisms.
 pub static MORPHISMS: &[AgenticMorphismSpec] = &ALL_MORPHISMS;
 
+fn morphism_index() -> &'static std::collections::HashMap<&'static str, &'static AgenticMorphismSpec> {
+    static INDEX: std::sync::OnceLock<
+        std::collections::HashMap<&'static str, &'static AgenticMorphismSpec>,
+    > = std::sync::OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut map = std::collections::HashMap::with_capacity(MORPHISMS.len() * 2);
+        for m in MORPHISMS {
+            map.entry(m.id).or_insert(m);
+            for &alias in m.aliases {
+                map.entry(alias).or_insert(m);
+            }
+        }
+        map
+    })
+}
+
 /// Resolves any canonical categorical ID or historical `hypermedia.*`/`synth.*` alias
-/// to its `AgenticMorphismSpec`.
+/// to its `AgenticMorphismSpec` in O(1).
 pub fn resolve_morphism(id: &str) -> Option<&'static AgenticMorphismSpec> {
-    MORPHISMS
-        .iter()
-        .find(|m| m.id == id || m.aliases.contains(&id))
+    morphism_index().get(id).copied()
 }
 
 /// Resolves any operation identifier to its canonical categorical ID (`hypermedia.<category>.<morphism>`).

@@ -40,35 +40,45 @@ fn effect_names(effects: EffectSet) -> String {
 }
 
 fn hex_bytes(bytes: &[u8]) -> String {
-    use std::fmt::Write;
+    const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut s = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        let _ = write!(&mut s, "{b:02x}");
+    for &b in bytes {
+        s.push(HEX[(b >> 4) as usize] as char);
+        s.push(HEX[(b & 0x0F) as usize] as char);
     }
     s
 }
 
 /// Serializes the category-theoretic ontology taxonomy for agentic discovery (`synth.ontology.categories`).
 pub fn categories_json() -> Value {
-    json!({
-        "schema": "hypermedia.categorical-ontology/v1",
-        "provider_iri": HYPERMEDIA_PROVIDER_DESCRIPTOR.canonical_iri.iri,
-        "provider_alias": HYPERMEDIA_PROVIDER_DESCRIPTOR.short_alias,
-        "naming_paradigm": "category-theoretic (Objects + Morphisms f: Domain -> Codomain; zero -craft/legacy product names)",
-        "total_ontology_nquins": ONTOLOGY_NQUINS.len(),
-        "categories": CATEGORIES.iter().map(|c| {
-            let count = MORPHISMS.iter().filter(|m| m.category == c.id).count();
+    static CACHED: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    CACHED
+        .get_or_init(|| {
+            let mut counts = std::collections::HashMap::<&'static str, usize>::with_capacity(CATEGORIES.len());
+            for m in MORPHISMS {
+                *counts.entry(m.category).or_insert(0) += 1;
+            }
             json!({
-                "id": c.id,
-                "sub_namespace_id": c.sub_id,
-                "iri": c.iri,
-                "object_space": c.object_space,
-                "morphism_purpose": c.pubmorphism_purpose,
-                "replaces_legacy_terms": c.replaces_legacy_terms,
-                "admitted_morphism_count": count,
+                "schema": "hypermedia.categorical-ontology/v1",
+                "provider_iri": HYPERMEDIA_PROVIDER_DESCRIPTOR.canonical_iri.iri,
+                "provider_alias": HYPERMEDIA_PROVIDER_DESCRIPTOR.short_alias,
+                "naming_paradigm": "category-theoretic (Objects + Morphisms f: Domain -> Codomain; zero -craft/legacy product names)",
+                "total_ontology_nquins": ONTOLOGY_NQUINS.len(),
+                "categories": CATEGORIES.iter().map(|c| {
+                    let count = counts.get(c.id).copied().unwrap_or(0);
+                    json!({
+                        "id": c.id,
+                        "sub_namespace_id": c.sub_id,
+                        "iri": c.iri,
+                        "object_space": c.object_space,
+                        "morphism_purpose": c.pubmorphism_purpose,
+                        "replaces_legacy_terms": c.replaces_legacy_terms,
+                        "admitted_morphism_count": count,
+                    })
+                }).collect::<Vec<_>>(),
             })
-        }).collect::<Vec<_>>(),
-    })
+        })
+        .clone()
 }
 
 /// Serializes a single `AgenticMorphismSpec` including its `OntologicalContract` and `NQuin48` parity hashes.

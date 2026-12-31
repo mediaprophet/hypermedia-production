@@ -114,6 +114,19 @@ pub fn compute_atvr(vertex_count: usize, indices: &[u32]) -> f32 {
 
 fn count_fifo_misses(indices: &[u32], cache_size: usize) -> usize {
     let usable = (indices.len() / 3) * 3;
+    if cache_size <= 32 {
+        let mut cache = [u32::MAX; 32];
+        let slice = &mut cache[..cache_size];
+        let (mut head, mut misses) = (0usize, 0usize);
+        for &idx in &indices[..usable] {
+            if !slice.contains(&idx) {
+                slice[head] = idx;
+                head = if head + 1 == cache_size { 0 } else { head + 1 };
+                misses += 1;
+            }
+        }
+        return misses;
+    }
     let mut cache = vec![u32::MAX; cache_size];
     let (mut head, mut misses) = (0usize, 0usize);
     for &idx in &indices[..usable] {

@@ -79,28 +79,14 @@ fn downsample_rgba8_2x(
     (nw, nh, dst)
 }
 
-/// Cook a resident KTX2 v2.0 SVT mip pyramid (`base_res` down to `1x1`) in bounded tiles.
-/// Sets `qualia.svt.virtual_width = base_res` and `qualia.svt.virtual_height = base_res` for
-/// strict `etalon-render::parse_svt_ktx2_spec` wire compatibility, while recording any higher
-/// target virtual resolution in `qualia.svt.target_virtual_width` / `target_virtual_height`.
-pub fn cook_svt_ktx2_pyramid(
+fn build_svt_mip_levels(
     recipe: &MaterialDagRecipe,
     base_res: u32,
-    target_virtual_width: u32,
-    target_virtual_height: u32,
     tile_size: u32,
-    tier_profile: &str,
     channel: SvtPbrChannel,
-) -> Result<Vec<u8>, String> {
+) -> Result<Vec<Vec<u8>>, String> {
     if base_res == 0 || base_res > 2048 || !base_res.is_power_of_two() {
         return Err("Resident KTX2 pyramid base_res must be a power of two within 1..=2048".into());
-    }
-    if target_virtual_width == 0
-        || target_virtual_height == 0
-        || target_virtual_width > SVT_MAX_VIRTUAL_DIM
-        || target_virtual_height > SVT_MAX_VIRTUAL_DIM
-    {
-        return Err("SVT target virtual dimensions must be within 1..=16384".into());
     }
     if !is_valid_svt_tile_size(tile_size) {
         return Err("SVT KTX2 tile_size must be 64, 128, or 256".into());
@@ -158,7 +144,27 @@ pub fn cook_svt_ktx2_pyramid(
         cur_h = nh;
         cur_px = next_px;
     }
+    Ok(mip_levels)
+}
 
+fn encode_svt_tier_from_mips(
+    recipe: &MaterialDagRecipe,
+    base_res: u32,
+    target_virtual_width: u32,
+    target_virtual_height: u32,
+    tile_size: u32,
+    tier_profile: &str,
+    channel: SvtPbrChannel,
+    dag_sha256: &str,
+    mip_levels: &[Vec<u8>],
+) -> Result<Vec<u8>, String> {
+    if target_virtual_width == 0
+        || target_virtual_height == 0
+        || target_virtual_width > SVT_MAX_VIRTUAL_DIM
+        || target_virtual_height > SVT_MAX_VIRTUAL_DIM
+    {
+        return Err("SVT target virtual dimensions must be within 1..=16384".into());
+    }
     let meta = SvtKtx2Metadata {
         vk_format: channel.vk_format(),
         base_width: base_res,
@@ -171,10 +177,38 @@ pub fn cook_svt_ktx2_pyramid(
         target_virtual_width: Some(target_virtual_width),
         target_virtual_height: Some(target_virtual_height),
         tier_profile: tier_profile.to_string(),
-        dag_sha256: Some(recipe.sha256_hex()?),
+        dag_sha256: Some(dag_sha256.to_string()),
         channel: Some(channel.as_str().to_string()),
     };
-    encode_svt_ktx2(&meta, &mip_levels)
+    encode_svt_ktx2(&meta, mip_levels)
+}
+
+/// Cook a resident KTX2 v2.0 SVT mip pyramid (`base_res` down to `1x1`) in bounded tiles.
+/// Sets `qualia.svt.virtual_width = base_res` and `qualia.svt.virtual_height = base_res` for
+/// strict `etalon-render::parse_svt_ktx2_spec` wire compatibility, while recording any higher
+/// target virtual resolution in `qualia.svt.target_virtual_width` / `target_virtual_height`.
+pub fn cook_svt_ktx2_pyramid(
+    recipe: &MaterialDagRecipe,
+    base_res: u32,
+    target_virtual_width: u32,
+    target_virtual_height: u32,
+    tile_size: u32,
+    tier_profile: &str,
+    channel: SvtPbrChannel,
+) -> Result<Vec<u8>, String> {
+    let mip_levels = build_svt_mip_levels(recipe, base_res, tile_size, channel)?;
+    let dag_sha256 = recipe.sha256_hex()?;
+    encode_svt_tier_from_mips(
+        recipe,
+        base_res,
+        target_virtual_width,
+        target_virtual_height,
+        tile_size,
+        tier_profile,
+        channel,
+        &dag_sha256,
+        &mip_levels,
+    )
 }
 
 /// Cook a lossless 16-bit half-float (`RGBA16F`) OpenEXR 2.0 master layer (`RGB = linear albedo`,
@@ -237,10 +271,12 @@ pub fn cook_svt_ktx2_tier_pyramid_set(
     if tiers.is_empty() {
         return Err("cook_svt_ktx2_tier_pyramid_set requires at least one hardware density tier".into());
     }
+    let mip_levels = build_svt_mip_levels(recipe, base_res, tile_size, channel)?;
+    let dag_sha256 = recipe.sha256_hex()?;
     let mut out = Vec::with_capacity(tiers.len());
     for &tier in tiers {
         let target_res = tier.target_resolution();
-        let bytes = cook_svt_ktx2_pyramid(
+        let bytes = encode_svt_tier_from_mips(
             recipe,
             base_res,
             target_res,
@@ -248,6 +284,8 @@ pub fn cook_svt_ktx2_tier_pyramid_set(
             tile_size,
             tier.tier_profile(),
             channel,
+            &dag_sha256,
+            &mip_levels,
         )?;
         let header = decode_and_validate_svt_ktx2(&bytes)?;
         if !header.smallest_mip_first {

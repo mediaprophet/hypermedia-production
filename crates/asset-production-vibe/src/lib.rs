@@ -328,7 +328,6 @@ impl AssetHost<'_> {
         let Some(src) = a.get("source_10d") else {
             return Ok(compiled);
         };
-        let src_bytes = self.workspace.encoded(src)?.bytes.clone();
         let nv = match self.workspace.get(required(a, "mesh")?)? {
             Artifact::Mesh(m) => m.positions.len(),
             _ => {
@@ -339,8 +338,9 @@ impl AssetHost<'_> {
             return Err("source_10d UV01 consume requires a non-empty mesh".into());
         }
         let mut uvs = vec![[0.0f32; 2]; nv];
+        let src_bytes = self.workspace.encoded(src)?.bytes.as_slice();
         let n = qualia_core_db::container_10d::read_texture_coordinate_section_into(
-            &src_bytes, nv, &mut uvs,
+            src_bytes, nv, &mut uvs,
         )
         .map_err(|e| format!("source_10d UV01 consume failed: {e:?}"))?;
         if n != nv {
@@ -348,10 +348,10 @@ impl AssetHost<'_> {
                 "source_10d UV01 count {n} != mesh vertex count {nv}"
             ));
         }
-        let compiled_bytes = self.workspace.encoded(&compiled)?.bytes.clone();
+        let compiled_bytes = self.workspace.encoded(&compiled)?.bytes.as_slice();
         let mut existing = vec![[0.0f32; 2]; nv];
         if let Ok(n) = qualia_core_db::container_10d::read_texture_coordinate_section_into(
-            &compiled_bytes,
+            compiled_bytes,
             nv,
             &mut existing,
         ) {
@@ -363,7 +363,7 @@ impl AssetHost<'_> {
             return Ok(compiled);
         }
         let with_uv = qualia_core_db::container_10d::attach_texture_coordinate_section(
-            &compiled_bytes,
+            compiled_bytes,
             &uvs,
         )
         .map_err(|e| format!("UV01 attach failed: {e:?}"))?;
