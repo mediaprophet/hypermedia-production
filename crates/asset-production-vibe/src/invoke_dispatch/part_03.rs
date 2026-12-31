@@ -1,409 +1,87 @@
-//! Invoke dispatch partition `part_03` (preserving exact precedence order).
+//! O(1) dispatch table partition `part_03` (preserving exact registration order).
 //! Copyright (c) 2026 Timothy Charles Holborn. CC BY-NC-ND 4.0.
 
+use super::DispatchFn;
 use crate::*;
 
-impl AssetHost<'_> {
-    pub(super) fn try_dispatch_part_03(
-        &mut self,
-        canonical_id: &str,
-        args: &Args,
-    ) -> Option<Result<Value, String>> {
-        if canonical_id == "qualia.quantum.solve_dft_scf" {
-            return Some({
-            self.solve_dft_scf(args)
-            });
-        }
-        if canonical_id == "hypermedia.electromagnetics.solve_vlasov_maxwell_pic_plasma" {
-            return Some({
-            self.solve_vlasov_maxwell_pic_plasma(args)
-            });
-        }
-        if canonical_id == "qualia.quantum.solve_tdgl_cryogenic_superconductivity" {
-            return Some({
-            self.solve_tdgl_cryogenic_superconductivity(args)
-            });
-        }
-        if canonical_id == "hypermedia.manifold.build_cluster_dag_and_impostor" {
-            return Some({
-            self.build_cluster_dag_and_impostor(args)
-            });
-        }
-        if canonical_id == "hypermedia.electromagnetics.trace_rf_multipath_and_radar" {
-            return Some({
-            self.trace_rf_multipath_and_radar(args)
-            });
-        }
-        if canonical_id == "qualia.chemistry.solve_reaction_network" {
-            return Some({
-            self.solve_reaction_network(args)
-            });
-        }
-        if canonical_id == "qualia.quantum.evaluate_bio_coherence" {
-            return Some({
-            self.evaluate_bio_coherence(args)
-            });
-        }
-        if canonical_id == "qualia.vision.extract_biometrics_and_pose468" {
-            return Some({
-            self.extract_biometrics_and_pose468(args)
-            });
-        }
-        if canonical_id == "qualia.chemistry.invert_flux_balance_and_rates" {
-            return Some({
-            self.invert_flux_balance_and_rates(args)
-            });
-        }
-        if canonical_id == "qualia.chemistry.step_molecular_dynamics" {
-            return Some({
-            self.step_molecular_dynamics(args)
-            });
-        }
-        if canonical_id == "hypermedia.electromagnetics.solve_adjoint_fdtd_inverse_design" {
-            return Some({
-            self.solve_adjoint_fdtd_inverse_design(args)
-            });
-        }
-        if canonical_id == "qualia.medical.segment_volume_to_10d" {
-            return Some({
-            self.segment_volume_to_10d(args)
-            });
-        }
-        if canonical_id == "qualia.medical.analyze_histopathology_and_radiomics" {
-            return Some({
-            self.analyze_histopathology_and_radiomics(args)
-            });
-        }
-        if canonical_id == "qualia.crypto.prove_zk_deontic_pq_and_sanctuary" {
-            return Some({
-            self.prove_zk_deontic_pq_and_sanctuary(args)
-            });
-        }
-        if canonical_id == "qualia.bio.solve_pbpk_pd_adme_clearance" {
-            return Some({
-            self.solve_pbpk_pd_adme_clearance(args)
-            });
-        }
-        if canonical_id == "qualia.biosphere.step_funga_and_trophic_web" {
-            return Some({
-            self.step_funga_and_trophic_web(args)
-            });
-        }
-        if canonical_id == "qualia.anatomy.simulate_pathology_regime" {
-            return Some({
-            self.simulate_pathology_regime(args)
-            });
-        }
-        if canonical_id == "qualia.neuro.solve_hodgkin_huxley_connectome_gtop" {
-            return Some({
-            self.solve_hodgkin_huxley_connectome_gtop(args)
-            });
-        }
-        if canonical_id == "qualia.anatomy.synthesize_organ_system_10d" {
-            return Some({
-            self.synthesize_organ_system_10d(args)
-            });
-        }
-        if canonical_id == "qualia.wellfare.evaluate_clinical_burden_and_vault" {
-            return Some({
-            self.evaluate_clinical_burden_and_vault(args)
-            });
-        }
-        if canonical_id == "qualia.anatomy.incise_resect_and_suture" {
-            return Some({
-            self.incise_resect_and_suture(args)
-            });
-        }
-        if canonical_id == "qualia.poet.bind_pulse_aura_hypermedia" {
-            return Some({
-            self.bind_pulse_aura_hypermedia(args)
-            });
-        }
-        if canonical_id == "qualia.medical.export_dicom_seg_rtstruct" {
-            return Some({
-            self.export_dicom_seg_rtstruct(args)
-            });
-        }
-        if canonical_id == "qualia.biology.fold_macromolecule_and_cell_sheet" {
-            return Some({
-            self.fold_macromolecule_and_cell_sheet(args)
-            });
-        }
-        if canonical_id == "qualia.bio.solve_grn_epigenetic_morphogenesis" {
-            return Some({
-            self.solve_grn_epigenetic_morphogenesis(args)
-            });
-        }
-        if canonical_id == "hypermedia.fabrication.embed_digital_mesh_stego" {
-            return Some({
-            self.embed_digital_mesh_stego(args)
-            });
-        }
-        if canonical_id == "qualia.biosphere.step_funga_microbial_trophic_coupling" {
-            return Some({
-            self.step_funga_microbial_trophic_coupling(args)
-            });
-        }
-        if canonical_id == "hypermedia.fabrication.embed_physical_print_stego" {
-            return Some({
-            self.embed_physical_print_stego(args)
-            });
-        }
-        if canonical_id == "qualia.bio.simulate_immunology_wound_and_seir_network" {
-            return Some({
-            self.simulate_immunology_wound_and_seir_network(args)
-            });
-        }
-        if canonical_id == "qualia.crypto.evaluate_zk_mpc_and_vole_psi" {
-            return Some({
-            self.evaluate_zk_mpc_and_vole_psi(args)
-            });
-        }
-        if canonical_id == "hypermedia.electromagnetics.reconstruct_sar_isar_tomography" {
-            return Some({
-            self.reconstruct_sar_isar_tomography(args)
-            });
-        }
-        if canonical_id == "hypermedia.manifold.measure_semantic_sections" {
-            return Some({
-            self.measure_semantic_sections(args)
-            });
-        }
-        if canonical_id == "qualia.accessibility.compile_scene_focus_graph" {
-            return Some({
-            self.compile_scene_focus_graph(args)
-            });
-        }
-        if canonical_id == "qualia.container.plan_hmc_semantic_working_set" {
-            return Some({
-            self.plan_hmc_semantic_working_set(args)
-            });
-        }
-        if canonical_id == "qualia.provenance.rebase_hmc_review_anchors" {
-            return Some({
-            self.rebase_hmc_review_anchors(args)
-            });
-        }
-        if canonical_id == "qualia.accessibility.audit_affordance_equivalence" {
-            return Some({
-            self.audit_affordance_equivalence(args)
-            });
-        }
-        if canonical_id == "hypermedia.manifold.verify_semantic_lod_transition" {
-            return Some({
-            self.verify_semantic_lod_transition(args)
-            });
-        }
-        if canonical_id == "hypermedia.chronicle.bind_timed_semantic_cues" {
-            return Some({
-            self.bind_timed_semantic_cues(args)
-            });
-        }
-        if canonical_id == "hypermedia.discourse.bind_evidence_fragments" {
-            return Some({
-            self.bind_evidence_fragments(args)
-            });
-        }
-        if canonical_id == "hypermedia.radiance.plan_semantic_viewpoints" {
-            return Some({
-            self.plan_semantic_viewpoints(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.retarget_semantic_clip" {
-            return Some({
-            self.retarget_semantic_clip(args)
-            });
-        }
-        if canonical_id == "qualia.container.pack_and_diff_hmc" {
-            return Some({
-            self.pack_and_diff_hmc(args)
-            });
-        }
-        if canonical_id == "qualia.math.solve_symbolic_cas_and_ode" {
-            return Some({
-            self.solve_symbolic_cas_and_ode(args)
-            });
-        }
-        if canonical_id == "qualia.statistics.evaluate_inference_and_econometrics" {
-            return Some({
-            self.evaluate_inference_and_econometrics(args)
-            });
-        }
-        if canonical_id == "qualia.knowledge.evaluate_epistemic_jural_and_blackboard" {
-            return Some({
-            self.evaluate_epistemic_jural_and_blackboard(args)
-            });
-        }
-        if canonical_id == "qualia.epistemics.audit_research_and_grounding" {
-            return Some({
-            self.audit_research_and_grounding(args)
-            });
-        }
-        if canonical_id == "qualia.geospatial.synthesize_corridor_and_isogloss" {
-            return Some({
-            self.synthesize_corridor_and_isogloss(args)
-            });
-        }
-        if canonical_id == "qualia.inference.compile_conditioning_and_q42_journal" {
-            return Some({
-            self.compile_conditioning_and_q42_journal(args)
-            });
-        }
-        if canonical_id == "hypermedia.live.author_dmx_hbbtv_and_portal_world" {
-            return Some({
-            self.author_dmx_hbbtv_and_portal_world(args)
-            });
-        }
-        if canonical_id == "qualia.network.sync_solid_pod_and_qdnf_peer" {
-            return Some({
-            self.sync_solid_pod_and_qdnf_peer(args)
-            });
-        }
-        if canonical_id == "hypermedia.physics.homogenize_multiphase_and_cartoon_kinetics" {
-            return Some({
-            self.homogenize_multiphase_and_cartoon_kinetics(args)
-            });
-        }
-        if canonical_id == "qualia.topology.harbour_gtop_geometry_graphs" {
-            return Some({
-            self.harbour_gtop_geometry_graphs(args)
-            });
-        }
-        if canonical_id == "qualia.graph.prove_equivalence_scrub_and_rdf_star" {
-            return Some({
-            self.prove_equivalence_scrub_and_rdf_star(args)
-            });
-        }
-        if canonical_id == "qualia.twin.evaluate_ethogram_and_entity_affordance" {
-            return Some({
-            self.evaluate_ethogram_and_entity_affordance(args)
-            });
-        }
-        if canonical_id == "qualia.geometry.advanced_cg_arrangements_and_meshing" {
-            return Some({
-            self.advanced_cg_arrangements_and_meshing(args)
-            });
-        }
-        if canonical_id == "qualia.inference.transcode_p64_ternary_and_sieve" {
-            return Some({
-            self.transcode_p64_ternary_and_sieve(args)
-            });
-        }
-        if canonical_id == "qualia.governance.evaluate_semantic_instruments_and_tk_bc" {
-            return Some({
-            self.evaluate_semantic_instruments_and_tk_bc(args)
-            });
-        }
-        if canonical_id == "qualia.cooperative.evaluate_nine_stage_lifecycle_and_abac" {
-            return Some({
-            self.evaluate_nine_stage_lifecycle_and_abac(args)
-            });
-        }
-        if canonical_id == "qualia.anatomy.seal_cardiac_m64_emf_and_work_graph" {
-            return Some({
-            self.seal_cardiac_m64_emf_and_work_graph(args)
-            });
-        }
-        if canonical_id == "qualia.wellfair.evaluate_personal_health_and_guardianship" {
-            return Some({
-            self.evaluate_personal_health_and_guardianship(args)
-            });
-        }
-        if canonical_id == "qualia.science.validate_c02_passivity_and_oracles" {
-            return Some({
-            self.validate_c02_passivity_and_oracles(args)
-            });
-        }
-        if canonical_id == "qualia.geometry.repair_polygon_soup_and_ddg_poisson" {
-            return Some({
-            self.repair_polygon_soup_and_ddg_poisson(args)
-            });
-        }
-        if canonical_id == "qualia.q42.encode_spatial_predicates_and_situated_place_time" {
-            return Some({
-            self.encode_spatial_predicates_and_situated_place_time(args)
-            });
-        }
-        if canonical_id == "qualia.solvers.evaluate_graph_opt_active_learning_and_special_fns" {
-            return Some({
-            self.evaluate_graph_opt_active_learning_and_special_fns(args)
-            });
-        }
-        if canonical_id == "hypermedia.acoustics.bridge_qac_ultrasound_haptic_and_bioacoustics" {
-            return Some({
-            self.bridge_qac_ultrasound_haptic_and_bioacoustics(args)
-            });
-        }
-        if canonical_id == "qualia.economics.solve_macro_market_portfolio_and_engineering" {
-            return Some({
-            self.solve_macro_market_portfolio_and_engineering(args)
-            });
-        }
-        if canonical_id == "qualia.geospatial.evaluate_gis_gp_terrain_and_datacubes" {
-            return Some({
-            self.evaluate_gis_gp_terrain_and_datacubes(args)
-            });
-        }
-        if canonical_id == "qualia.vision.super_resolve_and_compile_10d_observations" {
-            return Some({
-            self.super_resolve_and_compile_10d_observations(args)
-            });
-        }
-        if canonical_id == "qualia.wellfair.enact_safeguards_dead_mans_and_accountability" {
-            return Some({
-            self.enact_safeguards_dead_mans_and_accountability(args)
-            });
-        }
-        if canonical_id == "qualia.vibe.decompile_merge_and_legislate_cof" {
-            return Some({
-            self.decompile_merge_and_legislate_cof(args)
-            });
-        }
-        if canonical_id == "hypermedia.manifold.seal_leaf_assembly_10d" {
-            return Some({
-            self.seal_leaf_assembly_10d(args)
-            });
-        }
-        if canonical_id == "hypermedia.manifold.configure_interactive_cutaway" {
-            return Some({
-            self.configure_interactive_cutaway(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.compile_skl2_rig" {
-            return Some({
-            self.compile_skl2_rig(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.simulate_vehicle_aero_hydro_6dof" {
-            return Some({
-            self.simulate_vehicle_aero_hydro_6dof(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.solve_multibody_dca_ik" {
-            return Some({
-            self.solve_multibody_dca_ik(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.solve_homeostatic_graph_flux" {
-            return Some({
-            self.solve_homeostatic_graph_flux(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.bake_aeroelastic_wind" {
-            return Some({
-            self.bake_aeroelastic_wind(args)
-            });
-        }
-        if canonical_id == "hypermedia.kinetics.fit_and_verify_articulation_sweep" {
-            return Some({
-            self.fit_and_verify_articulation_sweep(args)
-            });
-        }
-        if canonical_id == "qualia.network.dispatch_qdnf_ilp_ebpf_and_os_services" {
-            return Some({
-            self.dispatch_qdnf_ilp_ebpf_and_os_services(args)
-            });
-        }
-        None
-    }
-}
+pub(super) const ENTRIES: &[(&str, DispatchFn)] = &[
+    ("qualia.quantum.solve_dft_scf", |h, a| h.solve_dft_scf(a)),
+    ("hypermedia.electromagnetics.solve_vlasov_maxwell_pic_plasma", |h, a| h.solve_vlasov_maxwell_pic_plasma(a)),
+    ("qualia.quantum.solve_tdgl_cryogenic_superconductivity", |h, a| h.solve_tdgl_cryogenic_superconductivity(a)),
+    ("hypermedia.manifold.build_cluster_dag_and_impostor", |h, a| h.build_cluster_dag_and_impostor(a)),
+    ("hypermedia.electromagnetics.trace_rf_multipath_and_radar", |h, a| h.trace_rf_multipath_and_radar(a)),
+    ("qualia.chemistry.solve_reaction_network", |h, a| h.solve_reaction_network(a)),
+    ("qualia.quantum.evaluate_bio_coherence", |h, a| h.evaluate_bio_coherence(a)),
+    ("qualia.vision.extract_biometrics_and_pose468", |h, a| h.extract_biometrics_and_pose468(a)),
+    ("qualia.chemistry.invert_flux_balance_and_rates", |h, a| h.invert_flux_balance_and_rates(a)),
+    ("qualia.chemistry.step_molecular_dynamics", |h, a| h.step_molecular_dynamics(a)),
+    ("hypermedia.electromagnetics.solve_adjoint_fdtd_inverse_design", |h, a| h.solve_adjoint_fdtd_inverse_design(a)),
+    ("qualia.medical.segment_volume_to_10d", |h, a| h.segment_volume_to_10d(a)),
+    ("qualia.medical.analyze_histopathology_and_radiomics", |h, a| h.analyze_histopathology_and_radiomics(a)),
+    ("qualia.crypto.prove_zk_deontic_pq_and_sanctuary", |h, a| h.prove_zk_deontic_pq_and_sanctuary(a)),
+    ("qualia.bio.solve_pbpk_pd_adme_clearance", |h, a| h.solve_pbpk_pd_adme_clearance(a)),
+    ("qualia.biosphere.step_funga_and_trophic_web", |h, a| h.step_funga_and_trophic_web(a)),
+    ("qualia.anatomy.simulate_pathology_regime", |h, a| h.simulate_pathology_regime(a)),
+    ("qualia.neuro.solve_hodgkin_huxley_connectome_gtop", |h, a| h.solve_hodgkin_huxley_connectome_gtop(a)),
+    ("qualia.anatomy.synthesize_organ_system_10d", |h, a| h.synthesize_organ_system_10d(a)),
+    ("qualia.wellfare.evaluate_clinical_burden_and_vault", |h, a| h.evaluate_clinical_burden_and_vault(a)),
+    ("qualia.anatomy.incise_resect_and_suture", |h, a| h.incise_resect_and_suture(a)),
+    ("qualia.poet.bind_pulse_aura_hypermedia", |h, a| h.bind_pulse_aura_hypermedia(a)),
+    ("qualia.medical.export_dicom_seg_rtstruct", |h, a| h.export_dicom_seg_rtstruct(a)),
+    ("qualia.biology.fold_macromolecule_and_cell_sheet", |h, a| h.fold_macromolecule_and_cell_sheet(a)),
+    ("qualia.bio.solve_grn_epigenetic_morphogenesis", |h, a| h.solve_grn_epigenetic_morphogenesis(a)),
+    ("hypermedia.fabrication.embed_digital_mesh_stego", |h, a| h.embed_digital_mesh_stego(a)),
+    ("qualia.biosphere.step_funga_microbial_trophic_coupling", |h, a| h.step_funga_microbial_trophic_coupling(a)),
+    ("hypermedia.fabrication.embed_physical_print_stego", |h, a| h.embed_physical_print_stego(a)),
+    ("qualia.bio.simulate_immunology_wound_and_seir_network", |h, a| h.simulate_immunology_wound_and_seir_network(a)),
+    ("qualia.crypto.evaluate_zk_mpc_and_vole_psi", |h, a| h.evaluate_zk_mpc_and_vole_psi(a)),
+    ("hypermedia.electromagnetics.reconstruct_sar_isar_tomography", |h, a| h.reconstruct_sar_isar_tomography(a)),
+    ("hypermedia.manifold.measure_semantic_sections", |h, a| h.measure_semantic_sections(a)),
+    ("qualia.accessibility.compile_scene_focus_graph", |h, a| h.compile_scene_focus_graph(a)),
+    ("qualia.container.plan_hmc_semantic_working_set", |h, a| h.plan_hmc_semantic_working_set(a)),
+    ("qualia.provenance.rebase_hmc_review_anchors", |h, a| h.rebase_hmc_review_anchors(a)),
+    ("qualia.accessibility.audit_affordance_equivalence", |h, a| h.audit_affordance_equivalence(a)),
+    ("hypermedia.manifold.verify_semantic_lod_transition", |h, a| h.verify_semantic_lod_transition(a)),
+    ("hypermedia.chronicle.bind_timed_semantic_cues", |h, a| h.bind_timed_semantic_cues(a)),
+    ("hypermedia.discourse.bind_evidence_fragments", |h, a| h.bind_evidence_fragments(a)),
+    ("hypermedia.radiance.plan_semantic_viewpoints", |h, a| h.plan_semantic_viewpoints(a)),
+    ("hypermedia.kinetics.retarget_semantic_clip", |h, a| h.retarget_semantic_clip(a)),
+    ("qualia.container.pack_and_diff_hmc", |h, a| h.pack_and_diff_hmc(a)),
+    ("qualia.math.solve_symbolic_cas_and_ode", |h, a| h.solve_symbolic_cas_and_ode(a)),
+    ("qualia.statistics.evaluate_inference_and_econometrics", |h, a| h.evaluate_inference_and_econometrics(a)),
+    ("qualia.knowledge.evaluate_epistemic_jural_and_blackboard", |h, a| h.evaluate_epistemic_jural_and_blackboard(a)),
+    ("qualia.epistemics.audit_research_and_grounding", |h, a| h.audit_research_and_grounding(a)),
+    ("qualia.geospatial.synthesize_corridor_and_isogloss", |h, a| h.synthesize_corridor_and_isogloss(a)),
+    ("qualia.inference.compile_conditioning_and_q42_journal", |h, a| h.compile_conditioning_and_q42_journal(a)),
+    ("hypermedia.live.author_dmx_hbbtv_and_portal_world", |h, a| h.author_dmx_hbbtv_and_portal_world(a)),
+    ("qualia.network.sync_solid_pod_and_qdnf_peer", |h, a| h.sync_solid_pod_and_qdnf_peer(a)),
+    ("hypermedia.physics.homogenize_multiphase_and_cartoon_kinetics", |h, a| h.homogenize_multiphase_and_cartoon_kinetics(a)),
+    ("qualia.topology.harbour_gtop_geometry_graphs", |h, a| h.harbour_gtop_geometry_graphs(a)),
+    ("qualia.graph.prove_equivalence_scrub_and_rdf_star", |h, a| h.prove_equivalence_scrub_and_rdf_star(a)),
+    ("qualia.twin.evaluate_ethogram_and_entity_affordance", |h, a| h.evaluate_ethogram_and_entity_affordance(a)),
+    ("qualia.geometry.advanced_cg_arrangements_and_meshing", |h, a| h.advanced_cg_arrangements_and_meshing(a)),
+    ("qualia.inference.transcode_p64_ternary_and_sieve", |h, a| h.transcode_p64_ternary_and_sieve(a)),
+    ("qualia.governance.evaluate_semantic_instruments_and_tk_bc", |h, a| h.evaluate_semantic_instruments_and_tk_bc(a)),
+    ("qualia.cooperative.evaluate_nine_stage_lifecycle_and_abac", |h, a| h.evaluate_nine_stage_lifecycle_and_abac(a)),
+    ("qualia.anatomy.seal_cardiac_m64_emf_and_work_graph", |h, a| h.seal_cardiac_m64_emf_and_work_graph(a)),
+    ("qualia.wellfair.evaluate_personal_health_and_guardianship", |h, a| h.evaluate_personal_health_and_guardianship(a)),
+    ("qualia.science.validate_c02_passivity_and_oracles", |h, a| h.validate_c02_passivity_and_oracles(a)),
+    ("qualia.geometry.repair_polygon_soup_and_ddg_poisson", |h, a| h.repair_polygon_soup_and_ddg_poisson(a)),
+    ("qualia.q42.encode_spatial_predicates_and_situated_place_time", |h, a| h.encode_spatial_predicates_and_situated_place_time(a)),
+    ("qualia.solvers.evaluate_graph_opt_active_learning_and_special_fns", |h, a| h.evaluate_graph_opt_active_learning_and_special_fns(a)),
+    ("hypermedia.acoustics.bridge_qac_ultrasound_haptic_and_bioacoustics", |h, a| h.bridge_qac_ultrasound_haptic_and_bioacoustics(a)),
+    ("qualia.economics.solve_macro_market_portfolio_and_engineering", |h, a| h.solve_macro_market_portfolio_and_engineering(a)),
+    ("qualia.geospatial.evaluate_gis_gp_terrain_and_datacubes", |h, a| h.evaluate_gis_gp_terrain_and_datacubes(a)),
+    ("qualia.vision.super_resolve_and_compile_10d_observations", |h, a| h.super_resolve_and_compile_10d_observations(a)),
+    ("qualia.wellfair.enact_safeguards_dead_mans_and_accountability", |h, a| h.enact_safeguards_dead_mans_and_accountability(a)),
+    ("qualia.vibe.decompile_merge_and_legislate_cof", |h, a| h.decompile_merge_and_legislate_cof(a)),
+    ("hypermedia.manifold.seal_leaf_assembly_10d", |h, a| h.seal_leaf_assembly_10d(a)),
+    ("hypermedia.manifold.configure_interactive_cutaway", |h, a| h.configure_interactive_cutaway(a)),
+    ("hypermedia.kinetics.compile_skl2_rig", |h, a| h.compile_skl2_rig(a)),
+    ("hypermedia.kinetics.simulate_vehicle_aero_hydro_6dof", |h, a| h.simulate_vehicle_aero_hydro_6dof(a)),
+    ("hypermedia.kinetics.solve_multibody_dca_ik", |h, a| h.solve_multibody_dca_ik(a)),
+    ("hypermedia.kinetics.solve_homeostatic_graph_flux", |h, a| h.solve_homeostatic_graph_flux(a)),
+    ("hypermedia.kinetics.bake_aeroelastic_wind", |h, a| h.bake_aeroelastic_wind(a)),
+    ("hypermedia.kinetics.fit_and_verify_articulation_sweep", |h, a| h.fit_and_verify_articulation_sweep(a)),
+    ("qualia.network.dispatch_qdnf_ilp_ebpf_and_os_services", |h, a| h.dispatch_qdnf_ilp_ebpf_and_os_services(a)),
+];
