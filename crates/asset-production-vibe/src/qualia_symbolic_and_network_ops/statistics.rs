@@ -8,8 +8,9 @@ use qualia_core_db::{
     q42_volume::{Q42RangeQueryCursor, Q42RangeQueryPattern, Q42RangeQueryPlan, WasmSliceQ42Reader,
         MAX_COMPRESSED_SUPERBLOCK_SIZE, SUPERBLOCK_SIZE},
     q_hash, query::resolver::{classify_inline_literal, InlineLiteral},
-    vibe_host::invoke::production_category_a::evaluate_statistics, NQuin,
+    NQuin,
 };
+use qualia_poet_host::invoke::production_category_a::evaluate_statistics;
 
 use super::{external_resource, ReceiptGraph, SYMBOLIC_LIMIT};
 use crate::{boolean, fields, integer, record, required, text, Args, AssetHost, TypedArtifact, Value};

@@ -138,7 +138,7 @@ impl AssetHost<'_> {
     }
 
     pub(crate) fn step_space_weather_aurora(&mut self, args: &Args) -> Result<Value, String> {
-        use qualia_core_db::vibe_host::invoke::space_weather_bridge::{
+        use qualia_poet_host::invoke::space_weather_bridge::{
             evaluate_space_weather_zero_heap, SpaceWeatherInput,
         };
         fields(
