@@ -116,3 +116,201 @@ fn wp49_hmc_cooks_png_ktx2_upgrades_m64_and_rebinds_flora_lod_txvr() {
     let second = upgrade_hmc_bytes(&upgraded.bytes, &opts).expect("idempotent second pass");
     assert!(second.audit.was_already_canonical);
 }
+
+#[test]
+fn wp49_hmc_repairs_stale_ontological_index_byte_ranges_and_is_idempotent() {
+    use qualia_core_db::bundle::{
+        read_ontological_index_via_range, OntologicalEntityRecord, OntologicalIndex, TierChunkEntry,
+    };
+
+    let mesh_bytes = build_legacy_mat4_10d();
+    let opts = UpgradeHmcOptions {
+        chronicle_did: "did:q42:test:stale-index".into(),
+        entity_uri: "https://ns.civics.au/qualiadb/assets/stale-index".into(),
+        subject_domain: ManifestSubjectDomain::LivingTaxon,
+        ..UpgradeHmcOptions::default()
+    };
+
+    // Start from a canonical bundle so all embedded .10d parcels already pass every other check.
+    let mut seed_w = BundleWriter::new().with_page_align_4096(true);
+    seed_w.add_file("outputs/specimen.10d", "10d", mesh_bytes, None).unwrap();
+    let seed_idx = OntologicalIndex::new(
+        "did:q42:test:stale-index",
+        CommonsMaturityTier::M0AgentSeededProvisionalSketch,
+    );
+    seed_w.add_ontological_index(&seed_idx).unwrap();
+    let canonical = upgrade_hmc_bytes(&seed_w.build().unwrap(), &opts).expect("canonical seed");
+
+    // Re-seal with identical entries except a deliberately mismatched TierChunkEntry offset/length.
+    let reader = BundleReader::parse_with_limits(&canonical.bytes, BundleReadLimits::default()).unwrap();
+    let mut stale_w = BundleWriter::new().with_page_align_4096(true);
+    for entry in reader.entries() {
+        if entry.key == qualia_core_db::bundle::ONTOLOGICAL_INDEX_ENTRY_KEY {
+            continue;
+        }
+        stale_w
+            .add_file(
+                entry.key.clone(),
+                entry.kind.clone(),
+                reader.get(&entry.key).unwrap().to_vec(),
+                entry.meta.clone(),
+            )
+            .unwrap();
+    }
+    let planned = stale_w.planned_entries().unwrap();
+    let target = planned.iter().find(|e| e.kind == "10d").unwrap();
+    let mut stale_idx = OntologicalIndex::new(
+        "did:q42:test:stale-index",
+        CommonsMaturityTier::M0AgentSeededProvisionalSketch,
+    );
+    stale_idx.entities.push(OntologicalEntityRecord {
+        uri: opts.entity_uri.clone(),
+        kind: "STEM-E".into(),
+        scale_min_m: 0.01,
+        scale_max_m: 10.0,
+        cohort_ids: Vec::new(),
+    });
+    stale_idx.tier_chunk_table.push(TierChunkEntry {
+        uri: opts.entity_uri.clone(),
+        tier: 0,
+        entry_key: target.key.clone(),
+        byte_offset: target.offset.saturating_add(4096),
+        byte_length: target.length.saturating_add(128),
+        sha256_hex: sha256_hex(reader.get(&target.key).unwrap()),
+    });
+    let mut stale_idx_cbor = Vec::new();
+    ciborium::into_writer(&stale_idx, &mut stale_idx_cbor).unwrap();
+    stale_w
+        .add_file(
+            qualia_core_db::bundle::ONTOLOGICAL_INDEX_ENTRY_KEY,
+            "ontological_index",
+            stale_idx_cbor,
+            None,
+        )
+        .unwrap();
+    let stale_hmc = stale_w.build().unwrap();
+
+    // Confirm the fixture actually fails range verification before upgrade.
+    let mut stale_slice = stale_hmc.as_slice();
+    assert!(read_ontological_index_via_range(&mut stale_slice, 4 * 1024 * 1024).is_err());
+
+    // Upgrade must repair the stale index cleanly rather than returning an error.
+    let repaired = upgrade_hmc_bytes(&stale_hmc, &opts).expect("stale OntologicalIndex repaired");
+    assert!(!repaired.audit.was_already_canonical);
+    assert!(
+        repaired
+            .audit
+            .transformations
+            .iter()
+            .any(|t| t.rule_id == "HMC-ONTOLOGICAL-INDEX-REPAIR"),
+        "expected HMC-ONTOLOGICAL-INDEX-REPAIR, got {:?}",
+        repaired.audit.transformations
+    );
+    let mut repaired_slice = repaired.bytes.as_slice();
+    read_ontological_index_via_range(&mut repaired_slice, 4 * 1024 * 1024)
+        .expect("repaired HMC passes range verification");
+
+    // Second pass must be idempotent.
+    let second = upgrade_hmc_bytes(&repaired.bytes, &opts).expect("idempotent second pass");
+    assert!(second.audit.was_already_canonical);
+}
+
+#[test]
+fn wp49_10d_repairs_swapped_mat5_flags_header_30_and_31_and_is_idempotent() {
+    use crate::asset_upgrader::{upgrade_10d_bytes, Upgrade10dOptions};
+    use qualia_core_db::container_10d::{
+        decode_material_section_into, encode_container, material_section_counts,
+        parse_mesh_header, parse_section_table, seal_whole_file_crc32c, Container10dHeader,
+        MaterialRecord, SectionInput, SectionTableError, SectionType, SubmeshRange,
+    };
+
+    let seed = upgrade_10d_bytes(&build_legacy_mat4_10d(), &Upgrade10dOptions::default())
+        .expect("canonical MAT5 seed")
+        .bytes;
+
+    for flag_val in [30u8, 31u8] {
+        let hdr = Container10dHeader::parse(&seed).unwrap();
+        let descs = parse_section_table(&seed, &hdr).unwrap();
+        let mut owned_mat = Vec::new();
+        for d in descs {
+            if d.typ() == Some(SectionType::Materials) {
+                let s = d.byte_offset as usize;
+                let e = s + d.byte_length as usize;
+                owned_mat = seed[s..e].to_vec();
+                // Simulate Wave 5 serializer swap: bytes[8..10]=flags(30/31,0), bytes[10..12]=(model,opacity).
+                owned_mat[24 + 8] = flag_val;
+                owned_mat[24 + 9] = 0;
+                owned_mat[24 + 10] = 0;
+                owned_mat[24 + 11] = 0;
+            }
+        }
+        let inputs: Vec<SectionInput<'_>> = descs
+            .iter()
+            .map(|d| {
+                let payload = if d.typ() == Some(SectionType::Materials) {
+                    owned_mat.as_slice()
+                } else {
+                    let s = d.byte_offset as usize;
+                    &seed[s..s + d.byte_length as usize]
+                };
+                SectionInput {
+                    section_type: d.typ().unwrap(),
+                    alignment_tier: d.tier().unwrap(),
+                    stride: d.stride,
+                    element_count: d.element_count,
+                    payload,
+                }
+            })
+            .collect();
+        let needed = match encode_container(&hdr, &inputs, &mut []) {
+            Err(SectionTableError::OutputBufferTooSmall { needed, .. }) => needed,
+            Ok(n) => n,
+            Err(e) => panic!("unexpected size probe error: {e:?}"),
+        };
+        let mut swapped = vec![0u8; needed];
+        let total = encode_container(&hdr, &inputs, &mut swapped).unwrap();
+        swapped.truncate(total);
+        seal_whole_file_crc32c(&mut swapped);
+
+        let repaired = upgrade_10d_bytes(&swapped, &Upgrade10dOptions::default())
+            .expect("swapped MAT5 flags repaired");
+        assert!(!repaired.audit.was_already_canonical);
+
+        let rhdr = Container10dHeader::parse(&repaired.bytes).unwrap();
+        let rdescs = parse_section_table(&repaired.bytes, &rhdr).unwrap();
+        let mesh_desc = rdescs
+            .iter()
+            .find(|d| d.typ() == Some(SectionType::QuantizedMesh))
+            .unwrap();
+        let (mesh_hdr, _) = parse_mesh_header(
+            &repaired.bytes[mesh_desc.byte_offset as usize
+                ..(mesh_desc.byte_offset + mesh_desc.byte_length) as usize],
+        )
+        .unwrap();
+        let rmat_desc = rdescs
+            .iter()
+            .find(|d| d.typ() == Some(SectionType::Materials))
+            .unwrap();
+        let rmat = &repaired.bytes[rmat_desc.byte_offset as usize
+            ..(rmat_desc.byte_offset + rmat_desc.byte_length) as usize];
+        let (mc, rc) = material_section_counts(rmat).unwrap();
+        let mut mats = vec![MaterialRecord::legacy_default(); mc];
+        let mut ranges = vec![
+            SubmeshRange {
+                first_index: 0,
+                index_count: 0,
+                material_id: 0,
+                semantic_id: 0,
+            };
+            rc
+        ];
+        decode_material_section_into(rmat, mesh_hdr.triangle_count * 3, &mut mats, &mut ranges)
+            .expect("repaired MAT5 decodes cleanly");
+        assert!(mats[0].casts_shadow);
+        assert_eq!(mats[0].double_sided, flag_val == 31);
+
+        let second = upgrade_10d_bytes(&repaired.bytes, &Upgrade10dOptions::default())
+            .expect("idempotent second pass");
+        assert!(second.audit.was_already_canonical);
+    }
+}

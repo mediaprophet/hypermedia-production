@@ -19,8 +19,8 @@ use qualia_core_db::container_10d::{
     decode_material_section_into, encode_container, encode_mat5_matter_emf_sidecar,
     encode_mat5_section, encoded_len_mat5, mat5_matter_emf_encoded_len, material_section_counts,
     parse_mesh_header, parse_section_table, seal_whole_file_crc32c, AlignmentTier,
-    Container10dHeader, Mat5MatterEmfBinding, MaterialRecord, SectionInput, SectionTableError,
-    SectionType, SubmeshRange, TypedFieldRecord, WaveMatterPreset,
+    Container10dHeader, Mat5MatterEmfBinding, MaterialRecord, MaterialSectionError, SectionInput,
+    SectionTableError, SectionType, SubmeshRange, TypedFieldRecord, WaveMatterPreset,
     FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE, MAGIC_MAT5, MAGIC_MM64, MANIFOLD_IDENTITY_V2_MAX_FIELDS,
     MAT5_MATTER_EMF_HEADER_SIZE, MAX_MAT5_MATTER_EMF_BINDINGS,
 };
@@ -89,6 +89,42 @@ struct ContainerInspection {
     has_skeletal_animation: bool,
     mesh_index_count: u32,
     material_ids: Vec<u64>,
+}
+
+pub(crate) fn try_repair_swapped_mat5_flags(mslice: &[u8]) -> Option<Vec<u8>> {
+    if mslice.len() < 24 || &mslice[..4] != b"MAT5" {
+        return None;
+    }
+    let version = u32::from_le_bytes([mslice[4], mslice[5], mslice[6], mslice[7]]);
+    let mat_count = u32::from_le_bytes([mslice[8], mslice[9], mslice[10], mslice[11]]) as usize;
+    let record_bytes =
+        u32::from_le_bytes([mslice[16], mslice[17], mslice[18], mslice[19]]) as usize;
+    if version != 5 || mat_count == 0 || record_bytes != 576 {
+        return None;
+    }
+    let required = 24usize.checked_add(mat_count.checked_mul(record_bytes)?)?;
+    if mslice.len() < required {
+        return None;
+    }
+    let mut repaired = mslice.to_vec();
+    let mut swapped = 0usize;
+    for i in 0..mat_count {
+        let base = 24 + i * record_bytes;
+        let (b8, b9, b10, b11) = (
+            repaired[base + 8],
+            repaired[base + 9],
+            repaired[base + 10],
+            repaired[base + 11],
+        );
+        if (2..=0x7F).contains(&b8) && b9 == 0 && b10 <= 1 && b11 <= 2 {
+            repaired[base + 8] = b10;
+            repaired[base + 9] = b11;
+            repaired[base + 10] = b8;
+            repaired[base + 11] = b9;
+            swapped += 1;
+        }
+    }
+    (swapped > 0).then_some(repaired)
 }
 
 fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, AssetUpgradeError> {
@@ -171,10 +207,35 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
             range_count
         ];
         let (decoded_m, _) =
-            decode_material_section_into(mslice, mesh_index_count, &mut mats, &mut ranges)
-                .map_err(|e| {
-                    AssetUpgradeError::CorruptContainer(format!("10d materials decode: {e:?}"))
-                })?;
+            match decode_material_section_into(mslice, mesh_index_count, &mut mats, &mut ranges) {
+                Ok(v) => v,
+                Err(MaterialSectionError::InvalidModel(_)) => {
+                    if let Some(repaired) = try_repair_swapped_mat5_flags(mslice) {
+                        let v = decode_material_section_into(
+                            &repaired,
+                            mesh_index_count,
+                            &mut mats,
+                            &mut ranges,
+                        )
+                        .map_err(|e| {
+                            AssetUpgradeError::CorruptContainer(format!(
+                                "10d materials decode: {e:?}"
+                            ))
+                        })?;
+                        materials_is_mat5 = false;
+                        v
+                    } else {
+                        return Err(AssetUpgradeError::CorruptContainer(
+                            "10d materials decode: InvalidModel".into(),
+                        ));
+                    }
+                }
+                Err(e) => {
+                    return Err(AssetUpgradeError::CorruptContainer(format!(
+                        "10d materials decode: {e:?}"
+                    )));
+                }
+            };
         material_ids.extend(mats[..decoded_m].iter().map(|m| m.id));
     }
 
@@ -264,8 +325,31 @@ fn upgrade_materials_section_to_mat5(
         range_count
     ];
     let (m_n, r_n) =
-        decode_material_section_into(m_slice, mesh_index_count, &mut mats, &mut ranges)
-            .map_err(|e| AssetUpgradeError::Container10dError(format!("material decode: {e:?}")))?;
+        match decode_material_section_into(m_slice, mesh_index_count, &mut mats, &mut ranges) {
+            Ok(v) => v,
+            Err(MaterialSectionError::InvalidModel(_)) => {
+                if let Some(repaired) = try_repair_swapped_mat5_flags(m_slice) {
+                    decode_material_section_into(
+                        &repaired,
+                        mesh_index_count,
+                        &mut mats,
+                        &mut ranges,
+                    )
+                    .map_err(|e| {
+                        AssetUpgradeError::Container10dError(format!("material decode: {e:?}"))
+                    })?
+                } else {
+                    return Err(AssetUpgradeError::Container10dError(
+                        "material decode: InvalidModel".into(),
+                    ));
+                }
+            }
+            Err(e) => {
+                return Err(AssetUpgradeError::Container10dError(format!(
+                    "material decode: {e:?}"
+                )));
+            }
+        };
 
     let mat5_len = encoded_len_mat5(m_n, r_n)
         .ok_or_else(|| AssetUpgradeError::Container10dError("MAT5 length overflow".into()))?;

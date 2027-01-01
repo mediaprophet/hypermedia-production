@@ -600,17 +600,26 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
 
     if source_format == HmcInputFormat::CanonicalAlignedQbdl && transforms.is_empty() {
         let mut slice = input;
-        let verified = read_ontological_index_via_range(&mut slice, RANGE_VERIFY_BUDGET_BYTES)
-            .map_err(|e| AssetUpgradeError::BundleError(format!("range index verify: {e}")))?;
-        return Ok(UpgradedHmcResult {
-            source_format, bytes: input.to_vec(), ontological_index: verified.index.clone(),
-            pre_upgrade_sha256: pre_sha, post_upgrade_sha256: pre_sha,
-            audit: UpgradeAuditReport {
-                asset_kind: "hmc".into(), pre_upgrade_sha256_hex: pre_hex.clone(), post_upgrade_sha256_hex: pre_hex.clone(),
-                was_already_canonical: true, assigned_maturity_tier: verified.index.maturity_tier.as_canonical_tag().into(),
-                prov_was_derived_from: format!("urn:sha256:{pre_hex}"), archive_backup_path: None, transformations: Vec::new(),
-            },
-        });
+        match read_ontological_index_via_range(&mut slice, RANGE_VERIFY_BUDGET_BYTES) {
+            Ok(verified) => {
+                return Ok(UpgradedHmcResult {
+                    source_format, bytes: input.to_vec(), ontological_index: verified.index.clone(),
+                    pre_upgrade_sha256: pre_sha, post_upgrade_sha256: pre_sha,
+                    audit: UpgradeAuditReport {
+                        asset_kind: "hmc".into(), pre_upgrade_sha256_hex: pre_hex.clone(), post_upgrade_sha256_hex: pre_hex.clone(),
+                        was_already_canonical: true, assigned_maturity_tier: verified.index.maturity_tier.as_canonical_tag().into(),
+                        prov_was_derived_from: format!("urn:sha256:{pre_hex}"), archive_backup_path: None, transformations: Vec::new(),
+                    },
+                });
+            }
+            Err(_) => {
+                transforms.push(UpgradeTransformation {
+                    rule_id: "HMC-ONTOLOGICAL-INDEX-REPAIR".into(),
+                    description: "Rebuilt stale or mismatched QBDL OntologicalIndex byte-range table".into(),
+                    count: 1,
+                });
+            }
+        }
     }
 
     let maturity_tag = opts.epistemic.requested_maturity.as_canonical_tag();
