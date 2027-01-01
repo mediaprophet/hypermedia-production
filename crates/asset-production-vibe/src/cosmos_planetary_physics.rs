@@ -381,3 +381,48 @@ fn numeric_list(values: impl IntoIterator<Item = f64>) -> Value {
 fn names<const N: usize>(names: [&str; N]) -> Value {
     Value::List(names.map(|name| Value::String(name.into())).to_vec().into())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicBool;
+
+    #[test]
+    fn step_space_weather_aurora_evaluates_and_rejects_out_of_range() {
+        let limits = crate::ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = AssetHost {
+            workspace: Default::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+        let valid = Args::from([
+            ("imf_bz_nt".into(), Value::F64(-8.0)),
+            ("solar_wind_speed_km_s".into(), Value::F64(550.0)),
+            ("proton_density_cm3".into(), Value::F64(10.0)),
+            ("f107_flux_sfu".into(), Value::F64(140.0)),
+            (
+                "grid_size".into(),
+                Value::List(vec![Value::U64(8), Value::U64(6), Value::U64(4)].into()),
+            ),
+        ]);
+        let out = host
+            .step_space_weather_aurora(&valid)
+            .expect("valid space weather aurora call");
+        let Value::Record(rec) = out else {
+            panic!("expected record output");
+        };
+        let Some(Value::Record(sw)) = rec.get("space_weather") else {
+            panic!("expected space_weather record");
+        };
+        assert!(matches!(sw.get("kp_index"), Some(Value::F64(kp)) if kp.is_finite() && *kp >= 0.0));
+        assert!(rec.contains_key("aurora"));
+        assert!(rec.contains_key("grid"));
+
+        let mut bad = valid;
+        bad.insert("imf_bz_nt".into(), Value::F64(500.0));
+        assert!(host.step_space_weather_aurora(&bad).is_err());
+    }
+}

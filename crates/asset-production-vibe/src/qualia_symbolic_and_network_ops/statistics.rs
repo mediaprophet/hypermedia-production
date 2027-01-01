@@ -298,3 +298,62 @@ fn escape(text: &str) -> String {
     for byte in text.bytes() { let _ = write!(&mut out, "%{byte:02X}"); }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicBool;
+
+    #[test]
+    fn evaluate_inference_and_econometrics_runs_gini_and_rejects_bad_inputs() {
+        let limits = crate::ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = AssetHost {
+            workspace: Default::default(),
+            inputs: &[],
+            limits: &limits,
+            cancel: &cancel,
+            work: 0,
+        };
+        let params = Args::from([(
+            "incomes".into(),
+            Value::List(
+                vec![
+                    Value::F64(10.0),
+                    Value::F64(20.0),
+                    Value::F64(30.0),
+                    Value::F64(40.0),
+                ]
+                .into(),
+            ),
+        )]);
+        let args = Args::from([
+            ("task".into(), Value::String("gini".into())),
+            ("parameters".into(), Value::Record(params)),
+        ]);
+        let out = host
+            .evaluate_inference_and_econometrics(&args)
+            .expect("valid gini call via qualia-poet-host");
+        let Value::Record(rec) = out else {
+            panic!("expected record output");
+        };
+        assert!(rec.contains_key("result"));
+        assert!(rec.contains_key("table"));
+        assert!(rec.contains_key("receipt"));
+
+        let unknown = Args::from([("task".into(), Value::String("not_a_real_task".into()))]);
+        assert!(host.evaluate_inference_and_econometrics(&unknown).is_err());
+
+        let non_finite = Args::from([
+            ("task".into(), Value::String("gini".into())),
+            (
+                "parameters".into(),
+                Value::Record(Args::from([(
+                    "incomes".into(),
+                    Value::List(vec![Value::F64(f64::NAN)].into()),
+                )])),
+            ),
+        ]);
+        assert!(host.evaluate_inference_and_econometrics(&non_finite).is_err());
+    }
+}
