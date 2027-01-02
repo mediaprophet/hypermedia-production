@@ -51,9 +51,17 @@ impl Ktx2CookSemantic {
 }
 
 /// Canonical HMC entry key for a cooked KTX2 mip pyramid grouped by logical texture SHA-256
-/// (`textures/ktx2/<logical_sha256_hex>/rgba8.ktx2`), ensuring per-slot grouping in `hmc_zone_loader`.
+/// (`textures/ktx2/<logical_sha256_hex>/zstd.ktx2` on native, `rgba8.ktx2` on wasm32),
+/// ensuring per-slot grouping in `hmc_zone_loader`.
 pub fn cooked_ktx2_hmc_key(logical_sha256_hex: &str) -> String {
-    format!("textures/ktx2/{logical_sha256_hex}/rgba8.ktx2")
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        format!("textures/ktx2/{logical_sha256_hex}/zstd.ktx2")
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        format!("textures/ktx2/{logical_sha256_hex}/rgba8.ktx2")
+    }
 }
 
 /// Return `true` if `key` is a canonical `.hmc` KTX2 texture entry key (`textures/svt/...` or `textures/ktx2/...`).
@@ -408,17 +416,37 @@ fn encode_rgba8_ktx2_mip_pyramid(
     }
 
     let level_count = mip_levels.len() as u32;
+    #[cfg(not(target_arch = "wasm32"))]
+    let (supercompression_scheme, stored_levels): (u32, Vec<Vec<u8>>) = {
+        let mut compressed = Vec::with_capacity(mip_levels.len());
+        for raw in mip_levels {
+            let z = zstd::bulk::compress(raw, 6)
+                .map_err(|e| format!("HMC KTX2 Zstd compress failed: {e}"))?;
+            compressed.push(z);
+        }
+        (
+            crate::surface_procedural_and_bake::svt_ktx2::KTX2_SUPERCOMPRESSION_ZSTD,
+            compressed,
+        )
+    };
+    #[cfg(target_arch = "wasm32")]
+    let (supercompression_scheme, stored_levels): (u32, Vec<Vec<u8>>) = (
+        crate::surface_procedural_and_bake::svt_ktx2::KTX2_SUPERCOMPRESSION_NONE,
+        mip_levels.to_vec(),
+    );
+
     let dfd_off = (80 + (level_count as usize) * 24) as u32;
     let dfd_len = dfd.len() as u32;
     let kvd_off = dfd_off + dfd_len;
     let kvd_len = kvd.len() as u32;
     let mut cursor = ((kvd_off + kvd_len) as usize + 15) & !15;
 
-    let mut offsets = vec![(0u64, 0u64); mip_levels.len()];
-    for lvl in (0..mip_levels.len()).rev() {
-        let len = mip_levels[lvl].len() as u64;
-        offsets[lvl] = (cursor as u64, len);
-        cursor = (cursor + mip_levels[lvl].len() + 15) & !15;
+    let mut offsets = vec![(0u64, 0u64, 0u64); stored_levels.len()];
+    for lvl in (0..stored_levels.len()).rev() {
+        let comp_len = stored_levels[lvl].len() as u64;
+        let uncomp_len = mip_levels[lvl].len() as u64;
+        offsets[lvl] = (cursor as u64, comp_len, uncomp_len);
+        cursor = (cursor + stored_levels[lvl].len() + 15) & !15;
     }
 
     let mut out = Vec::with_capacity(cursor);
@@ -431,7 +459,7 @@ fn encode_rgba8_ktx2_mip_pyramid(
     out.extend_from_slice(&0u32.to_le_bytes());
     out.extend_from_slice(&1u32.to_le_bytes());
     out.extend_from_slice(&level_count.to_le_bytes());
-    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(&supercompression_scheme.to_le_bytes());
     out.extend_from_slice(&dfd_off.to_le_bytes());
     out.extend_from_slice(&dfd_len.to_le_bytes());
     out.extend_from_slice(&kvd_off.to_le_bytes());
@@ -439,18 +467,18 @@ fn encode_rgba8_ktx2_mip_pyramid(
     out.extend_from_slice(&0u64.to_le_bytes());
     out.extend_from_slice(&0u64.to_le_bytes());
 
-    for &(off, len) in &offsets {
+    for &(off, comp_len, uncomp_len) in &offsets {
         out.extend_from_slice(&off.to_le_bytes());
-        out.extend_from_slice(&len.to_le_bytes());
-        out.extend_from_slice(&len.to_le_bytes());
+        out.extend_from_slice(&comp_len.to_le_bytes());
+        out.extend_from_slice(&uncomp_len.to_le_bytes());
     }
     out.extend_from_slice(&dfd);
     out.extend_from_slice(&kvd);
     while out.len() % 16 != 0 {
         out.push(0);
     }
-    for lvl in (0..mip_levels.len()).rev() {
-        out.extend_from_slice(&mip_levels[lvl]);
+    for lvl in (0..stored_levels.len()).rev() {
+        out.extend_from_slice(&stored_levels[lvl]);
         while out.len() % 16 != 0 {
             out.push(0);
         }

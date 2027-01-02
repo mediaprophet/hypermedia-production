@@ -89,22 +89,29 @@ impl Default for UpgradeHmcOptions {
 }
 
 fn infer_m64_slug_from_key(key: &str, fallback_slug: Option<&str>) -> String {
-    if let Some(s) = fallback_slug.filter(|s| !s.trim().is_empty()) {
-        return s.trim().to_string();
-    }
     let fname = key.rsplit('/').next().unwrap_or(key);
     let stem = fname
         .strip_suffix(".m64")
         .or_else(|| fname.strip_suffix(".M64"))
-        .unwrap_or(fname);
+        .unwrap_or(fname)
+        .trim()
+        .replace('_', "-");
+    let mut normalized = stem.as_str();
     for suf in ["-strata", "-holo", "-tissue", "-shell", "-geodetic", "-matter"] {
-        if let Some(stripped) = stem.strip_suffix(suf) {
+        if let Some(stripped) = normalized.strip_suffix(suf) {
             if !stripped.is_empty() {
-                return stripped.to_string();
+                normalized = stripped;
+                break;
             }
         }
     }
-    stem.to_string()
+    if crate::m64_domain_emitters::is_known_terrain_slug(normalized) {
+        return normalized.to_ascii_lowercase();
+    }
+    if let Some(s) = fallback_slug.filter(|s| !s.trim().is_empty()) {
+        return s.trim().replace('_', "-");
+    }
+    normalized.to_ascii_lowercase()
 }
 
 fn is_lod_10d_key(lower_key: &str) -> bool {
@@ -540,6 +547,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         }
     }
     let mut newly_cooked: Vec<(String, Vec<u8>, Option<Vec<u8>>)> = Vec::new();
+    let mut superseded_raster_keys: Vec<String> = Vec::new();
     for (k, (kind, bytes, _)) in &staged {
         let sha = sha256_bytes(bytes);
         if !crate::asset_upgrader::ktx2_hmc_cooker::is_cookable_raster_entry(
@@ -552,7 +560,12 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         }
         let logical_hex = encode_hex(&sha);
         let ktx2_key = crate::asset_upgrader::ktx2_hmc_cooker::cooked_ktx2_hmc_key(&logical_hex);
+        let can_strip_source = k.starts_with("textures/sha256/")
+            || referenced_mat_digests.contains_key(&sha);
         if staged.contains_key(&ktx2_key) || existing_logical_ktx2.contains(&logical_hex) {
+            if can_strip_source {
+                superseded_raster_keys.push(k.clone());
+            }
             continue;
         }
         let sem = referenced_mat_digests.get(&sha).copied();
@@ -576,11 +589,17 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
             .map_err(AssetUpgradeError::BundleError)?;
             existing_logical_ktx2.insert(logical_hex);
             newly_cooked.push((ktx2_key, ktx2_bytes, ktx2_meta));
+            if can_strip_source {
+                superseded_raster_keys.push(k.clone());
+            }
         }
     }
     for (ktx2_key, ktx2_bytes, ktx2_meta) in newly_cooked {
         staged.insert(ktx2_key, ("image/ktx2".into(), ktx2_bytes, ktx2_meta));
         cooked_ktx2 += 1;
+    }
+    for old_key in superseded_raster_keys {
+        staged.remove(&old_key);
     }
 
     if source_format != HmcInputFormat::CanonicalAlignedQbdl {
@@ -686,4 +705,64 @@ pub fn upgrade_hmc_file(
     let protected: Vec<&Path> = archive_backup_path.into_iter().collect();
     write_atomic_distinct(dest_path, &protected, &upgraded.bytes)?;
     Ok(upgraded)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::m64_domain_emitters::{
+        build_catchment_strata_m64_from_dem, classify_m64_entity_domain, CotterCatchmentM64Config,
+        DemRasterInput, M64EntityDomain,
+    };
+
+    #[test]
+    fn talbingo_catchment_underscore_slug_preserves_valid_terrain_m64() {
+        assert_eq!(
+            infer_m64_slug_from_key("matter/talbingo_catchment.m64", Some("macropus-giganteus")),
+            "talbingo-catchment"
+        );
+        assert_eq!(
+            classify_m64_entity_domain(Some("intenteco"), Some("talbingo_catchment"), None, None)
+                .unwrap(),
+            M64EntityDomain::GeologicalTerrain
+        );
+
+        let w = 64usize;
+        let h = 64usize;
+        let vals: Vec<f32> = (0..w * h)
+            .map(|idx| {
+                let x = (idx % w) as f32;
+                let z = (idx / w) as f32;
+                let d = (x - 32.0).abs();
+                540.0 + (64.0 - z) * 0.1 + d * 0.5
+            })
+            .collect();
+        let dem = DemRasterInput::from_elevation_samples(vals, w, h, 9.375).unwrap();
+        let cfg = CotterCatchmentM64Config::for_terrain_slug("talbingo-catchment");
+        let terrain_m64 = build_catchment_strata_m64_from_dem(&cfg, &dem).unwrap();
+
+        let mut writer = BundleWriter::new().with_page_align_4096(true);
+        writer
+            .add_file(
+                "matter/talbingo_catchment.m64",
+                "m64",
+                terrain_m64.clone(),
+                None,
+            )
+            .unwrap();
+        let hmc_in = writer.build().unwrap();
+
+        let opts = UpgradeHmcOptions {
+            org_hint: Some("intenteco".into()),
+            repo_slug: Some("macropus-giganteus".into()),
+            ..UpgradeHmcOptions::default()
+        };
+        let upgraded = upgrade_hmc_bytes(&hmc_in, &opts).expect("upgrade should preserve terrain m64");
+        let reader = BundleReader::parse_with_limits(&upgraded.bytes, BundleReadLimits::default())
+            .unwrap();
+        let out_m64 = reader
+            .get("matter/talbingo_catchment.m64")
+            .expect("m64 preserved");
+        assert_eq!(out_m64, terrain_m64.as_slice());
+    }
 }

@@ -355,17 +355,9 @@ pub fn preserve_flora_lod_textures_10d(
     }
     let sem_id = q_hash(entity_iri);
 
-    // Fallback: if only foliage or only bark textures were supplied, ensure neither submesh zeroes out when a fallback exists
-    let bark_albedo = if digests.bark_albedo != [0; 32] {
-        digests.bark_albedo
-    } else {
-        digests.foliage_albedo
-    };
-    let foliage_albedo = if digests.foliage_albedo != [0; 32] {
-        digests.foliage_albedo
-    } else {
-        digests.bark_albedo
-    };
+    // Never cross-substitute opaque bark onto OpacityMode::Mask foliage cards or vice versa.
+    let bark_albedo = digests.bark_albedo;
+    let foliage_albedo = digests.foliage_albedo;
 
     let bark_mat = MaterialRecord {
         id: id_bark,
@@ -598,5 +590,73 @@ mod tests {
         assert!(mats.iter().all(|m| m.base_color_texture != [0; 32]));
         assert!(mats.iter().any(|m| m.opacity_mode == OpacityMode::Mask && m.wind_animated));
         assert!(mats.iter().any(|m| m.opacity_mode == OpacityMode::Opaque));
+    }
+
+    #[test]
+    fn zero_channel_does_not_cross_substitute_bark_and_foliage_albedo() {
+        let positions = vec![
+            [-0.2, 0.0, 0.0],
+            [0.2, 0.0, 0.0],
+            [0.15, 2.5, 0.0],
+            [-0.15, 2.5, 0.0],
+            [-0.8, 5.0, 0.2],
+            [0.8, 5.0, 0.2],
+            [0.8, 6.4, -0.2],
+            [-0.8, 6.4, -0.2],
+        ];
+        let triangles = vec![[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]];
+        let colors = vec![
+            [0.42, 0.30, 0.21, 1.0],
+            [0.42, 0.30, 0.21, 1.0],
+            [0.42, 0.30, 0.21, 1.0],
+            [0.42, 0.30, 0.21, 1.0],
+            [0.18, 0.52, 0.22, 1.0],
+            [0.18, 0.52, 0.22, 1.0],
+            [0.18, 0.52, 0.22, 1.0],
+            [0.18, 0.52, 0.22, 1.0],
+        ];
+        let mesh = Mesh {
+            positions,
+            triangles,
+            min: [-0.8, 0.0, -0.2],
+            max: [0.8, 6.4, 0.2],
+        };
+        let untextured = compile_mesh_to_10d_with_extras_and_frames(
+            &mesh,
+            &[],
+            None,
+            Compile10dExtras::default(),
+            Some(&colors),
+            None,
+            None,
+        )
+        .unwrap();
+
+        let bark_only = FloraPbrTextureDigests {
+            bark_albedo: [0x71; 32],
+            ..FloraPbrTextureDigests::default()
+        };
+        let out_bark = preserve_flora_lod_textures_10d(&untextured, "urn:test:bark-only", &bark_only).unwrap();
+        let mut mats = vec![MaterialRecord::legacy_default(); 2];
+        let mut ranges = vec![
+            SubmeshRange { first_index: 0, index_count: 0, material_id: 0, semantic_id: 0 };
+            2
+        ];
+        read_material_section_into(&out_bark, 12, &mut mats, &mut ranges).unwrap();
+        let bark_m = mats.iter().find(|m| m.opacity_mode == OpacityMode::Opaque).unwrap();
+        let leaf_m = mats.iter().find(|m| m.opacity_mode == OpacityMode::Mask).unwrap();
+        assert_eq!(bark_m.base_color_texture, [0x71; 32]);
+        assert_eq!(leaf_m.base_color_texture, [0; 32], "bark must not substitute onto leaf cards");
+
+        let leaf_only = FloraPbrTextureDigests {
+            foliage_albedo: [0x31; 32],
+            ..FloraPbrTextureDigests::default()
+        };
+        let out_leaf = preserve_flora_lod_textures_10d(&untextured, "urn:test:leaf-only", &leaf_only).unwrap();
+        read_material_section_into(&out_leaf, 12, &mut mats, &mut ranges).unwrap();
+        let bark_m = mats.iter().find(|m| m.opacity_mode == OpacityMode::Opaque).unwrap();
+        let leaf_m = mats.iter().find(|m| m.opacity_mode == OpacityMode::Mask).unwrap();
+        assert_eq!(leaf_m.base_color_texture, [0x31; 32]);
+        assert_eq!(bark_m.base_color_texture, [0; 32], "foliage cutout must not substitute onto bark");
     }
 }

@@ -17,6 +17,11 @@ pub const SVT_MAX_VIRTUAL_DIM: u32 = 16_384;
 pub const VK_FORMAT_R8G8B8A8_UNORM: u32 = 37;
 pub const VK_FORMAT_R8G8B8A8_SRGB: u32 = 43;
 
+/// KTX2 supercompression scheme identifiers.
+pub const KTX2_SUPERCOMPRESSION_NONE: u32 = 0;
+pub const KTX2_SUPERCOMPRESSION_ZSTD: u32 = 2;
+pub(crate) const ZSTD_FRAME_MAGIC: [u8; 4] = [0x28, 0xB5, 0x2F, 0xFD];
+
 /// Mandatory KTX2 Key-Value Data keys for Qualia Sparse Virtual Textures.
 pub const KTX2_KVD_TILE_SIZE: &str = "qualia.svt.tile_size";
 pub const KTX2_KVD_VIRTUAL_WIDTH: &str = "qualia.svt.virtual_width";
@@ -223,6 +228,20 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     }
 
     let level_count = mip_levels.len() as u32;
+    #[cfg(not(target_arch = "wasm32"))]
+    let (supercompression_scheme, stored_levels): (u32, Vec<Vec<u8>>) = {
+        let mut compressed = Vec::with_capacity(mip_levels.len());
+        for raw in mip_levels {
+            let z = zstd::bulk::compress(raw, 6)
+                .map_err(|e| format!("SVT KTX2 Zstd compress failed: {e}"))?;
+            compressed.push(z);
+        }
+        (KTX2_SUPERCOMPRESSION_ZSTD, compressed)
+    };
+    #[cfg(target_arch = "wasm32")]
+    let (supercompression_scheme, stored_levels): (u32, Vec<Vec<u8>>) =
+        (KTX2_SUPERCOMPRESSION_NONE, mip_levels.to_vec());
+
     let header_and_index = 80usize + (level_count as usize) * 24;
     let dfd_offset = header_and_index as u32;
     let dfd_len = dfd.len() as u32;
@@ -230,11 +249,12 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     let kvd_len = kvd.len() as u32;
     let mut data_cursor = ((kvd_offset + kvd_len) as usize + 15) & !15;
 
-    let mut offsets = vec![(0u64, 0u64); mip_levels.len()];
-    for lvl in (0..mip_levels.len()).rev() {
-        let len = mip_levels[lvl].len() as u64;
-        offsets[lvl] = (data_cursor as u64, len);
-        data_cursor += mip_levels[lvl].len();
+    let mut offsets = vec![(0u64, 0u64, 0u64); stored_levels.len()];
+    for lvl in (0..stored_levels.len()).rev() {
+        let comp_len = stored_levels[lvl].len() as u64;
+        let uncomp_len = mip_levels[lvl].len() as u64;
+        offsets[lvl] = (data_cursor as u64, comp_len, uncomp_len);
+        data_cursor += stored_levels[lvl].len();
         data_cursor = (data_cursor + 15) & !15;
     }
 
@@ -248,7 +268,7 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     out.extend_from_slice(&0u32.to_le_bytes());
     out.extend_from_slice(&1u32.to_le_bytes());
     out.extend_from_slice(&level_count.to_le_bytes());
-    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(&supercompression_scheme.to_le_bytes());
     out.extend_from_slice(&dfd_offset.to_le_bytes());
     out.extend_from_slice(&dfd_len.to_le_bytes());
     out.extend_from_slice(&kvd_offset.to_le_bytes());
@@ -257,19 +277,19 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     out.extend_from_slice(&0u64.to_le_bytes());
     debug_assert_eq!(out.len(), 80);
 
-    for &(off, len) in &offsets {
+    for &(off, comp_len, uncomp_len) in &offsets {
         out.extend_from_slice(&off.to_le_bytes());
-        out.extend_from_slice(&len.to_le_bytes());
-        out.extend_from_slice(&len.to_le_bytes());
+        out.extend_from_slice(&comp_len.to_le_bytes());
+        out.extend_from_slice(&uncomp_len.to_le_bytes());
     }
     out.extend_from_slice(&dfd);
     out.extend_from_slice(&kvd);
     while out.len() % 16 != 0 {
         out.push(0);
     }
-    for lvl in (0..mip_levels.len()).rev() {
+    for lvl in (0..stored_levels.len()).rev() {
         debug_assert_eq!(out.len() as u64, offsets[lvl].0);
-        out.extend_from_slice(&mip_levels[lvl]);
+        out.extend_from_slice(&stored_levels[lvl]);
         while out.len() % 16 != 0 {
             out.push(0);
         }
@@ -308,11 +328,11 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
         || pixel_depth != 0
         || layer_count != 0
         || face_count != 1
-        || supercompression != 0
+        || !matches!(supercompression, KTX2_SUPERCOMPRESSION_NONE | KTX2_SUPERCOMPRESSION_ZSTD)
         || sgd_off != 0
         || sgd_len != 0
     {
-        return Err("Unsupported KTX2 header flags (requires 2D uncompressed RGBA8, faceCount=1)".into());
+        return Err("Unsupported KTX2 header flags (requires 2D uncompressed or Zstd RGBA8, faceCount=1)".into());
     }
     if pixel_width == 0
         || pixel_height == 0
@@ -361,10 +381,18 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
             .checked_mul(u64::from(mh))
             .and_then(|p| p.checked_mul(4))
             .ok_or("KTX2 mip byte length overflow")?;
-        if len != expected_len || uncomp_len != len {
-            return Err(format!(
-                "KTX2 mip {lvl} byte length mismatch (got {len}/{uncomp_len}, expected {expected_len})"
-            ));
+        if supercompression == KTX2_SUPERCOMPRESSION_NONE {
+            if len != expected_len || uncomp_len != len {
+                return Err(format!(
+                    "KTX2 mip {lvl} byte length mismatch (got {len}/{uncomp_len}, expected {expected_len})"
+                ));
+            }
+        } else {
+            if len == 0 || uncomp_len != expected_len {
+                return Err(format!(
+                    "KTX2 Zstd mip {lvl} byte length mismatch (got {len}/{uncomp_len}, expected uncompressed {expected_len})"
+                ));
+            }
         }
         if off < metadata_end || off % 4 != 0 {
             return Err(format!("KTX2 mip {lvl} offset {off} invalid or unaligned"));
@@ -373,6 +401,12 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
             .checked_add(len)
             .filter(|&e| e <= bytes.len() as u64)
             .ok_or_else(|| format!("KTX2 mip level {lvl} byte range out of bounds"))?;
+        if supercompression == KTX2_SUPERCOMPRESSION_ZSTD {
+            let payload = &bytes[off as usize..end as usize];
+            if payload.len() < 4 || payload[..4] != ZSTD_FRAME_MAGIC {
+                return Err(format!("KTX2 Zstd mip {lvl} missing Zstd frame magic"));
+            }
+        }
         level_byte_lengths.push(len);
         level_byte_offsets.push(off);
         level_ranges.push((off, end));

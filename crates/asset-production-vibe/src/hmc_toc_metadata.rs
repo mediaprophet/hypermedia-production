@@ -102,10 +102,10 @@ fn vk_format_to_codec_family(vk_format: u32, supercompression: u32) -> &'static 
         148 => "etc2_rgb8_srgb",
         151 => "etc2_rgba8_unorm",
         152 => "etc2_rgba8_srgb",
-        155 | 156 => "eac_r11",
-        157 | 158 => "eac_rg11",
-        159 => "astc_4x4_unorm",
-        160 => "astc_4x4_srgb",
+        153 | 154 => "eac_r11",
+        155 | 156 => "eac_rg11",
+        157 => "astc_4x4_unorm",
+        158 => "astc_4x4_srgb",
         37 => "rgba8_unorm",
         43 => "rgba8_srgb",
         _ => "ktx2_gpu",
@@ -1029,5 +1029,15 @@ mod tests {
         let env = decoded_emf.inline_envelope.expect("inline_envelope in TOC");
         assert!((env["epsilon_relative"] - 78.4).abs() < 1e-9);
         assert!((env["conductivity_s_per_m"] - 0.012).abs() < 1e-9);
+    }
+
+    #[test]
+    fn vk_format_eac_and_astc_match_vulkan_spec() {
+        assert_eq!(vk_format_to_codec_family(153, 0), "eac_r11");
+        assert_eq!(vk_format_to_codec_family(154, 0), "eac_r11");
+        assert_eq!(vk_format_to_codec_family(155, 0), "eac_rg11");
+        assert_eq!(vk_format_to_codec_family(156, 0), "eac_rg11");
+        assert_eq!(vk_format_to_codec_family(157, 0), "astc_4x4_unorm");
+        assert_eq!(vk_format_to_codec_family(158, 0), "astc_4x4_srgb");
     }
 }

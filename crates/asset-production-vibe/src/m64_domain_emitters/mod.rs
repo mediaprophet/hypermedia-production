@@ -282,6 +282,15 @@ const KNOWN_TERRAIN_SUFFIXES: &[&str] = &[
     "-base-tiles",
 ];
 
+/// Return `true` when `slug` matches a known geological terrain slug or suffix (normalizing `_` to `-`).
+pub fn is_known_terrain_slug(slug: &str) -> bool {
+    let norm = slug.trim().to_ascii_lowercase().replace('_', "-");
+    KNOWN_TERRAIN_SLUGS
+        .iter()
+        .any(|t| norm == *t || norm.starts_with(t))
+        || KNOWN_TERRAIN_SUFFIXES.iter().any(|s| norm.ends_with(s))
+}
+
 /// Deterministically classify any Webizen asset repository or authoring request into its
 /// physically authentic [`M64EntityDomain`].
 pub fn classify_m64_entity_domain(
@@ -309,7 +318,11 @@ pub fn classify_m64_entity_domain(
     }
 
     let org = org_or_domain.unwrap_or("").trim().to_ascii_lowercase();
-    let slug_norm = slug.unwrap_or("").trim().to_ascii_lowercase();
+    let slug_norm = slug
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase()
+        .replace('_', "-");
     let cls = asset_class.unwrap_or("").trim().to_ascii_lowercase();
 
     if slug_norm.starts_with("celestial-")
@@ -329,10 +342,7 @@ pub fn classify_m64_entity_domain(
         || org == "living-taxon";
 
     if !is_poiesis_org
-        && (KNOWN_TERRAIN_SLUGS
-            .iter()
-            .any(|t| slug_norm == *t || slug_norm.starts_with(t))
-            || KNOWN_TERRAIN_SUFFIXES.iter().any(|s| slug_norm.ends_with(s))
+        && (is_known_terrain_slug(&slug_norm)
             || cls == "terrain"
             || cls == "terrain_zone"
             || cls == "catchment"

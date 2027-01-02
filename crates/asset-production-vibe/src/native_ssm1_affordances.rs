@@ -287,7 +287,7 @@ fn envelope(value: &Value) -> Result<ten::MetricTraitEnvelope, String> {
     fields(row, &["length_m", "width_m", "height_m", "mass_kg"])?;
     let range = |key| -> Result<[f32; 2], String> {
         let values = vector::<2>(required(row, key)?)?.map(|value| value as f32);
-        if values[0] <= 0.0 || !values[1].is_finite() || values[0] > values[1] {
+        if !values[0].is_finite() || !values[1].is_finite() || values[0] <= 0.0 || values[0] > values[1] {
             return Err(format!("Invalid positive SSM1 envelope range {key}"));
         }
         Ok(values)
@@ -660,16 +660,22 @@ fn reseal(
     ten::encode_manifold_identity_v2(identity, &fields, &mut mid2)
         .map_err(|error| format!("{error:?}"))?;
     let mut sections = Vec::new();
-    let mut sidecar_tier = ten::AlignmentTier::Page;
-    let mut mid2_tier = ten::AlignmentTier::Page;
-    let mut skl_tier = ten::AlignmentTier::Word;
+    let mut sidecar_meta = (ten::AlignmentTier::Page, 0u32, 0u32);
+    let mut mid2_meta = (ten::AlignmentTier::Page, 0u32, 0u32);
+    let mut skl_meta = (ten::AlignmentTier::Word, 0u32, 0u32);
     for descriptor in ten::parse_section_table(bytes, &header).map_err(|error| error.to_string())? {
         let section_type = descriptor.typ().ok_or("Unknown SSM1 source section")?;
         let tier = descriptor.tier().ok_or("Invalid SSM1 source alignment")?;
         match section_type {
-            ten::SectionType::FieldSidecar => sidecar_tier = tier,
-            ten::SectionType::ManifoldIdentityV2 => mid2_tier = tier,
-            ten::SectionType::SkeletalAnimation => skl_tier = tier,
+            ten::SectionType::FieldSidecar => {
+                sidecar_meta = (tier, descriptor.stride, descriptor.element_count);
+            }
+            ten::SectionType::ManifoldIdentityV2 => {
+                mid2_meta = (tier, descriptor.stride, descriptor.element_count);
+            }
+            ten::SectionType::SkeletalAnimation => {
+                skl_meta = (tier, descriptor.stride, descriptor.element_count);
+            }
             _ => sections.push(ten::SectionInput {
                 section_type,
                 alignment_tier: tier,
@@ -681,29 +687,29 @@ fn reseal(
             }),
         }
     }
-    for (section_type, alignment_tier, payload) in [
+    for (section_type, (alignment_tier, stride, element_count), payload) in [
         (
             ten::SectionType::ManifoldIdentityV2,
-            mid2_tier,
+            mid2_meta,
             mid2.as_slice(),
         ),
         (
             ten::SectionType::FieldSidecar,
-            sidecar_tier,
+            sidecar_meta,
             sidecar.as_slice(),
         ),
-        (ten::SectionType::SkeletalAnimation, skl_tier, rig),
+        (ten::SectionType::SkeletalAnimation, skl_meta, rig),
         (
             ten::SectionType::EntityOntology,
-            ten::AlignmentTier::Word,
+            (ten::AlignmentTier::Word, 0, 0),
             eont,
         ),
     ] {
         sections.push(ten::SectionInput {
             section_type,
             alignment_tier,
-            stride: 0,
-            element_count: 0,
+            stride,
+            element_count,
             payload,
         });
     }
@@ -720,4 +726,27 @@ fn reseal(
     result.truncate(actual);
     ten::seal_whole_file_crc32c(&mut result);
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn make_envelope(length: [f64; 2], width: [f64; 2], height: [f64; 2], mass: [f64; 2]) -> Value {
+        let pair = |p: [f64; 2]| Value::List(vec![Value::F64(p[0]), Value::F64(p[1])]);
+        Value::Record(Args::from([
+            ("length_m".into(), pair(length)),
+            ("width_m".into(), pair(width)),
+            ("height_m".into(), pair(height)),
+            ("mass_kg".into(), pair(mass)),
+        ]))
+    }
+
+    #[test]
+    fn envelope_rejects_nan_bounds() {
+        let nan = f64::from(f32::NAN);
+        assert!(envelope(&make_envelope([nan, 2.0], [0.5, 1.0], [0.5, 1.0], [1.0, 5.0])).is_err());
+        assert!(envelope(&make_envelope([0.5, nan], [0.5, 1.0], [0.5, 1.0], [1.0, 5.0])).is_err());
+        assert!(envelope(&make_envelope([0.5, 2.0], [0.5, 1.0], [0.5, 1.0], [1.0, 5.0])).is_ok());
+    }
 }

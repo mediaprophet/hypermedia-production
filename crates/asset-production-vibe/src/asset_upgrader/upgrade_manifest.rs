@@ -227,6 +227,19 @@ pub fn upgrade_manifest_text(
     let mut working = input.to_string();
     let mut transforms = Vec::new();
 
+    // 0. Normalize CRLF/CR line endings to deterministic LF (\n).
+    if working.contains('\r') {
+        let crlf_count = working.matches("\r\n").count();
+        let cr_count = working.bytes().filter(|&b| b == b'\r').count();
+        let normalized_count = crlf_count + cr_count.saturating_sub(crlf_count);
+        working = working.replace("\r\n", "\n").replace('\r', "\n");
+        transforms.push(UpgradeTransformation {
+            rule_id: "MANIFEST-LF-NORMALIZE".into(),
+            description: "Normalized line endings to deterministic LF (\\n)".into(),
+            count: normalized_count,
+        });
+    }
+
     // 1. Rewrite legacy parcel keys (`payload_key:` -> `parcel_key:` and N3 `payloadKey` -> `parcelKey`).
     let mut parcel_rewrites = replace_all_counted(&mut working, LEGACY_PARCEL_KEY_YAML, "parcel_key:");
     parcel_rewrites += replace_all_counted(&mut working, LEGACY_PARCEL_KEY_N3, "parcelKey");
@@ -391,4 +404,22 @@ pub fn upgrade_manifest_file(
     let protected: Vec<&Path> = archive_backup_path.into_iter().collect();
     write_atomic_distinct(dest_path, &protected, upgraded.text.as_bytes())?;
     Ok(upgraded)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn upgrade_manifest_normalizes_crlf_and_mixed_line_endings_to_lf() {
+        let mixed = "kind: CharacterizedForm\r\nlabel: \"sample\"\nnotes: \"line\"\r\n";
+        let res = upgrade_manifest_text(mixed, &ManifestUpgradeOptions::default()).unwrap();
+        assert!(!res.text.contains('\r'), "output must not contain CR bytes");
+        assert!(res.text.contains("kind: CharacterizedForm\nlabel: \"sample\"\nnotes: \"line\"\n"));
+        assert!(res
+            .audit
+            .transformations
+            .iter()
+            .any(|t| t.rule_id == "MANIFEST-LF-NORMALIZE" && t.count == 2));
+    }
 }

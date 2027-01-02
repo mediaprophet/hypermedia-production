@@ -89,8 +89,28 @@ fn wp49_hmc_cooks_png_ktx2_upgrades_m64_and_rebinds_flora_lod_txvr() {
     assert!(!upgraded.audit.was_already_canonical);
 
     let reader = BundleReader::parse_with_limits(&upgraded.bytes, BundleReadLimits::default()).unwrap();
-    let cooked_key = format!("textures/ktx2/{png_hex}/rgba8.ktx2");
+    let cooked_key = crate::asset_upgrader::ktx2_hmc_cooker::cooked_ktx2_hmc_key(&png_hex);
     let ktx_entry = reader.entry(&cooked_key).expect("cooked KTX2 pyramid present");
+    let ktx_bytes = reader.get(&cooked_key).expect("cooked KTX2 bytes");
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        assert_eq!(
+            u32::from_le_bytes(ktx_bytes[44..48].try_into().unwrap()),
+            2,
+            "native cooked HMC KTX2 must use Zstd supercompression (scheme 2)"
+        );
+    }
+    let resolved = qualia_core_db::render::asset_package::resolve_hmc_texture_resource(
+        &reader,
+        &png_sha,
+    )
+    .expect("logical texture SHA-256 must resolve via cooked KTX2");
+    assert_eq!(resolved.mime_type, "image/ktx2");
+    let png_hmc_key = qualia_core_db::render::asset_package::texture_hmc_key(&png_sha);
+    assert!(
+        reader.entry(&png_hmc_key).is_none(),
+        "redundant source PNG must be stripped once cooked Zstd KTX2 is present"
+    );
     let ktx_meta = decode_hmc_entry_meta(ktx_entry.meta.as_deref().unwrap()).unwrap();
     assert_eq!(ktx_meta.mip_count, Some(4)); // 8x8 -> 4x4 -> 2x2 -> 1x1
     assert_eq!(ktx_meta.mip_prefix_lengths.len(), 4);

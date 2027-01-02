@@ -154,10 +154,16 @@ fn ktx2_rejects_bad_format_supercompression_mismatched_dims_bad_tile_and_kvd_tam
     bad_fmt[12..16].copy_from_slice(&999u32.to_le_bytes());
     assert!(decode_and_validate_svt_ktx2(&bad_fmt).is_err());
 
-    // 2. Non-zero supercompressionScheme.
+    // 2. Unsupported supercompressionScheme (3 = Zlib) and forged Zstd magic rejected fail-closed.
     let mut bad_sc = valid.clone();
-    bad_sc[44..48].copy_from_slice(&2u32.to_le_bytes());
+    bad_sc[44..48].copy_from_slice(&3u32.to_le_bytes());
     assert!(decode_and_validate_svt_ktx2(&bad_sc).is_err());
+
+    let mut bad_zstd = valid.clone();
+    bad_zstd[44..48].copy_from_slice(&2u32.to_le_bytes());
+    let mip0_off = u64::from_le_bytes(bad_zstd[80..88].try_into().unwrap()) as usize;
+    bad_zstd[mip0_off..mip0_off + 4].copy_from_slice(&[0xDE, 0xAD, 0xBE, 0xEF]);
+    assert!(decode_and_validate_svt_ktx2(&bad_zstd).is_err());
 
     // 3. Invalid tile_size rejected by encoder (must be 64, 128, or 256).
     let dims = mip_chain_dimensions(64, 64);
@@ -227,6 +233,58 @@ fn ktx2_rejects_bad_format_supercompression_mismatched_dims_bad_tile_and_kvd_tam
         decode_and_validate_svt_ktx2(&dup_ktx).is_err(),
         "duplicate KTX2 KVD key must fail closed"
     );
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn svt_ktx2_zstd_roundtrip_compresses_and_decodes_exact_mips() {
+    let dims = mip_chain_dimensions(256, 256);
+    let mips: Vec<Vec<u8>> = dims
+        .iter()
+        .map(|&(w, h)| {
+            let mut buf = Vec::with_capacity((w * h * 4) as usize);
+            for y in 0..h {
+                for x in 0..w {
+                    buf.extend_from_slice(&[((x / 8) as u8).wrapping_mul(17), ((y / 8) as u8).wrapping_mul(13), 120, 255]);
+                }
+            }
+            buf
+        })
+        .collect();
+    let raw_total: usize = mips.iter().map(Vec::len).sum();
+    let meta = SvtKtx2Metadata {
+        vk_format: VK_FORMAT_R8G8B8A8_SRGB,
+        base_width: 256,
+        base_height: 256,
+        tile_size: 256,
+        virtual_width: 256,
+        virtual_height: 256,
+        udim_cols: 1,
+        udim_rows: 1,
+        target_virtual_width: None,
+        target_virtual_height: None,
+        tier_profile: "H1:ZSTD".into(),
+        dag_sha256: None,
+        channel: Some("albedo".into()),
+    };
+    let encoded = encode_svt_ktx2(&meta, &mips).expect("encode Zstd SVT KTX2");
+    assert_eq!(u32::from_le_bytes(encoded[44..48].try_into().unwrap()), 2);
+    assert!(
+        encoded.len() * 5 < raw_total,
+        "expected >5x Zstd compression ratio: encoded={} raw={}",
+        encoded.len(),
+        raw_total
+    );
+    let info = decode_and_validate_svt_ktx2(&encoded).expect("validate Zstd SVT KTX2");
+    assert_eq!(info.level_count as usize, mips.len());
+    assert!(info.smallest_mip_first);
+    for (lvl, expected) in mips.iter().enumerate() {
+        let off = info.level_byte_offsets[lvl] as usize;
+        let len = info.level_byte_lengths[lvl] as usize;
+        let decoded = zstd::bulk::decompress(&encoded[off..off + len], expected.len())
+            .expect("decompress Zstd mip");
+        assert_eq!(&decoded, expected, "mip {lvl} roundtrip mismatch");
+    }
 }
 
 #[test]

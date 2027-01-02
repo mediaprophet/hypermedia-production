@@ -48,7 +48,9 @@ impl AssetHost<'_> {
             profile_sweep, sphere, torus,
         };
         use qualia_core_db::container_10d::{
-            MaterialRecord, OpacityMode, ShadingModel, attach_material_section,
+            AlignmentTier, Container10dHeader, MaterialRecord, OpacityMode, SectionInput,
+            SectionType, ShadingModel, attach_texture_coordinate_section, encode_container,
+            encode_mat5_section, encoded_len_mat5, parse_section_table, seal_whole_file_crc32c,
         };
         use qualia_core_db::q_hash;
         use qualia_core_db::render::compile_10d::{
@@ -61,6 +63,7 @@ impl AssetHost<'_> {
                 return Err("Assembly parts list requires 1..=512 parts".into());
             }
             let mut authored = Vec::with_capacity(part_list.len());
+            let mut canonical_mats: BTreeMap<u64, MaterialRecord> = BTreeMap::new();
             for (idx, pv) in part_list.iter().enumerate() {
                 let pr = record(pv)?;
                 fields(
@@ -171,13 +174,27 @@ impl AssetHost<'_> {
                 } else {
                     [0.78, 0.80, 0.84, 1.0]
                 };
-                let mut mat = MaterialRecord::legacy_default();
-                mat.id = q_hash(&format!("mat_part_{key}"));
-                mat.shading_model = ShadingModel::MetallicRoughness;
-                mat.opacity_mode = OpacityMode::Opaque;
-                mat.base_color = base_color;
-                mat.roughness = number(pr, "roughness", 0.45)? as f32;
-                mat.metallic = number(pr, "metallic", 0.05)? as f32;
+                let roughness = number(pr, "roughness", 0.45)? as f32;
+                let metallic = number(pr, "metallic", 0.05)? as f32;
+                let shading_model = ShadingModel::MetallicRoughness;
+                let opacity_mode = OpacityMode::Opaque;
+                let mat_key = canonical_material_key(
+                    base_color,
+                    roughness,
+                    metallic,
+                    shading_model,
+                    opacity_mode,
+                );
+                let mat = *canonical_mats.entry(mat_key).or_insert_with(|| {
+                    let mut m = MaterialRecord::legacy_default();
+                    m.id = mat_key;
+                    m.shading_model = shading_model;
+                    m.opacity_mode = opacity_mode;
+                    m.base_color = base_color;
+                    m.roughness = roughness;
+                    m.metallic = metallic;
+                    m
+                });
 
                 let normals = match opt_str(pr, "shading", "flat")?.as_str() {
                     "flat" => None,
@@ -321,6 +338,7 @@ impl AssetHost<'_> {
                 part_count,
             );
 
+        let uv0 = compute_box_planar_uv0(&compiled.mesh, &compiled.normals, 1.0);
         let mut bytes_10d = compile_mesh_to_10d_with_extras_and_frames(
             &compiled.mesh,
             &[],
@@ -331,6 +349,8 @@ impl AssetHost<'_> {
             None,
         )
         .map_err(|e| format!("10D encoding failed: {e:?}"))?;
+        bytes_10d = attach_texture_coordinate_section(&bytes_10d, &uv0)
+            .map_err(|e| format!("Assembly UV01 sealing failed: {e:?}"))?;
         let mut sorted_mats = compiled.materials.clone();
         sorted_mats.sort_by_key(|m| m.id);
         sorted_mats.dedup_by_key(|m| m.id);
@@ -342,12 +362,6 @@ impl AssetHost<'_> {
             "qualia://hypermedia/assembly/{}",
             if slug.is_empty() { "assembly" } else { &slug }
         );
-        bytes_10d = attach_material_section(
-            &bytes_10d,
-            &sorted_mats,
-            &compiled.ranges,
-            (triangle_count * 3) as u32,
-        ).map_err(|e| format!("Assembly material sealing failed: {e:?}"))?;
         bytes_10d = qualia_core_db::render::compile_10d::upgrade_legacy_10d_to_holographic_v2(
             &bytes_10d,
             &entity_uri,
@@ -366,6 +380,52 @@ impl AssetHost<'_> {
             ],
         )
         .map_err(|e| format!("Holographic 10D v2 upgrade failed: {e:?}"))?;
+        let total_indices = (triangle_count * 3) as u32;
+        let mat5_cap = encoded_len_mat5(sorted_mats.len(), compiled.ranges.len())
+            .ok_or("Assembly MAT5 length overflow")?;
+        let mut mat5_buf = vec![0u8; mat5_cap];
+        let mat5_written = encode_mat5_section(
+            &sorted_mats,
+            &compiled.ranges,
+            total_indices,
+            &mut mat5_buf,
+        )
+        .map_err(|e| format!("Assembly MAT5 encoding failed: {e:?}"))?;
+        mat5_buf.truncate(mat5_written);
+        let hdr = Container10dHeader::parse(&bytes_10d)
+            .map_err(|e| format!("Assembly header parse failed: {e:?}"))?;
+        let descs = parse_section_table(&bytes_10d, &hdr)
+            .map_err(|e| format!("Assembly section table parse failed: {e:?}"))?;
+        let mut inputs: Vec<SectionInput<'_>> = Vec::with_capacity(descs.len() + 1);
+        for d in descs {
+            let st = d.typ().ok_or("Unknown assembly section type")?;
+            if st == SectionType::Materials {
+                continue;
+            }
+            let tier = d.tier().ok_or("Unknown assembly alignment tier")?;
+            let s = d.byte_offset as usize;
+            let e = s + d.byte_length as usize;
+            inputs.push(SectionInput {
+                section_type: st,
+                alignment_tier: tier,
+                stride: d.stride,
+                element_count: d.element_count,
+                payload: &bytes_10d[s..e],
+            });
+        }
+        inputs.push(SectionInput {
+            section_type: SectionType::Materials,
+            alignment_tier: AlignmentTier::CacheLine,
+            stride: 0,
+            element_count: 0,
+            payload: &mat5_buf,
+        });
+        let mut mat5_10d = vec![0u8; bytes_10d.len() + mat5_buf.len() + 4096];
+        let mat5_len = encode_container(&hdr, &inputs, &mut mat5_10d)
+            .map_err(|e| format!("Assembly MAT5 container encode failed: {e:?}"))?;
+        mat5_10d.truncate(mat5_len);
+        seal_whole_file_crc32c(&mut mat5_10d);
+        bytes_10d = mat5_10d;
         let container_10d = self.encode("10d", bytes_10d)?;
         let turntable_png = self.encode("png", turntable_bytes)?;
         let blueprint_svg = self.encode("svg", blueprint_bytes)?;
@@ -379,6 +439,7 @@ impl AssetHost<'_> {
                 mesh: compiled.mesh,
                 normals: Some(compiled.normals),
                 tangents: None,
+                // Keep handle UV-free so simplify can transport per-part materials prior to unwrap_slim; container_10d seals UV01.
                 texture_coordinates_0: None,
                 materials: sorted_mats,
                 texture_dependencies: Vec::new(),
@@ -681,6 +742,79 @@ impl AssetHost<'_> {
     }
 }
 
+fn quantize_4096(v: f32) -> i64 {
+    if !v.is_finite() {
+        0
+    } else {
+        (v.clamp(-1e6, 1e6) as f64 * 4096.0).round() as i64
+    }
+}
+
+fn canonical_material_key(
+    base_color: [f32; 4],
+    roughness: f32,
+    metallic: f32,
+    shading_model: qualia_core_db::container_10d::ShadingModel,
+    opacity_mode: qualia_core_db::container_10d::OpacityMode,
+) -> u64 {
+    let r = quantize_4096(base_color[0]);
+    let g = quantize_4096(base_color[1]);
+    let b = quantize_4096(base_color[2]);
+    let a = quantize_4096(base_color[3]);
+    let ro = quantize_4096(roughness);
+    let me = quantize_4096(metallic);
+    qualia_core_db::q_hash(&format!(
+        "mat5:v1:{r}:{g}:{b}:{a}:{ro}:{me}:{}:{}",
+        shading_model as u8, opacity_mode as u8
+    ))
+    .max(1)
+}
+
+/// Metric box-planar UV0 projection matching `surface_bsdf_uv/slim_mikktspace.rs`.
+fn compute_box_planar_uv0(
+    mesh: &qualia_core_db::render::assets::Mesh,
+    normals: &[[f32; 3]],
+    tile_size_m: f64,
+) -> Vec<[f32; 2]> {
+    let origin = [
+        mesh.min[0].floor() as f64,
+        mesh.min[1].floor() as f64,
+        mesh.min[2].floor() as f64,
+    ];
+    let inv = 1.0 / tile_size_m.max(1e-4);
+    mesh.positions
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let n = normals.get(i).copied().unwrap_or([0.0, 1.0, 0.0]);
+            let ax = n[0].abs();
+            let ay = n[1].abs();
+            let az = n[2].abs();
+            let plane: u8 = if ay >= ax && ay >= az {
+                if n[1] >= 0.0 { 2 } else { 3 }
+            } else if ax >= az {
+                if n[0] >= 0.0 { 0 } else { 1 }
+            } else if n[2] >= 0.0 {
+                4
+            } else {
+                5
+            };
+            let x = p[0] as f64 - origin[0];
+            let y = p[1] as f64 - origin[1];
+            let z = p[2] as f64 - origin[2];
+            let uv = match plane {
+                0 => [-z * inv, y * inv],  // +X: (-Z) x (+Y) = +X
+                1 => [z * inv, y * inv],   // -X: (+Z) x (+Y) = -X
+                2 => [x * inv, -z * inv],  // +Y: (+X) x (-Z) = +Y
+                3 => [x * inv, z * inv],   // -Y: (+X) x (+Z) = -Y
+                4 => [x * inv, y * inv],   // +Z: (+X) x (+Y) = +Z
+                _ => [-x * inv, y * inv],  // -Z: (-X) x (+Y) = -Z
+            };
+            [uv[0] as f32, uv[1] as f32]
+        })
+        .collect()
+}
+
 fn catmull_rom_axis(p0: [f64; 3], p1: [f64; 3], p2: [f64; 3], p3: [f64; 3], t: f64) -> [f64; 3] {
     let t2 = t * t;
     let t3 = t2 * t;
@@ -792,6 +926,99 @@ mod tests {
 
     fn vec3(x: f64, y: f64, z: f64) -> Value {
         Value::List(vec![Value::F64(x), Value::F64(y), Value::F64(z)])
+    }
+
+    #[test]
+    fn assembly_dedups_materials_seals_uv01_and_mat5() {
+        use qualia_core_db::container_10d::{
+            Container10dHeader, MAGIC_MAT5, MATERIAL_V5_SECTION_VERSION, MaterialRecord,
+            SectionType, SubmeshRange, material_container_counts, parse_section_table,
+            read_material_section_into, read_texture_coordinate_section_into,
+        };
+
+        let limits = ToolLimits::default();
+        let cancel = AtomicBool::new(false);
+        let mut host = make_test_host(&limits, &cancel);
+        let color = Value::List(vec![
+            Value::F64(0.35),
+            Value::F64(0.55),
+            Value::F64(0.75),
+            Value::F64(1.0),
+        ]);
+        let args = BTreeMap::from([(
+            "parts".into(),
+            Value::List(vec![
+                Value::Record(BTreeMap::from([
+                    ("key".into(), Value::String("leg_a".into())),
+                    ("shape".into(), Value::String("box".into())),
+                    ("semantic_id".into(), Value::U64(101)),
+                    ("color".into(), color.clone()),
+                    ("roughness".into(), Value::F64(0.4)),
+                    ("metallic".into(), Value::F64(0.1)),
+                ])),
+                Value::Record(BTreeMap::from([
+                    ("key".into(), Value::String("leg_b".into())),
+                    ("shape".into(), Value::String("box".into())),
+                    ("semantic_id".into(), Value::U64(202)),
+                    ("translation".into(), vec3(2.0, 0.0, 0.0)),
+                    ("color".into(), color),
+                    ("roughness".into(), Value::F64(0.4)),
+                    ("metallic".into(), Value::F64(0.1)),
+                ])),
+            ]),
+        )]);
+        let res = host.sweep_assembly_profile(&args).expect("assembly");
+        let rec = record(&res).expect("record");
+        let mesh = host.mesh(required(rec, "mesh").unwrap()).unwrap();
+        let bytes = &host
+            .workspace
+            .encoded(required(rec, "container_10d").unwrap())
+            .unwrap()
+            .bytes;
+
+        let hdr = Container10dHeader::parse(bytes).unwrap();
+        let descs = parse_section_table(bytes, &hdr).unwrap();
+        assert!(
+            descs
+                .iter()
+                .any(|d| d.section_type == SectionType::TextureCoordinates as u8),
+            "UV01 section (14) must be present"
+        );
+        let mat_desc = descs
+            .iter()
+            .find(|d| d.typ() == Some(SectionType::Materials))
+            .expect("Materials section present");
+        let mat_slice = &bytes[mat_desc.byte_offset as usize
+            ..(mat_desc.byte_offset + mat_desc.byte_length) as usize];
+        assert_eq!(&mat_slice[..4], &MAGIC_MAT5, "assembly must seal MAT5");
+        assert_eq!(
+            u16::from_le_bytes([mat_slice[4], mat_slice[5]]),
+            MATERIAL_V5_SECTION_VERSION
+        );
+
+        let (mc, rc) = material_container_counts(bytes).unwrap();
+        assert_eq!(mc, 1, "identical parts must collapse to 1 MaterialRecord");
+        assert_eq!(rc, 2, "each part must keep its own SubmeshRange");
+        let mut mats = vec![MaterialRecord::legacy_default(); mc];
+        let mut ranges = vec![
+            SubmeshRange {
+                first_index: 0,
+                index_count: 0,
+                material_id: 0,
+                semantic_id: 0,
+            };
+            rc
+        ];
+        read_material_section_into(bytes, (mesh.triangles.len() * 3) as u32, &mut mats, &mut ranges)
+            .unwrap();
+        let sem_ids: Vec<u64> = ranges.iter().map(|r| r.semantic_id).collect();
+        assert_eq!(sem_ids, vec![101, 202]);
+
+        let mut uvs = vec![[0.0f32; 2]; mesh.positions.len()];
+        let got_uvs = read_texture_coordinate_section_into(bytes, mesh.positions.len(), &mut uvs)
+            .expect("read UV01");
+        assert_eq!(got_uvs, mesh.positions.len());
+        assert!(uvs.iter().any(|uv| uv[0] != 0.0 || uv[1] != 0.0));
     }
 
     #[test]

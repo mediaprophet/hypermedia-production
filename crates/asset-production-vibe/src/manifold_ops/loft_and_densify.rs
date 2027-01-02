@@ -46,16 +46,51 @@ impl AssetHost<'_> {
             vec![first, second]
         };
 
+        let ring_len = rings[0].len();
+        let predicted_n_sec = if interpolation == "cubic" && rings.len() >= 3 {
+            (rings.len() - 1)
+                .checked_mul(samples.max(1))
+                .and_then(|v| v.checked_add(1))
+                .ok_or("Loft vertex count overflow")?
+        } else if interpolation == "nurbs" {
+            let degree = (rings.len() - 1).min(3).max(1);
+            if degree >= rings.len() {
+                rings.len()
+            } else {
+                (rings.len() - 1)
+                    .checked_mul(samples.max(1))
+                    .and_then(|v| v.checked_add(1))
+                    .ok_or("Loft vertex count overflow")?
+            }
+        } else {
+            rings.len()
+        };
+        let cap_verts = if caps { 2 } else { 0 };
+        let cap_tris = if caps {
+            ring_len.checked_mul(2).ok_or("Loft triangle count overflow")?
+        } else {
+            0
+        };
+        let predicted_nv = predicted_n_sec
+            .checked_mul(ring_len)
+            .and_then(|v| v.checked_add(cap_verts))
+            .ok_or("Loft vertex count overflow")?;
+        let predicted_nt = (predicted_n_sec - 1)
+            .checked_mul(ring_len)
+            .and_then(|v| v.checked_mul(2))
+            .and_then(|v| v.checked_add(cap_tris))
+            .ok_or("Loft triangle count overflow")?;
+        self.mesh_budget(predicted_nv, predicted_nt)?;
+
         if interpolation == "cubic" && rings.len() >= 3 {
             rings = densify_loft_rings_cubic(&rings, samples);
         } else if interpolation == "nurbs" {
             rings = densify_loft_rings_nurbs(&rings, samples)?;
         }
 
-        let ring_len = rings[0].len();
         let n_sec = rings.len();
-        let nv = n_sec * ring_len + if caps { 2 } else { 0 };
-        let nt = (n_sec - 1) * ring_len * 2 + if caps { 2 * ring_len } else { 0 };
+        let nv = n_sec * ring_len + cap_verts;
+        let nt = (n_sec - 1) * ring_len * 2 + cap_tris;
         self.mesh_budget(nv, nt)?;
 
         let mut vertices = Vec::with_capacity(nv);
@@ -100,9 +135,37 @@ impl AssetHost<'_> {
                     }
                 }
             }
+            if signed_tetrahedral_volume_6(&vertices, &triangles) < 0.0 {
+                for tri in &mut triangles {
+                    tri.swap(1, 2);
+                }
+            }
         }
         self.store_mesh(vertices, triangles)
     }
+}
+
+fn signed_tetrahedral_volume_6(vertices: &[Point3], triangles: &[[u32; 3]]) -> f64 {
+    let Some(origin) = vertices.first() else {
+        return 0.0;
+    };
+    let mut vol6 = 0.0;
+    for &[i0, i1, i2] in triangles {
+        let p0 = &vertices[i0 as usize];
+        let p1 = &vertices[i1 as usize];
+        let p2 = &vertices[i2 as usize];
+        let ax = p0.x - origin.x;
+        let ay = p0.y - origin.y;
+        let az = p0.z - origin.z;
+        let bx = p1.x - origin.x;
+        let by = p1.y - origin.y;
+        let bz = p1.z - origin.z;
+        let cx = p2.x - origin.x;
+        let cy = p2.y - origin.y;
+        let cz = p2.z - origin.z;
+        vol6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    }
+    if vol6.is_finite() { vol6 } else { 0.0 }
 }
 
 fn loft_points3(v: &Value) -> Result<Vec<Point3>, String> {
