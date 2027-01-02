@@ -154,7 +154,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.cosmos.solve_orbital_attitude_reaction_wheels_and_thermal",
-        aliases: &[],
+        aliases: &["poiesis.orbital.evaluate_attitude_solar"],
         category: "cosmos",
         morphism: "solve_orbital_attitude_reaction_wheels_and_thermal",
         owner: "Hypermedia/vol3_pillar13b_cosmos_earth_urban::solve_orbital_attitude_reaction_wheels_and_thermal",
@@ -294,7 +294,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.environment.step_century_soil_carbon_nitrogen_phosphorus",
-        aliases: &[],
+        aliases: &["geomorphic.sample_dem_and_soil"],
         category: "environment",
         morphism: "step_century_soil_carbon_nitrogen_phosphorus",
         owner: "Hypermedia/vol3_pillar13b_cosmos_earth_urban::step_century_soil_carbon_nitrogen_phosphorus",

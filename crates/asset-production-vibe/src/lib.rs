@@ -3,6 +3,7 @@
 //! This module owns handles and admission, not geometry/image/audio algorithms.
 mod acoustics_discourse_chronicle_ext;
 mod acoustics_ops;
+pub mod actuation_aliases;
 pub mod asset_upgrader;
 mod boolean_conforming;
 mod chronicle_ops;
@@ -316,6 +317,11 @@ impl AssetHost<'_> {
         };
         self.charge(1, 0)?;
         let original_args = record(value)?;
+        if actuation_aliases::resolve_actuation_alias(id).is_some() {
+            let result = self.dispatch_actuation_alias(id, canonical_id, original_args)?;
+            self.charge(0, 0)?;
+            return Ok(result);
+        }
         let prepared_args = self.prepare_geometry_edit(canonical_id, original_args)?;
         let args = prepared_args.as_ref().unwrap_or(original_args);
         let result = self.dispatch_canonical(canonical_id, args)?;

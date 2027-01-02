@@ -56,7 +56,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.infrastructure.solve_microgrid_and_lca_commons",
-        aliases: &[],
+        aliases: &["civics.energy.dispatch_state"],
         category: "infrastructure",
         morphism: "solve_microgrid_and_lca_commons",
         owner: "QualiaDB and Hypermedia Production",
@@ -79,7 +79,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.control.bridge_iec61131_plc_and_ros2_hil",
-        aliases: &[],
+        aliases: &["civics.process.skid_telemetry"],
         category: "control",
         morphism: "bridge_iec61131_plc_and_ros2_hil",
         owner: "QualiaDB and Hypermedia Production",
@@ -102,7 +102,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.infrastructure.solve_multimodal_transit_and_crowd",
-        aliases: &[],
+        aliases: &["poiesis.tram.evaluate_bogie_pantograph"],
         category: "infrastructure",
         morphism: "solve_multimodal_transit_and_crowd",
         owner: "QualiaDB and Hypermedia Production",
@@ -125,7 +125,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.infrastructure.solve_hydraulic_pipe_and_stormwater",
-        aliases: &[],
+        aliases: &["civics.commons.utility_state"],
         category: "infrastructure",
         morphism: "solve_hydraulic_pipe_and_stormwater",
         owner: "QualiaDB and Hypermedia Production",

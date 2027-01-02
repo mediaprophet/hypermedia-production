@@ -30,7 +30,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.compile_skl2_rig",
-        aliases: &[],
+        aliases: &["humanoid.bipedal_gait_step"],
         category: "kinetics",
         morphism: "compile_skl2_rig",
         owner: "QualiaDB/container_10d/skeletal_section",
@@ -198,7 +198,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.geospatial.synthesize_corridor_and_isogloss",
-        aliases: &[],
+        aliases: &["qualia.geodesy.evaluate_corridor_profile"],
         category: "geospatial",
         morphism: "synthesize_corridor_and_isogloss",
         owner: "QualiaDB/qualia-geospatial + m64_matter",

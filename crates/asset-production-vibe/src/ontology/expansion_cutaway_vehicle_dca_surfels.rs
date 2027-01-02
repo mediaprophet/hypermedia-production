@@ -35,7 +35,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.simulate_vehicle_aero_hydro_6dof",
-        aliases: &[],
+        aliases: &["poiesis.vessel.evaluate_hydrostatic_haul"],
         category: "kinetics",
         morphism: "simulate_vehicle_aero_hydro_6dof",
         owner: "QualiaDB semantic motion and Etalon physics",

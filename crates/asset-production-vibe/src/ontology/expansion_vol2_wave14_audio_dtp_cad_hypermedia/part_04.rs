@@ -266,7 +266,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.solve_cad_assembly_mates_and_exploded_bom",
-        aliases: &[],
+        aliases: &["poiesis.camper.evaluate_winch_deploy"],
         category: "kinetics",
         morphism: "solve_cad_assembly_mates_and_exploded_bom",
         owner: "Hypermedia/vol2_pillars9_to_12_audio_dtp_cad_hypermedia::solve_cad_assembly_mates_and_exploded_bom",

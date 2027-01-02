@@ -14,7 +14,7 @@ const START_40: usize = 460;
 pub(super) const PART: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
         id: "qualia.biosphere.step_arthropod_gait_and_cuticle_emf",
-        aliases: &[],
+        aliases: &["fauna.entomology_flight_step"],
         category: "biosphere",
         morphism: "step_arthropod_gait_and_cuticle_emf",
         owner: "Hypermedia/biosphere-authoring-forge",
@@ -146,7 +146,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.biosphere.grow_mycelium_anastomosis_and_bioluminescence",
-        aliases: &[],
+        aliases: &["mycology.spore_hyphal_step"],
         category: "biosphere",
         morphism: "grow_mycelium_anastomosis_and_bioluminescence",
         owner: "Hypermedia/biosphere-authoring-forge",
@@ -276,7 +276,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.environment.evaluate_orographic_wind_and_canopy_fsi",
-        aliases: &[],
+        aliases: &["flora.wind_canopy_step"],
         category: "environment",
         morphism: "evaluate_orographic_wind_and_canopy_fsi",
         owner: "Hypermedia/biosphere-authoring-forge",

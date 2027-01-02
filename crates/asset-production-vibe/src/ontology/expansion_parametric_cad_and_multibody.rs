@@ -202,7 +202,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.solve_multibody_joints",
-        aliases: &[],
+        aliases: &["poiesis.exhibit.evaluate_turntable_plinth"],
         category: "kinetics",
         morphism: "solve_multibody_joints",
         owner: "Hypermedia Production",

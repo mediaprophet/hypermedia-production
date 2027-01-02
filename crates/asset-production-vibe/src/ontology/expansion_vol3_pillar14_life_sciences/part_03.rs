@@ -268,7 +268,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.zoology.compile_comparative_bauplan_and_ontogenetic_allometry",
-        aliases: &[],
+        aliases: &["fauna.macropod_gait_step"],
         category: "zoology",
         morphism: "compile_comparative_bauplan_and_ontogenetic_allometry",
         owner: "Hypermedia/vol3_pillar14_life_sciences::compile_comparative_bauplan_and_ontogenetic_allometry",
@@ -296,7 +296,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.zoology.step_kooijman_dynamic_energy_budget_life_history",
-        aliases: &[],
+        aliases: &["fauna.monotreme_swim_step"],
         category: "zoology",
         morphism: "step_kooijman_dynamic_energy_budget_life_history",
         owner: "Hypermedia/vol3_pillar14_life_sciences::step_kooijman_dynamic_energy_budget_life_history",
@@ -324,7 +324,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.zoology.solve_comparative_aquatic_aerial_arboreal_fossorial_locomotion",
-        aliases: &[],
+        aliases: &["fauna.avian_kinematics_step"],
         category: "zoology",
         morphism: "solve_comparative_aquatic_aerial_arboreal_fossorial_locomotion",
         owner: "Hypermedia/vol3_pillar14_life_sciences::solve_comparative_aquatic_aerial_arboreal_fossorial_locomotion",

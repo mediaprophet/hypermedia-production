@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "pcm-device-output"
 version = "0.1.0"
 edition = "2021"
@@ -7,4 +7,4 @@ description = "Bounded source-bound PCM output through the controlled native CPA
 
 [dependencies]
 cpal = { path = "../audio-device-cpal" }
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "712a84163c6a37300db3d36f950a2c967a69bb88", default-features = false }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "66c59ab5a21dc4958ae25bd79163629c18b76ad9", default-features = false }

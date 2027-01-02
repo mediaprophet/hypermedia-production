@@ -33,7 +33,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.surface.simulate_weathering_and_wear",
-        aliases: &[],
+        aliases: &["qualia.heritage.evaluate_conservation_state"],
         category: "surface",
         morphism: "simulate_weathering_and_wear",
         owner: "QualiaDB and Hypermedia Production",

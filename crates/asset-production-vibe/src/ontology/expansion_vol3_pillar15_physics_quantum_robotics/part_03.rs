@@ -211,7 +211,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.robotics.solve_centroidal_whole_body_legged_locomotion_mpc",
-        aliases: &[],
+        aliases: &["poiesis.explorer.evaluate_bipedal_gait"],
         category: "robotics",
         morphism: "solve_centroidal_whole_body_legged_locomotion_mpc",
         owner: "Hypermedia/vol3_pillar15_physics_quantum_robotics::solve_centroidal_whole_body_legged_locomotion_mpc",

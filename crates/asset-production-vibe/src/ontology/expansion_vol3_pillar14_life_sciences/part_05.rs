@@ -16,7 +16,7 @@ const START: usize = 690;
 pub(super) const PART: &[AgenticMorphismSpec] = &[
     AgenticMorphismSpec {
         id: "qualia.twin.project_multi_standpoint_epistemic_twin_views",
-        aliases: &[],
+        aliases: &["civics.culture.exhibit_state"],
         category: "twin",
         morphism: "project_multi_standpoint_epistemic_twin_views",
         owner: "Hypermedia/vol3_pillar14_life_sciences::project_multi_standpoint_epistemic_twin_views",
@@ -352,7 +352,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.agronomy.simulate_syntropic_agroforestry_and_crop_rotation",
-        aliases: &[],
+        aliases: &["civics.commons.cultivation_state"],
         category: "agronomy",
         morphism: "simulate_syntropic_agroforestry_and_crop_rotation",
         owner: "Hypermedia/vol3_pillar14_life_sciences::simulate_syntropic_agroforestry_and_crop_rotation",

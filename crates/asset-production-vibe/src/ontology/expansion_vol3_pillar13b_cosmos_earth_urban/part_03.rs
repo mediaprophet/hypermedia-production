@@ -126,7 +126,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.urbanism.analyze_space_syntax_isovist_and_walkability",
-        aliases: &[],
+        aliases: &["qualia.civics.evaluate_showground_precinct"],
         category: "urbanism",
         morphism: "analyze_space_syntax_isovist_and_walkability",
         owner: "Hypermedia/vol3_pillar13b_cosmos_earth_urban::analyze_space_syntax_isovist_and_walkability",

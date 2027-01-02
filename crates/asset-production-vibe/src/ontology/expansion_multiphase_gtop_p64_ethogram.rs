@@ -102,7 +102,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.twin.evaluate_ethogram_and_entity_affordance",
-        aliases: &[],
+        aliases: &["civics.telemetry.node_state"],
         category: "twin",
         morphism: "evaluate_ethogram_and_entity_affordance",
         owner: "QualiaDB/entity_view",

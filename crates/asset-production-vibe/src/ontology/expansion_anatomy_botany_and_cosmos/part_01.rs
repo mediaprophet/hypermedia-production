@@ -332,7 +332,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.cosmos.step_space_weather_aurora",
-        aliases: &[],
+        aliases: &["spaceweather.field_state"],
         category: "cosmos",
         morphism: "step_space_weather_aurora",
         owner: "QualiaDB and Hypermedia Production",
@@ -355,7 +355,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.cosmos.eval_nbody_transfer",
-        aliases: &[],
+        aliases: &["poiesis.debris.evaluate_tumble_drag"],
         category: "cosmos",
         morphism: "eval_nbody_transfer",
         owner: "QualiaDB and Hypermedia Production",

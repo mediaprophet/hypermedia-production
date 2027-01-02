@@ -79,7 +79,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.botany.step_fspm_vascular_and_leaf",
-        aliases: &[],
+        aliases: &["biosphere.flora.step_canopy"],
         category: "botany",
         morphism: "step_fspm_vascular_and_leaf",
         owner: "QualiaDB and Hypermedia Production",

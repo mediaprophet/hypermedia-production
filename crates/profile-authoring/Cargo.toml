@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "profile-authoring"
 description = "Budgeted metric rounded rectangle, circle, open channel and polygon profile authoring"
 version = "0.4.0"
@@ -8,7 +8,7 @@ rust-version = "1.90"
 
 [dependencies]
 drafting-geometry = { path = "../drafting-geometry" }
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "712a84163c6a37300db3d36f950a2c967a69bb88", default-features = false }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "66c59ab5a21dc4958ae25bd79163629c18b76ad9", default-features = false }
 
 [lints.rust]
 unsafe_code = "forbid"

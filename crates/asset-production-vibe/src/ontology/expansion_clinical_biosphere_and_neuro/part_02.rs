@@ -33,7 +33,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.electromagnetics.trace_rf_multipath_and_radar",
-        aliases: &[],
+        aliases: &["poiesis.comms.evaluate_array_boresight"],
         category: "electromagnetics",
         morphism: "trace_rf_multipath_and_radar",
         owner: "QualiaDB and Hypermedia Production",

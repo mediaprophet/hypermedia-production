@@ -116,7 +116,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.rig_biomechanical_archetype",
-        aliases: &["kinetics.rig_biomechanical_archetype", "synth.kinetics.rig_biomechanical_archetype", "rig_biomechanical_archetype"],
+        aliases: &["kinetics.rig_biomechanical_archetype", "synth.kinetics.rig_biomechanical_archetype", "rig_biomechanical_archetype", "biosphere.fauna.step_kinematics"],
         category: "kinetics",
         morphism: "rig_biomechanical_archetype",
         owner: "QualiaDB/render/skeletal/fauna_rig",
@@ -314,7 +314,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.manifold.compile_bim_ifc4",
-        aliases: &["manifold.compile_bim_ifc4", "synth.manifold.compile_bim_ifc4", "compile_bim_ifc4"],
+        aliases: &["manifold.compile_bim_ifc4", "synth.manifold.compile_bim_ifc4", "compile_bim_ifc4", "qualia.architecture.evaluate_civic_landmark"],
         category: "manifold",
         morphism: "compile_bim_ifc4",
         owner: "hypermedia/manifold-bim-csg",

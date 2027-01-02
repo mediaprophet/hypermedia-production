@@ -296,7 +296,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.biosphere.compute_ecoacoustic_soundscape_indices_and_guild_occupancy",
-        aliases: &[],
+        aliases: &["biosphere.acoustic.sample_field"],
         category: "biosphere",
         morphism: "compute_ecoacoustic_soundscape_indices_and_guild_occupancy",
         owner: "Hypermedia/vol3_pillar14_life_sciences::compute_ecoacoustic_soundscape_indices_and_guild_occupancy",
@@ -380,7 +380,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.twin.ground_twin_state_from_sparse_field_telemetry",
-        aliases: &[],
+        aliases: &["civics.architecture.facility_state"],
         category: "twin",
         morphism: "ground_twin_state_from_sparse_field_telemetry",
         owner: "Hypermedia/vol3_pillar14_life_sciences::ground_twin_state_from_sparse_field_telemetry",

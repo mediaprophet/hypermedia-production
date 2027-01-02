@@ -232,7 +232,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.environment.solve_closed_loop_eclss_mass_thermal_and_shielding_twin",
-        aliases: &[],
+        aliases: &["poiesis.eva.evaluate_plss_pressure"],
         category: "environment",
         morphism: "solve_closed_loop_eclss_mass_thermal_and_shielding_twin",
         owner: "Hypermedia/plenum_pillar19_relativity_astro_eclss::closed_loop_eclss",

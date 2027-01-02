@@ -139,7 +139,7 @@ pub(super) const BATCH: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.geodesy.sculpt_terrain",
-        aliases: &["geodesy.sculpt_terrain", "synth.geodesy.sculpt_terrain"],
+        aliases: &["geodesy.sculpt_terrain", "synth.geodesy.sculpt_terrain", "geomorphic.sample_dem"],
         category: "geodesy",
         morphism: "sculpt_terrain",
         owner: "hypermedia/terrain-brushes",

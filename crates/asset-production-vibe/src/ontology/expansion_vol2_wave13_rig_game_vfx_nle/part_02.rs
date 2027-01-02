@@ -42,7 +42,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.step_kinematic_character_3d",
-        aliases: &[],
+        aliases: &["hypermedia.kinetics.evaluate_humanoid_stride"],
         category: "kinetics",
         morphism: "step_kinematic_character_3d",
         owner: "Hypermedia/vol2_pillars5_to_8_rig_game_vfx_nle::step_kinematic_character_3d",
@@ -70,7 +70,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.simulate_wheeled_raycast_and_pacejka_vehicle",
-        aliases: &[],
+        aliases: &["poiesis.vehicle.evaluate_ackermann_drive"],
         category: "kinetics",
         morphism: "simulate_wheeled_raycast_and_pacejka_vehicle",
         owner: "Hypermedia/vol2_pillars5_to_8_rig_game_vfx_nle::simulate_wheeled_raycast_and_pacejka_vehicle",

@@ -97,7 +97,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.biosphere.step_fauna_cpg_respiration_lwir_and_magnetoreception",
-        aliases: &[],
+        aliases: &["fauna.quadruped_gait_step"],
         category: "biosphere",
         morphism: "step_fauna_cpg_respiration_lwir_and_magnetoreception",
         owner: "Hypermedia/biosphere-authoring-forge",

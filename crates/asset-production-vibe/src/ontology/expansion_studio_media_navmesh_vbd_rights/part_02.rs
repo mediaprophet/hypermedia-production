@@ -39,7 +39,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.kinetics.solve_shallow_water_25d",
-        aliases: &[],
+        aliases: &["hydrology.shallow_water_step"],
         category: "kinetics",
         morphism: "solve_shallow_water_25d",
         owner: "QualiaDB and Hypermedia Production",
@@ -384,7 +384,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "hypermedia.cosmos.ephemeris_propagate",
-        aliases: &[],
+        aliases: &["cosmos.ephemeris_rotation"],
         category: "cosmos",
         morphism: "ephemeris_propagate",
         owner: "QualiaDB and Hypermedia Production",

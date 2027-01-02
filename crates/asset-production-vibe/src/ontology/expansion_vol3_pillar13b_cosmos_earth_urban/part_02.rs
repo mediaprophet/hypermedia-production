@@ -42,7 +42,7 @@ pub(super) const PART: &[AgenticMorphismSpec] = &[
     },
     AgenticMorphismSpec {
         id: "qualia.infrastructure.monitor_bridge_dam_structural_health_twin",
-        aliases: &[],
+        aliases: &["civics.infrastructure.telemetry"],
         category: "infrastructure",
         morphism: "monitor_bridge_dam_structural_health_twin",
         owner: "Hypermedia/vol3_pillar13b_cosmos_earth_urban::monitor_bridge_dam_structural_health_twin",
