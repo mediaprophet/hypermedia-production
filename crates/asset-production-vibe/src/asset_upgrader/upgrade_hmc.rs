@@ -70,6 +70,8 @@ pub struct UpgradeHmcOptions {
     pub attach_uncalibrated_mm64_sidecar: bool,
     pub org_hint: Option<String>,
     pub repo_slug: Option<String>,
+    /// Optional repo-level `manifest.q42.yaml` bytes embedded as `manifest.q42.yaml` when the `.hmc` lacks one.
+    pub fallback_manifest_q42_yaml: Option<Vec<u8>>,
 }
 
 impl Default for UpgradeHmcOptions {
@@ -84,6 +86,7 @@ impl Default for UpgradeHmcOptions {
             attach_uncalibrated_mm64_sidecar: false,
             org_hint: None,
             repo_slug: None,
+            fallback_manifest_q42_yaml: None,
         }
     }
 }
@@ -96,8 +99,19 @@ fn infer_m64_slug_from_key(key: &str, fallback_slug: Option<&str>) -> String {
         .unwrap_or(fname)
         .trim()
         .replace('_', "-");
+    if crate::m64_domain_emitters::is_known_terrain_slug_exact(&stem) {
+        return stem.to_ascii_lowercase();
+    }
     let mut normalized = stem.as_str();
-    for suf in ["-strata", "-holo", "-tissue", "-shell", "-geodetic", "-matter"] {
+    for suf in [
+        "-strata",
+        "-holo",
+        "-tissue",
+        "-shell",
+        "-geodetic",
+        "-matter",
+        "-substrate",
+    ] {
         if let Some(stripped) = normalized.strip_suffix(suf) {
             if !stripped.is_empty() {
                 normalized = stripped;
@@ -372,8 +386,10 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
     .ok();
     let is_flora_hmc =
         hmc_entity_domain == Some(crate::m64_domain_emitters::M64EntityDomain::Flora);
-    let strip_static_skeleton =
-        hmc_entity_domain == Some(crate::m64_domain_emitters::M64EntityDomain::GeologicalTerrain);
+    let strip_static_skeleton = crate::m64_domain_emitters::is_static_skeleton_free_domain_or_slug(
+        hmc_entity_domain,
+        opts.repo_slug.as_deref(),
+    );
 
     // Pre-scan primary embedded .10d parcels for donor flora textures & mesh AABB bounds.
     let mut hmc_flora_donor = crate::flora_lod_textures::FloraPbrTextureDigests::default();
@@ -430,6 +446,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
                 donor_flora_textures: donor_for_lod,
                 seal_txvr_hints: true,
                 strip_skeletal_animation: strip_static_skeleton,
+                strip_offline_authoring_sections: true,
             })?;
             if !res.audit.was_already_canonical { up_10d += 1; }
             crate::asset_upgrader::ktx2_hmc_cooker::collect_10d_material_texture_semantics(
@@ -602,6 +619,39 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         staged.remove(&old_key);
     }
 
+    // Ensure an `.hmc` carries a `manifest.q42.yaml` entry for ShEx `qdb:infosphereContextLayers`.
+    let has_manifest_q42 = staged.keys().any(|k| {
+        let l = k.to_ascii_lowercase();
+        l.ends_with(".q42.yaml") || l.ends_with(".q42.yml")
+    });
+    if !has_manifest_q42 {
+        if let Some(ref raw_man) = opts.fallback_manifest_q42_yaml {
+            if let Ok(text) = std::str::from_utf8(raw_man) {
+                let upgraded_text = upgrade_manifest_text(
+                    text,
+                    &ManifestUpgradeOptions {
+                        format: ManifestFormat::Q42Yaml,
+                        subject_domain: opts.subject_domain,
+                        epistemic: opts.epistemic.clone(),
+                        subject_iri: opts.entity_uri.clone(),
+                        ..ManifestUpgradeOptions::default()
+                    },
+                )
+                .map(|r| r.text)
+                .unwrap_or_else(|_| text.to_string());
+                staged.insert(
+                    "manifest.q42.yaml".into(),
+                    ("manifest".into(), upgraded_text.into_bytes(), None),
+                );
+                transforms.push(UpgradeTransformation {
+                    rule_id: "HMC-EMBED-MANIFEST-Q42-YAML".into(),
+                    description: "Embedded repo yaml-ld-q42/v2 manifest.q42.yaml for infosphereContextLayers parity".into(),
+                    count: 1,
+                });
+            }
+        }
+    }
+
     if source_format != HmcInputFormat::CanonicalAlignedQbdl {
         transforms.push(UpgradeTransformation {
             rule_id: "HMC-QBDL-PAGE-ALIGN-4096".into(),
@@ -764,5 +814,154 @@ mod tests {
             .get("matter/talbingo_catchment.m64")
             .expect("m64 preserved");
         assert_eq!(out_m64, terrain_m64.as_slice());
+    }
+
+    #[test]
+    fn substrate_suffix_routes_flora_not_terrain_while_preserving_riparian_substrate() {
+        assert_eq!(
+            infer_m64_slug_from_key("outputs/acacia-dealbata-substrate.m64", Some("acacia-dealbata")),
+            "acacia-dealbata"
+        );
+        assert_eq!(
+            classify_m64_entity_domain(Some("intenteco"), Some("acacia-dealbata"), None, None)
+                .unwrap(),
+            M64EntityDomain::Flora
+        );
+        assert_eq!(
+            infer_m64_slug_from_key(
+                "outputs/cotter-river-riparian-substrate.m64",
+                Some("cotter-river-riparian-substrate")
+            ),
+            "cotter-river-riparian-substrate"
+        );
+        assert_eq!(
+            classify_m64_entity_domain(
+                Some("intenteco"),
+                Some("cotter-river-riparian-substrate"),
+                None,
+                None
+            )
+            .unwrap(),
+            M64EntityDomain::GeologicalTerrain
+        );
+    }
+
+    #[test]
+    fn static_skeleton_stripping_includes_celestial_and_corridor_but_excludes_flora_and_vehicles() {
+        use crate::m64_domain_emitters::is_static_skeleton_free_domain_or_slug;
+        assert!(is_static_skeleton_free_domain_or_slug(
+            Some(M64EntityDomain::CelestialGeodetic),
+            Some("celestial-earth")
+        ));
+        assert!(is_static_skeleton_free_domain_or_slug(
+            Some(M64EntityDomain::MadeWorldShell),
+            Some("cotter-road-corridor")
+        ));
+        assert!(!is_static_skeleton_free_domain_or_slug(
+            Some(M64EntityDomain::Flora),
+            Some("acacia-dealbata")
+        ));
+        assert!(!is_static_skeleton_free_domain_or_slug(
+            Some(M64EntityDomain::MadeWorldShell),
+            Some("orbital-roadster-exhibit")
+        ));
+    }
+
+    #[test]
+    fn fallback_manifest_q42_yaml_is_embedded_when_hmc_lacks_one() {
+        let mut writer = BundleWriter::new().with_page_align_4096(true);
+        writer
+            .add_file("notes/info.txt", "text", b"hello".to_vec(), None)
+            .unwrap();
+        let hmc_in = writer.build().unwrap();
+        let man = b"schema: yaml-ld-q42/v2\nid: test\nlicense_policy: PC-PAYDOWN-1.0\nmaturity_tier: M1\n";
+        let opts = UpgradeHmcOptions {
+            fallback_manifest_q42_yaml: Some(man.to_vec()),
+            ..UpgradeHmcOptions::default()
+        };
+        let upgraded = upgrade_hmc_bytes(&hmc_in, &opts).unwrap();
+        let reader = BundleReader::parse_with_limits(&upgraded.bytes, BundleReadLimits::default())
+            .unwrap();
+        assert!(reader.get("manifest.q42.yaml").is_some());
+        assert!(upgraded
+            .audit
+            .transformations
+            .iter()
+            .any(|t| t.rule_id == "HMC-EMBED-MANIFEST-Q42-YAML"));
+    }
+
+    #[test]
+    fn slim_wire_strips_bloated_topology_and_spatial_index_preserving_holo_v2() {
+        use qualia_core_db::render::assets::Mesh;
+        use qualia_core_db::render::compile_10d::{
+            compile_mesh_to_10d_with_extras_and_frames, upgrade_legacy_10d_to_holographic_v2,
+            Compile10dExtras,
+        };
+
+        let (nx, nz, span) = (12usize, 12usize, 2.0f32);
+        let mut positions = Vec::new();
+        let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+        for iz in 0..=nz {
+            for ix in 0..=nx {
+                let p = [
+                    (ix as f32 / nx as f32 - 0.5) * span,
+                    0.2 * (ix as f32).sin(),
+                    (iz as f32 / nz as f32 - 0.5) * span,
+                ];
+                for k in 0..3 {
+                    min[k] = min[k].min(p[k]);
+                    max[k] = max[k].max(p[k]);
+                }
+                positions.push(p);
+            }
+        }
+        let mut triangles = Vec::new();
+        let stride = (nx + 1) as u32;
+        for iz in 0..nz as u32 {
+            for ix in 0..nx as u32 {
+                let (a, b, c, d) = (
+                    iz * stride + ix,
+                    iz * stride + ix + 1,
+                    (iz + 1) * stride + ix,
+                    (iz + 1) * stride + ix + 1,
+                );
+                triangles.push([a, b, c]);
+                triangles.push([b, d, c]);
+            }
+        }
+        let mesh = Mesh { positions, triangles, min, max };
+        let raw = compile_mesh_to_10d_with_extras_and_frames(
+            &mesh,
+            &[],
+            None,
+            Compile10dExtras { topology: true, spatial_index: true },
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let holo = upgrade_legacy_10d_to_holographic_v2(
+            &raw,
+            "https://ns.civics.au/test/slim",
+            1,
+            [0.0; 10],
+        )
+        .unwrap();
+
+        let opts = Upgrade10dOptions {
+            strip_offline_authoring_sections: true,
+            ..Upgrade10dOptions::default()
+        };
+        let upgraded = upgrade_10d_bytes(&holo, &opts).unwrap();
+        assert!(upgraded.bytes.len() < holo.len());
+        assert!(upgraded
+            .audit
+            .transformations
+            .iter()
+            .any(|t| t.rule_id == "10D-SLIM-WIRE-STRIP-OFFLINE"));
+        assert!(crate::manifold_ops::compile_10d_slim_wire::has_verified_holo_0x0306(
+            &upgraded.bytes
+        )
+        .unwrap());
     }
 }

@@ -49,8 +49,10 @@ pub struct Upgrade10dOptions {
     pub donor_flora_textures: Option<crate::flora_lod_textures::FloraPbrTextureDigests>,
     /// Seal `.10d` `TXVR` (`0x0412`, `32 B/slot`) UV texel density and alpha-coverage hints when textured.
     pub seal_txvr_hints: bool,
-    /// Strip spurious `SKL1`/`SKL2` (`SectionType::SkeletalAnimation`) sections from static terrain/water `.10d` meshes (`RIV-08`).
+    /// Strip spurious `SKL1`/`SKL2` (`SectionType::SkeletalAnimation`) sections from static terrain/water/celestial/corridor `.10d` meshes (`RIV-08`).
     pub strip_skeletal_animation: bool,
+    /// Strip heavyweight offline authoring sections (`Topology`, `SpatialIndex`) when non-render ratio exceeds `0.15` (`REQ-ASSET-02`).
+    pub strip_offline_authoring_sections: bool,
 }
 
 impl Default for Upgrade10dOptions {
@@ -65,6 +67,7 @@ impl Default for Upgrade10dOptions {
             donor_flora_textures: None,
             seal_txvr_hints: false,
             strip_skeletal_animation: false,
+            strip_offline_authoring_sections: false,
         }
     }
 }
@@ -87,6 +90,8 @@ struct ContainerInspection {
     has_materials: bool,
     materials_is_mat5: bool,
     has_skeletal_animation: bool,
+    has_offline_authoring_sections: bool,
+    non_render_bytes: usize,
     mesh_index_count: u32,
     material_ids: Vec<u64>,
 }
@@ -149,6 +154,8 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
     let mut has_materials = false;
     let mut materials_is_mat5 = false;
     let mut has_skeletal_animation = false;
+    let mut has_offline_authoring_sections = false;
+    let mut non_render_bytes = 0usize;
     let mut mesh_index_count = 0u32;
     let mut mat_slice: Option<&[u8]> = None;
 
@@ -159,6 +166,21 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
             .filter(|&e| e <= bytes.len())
             .ok_or_else(|| AssetUpgradeError::CorruptContainer("10d section out of bounds".into()))?;
         let slice = &bytes[start..end];
+
+        if matches!(
+            desc.typ(),
+            Some(
+                SectionType::Topology
+                    | SectionType::SpatialIndex
+                    | SectionType::ProvenanceSidecar
+                    | SectionType::EntityOntology
+            )
+        ) {
+            non_render_bytes = non_render_bytes.saturating_add(slice.len());
+        }
+        if matches!(desc.typ(), Some(SectionType::Topology | SectionType::SpatialIndex)) {
+            has_offline_authoring_sections = true;
+        }
 
         match desc.typ() {
             Some(SectionType::QuantizedMesh) => {
@@ -246,22 +268,29 @@ fn validate_container_and_inspect(bytes: &[u8]) -> Result<ContainerInspection, A
         has_materials,
         materials_is_mat5,
         has_skeletal_animation,
+        has_offline_authoring_sections,
+        non_render_bytes,
         mesh_index_count,
         material_ids,
     })
 }
 
-fn strip_skeletal_animation_section(container: &[u8]) -> Result<Vec<u8>, AssetUpgradeError> {
+fn strip_selected_sections(
+    container: &[u8],
+    drop_fn: impl Fn(SectionType) -> bool,
+) -> Result<(Vec<u8>, usize), AssetUpgradeError> {
     let header = Container10dHeader::parse(container)
         .map_err(|e| AssetUpgradeError::Container10dError(format!("header: {e:?}")))?;
     let descriptors = parse_section_table(container, &header)
         .map_err(|e| AssetUpgradeError::Container10dError(format!("section table: {e:?}")))?;
     let mut inputs: Vec<SectionInput<'_>> = Vec::with_capacity(descriptors.len());
+    let mut dropped = 0usize;
     for desc in descriptors {
         let st = desc
             .typ()
             .ok_or_else(|| AssetUpgradeError::CorruptContainer("undefined section type".into()))?;
-        if st == SectionType::SkeletalAnimation {
+        if drop_fn(st) {
+            dropped += 1;
             continue;
         }
         let tier = desc
@@ -287,7 +316,11 @@ fn strip_skeletal_animation_section(container: &[u8]) -> Result<Vec<u8>, AssetUp
         .map_err(|e| AssetUpgradeError::Container10dError(format!("encode container: {e:?}")))?;
     out.truncate(total);
     seal_whole_file_crc32c(&mut out);
-    Ok(out)
+    Ok((out, dropped))
+}
+
+fn strip_skeletal_animation_section(container: &[u8]) -> Result<Vec<u8>, AssetUpgradeError> {
+    Ok(strip_selected_sections(container, |st| st == SectionType::SkeletalAnimation)?.0)
 }
 
 /// Upgrade a legacy `MAT1`–`MAT4` section inside a validated `.10d` to canonical `MAT5`
@@ -533,6 +566,24 @@ pub fn upgrade_10d_bytes(
                 description: "Sealed .10d TXVR (0x0412) 32 B/slot UV texel density and alpha-coverage hints".into(),
                 count: txvr_count,
             });
+        }
+    }
+
+    if opts.strip_offline_authoring_sections && post_holo.has_offline_authoring_sections {
+        let ratio = post_holo.non_render_bytes as f64 / working.len().max(1) as f64;
+        if ratio > crate::manifold_ops::compile_10d_slim_wire::MAX_RUNTIME_NON_RENDER_RATIO {
+            let (slimmed, dropped) = strip_selected_sections(&working, |st| {
+                matches!(st, SectionType::Topology | SectionType::SpatialIndex)
+            })?;
+            if dropped > 0 {
+                working = slimmed;
+                upgraded_any = true;
+                transforms.push(UpgradeTransformation {
+                    rule_id: "10D-SLIM-WIRE-STRIP-OFFLINE".into(),
+                    description: "Stripped heavyweight offline Topology/SpatialIndex sections exceeding 0.15 non-render ratio".into(),
+                    count: dropped,
+                });
+            }
         }
     }
 

@@ -282,13 +282,64 @@ const KNOWN_TERRAIN_SUFFIXES: &[&str] = &[
     "-base-tiles",
 ];
 
-/// Return `true` when `slug` matches a known geological terrain slug or suffix (normalizing `_` to `-`).
-pub fn is_known_terrain_slug(slug: &str) -> bool {
+/// Return `true` when `slug` matches an exact known geological terrain slug (ignoring generic suffixes).
+pub fn is_known_terrain_slug_exact(slug: &str) -> bool {
     let norm = slug.trim().to_ascii_lowercase().replace('_', "-");
     KNOWN_TERRAIN_SLUGS
         .iter()
         .any(|t| norm == *t || norm.starts_with(t))
+}
+
+/// Return `true` when `slug` matches a known geological terrain slug or suffix (normalizing `_` to `-`).
+pub fn is_known_terrain_slug(slug: &str) -> bool {
+    let norm = slug.trim().to_ascii_lowercase().replace('_', "-");
+    is_known_terrain_slug_exact(&norm)
         || KNOWN_TERRAIN_SUFFIXES.iter().any(|s| norm.ends_with(s))
+}
+
+/// Return `true` for static terrain, celestial, or road/corridor/architectural slugs that must not carry SKL1/SKL2 skeletons.
+pub fn is_static_skeleton_free_domain_or_slug(
+    domain: Option<M64EntityDomain>,
+    slug: Option<&str>,
+) -> bool {
+    if matches!(
+        domain,
+        Some(M64EntityDomain::GeologicalTerrain | M64EntityDomain::CelestialGeodetic)
+    ) {
+        return true;
+    }
+    let Some(raw) = slug else {
+        return false;
+    };
+    let lower = raw.trim().to_ascii_lowercase().replace(['_', '\\', '/'], "-");
+    let tokens: Vec<&str> = lower
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|t| !t.is_empty())
+        .collect();
+    const NON_STATIC: &[&str] = &[
+        "flora", "fauna", "foliage", "human", "homo", "explorer", "settler", "camper",
+        "roadster", "car", "vehicle", "rover", "robot", "bird", "fish", "kangaroo",
+        "eucalyptus", "rhizosphere", "acacia", "banksia", "fern", "tree", "shrub", "grass",
+        "fungi", "mycena",
+    ];
+    if tokens.iter().any(|t| NON_STATIC.contains(t)) {
+        return false;
+    }
+    if lower.contains("riparian-substrate")
+        || lower.contains("base-tile")
+        || lower.contains("world-tile")
+        || lower.contains("civil-corridor")
+        || lower.contains("road-corridor")
+    {
+        return true;
+    }
+    const STATIC_TOKENS: &[&str] = &[
+        "terrain", "river", "water", "road", "roads", "riparian", "corridor", "catchment",
+        "geomorphic", "building", "house", "library", "parliament", "pavilion", "monument",
+        "memorial", "obelisk", "statue", "plaza", "bench", "bridge", "footbridge",
+        "celestial", "magnetosphere", "heliospheric",
+    ];
+    tokens.iter().any(|t| STATIC_TOKENS.contains(t))
 }
 
 /// Deterministically classify any Webizen asset repository or authoring request into its
