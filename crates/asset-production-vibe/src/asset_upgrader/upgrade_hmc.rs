@@ -577,12 +577,14 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
         }
         let logical_hex = encode_hex(&sha);
         let ktx2_key = crate::asset_upgrader::ktx2_hmc_cooker::cooked_ktx2_hmc_key(&logical_hex);
-        let can_strip_source = k.starts_with("textures/sha256/")
-            || referenced_mat_digests.contains_key(&sha);
-        if staged.contains_key(&ktx2_key) || existing_logical_ktx2.contains(&logical_hex) {
-            if can_strip_source {
-                superseded_raster_keys.push(k.clone());
-            }
+        let ktx2_zstd_key = format!("textures/ktx2/{logical_hex}/zstd.ktx2");
+        let ktx2_rgba8_key = format!("textures/ktx2/{logical_hex}/rgba8.ktx2");
+        let has_existing_ktx2 = staged.contains_key(&ktx2_key)
+            || staged.contains_key(&ktx2_zstd_key)
+            || staged.contains_key(&ktx2_rgba8_key)
+            || existing_logical_ktx2.contains(&logical_hex);
+        if has_existing_ktx2 {
+            superseded_raster_keys.push(k.clone());
             continue;
         }
         let sem = referenced_mat_digests.get(&sha).copied();
@@ -606,11 +608,10 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
             .map_err(AssetUpgradeError::BundleError)?;
             existing_logical_ktx2.insert(logical_hex);
             newly_cooked.push((ktx2_key, ktx2_bytes, ktx2_meta));
-            if can_strip_source {
-                superseded_raster_keys.push(k.clone());
-            }
+            superseded_raster_keys.push(k.clone());
         }
     }
+    let stripped_rasters = superseded_raster_keys.len();
     for (ktx2_key, ktx2_bytes, ktx2_meta) in newly_cooked {
         staged.insert(ktx2_key, ("image/ktx2".into(), ktx2_bytes, ktx2_meta));
         cooked_ktx2 += 1;
@@ -663,6 +664,7 @@ pub fn upgrade_hmc_bytes(input: &[u8], opts: &UpgradeHmcOptions) -> Result<Upgra
     if up_mm64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-MM64-PROVISIONAL-ATTACH".into(), description: "Attached provisional M0/M1 MM64 sidecar parcels".into(), count: up_mm64 }); }
     if rekey_tex > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-CONTENT-ADDRESSED-TEXTURES".into(), description: "Re-keyed legacy KTX2/EXR textures to svt/exr keys".into(), count: rekey_tex }); }
     if cooked_ktx2 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-COOK-PNG-TO-KTX2-PYRAMID".into(), description: "Cooked embedded PNG/JPEG textures into alpha-coverage KTX2 mip pyramids with TOC prefix metadata".into(), count: cooked_ktx2 }); }
+    if stripped_rasters > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-STRIP-SUPERSEDED-RASTERS".into(), description: "Stripped duplicate uncooked PNG/JPEG rasters superseded by KTX2 mip pyramids".into(), count: stripped_rasters }); }
     if up_m64 > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-M64-DOMAIN-UPGRADE".into(), description: "Regenerated embedded wrong-mode/corrupt .m64 parcels to domain-authentic Matter-64 modes".into(), count: up_m64 }); }
     if up_man > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-EMBEDDED-MANIFEST-UPGRADE".into(), description: "Upgraded embedded .q42.yaml / .n3 manifests".into(), count: up_man }); }
     if up_toc_meta > 0 { transforms.push(UpgradeTransformation { rule_id: "HMC-TOC-CAPABILITY-META".into(), description: "Populated adaptive KTX2 mip-prefix & EmfField.inline_envelope TOC metadata".into(), count: up_toc_meta }); }
@@ -963,5 +965,34 @@ mod tests {
             &upgraded.bytes
         )
         .unwrap());
+    }
+
+    #[test]
+    fn upgrade_hmc_strips_duplicate_output_png_when_matching_ktx2_exists() {
+        let png_bytes = b"\x89PNG\r\n\x1a\nfake-albedo-payload-for-dedup-test".to_vec();
+        let sha_hex = sha256_hex(&png_bytes);
+        let ktx2_key = format!("textures/ktx2/{sha_hex}/zstd.ktx2");
+        let ktx2_bytes = b"\xABKTX 20\xBB\r\n\x1a\ndummy-ktx2-payload".to_vec();
+
+        let mut writer = BundleWriter::new().with_page_align_4096(true);
+        writer
+            .add_file("outputs/surface-albedo.png", "image/png", png_bytes, None)
+            .unwrap();
+        writer
+            .add_file(&ktx2_key, "image/ktx2", ktx2_bytes.clone(), None)
+            .unwrap();
+        let hmc_in = writer.build().unwrap();
+
+        let upgraded = upgrade_hmc_bytes(&hmc_in, &UpgradeHmcOptions::default()).unwrap();
+        assert!(!upgraded.audit.was_already_canonical);
+        assert!(upgraded
+            .audit
+            .transformations
+            .iter()
+            .any(|t| t.rule_id == "HMC-STRIP-SUPERSEDED-RASTERS" && t.count == 1));
+        let reader = BundleReader::parse_with_limits(&upgraded.bytes, BundleReadLimits::default())
+            .unwrap();
+        assert!(reader.get("outputs/surface-albedo.png").is_none());
+        assert_eq!(reader.get(&ktx2_key).unwrap(), ktx2_bytes.as_slice());
     }
 }

@@ -103,12 +103,20 @@ pub fn is_cookable_raster_entry(
     {
         return false;
     }
-    lower_k.contains("albedo")
+    lower_k.contains("texture")
+        || !lower_k.contains('/')
+        || lower_k.contains("albedo")
         || lower_k.contains("normal")
         || lower_k.contains("orm")
         || lower_k.contains("rough")
         || lower_k.contains("foliage")
         || lower_k.contains("bark")
+        || lower_k.contains("pelage")
+        || lower_k.contains("diffuse")
+        || lower_k.contains("emissive")
+        || lower_k.contains("height")
+        || lower_k.contains("metal")
+        || lower_k.contains("bump")
         || lower_k.contains("colour")
         || lower_k.contains("color")
 }
