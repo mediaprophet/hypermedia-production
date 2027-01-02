@@ -435,18 +435,28 @@ fn encode_rgba8_ktx2_mip_pyramid(
         mip_levels.to_vec(),
     );
 
+    let use_padding = supercompression_scheme == crate::surface_procedural_and_bake::svt_ktx2::KTX2_SUPERCOMPRESSION_NONE;
     let dfd_off = (80 + (level_count as usize) * 24) as u32;
     let dfd_len = dfd.len() as u32;
     let kvd_off = dfd_off + dfd_len;
     let kvd_len = kvd.len() as u32;
-    let mut cursor = ((kvd_off + kvd_len) as usize + 15) & !15;
+    // Khronos KTX2 spec §3.10: supercompressed schemes must have zero padding bytes
+    // between metadata end and the first mip, and between consecutive mip levels.
+    let mut cursor = if use_padding {
+        ((kvd_off + kvd_len) as usize + 15) & !15
+    } else {
+        (kvd_off + kvd_len) as usize
+    };
 
     let mut offsets = vec![(0u64, 0u64, 0u64); stored_levels.len()];
     for lvl in (0..stored_levels.len()).rev() {
         let comp_len = stored_levels[lvl].len() as u64;
         let uncomp_len = mip_levels[lvl].len() as u64;
         offsets[lvl] = (cursor as u64, comp_len, uncomp_len);
-        cursor = (cursor + stored_levels[lvl].len() + 15) & !15;
+        cursor += stored_levels[lvl].len();
+        if use_padding {
+            cursor = (cursor + 15) & !15;
+        }
     }
 
     let mut out = Vec::with_capacity(cursor);
@@ -474,13 +484,17 @@ fn encode_rgba8_ktx2_mip_pyramid(
     }
     out.extend_from_slice(&dfd);
     out.extend_from_slice(&kvd);
-    while out.len() % 16 != 0 {
-        out.push(0);
+    if use_padding {
+        while out.len() % 16 != 0 {
+            out.push(0);
+        }
     }
     for lvl in (0..stored_levels.len()).rev() {
         out.extend_from_slice(&stored_levels[lvl]);
-        while out.len() % 16 != 0 {
-            out.push(0);
+        if use_padding {
+            while out.len() % 16 != 0 {
+                out.push(0);
+            }
         }
     }
     Ok(out)

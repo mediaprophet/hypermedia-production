@@ -242,12 +242,19 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     let (supercompression_scheme, stored_levels): (u32, Vec<Vec<u8>>) =
         (KTX2_SUPERCOMPRESSION_NONE, mip_levels.to_vec());
 
+    let use_padding = supercompression_scheme == KTX2_SUPERCOMPRESSION_NONE;
     let header_and_index = 80usize + (level_count as usize) * 24;
     let dfd_offset = header_and_index as u32;
     let dfd_len = dfd.len() as u32;
     let kvd_offset = dfd_offset + dfd_len;
     let kvd_len = kvd.len() as u32;
-    let mut data_cursor = ((kvd_offset + kvd_len) as usize + 15) & !15;
+    // Khronos KTX2 spec §3.10: supercompressed schemes must have zero padding bytes
+    // between metadata end and the first mip, and between consecutive mip levels.
+    let mut data_cursor = if use_padding {
+        ((kvd_offset + kvd_len) as usize + 15) & !15
+    } else {
+        (kvd_offset + kvd_len) as usize
+    };
 
     let mut offsets = vec![(0u64, 0u64, 0u64); stored_levels.len()];
     for lvl in (0..stored_levels.len()).rev() {
@@ -255,7 +262,9 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
         let uncomp_len = mip_levels[lvl].len() as u64;
         offsets[lvl] = (data_cursor as u64, comp_len, uncomp_len);
         data_cursor += stored_levels[lvl].len();
-        data_cursor = (data_cursor + 15) & !15;
+        if use_padding {
+            data_cursor = (data_cursor + 15) & !15;
+        }
     }
 
     let mut out = Vec::with_capacity(data_cursor);
@@ -284,14 +293,18 @@ pub fn encode_svt_ktx2(meta: &SvtKtx2Metadata, mip_levels: &[Vec<u8>]) -> Result
     }
     out.extend_from_slice(&dfd);
     out.extend_from_slice(&kvd);
-    while out.len() % 16 != 0 {
-        out.push(0);
+    if use_padding {
+        while out.len() % 16 != 0 {
+            out.push(0);
+        }
     }
     for lvl in (0..stored_levels.len()).rev() {
         debug_assert_eq!(out.len() as u64, offsets[lvl].0);
         out.extend_from_slice(&stored_levels[lvl]);
-        while out.len() % 16 != 0 {
-            out.push(0);
+        if use_padding {
+            while out.len() % 16 != 0 {
+                out.push(0);
+            }
         }
     }
     Ok(out)
@@ -394,7 +407,7 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
                 ));
             }
         }
-        if off < metadata_end || off % 4 != 0 {
+        if off < metadata_end || (supercompression == KTX2_SUPERCOMPRESSION_NONE && off % 4 != 0) {
             return Err(format!("KTX2 mip {lvl} offset {off} invalid or unaligned"));
         }
         let end = off
@@ -416,9 +429,19 @@ pub fn decode_and_validate_svt_ktx2(bytes: &[u8]) -> Result<SvtKtx2HeaderInfo, S
         return Err("KTX2 mip levels must be ordered smallest-mip-first for Range streaming".into());
     }
     level_ranges.sort_by_key(|&(start, _)| start);
+    if supercompression == KTX2_SUPERCOMPRESSION_ZSTD {
+        if let Some(&(first_start, _)) = level_ranges.first() {
+            if first_start != metadata_end {
+                return Err("KTX2 Zstd forbids padding between metadata and first mip level".into());
+            }
+        }
+    }
     for pair in level_ranges.windows(2) {
         if pair[0].1 > pair[1].0 {
             return Err("KTX2 mip level byte ranges overlap".into());
+        }
+        if supercompression == KTX2_SUPERCOMPRESSION_ZSTD && pair[0].1 != pair[1].0 {
+            return Err("KTX2 Zstd forbids padding between consecutive mip levels".into());
         }
     }
 

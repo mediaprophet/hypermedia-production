@@ -213,17 +213,23 @@ fn ktx2_rejects_bad_format_supercompression_mismatched_dims_bad_tile_and_kvd_tam
     let mut dup_ktx = Vec::new();
     dup_ktx.extend_from_slice(&valid[..kvd_end]);
     dup_ktx.extend_from_slice(&dup_entry);
-    // Pad to 16-byte boundary and shift all mip offsets by delta.
+    // Compute actual smallest-mip start and only pad to 16 bytes for uncompressed (scheme 0).
     let pad_before = dup_ktx.len();
-    let old_data_start = (kvd_end + 15) & !15;
-    while dup_ktx.len() % 16 != 0 {
-        dup_ktx.push(0);
+    let sc = u32::from_le_bytes(valid[44..48].try_into().unwrap());
+    let level_count = u32::from_le_bytes(valid[40..44].try_into().unwrap()) as usize;
+    let smallest_idx_base = 80 + (level_count - 1) * 24;
+    let old_data_start =
+        u64::from_le_bytes(valid[smallest_idx_base..smallest_idx_base + 8].try_into().unwrap())
+            as usize;
+    if sc == 0 {
+        while dup_ktx.len() % 16 != 0 {
+            dup_ktx.push(0);
+        }
     }
     let delta = (dup_ktx.len() - old_data_start) as u64;
     dup_ktx.extend_from_slice(&valid[old_data_start..]);
     let new_kvd_len = (pad_before - kvd_off) as u32;
     dup_ktx[60..64].copy_from_slice(&new_kvd_len.to_le_bytes());
-    let level_count = u32::from_le_bytes(dup_ktx[40..44].try_into().unwrap()) as usize;
     for lvl in 0..level_count {
         let base = 80 + lvl * 24;
         let off = u64::from_le_bytes(dup_ktx[base..base + 8].try_into().unwrap()) + delta;
@@ -278,6 +284,24 @@ fn svt_ktx2_zstd_roundtrip_compresses_and_decodes_exact_mips() {
     let info = decode_and_validate_svt_ktx2(&encoded).expect("validate Zstd SVT KTX2");
     assert_eq!(info.level_count as usize, mips.len());
     assert!(info.smallest_mip_first);
+    // Enforce strict Khronos KTX2 §3.10 zero-padding contiguity for Zstd supercompression.
+    let kvd_off = u32::from_le_bytes(encoded[56..60].try_into().unwrap()) as u64;
+    let kvd_len = u32::from_le_bytes(encoded[60..64].try_into().unwrap()) as u64;
+    let kvd_end = kvd_off + kvd_len;
+    assert_eq!(
+        info.level_byte_offsets[mips.len() - 1],
+        kvd_end,
+        "smallest mip must start immediately at kvd_end with zero padding"
+    );
+    for lvl in (1..mips.len()).rev() {
+        let end = info.level_byte_offsets[lvl] + info.level_byte_lengths[lvl];
+        assert_eq!(
+            info.level_byte_offsets[lvl - 1],
+            end,
+            "mip {} must follow mip {lvl} with zero padding",
+            lvl - 1
+        );
+    }
     for (lvl, expected) in mips.iter().enumerate() {
         let off = info.level_byte_offsets[lvl] as usize;
         let len = info.level_byte_lengths[lvl] as usize;
@@ -285,6 +309,20 @@ fn svt_ktx2_zstd_roundtrip_compresses_and_decodes_exact_mips() {
             .expect("decompress Zstd mip");
         assert_eq!(&decoded, expected, "mip {lvl} roundtrip mismatch");
     }
+    // Inserting 1 padding byte between KVD and smallest mip must fail closed.
+    let mut padded = Vec::with_capacity(encoded.len() + 1);
+    padded.extend_from_slice(&encoded[..kvd_end as usize]);
+    padded.push(0);
+    padded.extend_from_slice(&encoded[kvd_end as usize..]);
+    for lvl in 0..mips.len() {
+        let base = 80 + lvl * 24;
+        let off = u64::from_le_bytes(padded[base..base + 8].try_into().unwrap()) + 1;
+        padded[base..base + 8].copy_from_slice(&off.to_le_bytes());
+    }
+    assert!(
+        decode_and_validate_svt_ktx2(&padded).is_err(),
+        "Zstd KTX2 with padding byte between KVD and first mip must fail closed"
+    );
 }
 
 #[test]
